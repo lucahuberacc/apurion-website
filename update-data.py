@@ -34,8 +34,7 @@ def text(v):
 
 
 CKAN_API = "https://ckan.opendata.swiss/api/3/action/"
-DATASET_ID = "77@statistisches-amt-kanton-zuerich"   # Freihandverkäufe von Immobilien inkl. Medianpreisen (per municipality)
-KINDS = (("efh", ("einfamilienh", "efh")), ("etw", ("stockwerk", "eigentumswohn", "stwe", "etw")))
+KINDS = (("efh", ("einfamilienh", "efh")), ("etw", ("stockwerk", "eigentumswohn", "stwe", "etw")), ("land", ("bauland", "wohnbauland")))
 
 
 def classify(txt):
@@ -67,66 +66,31 @@ def read_csv(raw):
     return list(csv.DictReader(io.StringIO(raw), delimiter=delim))
 
 
-def is_target(p):
-    org = ((p.get("organization") or {}).get("name") or "").lower()
-    title = text(p.get("title")).lower()
-    urls = " ".join((r.get("url") or "") + " " + (r.get("download_url") or "") for r in p.get("resources", []))
-    if "KTZH_00000077_" in urls:
-        return True
-    return ("zuerich" in org or "zurich" in org) and "freihandverk" in title and "median" in title
+DATASET = "immobilienpreise-im-kanton-zurich"   # Amt für Statistik und Daten Kanton Zürich (KTZH_00003158)
 
 
-def find_dataset():
-    queries = [
-        {"fq": f'identifier:"{DATASET_ID}"'},
-        {"q": "Freihandverkäufe Immobilien Medianpreisen", "fq": "organization:statistisches-amt-kanton-zuerich"},
-        {"q": "Freihandverkäufe von Immobilien Medianpreisen"},
-        {"q": "Freihandverkäufe Immobilien Kanton Zürich"},
-    ]
-    seen = set()
-    for q in queries:
-        q["rows"] = 50
-        try:
-            res = json.loads(get(CKAN_API + "package_search?" + urllib.parse.urlencode(q)))["result"]["results"]
-        except Exception as e:
-            print("query failed:", q, e)
-            continue
-        for p in res:
-            if p.get("name") in seen:
-                continue
-            seen.add(p.get("name"))
-            print("candidate:", p.get("name"), "|", text(p.get("title")),
-                  "|", (p.get("organization") or {}).get("name"))
-            if is_target(p):
-                print("-> using dataset:", p.get("name"))
-                return p
-    sys.exit("Municipality price dataset (KTZH_00000077) not found - see candidates above")
-
-
-def parse_prices(rows, label, fixed_kind):
+def parse_prices(rows, label, kind_hint):
     cols = [c for c in rows[0].keys() if c]
-    print(f"[{label}] columns: {cols}")
-    for r in rows[:3]:
-        print(f"[{label}] row: {r}")
+    print(f"  columns: {cols}")
+    print(f"  first row: {rows[0]}")
     c_year = pick(cols, ("jahr", "year"))
-    c_bfs = pick(cols, ("bfs", "gemeinde_nr", "gemeindenr", "gemnr", "gde_nr", "gebiet_id", "gebietsnr"))
+    c_bfs = pick(cols, ("bfs", "gemeinde_nr", "gemeindenr", "gem_nr", "gemnr", "gde_nr", "gebiet_id", "gebietsnr"))
     c_name = pick(cols, ("gemeinde", "gebiet_name", "gebiet", "name"), exclude=("nr", "bfs", "_id"))
     c_val = next((c for c in cols if c.strip().lower() == "median"), None) or \
         pick(cols, ("median", "indikator_value", "wert", "value"), exclude=("anz", "q1", "q2", "q3", "q7", "q9"))
     c_kind = None
-    if not fixed_kind:
+    if not kind_hint:
         for c in cols:
-            if c in (c_year, c_bfs, c_name, c_val):
-                continue
-            if any(classify(r.get(c)) for r in rows[:500]):
+            if c not in (c_year, c_bfs, c_name, c_val) and any(classify(str(r.get(c))) for r in rows[:500]):
                 c_kind = c
                 break
-    print(f"[{label}] using year={c_year} bfs={c_bfs} name={c_name} value={c_val} type={c_kind or fixed_kind}")
-    if not (c_year and c_bfs and c_val and (c_kind or fixed_kind)):
-        sys.exit(f"[{label}] could not identify the columns - see the rows above")
+    print(f"  using year={c_year} bfs={c_bfs} name={c_name} value={c_val} type={c_kind or kind_hint}")
+    if not (c_year and c_bfs and c_val and (c_kind or kind_hint)):
+        print("  -> skipped (not municipality-level prices)")
+        return {}, {}
     prices, names = {}, {}
     for r in rows:
-        kind = fixed_kind or classify(r.get(c_kind))
+        kind = kind_hint or classify(str(r.get(c_kind)))
         bfs, val, yr = num(r.get(c_bfs)), num(r.get(c_val)), str(r.get(c_year, ""))[:4]
         if not kind or bfs is None or val is None or not yr.isdigit():
             continue
@@ -135,30 +99,47 @@ def parse_prices(rows, label, fixed_kind):
             continue
         prices.setdefault(kind, {}).setdefault(str(bfs), {})[yr] = round(val)
         if c_name and r.get(c_name):
-            names[str(bfs)] = r[c_name].strip()
+            names[str(bfs)] = str(r[c_name]).strip()
     for k, v in prices.items():
-        print(f"[{label}] {k}: {len(v)} municipalities")
+        print(f"  -> {k}: {len(v)} municipalities")
     return prices, names
 
 
+def json_rows(raw):
+    d = json.loads(raw)
+    if isinstance(d, dict):
+        d = next((v for v in d.values() if isinstance(v, list)), [])
+    return [r for r in d if isinstance(r, dict)]
+
+
 def load_prices():
-    pkg = find_dataset()
+    pkg = json.loads(get(CKAN_API + "package_show?id=" + DATASET))["result"]
     out, names = {}, {}
     for res in pkg.get("resources", []):
         title = text(res.get("title")) or text(res.get("name"))
         url = res.get("download_url") or res.get("url") or ""
         fmt = (res.get("format") or "").upper()
         print(f"resource: {title!r} format={fmt} url={url}")
-        if not (fmt == "CSV" or url.lower().endswith(".csv")):
+        try:
+            if fmt == "CSV" or url.lower().endswith(".csv"):
+                rows = read_csv(get(url))
+            elif fmt == "JSON" or url.lower().endswith(".json"):
+                rows = json_rows(get(url))
+            else:
+                print("  -> skipped (format)")
+                continue
+        except Exception as e:
+            print("  -> could not read:", e)
             continue
-        rows = read_csv(get(url))
         if not rows:
+            print("  -> empty")
             continue
-        p, n = parse_prices(rows, title[:40], classify(title))
+        p, n = parse_prices(rows, title, classify(title))
         for k, v in p.items():
             if len(v) >= 50 and k not in out:
                 out[k] = v
         names.update(n)
+    print("price types found:", {k: len(v) for k, v in out.items()})
     if not out:
         sys.exit("No municipality-level prices found - see the resources and columns above")
     return out, names
@@ -232,7 +213,7 @@ def main():
     for bfs, f in feats.items():
         f["properties"]["name"] = names.get(bfs) or f["properties"]["name"]
     data = {"source": {
-                "prices": "Statistisches Amt des Kantons Zürich, Handänderungsstatistik (" + DATASET_ID + "), median sale prices",
+                "prices": "Amt für Statistik und Daten Kanton Zürich, Handänderungsstatistik (opendata.swiss: " + DATASET + "), median prices",
                 "boundaries": "swisstopo swissBOUNDARIES3D via api3.geo.admin.ch"},
             "prices": prices,
             "geo": {"type": "FeatureCollection", "features": list(feats.values())}}
