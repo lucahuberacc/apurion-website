@@ -74,8 +74,8 @@ def parse_prices(rows, label, kind_hint):
     print(f"  columns: {cols}")
     print(f"  first row: {rows[0]}")
     c_year = pick(cols, ("jahr", "year"))
-    c_bfs = pick(cols, ("bfs", "gemeinde_nr", "gemeindenr", "gem_nr", "gemnr", "gde_nr", "gebiet_id", "gebietsnr"))
-    c_name = pick(cols, ("gemeinde", "gebiet_name", "gebiet", "name"), exclude=("nr", "bfs", "_id"))
+    c_bfs = pick(cols, ("geolevelnumber", "bfs", "gemeinde_nr", "gemeindenr", "gem_nr", "gemnr", "gde_nr", "gebiet_id", "gebietsnr"))
+    c_name = pick(cols, ("geolevelname", "gemeinde", "gebiet_name", "gebiet", "name"), exclude=("nr", "bfs", "_id"))
     c_val = next((c for c in cols if c.strip().lower() == "median"), None) or \
         pick(cols, ("median", "indikator_value", "wert", "value"), exclude=("anz", "q1", "q2", "q3", "q7", "q9"))
     c_kind = None
@@ -93,6 +93,10 @@ def parse_prices(rows, label, kind_hint):
         kind = kind_hint or classify(str(r.get(c_kind)))
         bfs, val, yr = num(r.get(c_bfs)), num(r.get(c_val)), str(r.get(c_year, ""))[:4]
         if not kind or bfs is None or val is None or not yr.isdigit():
+            continue
+        if "pooling" in r and num(r["pooling"]) not in (None, 1):          # keep single-year values only
+            continue
+        if "geoLevelLevel" in r and num(r["geoLevelLevel"]) not in (None, 3):  # 3 = municipality
             continue
         bfs = int(bfs)
         if not 1 <= bfs <= 298:            # BFS numbers of Zurich municipalities
