@@ -62,28 +62,49 @@ def num(v):
 
 
 def read_csv(raw):
-    try:
-        dialect = csv.Sniffer().sniff(raw[:5000], delimiters=",;\t")
-    except csv.Error:
-        dialect = csv.excel
-    return list(csv.DictReader(io.StringIO(raw), dialect=dialect))
+    header = raw.split("\n", 1)[0]
+    delim = max((",", ";", "\t"), key=header.count)   # robust: pick the most frequent separator
+    return list(csv.DictReader(io.StringIO(raw), delimiter=delim))
+
+
+def is_target(p):
+    org = ((p.get("organization") or {}).get("name") or "").lower()
+    title = text(p.get("title")).lower()
+    urls = " ".join((r.get("url") or "") + " " + (r.get("download_url") or "") for r in p.get("resources", []))
+    if "KTZH_00000077_" in urls:
+        return True
+    return ("zuerich" in org or "zurich" in org) and "freihandverk" in title and "median" in title
 
 
 def find_dataset():
-    q = urllib.parse.urlencode({"fq": f'identifier:"{DATASET_ID}"', "rows": 5})
-    res = json.loads(get(CKAN_API + "package_search?" + q))["result"]["results"]
-    if not res:
-        q = urllib.parse.urlencode({"q": "Freihandverkäufe von Immobilien Medianpreisen", "rows": 5})
-        res = json.loads(get(CKAN_API + "package_search?" + q))["result"]["results"]
-    for p in res:
-        print("dataset candidate:", p.get("name"), "|", text(p.get("title")))
-    if not res:
-        sys.exit("Price dataset not found on opendata.swiss")
-    return res[0]
+    queries = [
+        {"fq": f'identifier:"{DATASET_ID}"'},
+        {"q": "Freihandverkäufe Immobilien Medianpreisen", "fq": "organization:statistisches-amt-kanton-zuerich"},
+        {"q": "Freihandverkäufe von Immobilien Medianpreisen"},
+        {"q": "Freihandverkäufe Immobilien Kanton Zürich"},
+    ]
+    seen = set()
+    for q in queries:
+        q["rows"] = 50
+        try:
+            res = json.loads(get(CKAN_API + "package_search?" + urllib.parse.urlencode(q)))["result"]["results"]
+        except Exception as e:
+            print("query failed:", q, e)
+            continue
+        for p in res:
+            if p.get("name") in seen:
+                continue
+            seen.add(p.get("name"))
+            print("candidate:", p.get("name"), "|", text(p.get("title")),
+                  "|", (p.get("organization") or {}).get("name"))
+            if is_target(p):
+                print("-> using dataset:", p.get("name"))
+                return p
+    sys.exit("Municipality price dataset (KTZH_00000077) not found - see candidates above")
 
 
 def parse_prices(rows, label, fixed_kind):
-    cols = list(rows[0].keys())
+    cols = [c for c in rows[0].keys() if c]
     print(f"[{label}] columns: {cols}")
     for r in rows[:3]:
         print(f"[{label}] row: {r}")
