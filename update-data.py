@@ -183,29 +183,37 @@ def simplify(geom):
 
 
 def load_boundaries():
-    feats = {}
-    for page in range(40):
+    best = {}                                 # bfs -> (is_current, jahr, feature)
+    for page in range(300):
         q = {"geometryType": "esriGeometryEnvelope", "geometry": ",".join(map(str, BBOX)),
              "imageDisplay": "1000,1000,96", "mapExtent": ",".join(map(str, BBOX)),
              "tolerance": "0", "layers": f"all:{LAYER}", "sr": "4326",
              "returnGeometry": "true", "geometryFormat": "geojson", "offset": str(page * 50)}
         results = json.loads(get(GEO + "?" + urllib.parse.urlencode(q))).get("results", [])
-        if page == 0 and results:
-            print("boundary sample properties:", results[0].get("properties"))
         if not results:
             break
         for f in results:
             p = f.get("properties") or {}
-            raw = f.get("id") or f.get("featureId") or p.get("bfs_nummer") or p.get("id")
-            try:
-                bfs = int(str(raw).split("_")[0])
-            except ValueError:
+            if p.get("kanton") and p.get("kanton") != "ZH":
                 continue
-            if 1 <= bfs <= 298 and str(bfs) not in feats and f.get("geometry"):
-                feats[str(bfs)] = {"type": "Feature", "id": str(bfs),
-                                   "properties": {"name": p.get("gemname") or p.get("label") or ""},
-                                   "geometry": simplify(f["geometry"])}
-    print(f"boundaries: {len(feats)} municipalities")
+            if p.get("objektart_lookup") and p.get("objektart_lookup") != "politische_gemeinde":
+                continue
+            bfs = num(p.get("gde_nr") or p.get("bfs_nummer"))
+            if bfs is None or not 1 <= bfs <= 298 or not f.get("geometry"):
+                continue
+            key = (bool(p.get("is_current_jahr")), num(p.get("jahr")) or 0)
+            bfs = str(int(bfs))
+            if bfs not in best or key > best[bfs][:2]:
+                best[bfs] = (key[0], key[1], f)
+    print(f"pages read: {page}, municipalities: {len(best)}, current: {sum(1 for v in best.values() if v[0])}")
+    if any(v[0] for v in best.values()):     # drop merged/former municipalities if current ones exist
+        best = {k: v for k, v in best.items() if v[0]}
+    feats = {}
+    for bfs, (_, _, f) in best.items():
+        p = f.get("properties") or {}
+        feats[bfs] = {"type": "Feature", "id": bfs,
+                      "properties": {"name": p.get("gemname") or p.get("label") or ""},
+                      "geometry": simplify(f["geometry"])}
     if len(feats) < 100:
         sys.exit("Too few boundaries returned - check the geo.admin.ch request")
     return feats
