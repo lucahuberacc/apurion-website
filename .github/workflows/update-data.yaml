@@ -17,7 +17,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Download and prepare open data
-        run: python update_data.py
+        run: python update-data.py
       - name: Commit if data changed
         run: |
           if [ -n "$(git status --porcelain data)" ]; then
