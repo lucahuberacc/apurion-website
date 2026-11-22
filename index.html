@@ -118,7 +118,7 @@ const pc=v=>(v>0?"+":"")+v.toFixed(1)+" %";
 let D,years=[],layer,selected=null;
 
 const map=L.map("map",{scrollWheelZoom:false}).setView([47.42,8.65],10);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png",{maxZoom:16,attribution:"© OpenStreetMap contributors © CARTO · Boundaries © swisstopo"}).addTo(map);
+L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",{maxZoom:17,attribution:"Map & boundaries © swisstopo"}).addTo(map);
 
 function raw(bfs,y){const s=D.prices[$("type").value][bfs];return s&&s[y]!=null?s[y]:null}
 function price(bfs,y){
@@ -156,7 +156,7 @@ function render(){
   const r=Object.entries(vals).filter(([,v])=>v!=null).sort((a,b)=>b[1]-a[1]);
   const fmt=v=>m==="price"?chf(v):pc(v);
   const li=([b,v])=>"<li>"+name(b)+" <b>"+fmt(v)+"</b></li>";
-  $("rankLabel").textContent="("+(m==="chg"?$("base").value+"–"+y:m==="chg1"?(y-1)+"–"+y:y+", most / least expensive")+")";
+  $("rankLabel").textContent="("+(m==="chg"?Math.min(+$("base").value,y)+"–"+Math.max(+$("base").value,y):m==="chg1"?(y-1)+"–"+y:y+", most / least expensive")+")";
   $("rankUp").innerHTML=r.slice(0,5).map(li).join("");
   $("rankDown").innerHTML=r.slice(-5).reverse().map(li).join("");
   if(selected)detail(selected);
@@ -185,8 +185,9 @@ function detail(bfs){
 function setupYears(){
   const s=new Set();Object.values(D.prices[$("type").value]).forEach(o=>Object.keys(o).forEach(k=>s.add(+k)));
   years=[...s].sort((a,b)=>a-b);
-  const yr=$("year");yr.min=years[0];yr.max=years[years.length-1];
-  if(!yr.value||+yr.value>yr.max||+yr.value<yr.min)yr.value=yr.max;
+  const yr=$("year"),keep=yr.dataset.set&&years.includes(+yr.value);
+  yr.min=years[0];yr.max=years[years.length-1];
+  yr.value=keep?yr.value:years[years.length-1];yr.dataset.set="1";
   const prev=$("base").value;
   $("base").innerHTML=years.map(k=>"<option>"+k+"</option>").join("");
   $("base").value=prev&&years.includes(+prev)?prev:Math.max(years[0],years[years.length-1]-10);
@@ -195,12 +196,12 @@ function setupYears(){
 fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   D=d;$("status").remove();
   D.names={};D.geo.features.forEach(f=>D.names[f.id]=f.properties.name);
-  $("type").innerHTML=Object.keys(D.prices).map(k=>"<option value='"+k+"'>"+(TYPES[k]||k)+"</option>").join("");
+  $("type").innerHTML=["etw","efh","land"].filter(k=>D.prices[k]).concat(Object.keys(D.prices).filter(k=>!TYPES[k])).map(k=>"<option value='"+k+"'>"+(TYPES[k]||k)+"</option>").join("");
   if(D.updated)$("updated").textContent="Data updated: "+D.updated+".";
   layer=L.geoJSON(D.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:true});l.on("click",()=>{selected=f.id;render()})}}).addTo(map);
   map.fitBounds(layer.getBounds(),{padding:[10,10]});
   setupYears();render();
-  ["year","metric","base","smooth"].forEach(id=>$(id).addEventListener("input",render));
+  $("year").addEventListener("change",()=>$("year").dataset.set="1");["year","metric","base","smooth"].forEach(id=>$(id).addEventListener("input",render));
   $("type").addEventListener("input",()=>{setupYears();render()});
 }).catch(()=>{$("status").textContent="The data has not been generated yet. Run the “Update data” workflow on GitHub."});
 $("y").textContent=new Date().getFullYear();
