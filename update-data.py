@@ -182,13 +182,16 @@ def simplify(geom):
     return geom
 
 
-def load_boundaries():
-    best = {}                                 # bfs -> (is_current, jahr, feature)
+def fetch_boundaries(year=None):
+    """All ZH municipality polygons from the identify API; with year, only that year's version."""
+    best = {}                                 # bfs -> (jahr, feature)
     for page in range(300):
         q = {"geometryType": "esriGeometryEnvelope", "geometry": ",".join(map(str, BBOX)),
              "imageDisplay": "1000,1000,96", "mapExtent": ",".join(map(str, BBOX)),
              "tolerance": "0", "layers": f"all:{LAYER}", "sr": "4326",
              "returnGeometry": "true", "geometryFormat": "geojson", "offset": str(page * 50)}
+        if year:
+            q["timeInstant"] = str(year)
         results = json.loads(get(GEO + "?" + urllib.parse.urlencode(q))).get("results", [])
         if not results:
             break
@@ -201,27 +204,40 @@ def load_boundaries():
             bfs = num(p.get("gde_nr") or p.get("bfs_nummer"))
             if bfs is None or not 1 <= bfs <= 298 or not f.get("geometry"):
                 continue
-            key = (bool(p.get("is_current_jahr")), num(p.get("jahr")) or 0)
+            jahr = num(p.get("jahr")) or 0
             bfs = str(int(bfs))
-            if bfs not in best or key > best[bfs][:2]:
-                best[bfs] = (key[0], key[1], f)
-    print(f"pages read: {page}, municipalities: {len(best)}, current: {sum(1 for v in best.values() if v[0])}")
-    if any(v[0] for v in best.values()):     # drop merged/former municipalities if current ones exist
-        best = {k: v for k, v in best.items() if v[0]}
+            if bfs not in best or jahr > best[bfs][0]:
+                best[bfs] = (jahr, f)
+    print(f"boundaries year={year or 'all'}: pages read {page}, municipalities {len(best)}")
+    return best
+
+
+def load_boundaries():
+    # Request only the current version: without a time filter the layer returns every
+    # historical version back to 1850, and current ones (e.g. Zurich 261, Winterthur 230,
+    # merged municipalities) got lost. Try the newest years first.
+    best = {}
+    for year in range(date.today().year, date.today().year - 4, -1):
+        best = fetch_boundaries(year)
+        if len(best) >= 150:
+            break
+    else:
+        sys.exit("No complete current boundary set found - check the geo.admin.ch request")
     feats = {}
-    for bfs, (_, _, f) in best.items():
+    for bfs, (_, f) in best.items():
         p = f.get("properties") or {}
         feats[bfs] = {"type": "Feature", "id": bfs,
                       "properties": {"name": p.get("gemname") or p.get("label") or ""},
                       "geometry": simplify(f["geometry"])}
-    if len(feats) < 100:
-        sys.exit("Too few boundaries returned - check the geo.admin.ch request")
     return feats
 
 
 def main():
     prices, names = load_prices()
     feats = load_boundaries()
+    latest = {bfs for kind in prices.values() for bfs, s in kind.items() if s and max(map(int, s)) >= date.today().year - 3}
+    missing = sorted(latest - set(feats), key=int)
+    print(f"municipalities with recent prices but no boundary: {missing or 'none'}")
     for bfs, f in feats.items():
         f["properties"]["name"] = names.get(bfs) or f["properties"]["name"]
     data = {"source": {
