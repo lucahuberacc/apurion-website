@@ -1,0 +1,10 @@
+name: DNS check (temporary)
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for ns in 8.8.8.8 1.1.1.1; do echo "== $ns"; dig +short @$ns apurion.com A; dig +short @$ns www.apurion.com CNAME; dig +short @$ns apurion.com MX; done
+          echo "== authoritative"; NS=$(dig +short apurion.com NS | head -1); echo $NS; dig +short @$NS apurion.com A; dig +short @$NS www.apurion.com CNAME
+          echo "== http"; curl -sI http://apurion.com | head -5; curl -s http://apurion.com | grep -o "<title>[^<]*" ; curl -sI https://apurion.com 2>&1 | head -3
