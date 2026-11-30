@@ -195,6 +195,8 @@ def fetch_boundaries(year=None):
         results = json.loads(get(GEO + "?" + urllib.parse.urlencode(q))).get("results", [])
         if not results:
             break
+        if page == 0:
+            print("  sample:", json.dumps({k: v for k, v in (results[0].get("properties") or {}).items()}, ensure_ascii=False)[:600])
         for f in results:
             p = f.get("properties") or {}
             if p.get("kanton") and p.get("kanton") != "ZH":
