@@ -282,39 +282,80 @@ def minutes(dur):                         # "00d00:31:00" -> 31
     return int(d) * 1440 + int(h) * 60 + int(m)
 
 
-def load_transit(names):
+def inside(lon, lat, geom):
+    """Ray casting point-in-polygon for GeoJSON Polygon/MultiPolygon (outer rings only)."""
+    polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+    for poly in polys:
+        ring, hit = poly[0], False
+        for i in range(len(ring)):
+            (x1, y1), (x2, y2) = ring[i - 1], ring[i]
+            if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1 + 1e-15) + x1:
+                hit = not hit
+        if hit:
+            return True
+    return False
+
+
+def fetch_json(url):
+    for attempt in range(3):
+        try:
+            return json.loads(get(url))
+        except Exception as e:
+            print(f"  attempt {attempt + 1} failed for {url[:90]}: {e}")
+            time.sleep(5 * (attempt + 1))
+    return None
+
+
+def origin_stop(names, geom):
+    """Pick the departure stop: a station inside the municipality, preferring train stations."""
+    cands, seen = [], set()
+    for q in names:
+        d = fetch_json("https://transport.opendata.ch/v1/locations?" + urllib.parse.urlencode({"query": q, "type": "station"})) or {}
+        for st in d.get("stations") or []:
+            c = st.get("coordinate") or {}
+            x, y = c.get("x"), c.get("y")
+            if not st.get("id") or st["id"] in seen or x is None or y is None:
+                continue
+            seen.add(st["id"])
+            lat, lon = (x, y) if x > y else (y, x)      # API returns x = latitude
+            if inside(lon, lat, geom):
+                cands.append(st)
+        time.sleep(0.2)
+    if not cands:
+        return None
+    train = [st for st in cands if st.get("icon") == "train"]
+    return (train or cands)[0]
+
+
+def load_transit(feats, names):
     """Fastest trip and number of departures to Zurich HB, weekday 07:00-07:59, from each municipality."""
     day = next_tuesday().isoformat()
-    out, odd = {}, []
-    for bfs, nm in sorted(names.items(), key=lambda x: int(x[0])):
+    out, failed = {}, []
+    for bfs in sorted(feats, key=int):
         if bfs == HB_BFS:
             continue
-        q = re.sub(r"\s*\((\w+)\)", r" \1", nm)          # "Wald (ZH)" -> "Wald ZH"
-        url = TRANSPORT + "?" + urllib.parse.urlencode({"from": q, "to": HB, "date": day, "time": "07:00", "limit": 16})
-        d = None
-        for attempt in range(3):
-            try:
-                d = json.loads(get(url))
-                break
-            except Exception as e:
-                print(f"  transit {nm}: attempt {attempt + 1} failed: {e}")
-                time.sleep(5 * (attempt + 1))
-        if not d or not d.get("connections"):
-            print(f"  transit {nm}: no connections")
+        base = [n for n in dict.fromkeys([names.get(bfs), feats[bfs]["properties"].get("sname")]) if n]
+        queries = [re.sub(r"\s*\((\w+)\)", r" \1", n) for n in base]
+        queries += [q + " ZH" for q in queries if not q.endswith(" ZH")]
+        st = origin_stop(list(dict.fromkeys(queries)), feats[bfs]["geometry"])
+        if not st:
+            failed.append(base[0] if base else bfs)
             continue
-        stop = (d.get("from") or {}).get("name") or ""
+        d = fetch_json(TRANSPORT + "?" + urllib.parse.urlencode({"from": st["id"], "to": HB, "date": day, "time": "07:00", "limit": 16}))
+        if not d or not d.get("connections"):
+            failed.append(st["name"])
+            continue
         cons = [(c["from"]["departure"][11:16], minutes(c["duration"]), c.get("transfers") or 0)
-                for c in d["connections"] if c.get("duration") and c.get("from", {}).get("departure")]
+                for c in d["connections"] if c.get("duration") and (c.get("from") or {}).get("departure")]
         peak = [c for c in cons if "07:00" <= c[0] < "08:00"]
-        best = min(peak or cons, key=lambda c: c[1])
-        out[bfs] = {"min": best[1], "perHour": len({c[0] for c in peak}), "transfers": best[2], "stop": stop}
-        first = re.split(r"[\s(.,-]", nm)[0].lower()
-        if first not in stop.lower():
-            odd.append(f"{nm} -> {stop}")
+        if not cons:
+            failed.append(st["name"])
+            continue
+        best = min(peak or cons, key=lambda c: (c[1], c[2]))
+        out[bfs] = {"min": best[1], "perHour": len({c[0] for c in peak}), "transfers": best[2], "stop": st["name"]}
         time.sleep(0.3)
     print(f"transit: {len(out)} municipalities, date {day}; Adliswil {out.get('131')}")
-    if odd:
-        print("  check stop matching:", odd)
+    print(f"  no stop found inside boundary: {failed or 'none'}")
     if len(out) < 140:
         raise RuntimeError("too few municipalities with transit data")
     return out, {"date": day, "window": "07:00-08:00", "to": HB}
@@ -327,23 +368,25 @@ def main():
     missing = sorted(latest - set(feats), key=int)
     print(f"municipalities with recent prices but no boundary: {missing or 'none'}")
     for bfs, f in feats.items():
+        f["properties"]["sname"] = f["properties"]["name"]
         f["properties"]["name"] = names.get(bfs) or f["properties"]["name"]
     try:
         with open(OUT, encoding="utf-8") as fh:
             previous = json.load(fh)
     except (FileNotFoundError, ValueError):
         previous = {}
-    names_now = {bfs: f["properties"]["name"] for bfs, f in feats.items()}
     try:
         tax = load_taxes(set(feats))
     except Exception as e:                    # keep the last good values rather than dropping the layer
         print("WARNING taxes failed, keeping previous values:", e)
         tax = previous.get("tax", {})
     try:
-        transit, transit_meta = load_transit(names_now)
+        transit, transit_meta = load_transit(feats, names)
     except Exception as e:
         print("WARNING transit failed, keeping previous values:", e)
         transit, transit_meta = previous.get("transit", {}), previous.get("transitMeta", {})
+    for f in feats.values():
+        f["properties"].pop("sname", None)
     data = {"source": {
                 "prices": "Amt für Statistik und Daten Kanton Zürich, Handänderungsstatistik (opendata.swiss: " + DATASET + "), median prices",
                 "boundaries": "swisstopo swissBOUNDARIES3D via api3.geo.admin.ch",
