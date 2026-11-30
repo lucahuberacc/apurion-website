@@ -195,13 +195,12 @@ def fetch_boundaries(year=None):
         results = json.loads(get(GEO + "?" + urllib.parse.urlencode(q))).get("results", [])
         if not results:
             break
-        if page == 0:
-            print("  sample:", json.dumps({k: v for k, v in (results[0].get("properties") or {}).items()}, ensure_ascii=False)[:600])
         for f in results:
             p = f.get("properties") or {}
             if p.get("kanton") and p.get("kanton") != "ZH":
                 continue
-            if p.get("objektart_lookup") and p.get("objektart_lookup") != "politische_gemeinde":
+            # current records are "gemeindegebiet", older ones "politische_gemeinde"
+            if p.get("objektart_lookup") not in (None, "", "gemeindegebiet", "politische_gemeinde"):
                 continue
             bfs = num(p.get("gde_nr") or p.get("bfs_nummer"))
             if bfs is None or not 1 <= bfs <= 298 or not f.get("geometry"):
