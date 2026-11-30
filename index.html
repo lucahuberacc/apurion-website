@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>apurion – Property prices in the Canton of Zurich by municipality</title>
-<meta name="description" content="Interactive heat map of median sale prices for single-family houses and apartments in every municipality of the Canton of Zurich, with price development over time. Based on official transaction data.">
+<title>apurion – Property prices, taxes and public transport in the Canton of Zurich by municipality</title>
+<meta name="description" content="Interactive map of every municipality in the Canton of Zurich: median sale prices for houses and apartments over time, municipal tax rates, and public transport travel time and frequency to Zürich HB. Based on official open data.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Dataset","name":"Property prices in the Canton of Zurich by municipality","url":"https://apurion.com","description":"Median sale prices of single-family houses and owner-occupied apartments for each municipality of the Canton of Zurich, by year, visualised as an interactive map.","spatialCoverage":"Canton of Zurich, Switzerland","isBasedOn":"Handänderungsstatistik, Statistisches Amt des Kantons Zürich (opendata.swiss)","creator":{"@type":"Organization","name":"apurion","url":"https://apurion.com"}}
+{"@context":"https://schema.org","@type":"Dataset","name":"Property prices in the Canton of Zurich by municipality","url":"https://apurion.com","description":"Median sale prices of single-family houses and owner-occupied apartments, municipal tax rates (Steuerfuss) and public transport travel time and frequency to Zürich HB for each municipality of the Canton of Zurich, visualised as an interactive map.","spatialCoverage":"Canton of Zurich, Switzerland","isBasedOn":["Handänderungsstatistik, Statistisches Amt des Kantons Zürich (opendata.swiss)","Steuerfüsse der Zürcher Gemeinden, Statistisches Amt des Kantons Zürich","Swiss public transport timetable (transport.opendata.ch)"],"creator":{"@type":"Organization","name":"apurion","url":"https://apurion.com"}}
 </script>
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--ink:#1d1d1b;--muted:#6b6b66;--line:#e4e2dc;--accent:#0f766e}
@@ -18,7 +18,9 @@ header{padding-top:20px}
 h1{margin:0;font-size:1.5rem;letter-spacing:-.02em}h1 span{color:var(--accent)}
 header p{margin:4px 0 12px;color:var(--muted)}
 .controls{display:grid;gap:12px;grid-template-columns:1fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-@media(min-width:760px){.controls{grid-template-columns:1.6fr 1fr 1fr 1fr 1fr}}
+@media(min-width:760px){.controls{grid-template-columns:1.2fr 1.6fr 1fr 1fr 1fr 1fr}}
+.hide{display:none!important}
+.sub{font-size:.8rem;color:var(--muted);font-weight:400}
 .wide{grid-column:1/-1}@media(min-width:760px){.wide{grid-column:auto}}
 label{font-size:.75rem;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
 select,input[type=range]{width:100%}
@@ -46,21 +48,30 @@ a{color:var(--accent)}
 </head>
 <body>
 <header>
-  <h1><span>apurion</span> · Zurich property prices</h1>
-  <p>Median sale prices for every municipality in the Canton of Zurich – where did prices rise, where did they fall?</p>
+  <h1><span>apurion</span> · Zurich municipalities</h1>
+  <p>Property prices, taxes and public transport for every municipality in the Canton of Zurich.</p>
 </header>
 <main>
   <section class="controls">
     <div class="wide">
+      <label for="layer">Map</label>
+      <select id="layer">
+        <option value="price">Property prices</option>
+        <option value="tax">Municipal tax rate</option>
+        <option value="time">Travel time to Zürich HB</option>
+        <option value="freq">Connections to Zürich HB</option>
+      </select>
+    </div>
+    <div class="wide" id="yearBox">
       <label for="year">Year</label>
       <div class="year" id="yearLabel">–</div>
       <input type="range" id="year">
     </div>
-    <div>
+    <div class="pc">
       <label for="type">Property type</label>
       <select id="type"></select>
     </div>
-    <div>
+    <div class="pc">
       <label for="metric">Show</label>
       <select id="metric">
         <option value="chg">Change vs base year</option>
@@ -68,11 +79,11 @@ a{color:var(--accent)}
         <option value="price">Median price</option>
       </select>
     </div>
-    <div>
+    <div class="pc">
       <label for="base">Base year</label>
       <select id="base"></select>
     </div>
-    <div>
+    <div class="pc">
       <label>Noise</label>
       <div class="check"><input type="checkbox" id="smooth" checked><span>3-year average</span></div>
     </div>
@@ -80,24 +91,26 @@ a{color:var(--accent)}
 
   <div id="map" role="application" aria-label="Map of Zurich municipalities"><div id="status">Loading data…</div></div>
   <div class="legend"><span id="legMin"></span><div class="bar" id="legBar"></div><span id="legMax"></span></div>
-  <p class="note"><span class="swatch"></span>Grey: no published value (too few sales). <span id="updated"></span></p>
+  <p class="note"><span class="swatch"></span><span id="greyNote">Grey: no published value (too few sales).</span> <span id="updated"></span></p>
 
   <section class="card" id="detail">
     <h2>Select a municipality</h2>
-    <p style="color:var(--muted);margin:0">Tap a municipality to see its price history.</p>
+    <p style="color:var(--muted);margin:0">Tap a municipality to see prices, tax rate and public transport.</p>
   </section>
 
   <section class="card">
-    <h2>Biggest changes <span id="rankLabel"></span></h2>
+    <h2><span id="rankTitle">Biggest changes</span> <span id="rankLabel"></span></h2>
     <div class="cols">
-      <div><b class="up">Strongest increase</b><ol id="rankUp"></ol></div>
-      <div><b class="down">Weakest development</b><ol id="rankDown"></ol></div>
+      <div><b id="rankUpT">Strongest increase</b><ol id="rankUp"></ol></div>
+      <div><b id="rankDownT">Weakest development</b><ol id="rankDown"></ol></div>
     </div>
   </section>
 
   <section class="card">
     <h2>About the data</h2>
-    <p>Prices are median sale prices from the cantonal Handänderungsstatistik of the Statistisches Amt des Kantons Zürich, based on property transfers registered with the land registry offices. They reflect prices actually paid, not asking prices. Boundaries: swisstopo. The data is refreshed automatically every month from the official open data portals.</p>
+    <p>Prices are median sale prices from the cantonal Handänderungsstatistik of the Statistisches Amt des Kantons Zürich, based on property transfers registered with the land registry offices. They reflect prices actually paid, not asking prices. Tax rates come from the canton's open data on municipal tax rates. Public transport figures are computed from the official Swiss timetable via transport.opendata.ch. Boundaries: swisstopo. The data is refreshed automatically every month.</p>
+    <details><summary>What does the tax rate show?</summary><p>The municipal tax rate (Steuerfuss) for individuals, without church tax, in percent of the simple cantonal tax. It is the part of the income and wealth tax that differs between municipalities: the cantonal rate is the same everywhere. A rate of 100 % instead of 80 % means about a quarter more municipal tax. Some municipalities have separate rates for parts of their area; the map shows the main rate.</p></details>
+    <details><summary>How are travel time and connections calculated?</summary><p>For each municipality we take one stop inside its boundary (a train station where there is one, otherwise its main bus stop) and query the timetable for a regular Tuesday morning. Travel time is the fastest trip to Zürich HB departing between 7:00 and 8:00, including changes. Connections counts the distinct departure times in that hour that lead to Zürich HB, by any route. Parts of a municipality far from that stop may be worse served. The city of Zurich itself is shown grey.</p></details>
     <details><summary>Why is a municipality grey?</summary><p>The canton does not publish a median when a municipality has too few sales in a year, to protect privacy and avoid misleading values.</p></details>
     <details><summary>Why use a 3-year average?</summary><p>In small municipalities a handful of sales determines the median, so single years jump around. Averaging the year with the two previous years shows the trend more reliably. Untick the box to see the raw yearly values.</p></details>
     <details><summary>Does a higher median mean properties became more expensive?</summary><p>Not necessarily. The median also changes when a different mix of properties is sold, e.g. more new or larger homes. Treat changes as an indication, especially where few sales take place.</p></details>
@@ -116,6 +129,16 @@ const ramp=(s,t)=>{t=Math.max(0,Math.min(1,t));const n=s.length-1,i=Math.min(n-1
 const chf=v=>"CHF "+Math.round(v).toLocaleString("de-CH");
 const pc=v=>(v>0?"+":"")+v.toFixed(1)+" %";
 let D,years=[],layer,selected=null;
+const LAYERS={
+  tax:{fmt:v=>v.toFixed(0)+" %",scale:SEQ,first:"Lowest tax rate",second:"Highest tax rate",asc:true,title:"Municipal tax rate",grey:"Grey: no tax rate available."},
+  time:{fmt:v=>v.toFixed(0)+" min",scale:SEQ,first:"Fastest to Zürich HB",second:"Slowest to Zürich HB",asc:true,title:"Travel time to Zürich HB",grey:"Grey: Zurich itself, or no stop found."},
+  freq:{fmt:v=>(v>=16?"16+":v.toFixed(0))+" per hour",scale:[...SEQ].reverse(),first:"Most connections",second:"Fewest connections",asc:false,title:"Connections to Zürich HB, 7–8 am",grey:"Grey: Zurich itself, or no stop found."}};
+const lay=()=>$("layer").value;
+const tax=(bfs,y)=>{const s=D.tax&&D.tax[bfs];return s&&s[y]!=null?s[y]:null};
+const trn=bfs=>D.transit&&D.transit[bfs]||null;
+function lval(bfs,y){const L=lay();
+  if(L==="tax")return tax(bfs,y);
+  const t=trn(bfs);if(!t)return null;return L==="time"?t.min:t.perHour}
 
 const map=L.map("map",{scrollWheelZoom:false}).setView([47.42,8.65],10);
 L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",{maxZoom:17,attribution:"Map & boundaries © swisstopo"}).addTo(map);
@@ -135,59 +158,88 @@ function value(bfs,m,y){
 const name=bfs=>(D.names[bfs]||bfs);
 
 function render(){
+  const L=lay(),P=L==="price";
+  document.querySelectorAll(".pc").forEach(e=>e.classList.toggle("hide",!P));
+  $("yearBox").classList.toggle("hide",L==="time"||L==="freq");
   const y=+$("year").value,m=$("metric").value;
   $("yearLabel").textContent=y;
-  const vals={};D.geo.features.forEach(f=>vals[f.id]=value(f.id,m,y));
+  const vals={};D.geo.features.forEach(f=>vals[f.id]=P?value(f.id,m,y):lval(f.id,y));
   const list=Object.values(vals).filter(v=>v!=null).sort((a,b)=>a-b);
-  let col,lo,hi;
-  if(m==="price"){
-    lo=list[Math.floor(list.length*.05)]||0;hi=list[Math.floor(list.length*.95)]||1;
-    col=v=>ramp(SEQ,(v-lo)/(hi-lo||1));$("legBar").style.background="linear-gradient(90deg,"+SEQ.join(",")+")";
-    $("legMin").textContent=chf(lo);$("legMax").textContent=chf(hi);
+  let col,lo,hi,fmt;
+  if(!P||m==="price"){
+    const C=P?{fmt:chf,scale:SEQ}:LAYERS[L];fmt=C.fmt;
+    lo=list[Math.floor(list.length*.05)]||0;hi=list[Math.min(list.length-1,Math.floor(list.length*.95))]||1;
+    col=v=>ramp(C.scale,(v-lo)/(hi-lo||1));$("legBar").style.background="linear-gradient(90deg,"+C.scale.join(",")+")";
+    $("legMin").textContent=fmt(lo);$("legMax").textContent=fmt(hi);
   }else{
+    fmt=pc;
     const abs=list.map(Math.abs).sort((a,b)=>a-b),cap=Math.max(1,abs[Math.floor(abs.length*.95)]||1);
     col=v=>ramp(DIV,(v+cap)/(2*cap));$("legBar").style.background="linear-gradient(90deg,"+DIV.join(",")+")";
     $("legMin").textContent="≤ "+pc(-cap);$("legMax").textContent="≥ "+pc(cap);
   }
+  $("greyNote").textContent=P?"Grey: no published value (too few sales).":LAYERS[L].grey;
   layer.setStyle(f=>{const v=vals[f.id],s=f.id===selected;
     return{fillColor:v==null?NA:col(v),fillOpacity:.85,color:s?"#000":"#fff",weight:s?2.5:.6}});
   layer.eachLayer(l=>{const v=vals[l.feature.id];
-    l.setTooltipContent("<b>"+name(l.feature.id)+"</b><br>"+(v==null?"no data":m==="price"?chf(v):pc(v)))});
-  const r=Object.entries(vals).filter(([,v])=>v!=null).sort((a,b)=>b[1]-a[1]);
-  const fmt=v=>m==="price"?chf(v):pc(v);
+    l.setTooltipContent("<b>"+name(l.feature.id)+"</b><br>"+(v==null?"no data":fmt(v)))});
+  const asc=P?false:LAYERS[L].asc;
+  const r=Object.entries(vals).filter(([,v])=>v!=null).sort((a,b)=>asc?a[1]-b[1]:b[1]-a[1]);
   const li=([b,v])=>"<li>"+name(b)+" <b>"+fmt(v)+"</b></li>";
-  $("rankLabel").textContent="("+(m==="chg"?Math.min(+$("base").value,y)+"–"+Math.max(+$("base").value,y):m==="chg1"?(y-1)+"–"+y:y+", most / least expensive")+")";
+  if(P){
+    $("rankTitle").textContent=m==="price"?"Most and least expensive":"Biggest changes";
+    $("rankUpT").textContent=m==="price"?"Most expensive":"Strongest increase";
+    $("rankDownT").textContent=m==="price"?"Least expensive":"Weakest development";
+    $("rankLabel").textContent="("+(m==="chg"?Math.min(+$("base").value,y)+"–"+Math.max(+$("base").value,y):m==="chg1"?(y-1)+"–"+y:y)+")";
+  }else{
+    $("rankTitle").textContent=LAYERS[L].title;
+    $("rankUpT").textContent=LAYERS[L].first;$("rankDownT").textContent=LAYERS[L].second;
+    $("rankLabel").textContent=L==="tax"?"("+y+")":"";
+  }
+  $("rankUpT").className=P?"up":"";$("rankDownT").className=P?"down":"";
   $("rankUp").innerHTML=r.slice(0,5).map(li).join("");
   $("rankDown").innerHTML=r.slice(-5).reverse().map(li).join("");
   if(selected)detail(selected);
 }
 
-function spark(bfs,y){
-  const pts=years.map(k=>[k,price(bfs,k)]).filter(p=>p[1]!=null);
+function spark(bfs,y,get){
+  get=get||price;const ys=get===price?years:Object.keys(D.tax&&D.tax[bfs]||{}).map(Number).sort((a,b)=>a-b);
+  const pts=ys.map(k=>[k,get(bfs,k)]).filter(p=>p[1]!=null);
   if(pts.length<2)return"<p style='color:var(--muted)'>Not enough data for a chart.</p>";
   const W=320,H=100,P=8,xs=pts.map(p=>p[0]),vs=pts.map(p=>p[1]);
   const x0=Math.min(...xs),x1=Math.max(...xs),mn=Math.min(...vs),mx=Math.max(...vs);
   const X=k=>P+(k-x0)/(x1-x0||1)*(W-2*P),Y=v=>H-14-(v-mn)/(mx-mn||1)*(H-24);
   const cur=pts.find(p=>p[0]===y);
-  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" aria-label="Price history"><polyline fill="none" stroke="#0f766e" stroke-width="2.5" points="'+pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'"/>'+(cur?'<circle cx="'+X(y)+'" cy="'+Y(cur[1])+'" r="5" fill="#0f766e"/>':"")+'<text x="'+P+'" y="'+(H-1)+'" font-size="10" fill="#6b6b66">'+x0+'</text><text x="'+(W-P-24)+'" y="'+(H-1)+'" font-size="10" fill="#6b6b66">'+x1+'</text></svg>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" aria-label="History"><polyline fill="none" stroke="#0f766e" stroke-width="2.5" points="'+pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'"/>'+(cur?'<circle cx="'+X(y)+'" cy="'+Y(cur[1])+'" r="5" fill="#0f766e"/>':"")+'<text x="'+P+'" y="'+(H-1)+'" font-size="10" fill="#6b6b66">'+x0+'</text><text x="'+(W-P-24)+'" y="'+(H-1)+'" font-size="10" fill="#6b6b66">'+x1+'</text></svg>';
 }
 
 function detail(bfs){
-  const y=+$("year").value,p=price(bfs,y),c=value(bfs,"chg",y),c1=value(bfs,"chg1",y);
+  const L=lay(),y=+$("year").value,p=price(bfs,y),c=value(bfs,"chg",y),c1=value(bfs,"chg1",y);
   const cls=v=>v==null?"":v>=0?"up":"down",f=v=>v==null?"–":pc(v);
+  const tys=Object.keys(D.tax&&D.tax[bfs]||{}).map(Number),ty=L==="tax"?y:Math.max(...tys,0),tv=tax(bfs,ty),t=trn(bfs);
+  const ty0=tys.length?Math.min(...tys):null,tv0=ty0?tax(bfs,ty0):null;
+  const py=L==="price"?y:Math.max(...years);
   $("detail").innerHTML="<h2>"+name(bfs)+"</h2><div class='grid'>"+
-   "<div><span>"+TYPES[$("type").value]+", "+y+"</span><b>"+(p==null?"no data":chf(p))+"</b></div>"+
-   "<div><span>Since "+$("base").value+"</span><b class='"+cls(c)+"'>"+f(c)+"</b></div>"+
-   "<div><span>Vs previous year</span><b class='"+cls(c1)+"'>"+f(c1)+"</b></div>"+
-   "<div><span>Values</span><b>"+($("smooth").checked?"3-year avg.":"single year")+"</b></div></div>"+spark(bfs,y);
+   "<div><span>"+TYPES[$("type").value]+", "+py+"</span><b>"+(price(bfs,py)==null?"no data":chf(price(bfs,py)))+"</b></div>"+
+   (L==="price"?
+    "<div><span>Since "+$("base").value+"</span><b class='"+cls(c)+"'>"+f(c)+"</b></div>"+
+    "<div><span>Vs previous year</span><b class='"+cls(c1)+"'>"+f(c1)+"</b></div>"+
+    "<div><span>Values</span><b>"+($("smooth").checked?"3-year avg.":"single year")+"</b></div>":"")+
+   "<div><span>Tax rate "+(tv==null?"":ty)+"</span><b>"+(tv==null?"–":tv.toFixed(0)+" %")+(tv!=null&&tv0!=null&&ty0!==ty?" <span class='sub'>("+tv0.toFixed(0)+" % in "+ty0+")</span>":"")+"</b></div>"+
+   "<div><span>To Zürich HB</span><b>"+(bfs==="261"?"–":t?t.min+" min <span class='sub'>"+(t.transfers?t.transfers+" change"+(t.transfers>1?"s":""):"direct")+"</span>":"–")+"</b></div>"+
+   "<div><span>Connections 7–8 am</span><b>"+(t?(t.perHour>=16?"16+":t.perHour)+" per hour":"–")+"</b></div>"+
+   "<div><span>Departure stop</span><b>"+(t?t.stop:"–")+"</b></div>"+
+   "</div>"+(L==="tax"?spark(bfs,y,tax):L==="price"?spark(bfs,y):"");
 }
 
 function setupYears(){
-  const s=new Set();Object.values(D.prices[$("type").value]).forEach(o=>Object.keys(o).forEach(k=>s.add(+k)));
-  years=[...s].sort((a,b)=>a-b);
-  const yr=$("year"),keep=yr.dataset.set&&years.includes(+yr.value);
-  yr.min=years[0];yr.max=years[years.length-1];
-  yr.value=keep?yr.value:years[years.length-1];yr.dataset.set="1";
+  const s=new Set(),src=lay()==="tax"?Object.values(D.tax||{}):Object.values(D.prices[$("type").value]);
+  src.forEach(o=>Object.keys(o).forEach(k=>s.add(+k)));
+  const ys=[...s].sort((a,b)=>a-b);
+  if(lay()!=="tax")years=ys;
+  const yr=$("year"),keep=yr.dataset.set&&ys.includes(+yr.value);
+  yr.min=ys[0];yr.max=ys[ys.length-1];
+  yr.value=keep?yr.value:ys[ys.length-1];yr.dataset.set="1";
+  if(lay()==="tax")return;
   const prev=$("base").value;
   $("base").innerHTML=years.map(k=>"<option>"+k+"</option>").join("");
   $("base").value=prev&&years.includes(+prev)?prev:Math.max(years[0],years[years.length-1]-10);
@@ -203,6 +255,8 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   setupYears();render();
   $("year").addEventListener("change",()=>$("year").dataset.set="1");["year","metric","base","smooth"].forEach(id=>$(id).addEventListener("input",render));
   $("type").addEventListener("input",()=>{setupYears();render()});
+  $("layer").addEventListener("input",()=>{$("year").dataset.set="";if(lay()==="tax"||lay()==="price")setupYears();render()});
+  if(D.transitMeta&&D.transitMeta.date)$("updated").textContent+=" Timetable: "+D.transitMeta.date+".";
 }).catch(()=>{$("status").textContent="The data has not been generated yet. Run the “Update data” workflow on GitHub."});
 $("y").textContent=new Date().getFullYear();
 </script>
