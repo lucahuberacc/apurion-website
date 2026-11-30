@@ -10,8 +10,8 @@ Sources
 Runs with the Python standard library only. Prints the detected CSV structure so a failed
 run can be diagnosed from the GitHub Actions log.
 """
-import csv, hashlib, io, json, math, os, sys, urllib.parse, urllib.request
-from datetime import date
+import csv, hashlib, io, json, math, os, re, ssl, sys, time, urllib.parse, urllib.request
+from datetime import date, timedelta
 
 sys.setrecursionlimit(20000)
 
@@ -233,6 +233,93 @@ def load_boundaries():
     return feats
 
 
+# ---------------------------------------------------------------- municipal tax rates
+TAX_CSV = "https://www.web.statistik.zh.ch/ogd/data/steuerfuesse/kanton_zuerich_stf_timeseries.csv"
+# www.web.statistik.zh.ch does not send its intermediate certificate. Fetch it from DigiCert
+# (the URL in the server certificate's AIA field) and verify normally against the system roots.
+ZH_INTERMEDIATE = "http://cacerts.digicert.com/DigiCertG5TLSRSA4096SHA3842021CA1-1.crt"
+
+
+def zh_context():
+    ctx = ssl.create_default_context()
+    der = urllib.request.urlopen(urllib.request.Request(ZH_INTERMEDIATE, headers=UA), timeout=30).read()
+    ctx.load_verify_locations(cadata=ssl.DER_cert_to_PEM_cert(der))
+    return ctx
+
+
+def load_taxes(valid):
+    """Municipal tax rate (Steuerfuss, % of the simple state tax, excl. church) per year."""
+    with urllib.request.urlopen(urllib.request.Request(TAX_CSV, headers=UA), timeout=120, context=zh_context()) as r:
+        rows = read_csv(r.read().decode("utf-8-sig", errors="replace"))
+    tax = {}
+    for r in rows:
+        bfs, yr, val = num(r.get("BFSNR")), str(r.get("YEAR", ""))[:4], num(r.get("STF_O_KIRCHE1"))
+        if bfs is None or not yr.isdigit() or not val:
+            continue
+        bfs = str(int(bfs))
+        if bfs in valid:
+            tax.setdefault(bfs, {})[yr] = round(val, 2)
+    latest = max((y for s in tax.values() for y in s), default=None)
+    print(f"taxes: {len(tax)} municipalities, latest year {latest}, Adliswil {tax.get('131', {}).get(latest)}")
+    if len(tax) < 150:
+        raise RuntimeError("too few municipalities with tax rates")
+    return tax
+
+
+# ---------------------------------------------------------------- public transport to Zurich HB
+TRANSPORT = "https://transport.opendata.ch/v1/connections"
+HB, HB_BFS = "Zürich HB", "261"
+
+
+def next_tuesday():
+    d = date.today()
+    return d + timedelta(days=(1 - d.weekday()) % 7 or 7)
+
+
+def minutes(dur):                         # "00d00:31:00" -> 31
+    d, hms = dur.split("d")
+    h, m, _ = hms.split(":")
+    return int(d) * 1440 + int(h) * 60 + int(m)
+
+
+def load_transit(names):
+    """Fastest trip and number of departures to Zurich HB, weekday 07:00-07:59, from each municipality."""
+    day = next_tuesday().isoformat()
+    out, odd = {}, []
+    for bfs, nm in sorted(names.items(), key=lambda x: int(x[0])):
+        if bfs == HB_BFS:
+            continue
+        q = re.sub(r"\s*\((\w+)\)", r" \1", nm)          # "Wald (ZH)" -> "Wald ZH"
+        url = TRANSPORT + "?" + urllib.parse.urlencode({"from": q, "to": HB, "date": day, "time": "07:00", "limit": 16})
+        d = None
+        for attempt in range(3):
+            try:
+                d = json.loads(get(url))
+                break
+            except Exception as e:
+                print(f"  transit {nm}: attempt {attempt + 1} failed: {e}")
+                time.sleep(5 * (attempt + 1))
+        if not d or not d.get("connections"):
+            print(f"  transit {nm}: no connections")
+            continue
+        stop = (d.get("from") or {}).get("name") or ""
+        cons = [(c["from"]["departure"][11:16], minutes(c["duration"]), c.get("transfers") or 0)
+                for c in d["connections"] if c.get("duration") and c.get("from", {}).get("departure")]
+        peak = [c for c in cons if "07:00" <= c[0] < "08:00"]
+        best = min(peak or cons, key=lambda c: c[1])
+        out[bfs] = {"min": best[1], "perHour": len({c[0] for c in peak}), "transfers": best[2], "stop": stop}
+        first = re.split(r"[\s(.,-]", nm)[0].lower()
+        if first not in stop.lower():
+            odd.append(f"{nm} -> {stop}")
+        time.sleep(0.3)
+    print(f"transit: {len(out)} municipalities, date {day}; Adliswil {out.get('131')}")
+    if odd:
+        print("  check stop matching:", odd)
+    if len(out) < 140:
+        raise RuntimeError("too few municipalities with transit data")
+    return out, {"date": day, "window": "07:00-08:00", "to": HB}
+
+
 def main():
     prices, names = load_prices()
     feats = load_boundaries()
@@ -241,10 +328,31 @@ def main():
     print(f"municipalities with recent prices but no boundary: {missing or 'none'}")
     for bfs, f in feats.items():
         f["properties"]["name"] = names.get(bfs) or f["properties"]["name"]
+    try:
+        with open(OUT, encoding="utf-8") as fh:
+            previous = json.load(fh)
+    except (FileNotFoundError, ValueError):
+        previous = {}
+    names_now = {bfs: f["properties"]["name"] for bfs, f in feats.items()}
+    try:
+        tax = load_taxes(set(feats))
+    except Exception as e:                    # keep the last good values rather than dropping the layer
+        print("WARNING taxes failed, keeping previous values:", e)
+        tax = previous.get("tax", {})
+    try:
+        transit, transit_meta = load_transit(names_now)
+    except Exception as e:
+        print("WARNING transit failed, keeping previous values:", e)
+        transit, transit_meta = previous.get("transit", {}), previous.get("transitMeta", {})
     data = {"source": {
                 "prices": "Amt für Statistik und Daten Kanton Zürich, Handänderungsstatistik (opendata.swiss: " + DATASET + "), median prices",
-                "boundaries": "swisstopo swissBOUNDARIES3D via api3.geo.admin.ch"},
+                "boundaries": "swisstopo swissBOUNDARIES3D via api3.geo.admin.ch",
+                "tax": "Statistisches Amt Kanton Zürich, Steuerfüsse der Zürcher Gemeinden (Steuerfuss natürliche Personen ohne Kirche)",
+                "transit": "Swiss public transport timetable via transport.opendata.ch"},
             "prices": prices,
+            "tax": tax,
+            "transit": transit,
+            "transitMeta": transit_meta,
             "geo": {"type": "FeatureCollection", "features": list(feats.values())}}
     body = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     digest = hashlib.sha256(body.encode()).hexdigest()
