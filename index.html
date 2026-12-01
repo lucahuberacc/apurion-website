@@ -23,8 +23,10 @@ header p{margin:4px 0 12px;color:var(--muted)}
 .sub{font-size:.8rem;color:var(--muted);font-weight:400}
 .wide{grid-column:1/-1}@media(min-width:760px){.wide{grid-column:auto}}
 label{font-size:.75rem;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
-select,input[type=range]{width:100%}
-select{padding:8px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:1rem}
+select,input[type=number]{width:100%;font:inherit;padding:.45rem .5rem;border:1px solid var(--line,#ddd);border-radius:8px;background:#fff;box-sizing:border-box}
+input[type=range]{width:100%}
+select,input[type=number]{padding:8px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:1rem}
+input[type=number]{width:100%;box-sizing:border-box}
 .year{font-size:1.3rem;font-weight:700}
 .check{display:flex;gap:8px;align-items:center;padding-top:8px}
 #map{height:65vh;min-height:400px;border-radius:12px;border:1px solid var(--line);background:#eef0ee}
@@ -60,6 +62,8 @@ a{color:var(--accent)}
         <option value="tax">Municipal tax rate</option>
         <option value="time">Travel time to Zürich HB</option>
         <option value="freq">Connections to Zürich HB</option>
+        <option value="cost">My annual cost of living here</option>
+        <option value="net">Tax saving vs. price premium</option>
       </select>
     </div>
     <div class="wide" id="yearBox">
@@ -87,6 +91,16 @@ a{color:var(--accent)}
       <label>Noise</label>
       <div class="check"><input type="checkbox" id="smooth" checked><span>3-year average</span></div>
     </div>
+    <div class="cc"><label for="cType">I buy</label><select id="cType"><option value="etw">an apartment</option><option value="efh">a house</option></select></div>
+    <div class="cc"><label for="cHh">Household</label><select id="cHh"><option value="married">Married / single parent</option><option value="single">Single</option></select></div>
+    <div class="cc"><label for="cInc">Taxable income (CHF/yr)</label><input type="number" id="cInc" value="150000" step="10000" min="0"></div>
+    <div class="cc"><label for="cWealth">Taxable wealth (CHF)</label><input type="number" id="cWealth" value="300000" step="50000" min="0"></div>
+    <div class="cc"><label for="cRate">Mortgage rate (%)</label><input type="number" id="cRate" value="1.8" step="0.1" min="0"></div>
+    <div class="cc"><label for="cEq">Own funds (% of price)</label><input type="number" id="cEq" value="20" step="5" min="0" max="100"></div>
+    <div class="cc"><label for="cRet">Return on own funds (%)</label><input type="number" id="cRet" value="3" step="0.5" min="0"></div>
+    <div class="cc"><label for="cDays">Commute days per week</label><input type="number" id="cDays" value="4" step="1" min="0" max="7"></div>
+    <div class="cc"><label for="cVot">Value of my time (CHF/h)</label><input type="number" id="cVot" value="30" step="5" min="0"></div>
+    <div class="cc nc"><label for="cRef">Compare with</label><select id="cRef"></select></div>
   </section>
 
   <div id="map" role="application" aria-label="Map of Zurich municipalities"><div id="status">Loading data…</div></div>
@@ -111,6 +125,7 @@ a{color:var(--accent)}
     <p>Prices are median sale prices from the cantonal Handänderungsstatistik of the Statistisches Amt des Kantons Zürich, based on property transfers registered with the land registry offices. They reflect prices actually paid, not asking prices. Tax rates come from the canton's open data on municipal tax rates. Public transport figures are computed from the official Swiss timetable via transport.opendata.ch. Boundaries: swisstopo. The data is refreshed automatically every month.</p>
     <details><summary>What does the tax rate show?</summary><p>The municipal tax rate (Steuerfuss) for individuals, without church tax, in percent of the simple cantonal tax. It is the part of the income and wealth tax that differs between municipalities: the cantonal rate is the same everywhere. A rate of 100 % instead of 80 % means about a quarter more municipal tax. Some municipalities have separate rates for parts of their area; the map shows the main rate.</p></details>
     <details><summary>How are travel time and connections calculated?</summary><p>For each municipality we take one stop inside its boundary (a train station where there is one, otherwise its main bus stop) and query the timetable for a regular Tuesday morning. Travel time is the fastest trip to Zürich HB departing between 7:00 and 8:00, including changes. Connections counts the distinct departure times in that hour that lead to Zürich HB, by any route. Parts of a municipality far from that stop may be worse served. The city of Zurich itself is shown grey.</p></details>
+    <details><summary>How does the cost calculator work?</summary><p>For your inputs, each municipality shows what buying the median apartment or house there would cost you per year: financing (mortgage rate on the borrowed part, your expected return on the own funds) plus 1 % upkeep, the cantonal and municipal income and wealth tax under the 2026 tariffs (cantonal rate 95 %, municipal rate of the latest year, without church tax), and your commuting time to Zürich HB valued at your hourly rate (46 working weeks; 15 minutes assumed within the city of Zurich). Imputed rental value and mortgage-interest deductions are left out, matching the rules from 2029, when the imputed rental value is abolished. The federal tax is the same everywhere and therefore not included. "Tax saving vs. price premium" compares each municipality with the one you choose: the tax you save there minus the annual cost of its higher (or lower) median price. It is a household calculation, not a statement about why prices differ: prices also reflect lake views, schools, size and age of the homes sold.</p></details>
     <details><summary>Why is a municipality grey?</summary><p>The canton does not publish a median when a municipality has too few sales in a year, to protect privacy and avoid misleading values.</p></details>
     <details><summary>Why use a 3-year average?</summary><p>In small municipalities a handful of sales determines the median, so single years jump around. Averaging the year with the two previous years shows the trend more reliably. Untick the box to see the raw yearly values.</p></details>
     <details><summary>Does a higher median mean properties became more expensive?</summary><p>Not necessarily. The median also changes when a different mix of properties is sold, e.g. more new or larger homes. Treat changes as an indication, especially where few sales take place.</p></details>
@@ -132,12 +147,59 @@ let D,years=[],layer,selected=null;
 const LAYERS={
   tax:{fmt:v=>v.toFixed(0)+" %",scale:SEQ,first:"Lowest tax rate",second:"Highest tax rate",asc:true,title:"Municipal tax rate",grey:"Grey: no tax rate available."},
   time:{fmt:v=>v.toFixed(0)+" min",scale:SEQ,first:"Fastest to Zürich HB",second:"Slowest to Zürich HB",asc:true,title:"Travel time to Zürich HB",grey:"Grey: Zurich itself, or no stop found."},
-  freq:{fmt:v=>(v>=16?"16+":v.toFixed(0))+" per hour",scale:[...SEQ].reverse(),first:"Most connections",second:"Fewest connections",asc:false,title:"Connections to Zürich HB, 7–8 am",grey:"Grey: Zurich itself, or no stop found."}};
+  freq:{fmt:v=>(v>=16?"16+":v.toFixed(0))+" per hour",scale:[...SEQ].reverse(),first:"Most connections",second:"Fewest connections",asc:false,title:"Connections to Zürich HB, 7–8 am",grey:"Grey: Zurich itself, or no stop found."},
+  cost:{fmt:v=>chf(v)+"/yr",scale:SEQ,first:"Lowest annual cost for you",second:"Highest annual cost for you",asc:true,title:"Your annual cost of living",grey:"Grey: no published median price (too few sales) or no transport data."},
+  net:{fmt:v=>(v>=0?"+":"−")+chf(Math.abs(v)).replace("CHF ","CHF ")+"/yr",div:["#d73027","#f7f7f7","#1a9850"],first:"Best for you",second:"Worst for you",asc:false,title:"Tax saving minus cost of the price premium",grey:"Grey: no published median price, or the comparison municipality itself."}};
 const lay=()=>$("layer").value;
+const CALC=["cost","net"],isCalc=L=>CALC.includes(L);
+// Canton of Zurich, tariffs valid from tax period 2026 (§35 and §47 StG): [bracket width, rate]
+const INC={single:[[7000,0],[5000,2],[4800,3],[8000,4],[9700,5],[11200,6],[13100,7],[17600,8],[34000,9],[33700,10],[53300,11],[69300,12],[1/0,13]],
+  married:[[14100,0],[6400,2],[8100,3],[9800,4],[11200,5],[14500,6],[32200,7],[32400,8],[48500,9],[57900,10],[62900,11],[72600,12],[1/0,13]]};
+const WEALTH={single:[[81000,0],[241000,.5],[404000,1],[645000,1.5],[968000,2],[965000,2.5],[1/0,3]],
+  married:[[161000,0],[242000,.5],[402000,1],[646000,1.5],[967000,2],[967000,2.5],[1/0,3]]};
+const STATE=95;            // cantonal tax rate 2026 (% of the simple tax)
+const ZH_MIN=15;           // assumed commute within the city of Zurich (minutes)
+function simple(x,tab,div){let t=0,rest=Math.max(0,x);for(const[w,r]of tab){const a=Math.min(rest,w);t+=a*r/div;rest-=a;if(rest<=0)break}return t}
+const num=id=>Math.max(0,parseFloat($(id).value)||0);
+function inp(){const hh=$("cHh").value;return{hh,inc:num("cInc"),w:num("cWealth"),rate:num("cRate")/100,eq:Math.min(1,num("cEq")/100),ret:num("cRet")/100,days:num("cDays"),vot:num("cVot"),type:$("cType").value,ref:$("cRef").value}}
+function capRate(c){return(1-c.eq)*c.rate+c.eq*c.ret+0.01}   // financing + 1 % maintenance per year
+function sfLatest(bfs){const s=D.tax&&D.tax[bfs];if(!s)return null;const y=Math.max(...Object.keys(s).map(Number));return s[y]}
+function simpleTax(c){return simple(c.inc,INC[c.hh],100)+simple(c.w,WEALTH[c.hh],1000)}
+function taxAt(bfs,c){const sf=sfLatest(bfs);return sf==null?null:simpleTax(c)*(STATE+sf)/100}
+const LAST={};
+function pLatest(bfs,type){             // 3-year average of the latest published years (at least 2 values)
+  const all=D.prices[type];if(!all||!all[bfs])return null;
+  if(LAST[type]==null)LAST[type]=Math.max(...Object.values(all).flatMap(o=>Object.keys(o).map(Number)));
+  const s=all[bfs],l=LAST[type],v=[l,l-1,l-2].map(k=>s[k]).filter(x=>x!=null);
+  return v.length>=2?v.reduce((a,b)=>a+b,0)/v.length:null}
+function commuteMin(bfs){if(bfs==="261")return ZH_MIN;const t=trn(bfs);return t?t.min:null}
+function costParts(bfs,c){
+  const p=pLatest(bfs,c.type),tx=taxAt(bfs,c),m=commuteMin(bfs);
+  if(p==null||tx==null||m==null)return null;
+  const housing=p*capRate(c),time=2*m/60*c.days*46*c.vot;
+  return{p,housing,tax:tx,time,m,total:housing+tx+time};
+}
+function netVal(bfs,c){
+  if(bfs===c.ref)return null;
+  const p=pLatest(bfs,c.type),pr=pLatest(c.ref,c.type),t=taxAt(bfs,c),tr=taxAt(c.ref,c);
+  if(p==null||pr==null||t==null||tr==null)return null;
+  return(tr-t)-(p-pr)*capRate(c);
+}
+function breakEven(bfs,c){       // taxable income at which the tax saving pays for the price premium
+  const sf=sfLatest(bfs),sr=sfLatest(c.ref),dp=(pLatest(bfs,c.type)-pLatest(c.ref,c.type))*capRate(c);
+  if(sf>=sr)return dp<=0?"never needed – cheaper here":"never – tax is not lower here";
+  if(dp<=0)return"any income – cheaper and lower tax";
+  const f=y=>(simple(y,INC[c.hh],100)+simple(c.w,WEALTH[c.hh],1000))*(sr-sf)/100-dp;
+  if(f(1e7)<0)return"above CHF 10 M";
+  let lo=0,hi=1e7;for(let i=0;i<60;i++){const mid=(lo+hi)/2;f(mid)<0?lo=mid:hi=mid}
+  return chf(Math.ceil(hi/1000)*1000);
+}
 const tax=(bfs,y)=>{const s=D.tax&&D.tax[bfs];return s&&s[y]!=null?s[y]:null};
 const trn=bfs=>D.transit&&D.transit[bfs]||null;
 function lval(bfs,y){const L=lay();
   if(L==="tax")return tax(bfs,y);
+  if(L==="cost"){const k=costParts(bfs,inp());return k?k.total:null}
+  if(L==="net")return netVal(bfs,inp());
   const t=trn(bfs);if(!t)return null;return L==="time"?t.min:t.perHour}
 
 const map=L.map("map",{scrollWheelZoom:false}).setView([47.42,8.65],10);
@@ -160,13 +222,19 @@ const name=bfs=>(D.names[bfs]||bfs);
 function render(){
   const L=lay(),P=L==="price";
   document.querySelectorAll(".pc").forEach(e=>e.classList.toggle("hide",!P));
-  $("yearBox").classList.toggle("hide",L==="time"||L==="freq");
+  document.querySelectorAll(".cc").forEach(e=>e.classList.toggle("hide",!isCalc(L)||(e.classList.contains("nc")&&L!=="net")));
+  $("yearBox").classList.toggle("hide",L==="time"||L==="freq"||isCalc(L));
   const y=+$("year").value,m=$("metric").value;
   $("yearLabel").textContent=y;
   const vals={};D.geo.features.forEach(f=>vals[f.id]=P?value(f.id,m,y):lval(f.id,y));
   const list=Object.values(vals).filter(v=>v!=null).sort((a,b)=>a-b);
   let col,lo,hi,fmt;
-  if(!P||m==="price"){
+  if(L==="net"){
+    fmt=LAYERS.net.fmt;
+    const abs=list.map(Math.abs).sort((a,b)=>a-b),cap=Math.max(1,abs[Math.floor(abs.length*.95)]||1);
+    col=v=>ramp(LAYERS.net.div,(v+cap)/(2*cap));$("legBar").style.background="linear-gradient(90deg,"+LAYERS.net.div.join(",")+")";
+    $("legMin").textContent="≤ −"+chf(cap).replace("CHF ","CHF ");$("legMax").textContent="≥ +"+chf(cap);
+  }else if(!P||m==="price"){
     const C=P?{fmt:chf,scale:SEQ}:LAYERS[L];fmt=C.fmt;
     lo=list[Math.floor(list.length*.05)]||0;hi=list[Math.min(list.length-1,Math.floor(list.length*.95))]||1;
     col=v=>ramp(C.scale,(v-lo)/(hi-lo||1));$("legBar").style.background="linear-gradient(90deg,"+C.scale.join(",")+")";
@@ -228,7 +296,28 @@ function detail(bfs){
    "<div><span>To Zürich HB</span><b>"+(bfs==="261"?"–":t?t.min+" min <span class='sub'>"+(t.transfers?t.transfers+" change"+(t.transfers>1?"s":""):"direct")+"</span>":"–")+"</b></div>"+
    "<div><span>Connections 7–8 am</span><b>"+(t?(t.perHour>=16?"16+":t.perHour)+" per hour":"–")+"</b></div>"+
    "<div><span>Departure stop</span><b>"+(t?t.stop:"–")+"</b></div>"+
-   "</div>"+(L==="tax"?spark(bfs,y,tax):L==="price"?spark(bfs,y):"");
+   "</div>"+(L==="tax"?spark(bfs,y,tax):L==="price"?spark(bfs,y):"")+(isCalc(L)?calcCard(bfs):"");
+}
+function calcCard(bfs){
+  const c=inp(),k=costParts(bfs,c),ref=c.ref,kr=costParts(ref,c);
+  if(!k)return"<p style='color:var(--muted)'>No published median price for this property type here, so no calculation.</p>";
+  const row=(a,b,cl)=>"<div><span>"+a+"</span><b"+(cl?" class='"+cl+"'":"")+">"+b+"</b></div>";
+  let h="<h3 style='margin:1rem 0 .4rem'>Your annual cost here</h3><div class='grid'>"+
+    row((c.type==="etw"?"Median apartment":"Median house")+", 3-yr avg.",chf(k.p))+
+    row("Financing + 1 % upkeep",chf(k.housing))+
+    row("Income + wealth tax (canton + municipality)",chf(k.tax))+
+    row("Commuting time ("+k.m+" min one way"+(bfs==="261"?", assumed":"")+")",chf(k.time))+
+    row("Total per year",chf(k.total))+"</div>";
+  if(lay()==="net"&&bfs!==ref&&kr){
+    const ts=kr.tax-k.tax,pp=(k.p-kr.p)*capRate(c),n=ts-pp;
+    h+="<h3 style='margin:1rem 0 .4rem'>Compared with "+name(ref)+"</h3><div class='grid'>"+
+      row("Tax saving here",(ts>=0?"+":"−")+chf(Math.abs(ts))+"/yr",ts>=0?"up":"down")+
+      row("Price difference",(k.p>=kr.p?"+":"−")+chf(Math.abs(k.p-kr.p)))+
+      row("Annual cost of that difference",(pp>=0?"−":"+")+chf(Math.abs(pp))+"/yr",pp>0?"down":"up")+
+      row("Net for you",(n>=0?"+":"−")+chf(Math.abs(n))+"/yr",n>=0?"up":"down")+
+      row("Tax saving covers the premium from",breakEven(bfs,c))+"</div>";
+  }
+  return h;
 }
 
 function setupYears(){
@@ -256,6 +345,9 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("year").addEventListener("change",()=>$("year").dataset.set="1");["year","metric","base","smooth"].forEach(id=>$(id).addEventListener("input",render));
   $("type").addEventListener("input",()=>{setupYears();render()});
   $("layer").addEventListener("input",()=>{$("year").dataset.set="";if(lay()==="tax"||lay()==="price")setupYears();render()});
+  $("cRef").innerHTML=D.geo.features.map(f=>f.id).filter(b=>pLatest(b,"etw")!=null).sort((a,b)=>name(a).localeCompare(name(b),"de")).map(b=>"<option value='"+b+"'>"+name(b)+"</option>").join("");
+  $("cRef").value=D.names["261"]?"261":$("cRef").value;
+  ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef"].forEach(id=>$(id).addEventListener("input",render));
   if(D.transitMeta&&D.transitMeta.date)$("updated").textContent+=" Timetable: "+D.transitMeta.date+".";
 }).catch(()=>{$("status").textContent="The data has not been generated yet. Run the “Update data” workflow on GitHub."});
 $("y").textContent=new Date().getFullYear();
