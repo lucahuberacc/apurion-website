@@ -1,24 +1,14 @@
 name: probe
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   p:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          # Langnau-Gattikon station -> Buenzen (AG) village centre; Langnau centre -> Buenzen
-          for O in "8.54383,47.28731" "8.5410,47.2885"; do
-            echo "OSRM from $O"; curl -s "https://routing.openstreetmap.de/routed-car/route/v1/driving/$O;8.3236,47.3090?overview=false&steps=false&alternatives=true" | head -c 600; echo
-          done
-          echo VALHALLA; curl -s -i "https://valhalla1.openstreetmap.de/route" -H 'Origin: https://apurion.com' -H 'Content-Type: application/json' -d '{"locations":[{"lat":47.28731,"lon":8.54383},{"lat":47.3090,"lon":8.3236}],"costing":"auto"}' | grep -iE "access-control|\"time\"|summary" | head -c 800; echo
-          echo VALHALLA MATRIX; curl -s -i "https://valhalla1.openstreetmap.de/sources_to_targets" -H 'Origin: https://apurion.com' -H 'Content-Type: application/json' -d '{"sources":[{"lat":47.28731,"lon":8.54383},{"lat":47.37,"lon":8.54},{"lat":47.50,"lon":8.72}],"targets":[{"lat":47.3090,"lon":8.3236}],"costing":"auto"}' | head -c 1500; echo
-          echo OPTIONS; curl -s -i -X OPTIONS "https://valhalla1.openstreetmap.de/sources_to_targets" -H 'Origin: https://apurion.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type' | head -20
-          # bigger matrix limit test: 120 sources
-          python3 - <<'PY'
-          import json,urllib.request,random
-          src=[{"lat":47.2+random.random()*0.5,"lon":8.4+random.random()*0.6} for _ in range(120)]
-          body=json.dumps({"sources":src,"targets":[{"lat":47.309,"lon":8.3236}],"costing":"auto"}).encode()
-          try:
-            r=urllib.request.urlopen(urllib.request.Request("https://valhalla1.openstreetmap.de/sources_to_targets",body,{"Content-Type":"application/json"}),timeout=60)
-            print("120 ok", r.read()[:200])
-          except Exception as e: print("120 fail",e, getattr(e,'read',lambda:b'')()[:300])
-          PY
+          mkdir out && cd out
+          B=https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/politik-staat/statistik-daten/planen-bauen/raumplanung/immobilienmarkt/wohnungsmieten
+          for f in webseite_nettobestandsmieten.1791503786938.png webseite_qm_nettobestandsmieten.1789072070871.png webseite_einzugsmieten_gesamt.1789072058647.png webseite_einzugsmieten_qm.1789075304646.png webseite_einteilung_der_regionen.1784042444103.png; do curl -sf -o $f "$B/$f" && echo ok $f; done
+          git init -q && git checkout -q -b tmp-probe && git add . && git -c user.name=bot -c user.email=bot@x commit -qm imgs
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-probe
