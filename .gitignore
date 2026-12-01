@@ -1,0 +1,14 @@
+# Never commit secrets or local config
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+secrets/
+# Python / OS clutter
+__pycache__/
+*.pyc
+.DS_Store
