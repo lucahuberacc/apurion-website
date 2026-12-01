@@ -134,6 +134,11 @@ body.tabs .sheet-h{display:flex;position:sticky;top:0;background:var(--card);jus
 body.tabs .gnext{bottom:calc(74px + env(safe-area-inset-bottom))}
 body.tabs .notabs{display:none}body.app.compact .themebtn{top:6px}
 body.tabs #rankLabel{display:block;font-size:.8rem;font-weight:400;color:var(--muted)}
+.gslide{display:flex;align-items:center;gap:12px;margin-top:4px}.gslide input{flex:1;height:36px;accent-color:var(--accent)}.gslide b{min-width:64px;text-align:right}
+.gtype small{display:block;font-weight:400;font-size:.78rem;color:var(--muted);margin-top:2px}.gtype.on small{color:inherit;opacity:.8}
+.rwhy{margin:.2rem 0 .4rem;font-size:.9rem}.rleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted);margin-bottom:.6rem}.rleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:4px 0 2px;max-width:340px}.rbar i{display:block;height:100%}
+.rnum{font-variant-numeric:tabular-nums}
 .ginst{display:flex;gap:10px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:.9rem}.ginst div{flex:1}
 .rv{color:var(--ink);text-transform:none;letter-spacing:0}
 .part{color:#b45309}html.dark .part{color:#fbbf24}
@@ -167,6 +172,7 @@ input[type=number]{width:100%;box-sizing:border-box}
 .grid b{font-size:1.05rem}
 .up{color:var(--up)}.down{color:var(--down)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:700px){body[data-mode=simple] .cols{grid-template-columns:1fr}body[data-mode=simple] #rankLabel{display:none}}
 ol{margin:4px 0 0;padding-left:20px}li{margin:3px 0;font-size:.95rem}
 details{border-top:1px solid var(--line);padding:10px 0}summary{font-weight:600;cursor:pointer}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 40px}
@@ -289,6 +295,7 @@ a{color:var(--accent)}
 
   <section class="card" id="rankCard">
     <h2><span id="rankTitle">Biggest changes</span> <span id="rankLabel"></span></h2>
+    <div id="rankWhy"></div>
     <div class="cols">
       <div><b id="rankUpT">Strongest increase</b><ol id="rankUp"></ol></div>
       <div><b id="rankDownT">Weakest development</b><ol id="rankDown"></ol></div>
@@ -511,12 +518,12 @@ function render(){
   const r=Object.entries(vals).filter(([b,v])=>v!=null&&(L!=="value"||valObj(b).sig)).sort((a,b)=>asc?a[1]-b[1]:b[1]-a[1]);
   const li=([b,v])=>"<li>"+name(b)+" <b>"+fmt(v)+"</b></li>";
   if(P){
-    $("rankTitle").textContent=m==="price"?"Most and least expensive":"Biggest changes";
+    $("rankTitle").textContent=m==="price"?"Most and least expensive":"Biggest changes";$("rankWhy").innerHTML="";
     $("rankUpT").textContent=m==="price"?"Most expensive":"Strongest increase";
     $("rankDownT").textContent=m==="price"?"Least expensive":"Weakest development";
     $("rankLabel").textContent="("+(m==="chg"?Math.min(+$("base").value,y)+"–"+Math.max(+$("base").value,y):m==="chg1"?(y-1)+"–"+y:y)+")";
   }else{
-    $("rankTitle").textContent=LAYERS[L].title;
+    $("rankTitle").textContent=LAYERS[L].title;$("rankWhy").innerHTML="";
     $("rankUpT").textContent=LAYERS[L].first;$("rankDownT").textContent=LAYERS[L].second;
     $("rankLabel").textContent=L==="invest"?"(median "+(affIn().type==="etw"?"apartment":"house")+", 20 % own funds, sold after "+invIn().years+" years)":isAff(L)?"("+(affIn().type==="etw"?"apartment":"house")+", median of the latest 3 years)":L==="tax"?"("+y+")":L==="value"?"("+TYPES[vType()].split(" (")[0].toLowerCase()+", clear deviations only)":"";
   }
@@ -786,6 +793,8 @@ const person=(w,h,c)=>"<svg width='"+w+"' height='"+h+"' viewBox='0 0 40 90' ari
 const GICON={etw:"<svg width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' aria-hidden='true'><rect x='5' y='3' width='14' height='18' rx='1'/><path d='M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3'/></svg>",
   efh:"<svg width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' aria-hidden='true'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/><path d='M10 20v-5h4v5'/></svg>"};
 const chip=(act,v,label,on)=>"<button type='button' class='gchip"+(on?" on":"")+"' data-act='"+act+"' data-v='"+v+"'>"+label+"</button>";
+const invOn=()=>MODE==="expert"||G.goal==="invest";
+const INVSORT=["net","gain","adv"];
 function applyG(){
   $("cHh").value=G.adults>1?"married":(G.kids?"sparent":"single");$("cKids").value=G.kids;$("aAge").value=AGES[G.age][1];
   $("cType").value=G.type;$("aEq").value=G.eq;$("aInc").value=G.inc;$("iMode").value="trend";$("iG").value="";
@@ -795,13 +804,13 @@ function applyG(){
   if(G.nlat!=null)places.push({label:G.nlabel||"Family",q:G.nq,lat:G.nlat,lon:G.nlon,mode:G.nmode,limit:G.nmax,soft:!G.nmust});
   savePlaces();placesUI();places.forEach(startPlace);
   $("fWork").value=G.work==="none"?"none":wPlace?"0":"hb";
-  $("fMax").value=Math.min(65,G.wmax);$("fMust").value=G.wmust?"hard":"soft";showRV()}
+  $("fMax").value=Math.min(65,G.wmax);if(!invOn()&&INVSORT.includes($("fSort").value))$("fSort").value="cost";$("fMust").value=G.wmust?"hard":"soft";showRV()}
 function moneyTxt(){applyG();const a=affIn(),max=affMaxPrice(a),f=findIn();
   let n=0;D.geo.features.forEach(g=>{const x=findOne(g.id,f);if(x&&x.eqOk&&x.incOk)n++});
   const byEq=a.eq/.2;
   return{max:kchf(Math.round(max/10000)*10000),lim:max<byEq*.98?"Your income sets the limit – your own funds would allow "+kchf(byEq)+".":"Your own funds set the limit – the bank wants 20 % of the price.",
     n:n+" municipalit"+(n===1?"y has":"ies have")+" a typical "+(G.type==="efh"?"house":"apartment")+" in reach."}}
-function guideUI(){const s=G.step,el=$("guide");
+function guideUI(){const s=G.step,el=$("guide");if(typeof updateApp==="function")updateApp();
   const bar="<div class='gtop'><span>"+(s>1?"<button type='button' class='glink' data-act='back'>‹ Back</button>":"<span></span>")+"</span><span class='sub'>Step "+s+" of 4</span><button type='button' class='glink' data-act='expert'>Expert mode</button></div>"+
     "<div class='gprog'>"+[1,2,3,4].map(i=>"<i class='"+(i<=s?"on":"")+"'></i>").join("")+"</div>";
   let h="";
@@ -818,16 +827,19 @@ function guideUI(){const s=G.step,el=$("guide");
       "<div class='gdark'><span>The bank would likely finance up to</span><b id='gMax'>"+m.max+"</b><span id='gLim'>"+m.lim+"</span><span id='gN'>"+m.n+"</span></div>"+
       "<label class='gl' for='gEq'>Own funds <b id='gEqV'>"+kchf(G.eq)+"</b></label><input type='range' id='gEq' min='0' max='2000000' step='25000' value='"+G.eq+"'>"+
       "<label class='gl' for='gInc'>Household income per year (gross) <b id='gIncV'>"+kchf(G.inc)+"</b></label><input type='range' id='gInc' min='50000' max='800000' step='10000' value='"+G.inc+"'>"+
+      "<p class='gq'>What is the home for?</p><div class='g2'>"+
+      "<button type='button' class='gbig gtype"+(G.goal!=="invest"?" on":"")+"' data-act='goal' data-v='home'><span>To live in</span><small>we compare what it costs you</small></button>"+
+      "<button type='button' class='gbig gtype"+(G.goal==="invest"?" on":"")+"' data-act='goal' data-v='invest'><span>Also as an investment</span><small>adds value growth, return when selling, buy vs. rent</small></button></div>"+
       "<button type='button' class='gnext' data-act='next'>Continue</button>"}
   if(s===3){const mode=(a,v)=>chip(a,"pt","Train &amp; bus",v==="pt")+chip(a,"car","Car",v==="car");
     const must=(a,v)=>chip(a,"1","Must",v)+chip(a,"0","Nice to have",!v);
     h="<h2>Where is your life?</h2><p class='gsub'>We only show places within reach.</p>"+
       "<p class='gq'>Where do you work?</p><div class='gchips'>"+chip("work","hb","Zürich city",G.work==="hb")+chip("work","addr","Somewhere else",G.work==="addr")+chip("work","none","I don't commute",G.work==="none")+"</div>"+
       (G.work==="addr"?"<div class='gaddr'><input id='gWq' autocomplete='off' placeholder='Address or town of your workplace' value='"+(G.wq||"").replace(/'/g,"&#39;")+"'>"+(G.wlat!=null?"<span class='pl-ok'>✓ found</span>":"")+"<div class='pl-sug hide' id='gWs'></div></div>":"")+
-      (G.work!=="none"?"<div class='gchips'>"+mode("wmode",G.wmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+GMAX.map(v=>chip("wmax",v,v+" min",G.wmax===v)).join("")+"</div><div class='gchips'>"+must("wmust",G.wmust)+"</div>":"")+
+      (G.work!=="none"?"<div class='gchips'>"+mode("wmode",G.wmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+"</div><div class='gslide'><input type='range' id='gWmax' min='10' max='60' step='5' value='"+G.wmax+"' aria-label='Maximum travel time to work'><b id='gWmaxV'>"+G.wmax+" min</b>"+"</div><div class='gchips'>"+must("wmust",G.wmust)+"</div>":"")+
       "<p class='gq'>Anyone you want to live close to? <span class='sub'>optional</span></p>"+
       "<div class='gaddr'><input id='gNq' autocomplete='off' placeholder='e.g. your parents’ address' value='"+(G.nq||"").replace(/'/g,"&#39;")+"'>"+(G.nlat!=null?"<span class='pl-ok'>✓ "+G.nlabel+"</span> <button type='button' class='glink' data-act='nclear'>remove</button>":"")+"<div class='pl-sug hide' id='gNs'></div></div>"+
-      (G.nlat!=null?"<div class='gchips'>"+mode("nmode",G.nmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+GMAX.map(v=>chip("nmax",v,v+" min",G.nmax===v)).join("")+"</div><div class='gchips'>"+must("nmust",G.nmust)+"</div>":"")+
+      (G.nlat!=null?"<div class='gchips'>"+mode("nmode",G.nmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+"</div><div class='gslide'><input type='range' id='gNmax' min='5' max='90' step='5' value='"+G.nmax+"' aria-label='Maximum travel time to this person'><b id='gNmaxV'>"+G.nmax+" min</b>"+"</div><div class='gchips'>"+must("nmust",G.nmust)+"</div>":"")+
       "<button type='button' class='gnext' data-act='next'>Show me places</button>"}
   if(s===4)h="<h2>Would you live here?</h2><p class='gsub'>Swipe right if yes, left if not. We learn what matters to you.</p><div id='gCard'></div>";
   el.innerHTML="<div class='gwrap'>"+bar+h+"</div>";
@@ -844,7 +856,7 @@ const SCENES=["#2f6b4f","#4a5a78","#7a4e2d","#3d6e86","#6b4f7a","#5c6b2f","#865a
 function pickCards(){applyG();const f=findIn(),all=[];
   D.geo.features.forEach(g=>{const x=findOne(g.id,f);if(!x||!x.eqOk||!x.incOk)return;x.pl=placeCheck(x.bfs);
     if(!x.pl.ok||(!x.near&&f.must==="hard"&&!x.mPending))return;all.push(x)});
-  const keys=[x=>x.total,x=>x.m==null?1e9:x.m,x=>x.vpct==null?1e9:x.vpct,x=>x.sf,x=>x.bvr?-x.bvr.adv:1e12,x=>x.trains?-x.trains:0],out=[];
+  const keys=[x=>x.total,x=>x.m==null?1e9:x.m,x=>x.vpct==null?1e9:x.vpct,x=>x.sf,x=>x.bvr&&invOn()?-x.bvr.adv:0,x=>x.trains?-x.trains:0],out=[];
   for(let r=0;out.length<Math.min(6,all.length)&&r<20;r++)for(const k of keys){const c=[...all].sort((a,b)=>k(a)-k(b)).find(x=>!out.includes(x.bfs));if(c&&out.length<6)out.push(c.bfs)}
   out.forEach(b=>places.forEach(p=>{if(p.lat!=null&&p.mode!=="car")queuePT(p,b)}));
   G.cards=out;G.ci=0;G.likes=[];G.skips=[];saveG()}
@@ -853,7 +865,7 @@ function cardData(bfs){const f=findIn(),x=findOne(bfs,f);if(!x)return null;x.pl=
   const t=trn(bfs),reg=REGION[bfs]?RENT_LAB[REGION[bfs]]:"";
   const work=f.work==="none"?"–":x.m==null?"…":x.m>=999?"no connection":x.m+" min";
   const notes=[];if(x.vpct!=null&&x.vsig)notes.push(Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"cheaper":"pricier")+" than its location suggests.");
-  if(x.inv)notes.push("Prices grew about "+(x.inv.g*100).toFixed(1)+" % a year.");x.pl.txt.forEach(s=>notes.push(s.charAt(0).toUpperCase()+s.slice(1)+"."));
+  if(x.inv&&invOn())notes.push("Prices grew about "+(x.inv.g*100).toFixed(1)+" % a year.");x.pl.txt.forEach(s=>notes.push(s.charAt(0).toUpperCase()+s.slice(1)+"."));
   return{x,miss,work,tag:[reg?reg.charAt(0).toUpperCase()+reg.slice(1):"",t&&t.trainsPerHour?t.trainsPerHour+" trains an hour":""].filter(Boolean).join(" · "),note:notes.slice(0,2).join(" ")}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const photoCredit=ph=>"<a class='gcredit' href='"+esc(ph.page)+"' target='_blank' rel='noopener'>Photo: "+esc(ph.by)+", "+esc(ph.lic)+"</a>";
@@ -876,7 +888,7 @@ function guideCard(){const box=$("gCard");if(!box)return;
   sw.addEventListener("pointerup",end);sw.addEventListener("pointercancel",end)}
 function swipe(like){const b=G.cards[G.ci];(like?G.likes:G.skips).push(b);G.ci++;saveG();guideCard()}
 function finishGuide(){
-  const f=findIn(),xs=b=>findOne(b,f),F={cost:x=>x.total,time:x=>x.m==null||x.m>=999?null:x.m,tax:x=>x.sf,value:x=>x.vpct,adv:x=>x.bvr?-x.bvr.adv:null};
+  const f=findIn(),xs=b=>findOne(b,f),F={cost:x=>x.total,time:x=>x.m==null||x.m>=999?null:x.m,tax:x=>x.sf,value:x=>x.vpct,adv:x=>x.bvr?-x.bvr.adv:null};if(G.goal!=="invest")delete F.adv;
   const LAB={cost:"lower total cost",time:"shorter travel time",tax:"lower tax",value:"lower price for their location",adv:"a better investment case"};
   let best="cost",bs=0;
   if(G.likes.length&&G.skips.length){for(const[k,fn]of Object.entries(F)){const L=G.likes.map(xs).filter(Boolean).map(fn).filter(v=>v!=null),S=G.skips.map(xs).filter(Boolean).map(fn).filter(v=>v!=null);
@@ -894,7 +906,7 @@ function simpleUI(){const el=$("simpleBar");
   const sl=SHORT.filter(b=>D.names[b]);
   el.innerHTML="<div class='gtop'><h2 style='margin:0'>Your matches</h2><button type='button' class='glink' data-act='expert'>Expert mode</button></div>"+installHint()+(G.freshShown||"")+
     (G.learn?"<p class='gsub'>"+G.learn+"</p>":"")+
-    "<label for='sSort'>Ranked by</label><select id='sSort'>"+$("fSort").innerHTML+"</select>"+
+    "<label for='sSort'>Ranked by</label><select id='sSort'>"+[...$("fSort").options].filter(o=>invOn()||!INVSORT.includes(o.value)).map(o=>"<option value='"+o.value+"'>"+o.text+"</option>").join("")+"</select>"+
     "<p class='gq'>Your shortlist <span class='sub'>"+(sl.length?"tap ♥ in the list to add more":"tap ♥ next to a match to save it")+"</span></p>"+
     "<div class='gchips'>"+sl.map(b=>"<span class='gsave'><button type='button' class='glink' data-act='show' data-v='"+b+"'>"+name(b)+"</button><button type='button' class='gx' data-act='unsave' data-v='"+b+"' aria-label='Remove "+name(b)+"'>×</button></span>").join("")+"</div>"+
     "<div class='g3'>"+(sl.length?"<button type='button' class='gbig' data-act='share'>Share</button>":"")+"<button type='button' class='gbig notabs' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig notabs' data-act='go' data-v='1'>Change my answers</button></div>";
@@ -935,12 +947,12 @@ function wireGuide(){
     if(a==="expert"){if(MODE==="guide")applyG();setMode("expert");return}
     if(a==="like"||a==="skip"){const sw=$("gSw");if(sw){sw.style.transition="transform .2s";sw.style.transform="translateX("+(a==="like"?600:-600)+"px) rotate("+(a==="like"?20:-20)+"deg)"}setTimeout(()=>swipe(a==="like"),180);return}
     const set={addA:()=>G.adults=Math.min(2,G.adults+1),addK:()=>G.kids=Math.min(5,G.kids+1),rmA:()=>G.adults=Math.max(1,G.adults-1),rmK:()=>G.kids=Math.max(0,G.kids-1),
-      type:()=>G.type=v,age:()=>G.age=+v,work:()=>{G.work=v;if(v==="addr")G.wmode=G.wmode||"car"},wmode:()=>G.wmode=v,wmax:()=>G.wmax=+v,wmust:()=>G.wmust=v==="1",
+      type:()=>G.type=v,goal:()=>G.goal=v,age:()=>G.age=+v,work:()=>{G.work=v;if(v==="addr")G.wmode=G.wmode||"car"},wmode:()=>G.wmode=v,wmax:()=>G.wmax=+v,wmust:()=>G.wmust=v==="1",
       nmode:()=>G.nmode=v,nmax:()=>G.nmax=+v,nmust:()=>G.nmust=v==="1",nclear:()=>{G.nlat=null;G.nq="";G.nlabel=""},
       back:()=>G.step=Math.max(1,G.step-1),next:()=>{G.step++;if(G.step===4)pickCards()},go:()=>{G.step=+v;if(G.step===4)pickCards()}};
     if(set[a]){set[a]();saveG();if(MODE!=="guide")setMode("guide");else{guideUI();if(a==="next"||a==="back"||a==="go")window.scrollTo(0,0)}}};
   $("guide").addEventListener("click",act);$("simpleBar").addEventListener("click",act);
-  $("guide").addEventListener("input",e=>{if(e.target.id==="gEq"||e.target.id==="gInc"){G[e.target.id==="gEq"?"eq":"inc"]=+e.target.value;saveG();
+  $("guide").addEventListener("input",e=>{if(e.target.id==="gWmax"||e.target.id==="gNmax"){const k=e.target.id==="gWmax"?"wmax":"nmax";G[k]=+e.target.value;$(e.target.id+"V").textContent=G[k]+" min";saveG();return}if(e.target.id==="gEq"||e.target.id==="gInc"){G[e.target.id==="gEq"?"eq":"inc"]=+e.target.value;saveG();
     $("gEqV").textContent=kchf(G.eq);$("gIncV").textContent=kchf(G.inc);clearTimeout(wireGuide.t);wireGuide.t=setTimeout(()=>{const m=moneyTxt();$("gMax").textContent=m.max;$("gLim").textContent=m.lim;$("gN").textContent=m.n},60)}});
   $("guide").addEventListener("focusin",e=>{const id=e.target.id;if((id==="gWq"||id==="gNq")&&!e.target.dataset.w){e.target.dataset.w=1;gSearch(e.target,$(id==="gWq"?"gWs":"gNs"),id==="gWq"?"pickW":"pickN")}});
   $("simpleBar").addEventListener("change",e=>{if(e.target.id==="sSort"){$("fSort").value=e.target.value;G.learn="";saveG();simpleUI();render()}});
@@ -1009,19 +1021,21 @@ function findOne(bfs,f){
   const housing=(P-E)*f.rate+E*f.ret+.01*P;
   const tax=hhSimple(f.inc*f.taxShare,f.eq,f.hh,f.kids)*(STATE+sf)/100;
   const time=m==null||m>=999?0:2*m/60*f.days*46*f.vot,v=valObj2(bfs,f.type),t=trn(bfs),inv=invest(bfs,P,E,f,f.iv),bvr=buyVsRent(bfs,P,E,f,f.iv,f.opp);
-  return{bfs,P,m,mPending,work:f.work==="hb"||f.work==="none"?f.work:"place",sf,housing,tax,time,inv,bvr,total:housing+tax+time,vpct:v?v.pct:null,vsig:v?v.sig:false,
+  const parts=[(P-E)*f.rate+.01*P,E*f.ret,tax,time];
+  return{parts,bfs,P,m,mPending,work:f.work==="hb"||f.work==="none"?f.work:"place",sf,housing,tax,time,inv,bvr,total:housing+tax+time,vpct:v?v.pct:null,vsig:v?v.sig:false,
     trains:t?t.trainsPerHour:null,eqOk,incOk,near,ok:eqOk&&incOk&&near,
     needEq:Math.max(0,.2*P-f.eq),needInc:Math.max(0,incomeNeeded(P,Math.min(Math.max(f.eq,.2*P),P),f)-f.inc)}}
+const PARTS=[["Mortgage interest &amp; upkeep","#0f766e"],["Return your own funds would earn elsewhere","#7ba7d9"],["Income &amp; wealth tax","#e08a1e"],["Value of your commuting time","#a78bfa"]];
 const valObj2=(bfs,type)=>(D.value&&D.value[type]&&D.value[type][bfs])||null;
 function reason(x,sort){const r=x.pl&&x.pl.txt.length?[...x.pl.txt]:[];
-  if(sort!=="cost")r.push(chf(x.total)+"/yr all-in");
+
   if(sort!=="time"&&x.m!=null&&x.m<999&&x.work==="hb")r.push(x.m+" min to HB");
   if(x.trains)r.push(x.trains+" train"+(x.trains>1?"s":"")+"/h");
   if(sort!=="value"&&x.vpct!=null&&x.vsig)r.push(Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"cheaper":"pricier")+" than its location");
   if(sort!=="tax")r.push("tax "+x.sf.toFixed(0)+" %");
-  if(sort!=="gain"&&x.inv)r.push("value "+(x.inv.g>=0?"+":"")+(x.inv.g*100).toFixed(1)+" %/yr");
-  if(sort!=="adv"&&x.bvr)r.push((x.bvr.adv>=0?"beats ":"behind ")+ALTLAB[x.bvr.alt]+" by "+kchf(Math.abs(x.bvr.adv)));
-  r.push("median "+chf(x.P));return r.join(" · ")}
+  if(sort!=="gain"&&x.inv&&invOn())r.push("value "+(x.inv.g>=0?"+":"")+(x.inv.g*100).toFixed(1)+" %/yr");
+  if(sort!=="adv"&&x.bvr&&invOn())r.push((x.bvr.adv>=0?"beats ":"behind ")+ALTLAB[x.bvr.alt]+" by "+kchf(Math.abs(x.bvr.adv)));
+  r.push("typical "+(findIn().type==="efh"?"house":"apartment")+" "+kchf(x.P));return r.join(" · ")}
 function renderFind(){
   const f=findIn();$("fMaxL").textContent=f.maxMin>=65?"any":f.maxMin+" min";showRV();
   const wl=f.work==="hb"?"Zürich HB":f.work==="none"?"work":(f.work.label||"work");$("fWorkL").textContent=wl;
@@ -1052,7 +1066,15 @@ function renderFind(){
   $("rankLabel").textContent="("+full+" full and "+(ok.length-full)+" partial matches of "+all.length+" municipalities with a median price · sorted by "+S.lab+")";
   $("rankUpT").textContent="Best matches";$("rankUpT").className="";
   $("rankUp").className="pick";
-  $("rankUp").innerHTML=ok.slice(0,8).map(x=>"<li data-b='"+x.bfs+"'><button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button>"+name(x.bfs)+" <b>"+S.fmt(S.f(x))+"</b>"+(x.miss.length?"<span class='why part'>misses: "+x.miss.join(", ")+"</span>":"")+"<span class='why'>"+reason(x,f.sort)+"</span></li>").join("")||
+  const top=ok.slice(0,8),mx=Math.max(...top.map(x=>x.total),1);
+  const why={cost:"Lowest cost per month first. That is everything you pay or give up each month for living there:",
+    time:"Shortest travel time to "+wl+" first.",tax:"Lowest municipal tax rate first.",value:"Cheapest compared with what the location usually costs first.",
+    net:"Lowest monthly cost after the expected value gain first.",gain:"Highest expected return on your own funds when selling first.",adv:"Biggest advantage of buying over renting and investing first."}[f.sort]||"";
+  $("rankWhy").innerHTML=ok.length?"<p class='rwhy'><b>Order:</b> "+why+(f.sort==="cost"?"":" The bar shows what living there costs per month:")+"</p><div class='rleg'>"+PARTS.map((p,i)=>"<span><i style='background:"+p[1]+"'></i>"+p[0]+"</span>").join("")+"</div>":"";
+  $("rankUp").innerHTML=top.map(x=>"<li data-b='"+x.bfs+"'><button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button>"+name(x.bfs)+" <b>"+(f.sort==="cost"?chf(x.total/12)+"/month":S.fmt(S.f(x)))+"</b>"+
+    "<span class='rbar' role='img' aria-label='"+PARTS.map((p,i)=>p[0]+" "+chf(x.parts[i]/12)).join(", ")+" per month'>"+x.parts.map((v,i)=>"<i style='width:"+(Math.max(0,v)/mx*100).toFixed(1)+"%;background:"+PARTS[i][1]+"'></i>").join("")+"</span>"+
+    (f.sort==="cost"?"":"<span class='why rnum'>"+chf(x.total/12)+"/month</span>")+
+    (x.miss.length?"<span class='why part'>misses: "+x.miss.join(", ")+"</span>":"")+"<span class='why'>"+reason(x,f.sort)+"</span></li>").join("")||
     "<li style='list-style:none;margin-left:-20px;color:var(--muted)'>Try a longer travel time, more own funds or a different property type.</li>";
   const close=all.filter(x=>!x.ok&&!x.wait&&(x.near||f.must==="soft")&&x.pl.ok&&!x.pl.pending&&(!x.eqOk||!x.incOk)).sort((a,b)=>(a.needInc+a.needEq*.2)-(b.needInc+b.needEq*.2)).slice(0,5);
   $("rankDownT").textContent="Just out of reach";$("rankDownT").className="";$("rankDown").className="pick";
@@ -1079,7 +1101,7 @@ function findCard(bfs){
     (x.inv?row("Expected value gain after tax",(x.inv.perYear>=0?"−":"+")+chf(Math.abs(x.inv.perYear))+"/yr",x.inv.perYear>=0?"gain":"loss")+
       row("Cost after value gain",chf(x.total-x.inv.perYear)+"/yr"):"")+
     row("Price vs. location",x.vpct==null?"–":pc(x.vpct)+" <span class='sub'>"+(x.vsig?"clear":"within noise")+"</span>",x.vpct!=null&&x.vsig?(x.vpct<0?"gain":"loss"):"")+
-    "</div>"+investCard(bfs,x.P,Math.min(f.eq,x.P),f,f.iv)+(x.bvr?"<h3 style='margin:1rem 0 .4rem'>Buy here or rent and invest in "+ALTLAB[x.bvr.alt]+"?</h3><div class='grid'>"+
+    "</div>"+(invOn()?investCard(bfs,x.P,Math.min(f.eq,x.P),f,f.iv):"")+(x.bvr&&invOn()?"<h3 style='margin:1rem 0 .4rem'>Buy here or rent and invest in "+ALTLAB[x.bvr.alt]+"?</h3><div class='grid'>"+
       row("Wealth after "+x.bvr.n+" years if you buy",chf(x.bvr.buyW))+
       row("… if you rent and invest",chf(x.bvr.rentW)+" <span class='sub'>at "+(f.opp.ret*100).toFixed(2).replace(/\.?0+$/,"")+" % p.a.; rent today "+chf(x.bvr.rentM)+"/month = "+(x.bvr.rs*100).toFixed(1)+" % of price"+(f.opp.rent==null?", local estimate":"")+"</span>")+
       row(x.bvr.adv>=0?"Buying is better by":"Renting and investing is better by",kchf(Math.abs(x.bvr.adv)),x.bvr.adv>=0?"gain":"loss")+"</div>":"")+"<p class='sub' style='margin:.2rem 0 0'>Affordability follows the usual bank rule (20 % own funds, 5 % imputed rate, 1/3 of gross income; 2nd mortgage repaid by 65; from age 50 also checked on the estimated pension). Annual cost uses your mortgage rate and the 2026 Zurich tax tariffs; see “About the data”.</p>";
