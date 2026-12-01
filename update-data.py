@@ -19,7 +19,7 @@ GEO = "https://api3.geo.admin.ch/rest/services/api/MapServer/identify"
 LAYER = "ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill"
 BBOX = (8.35, 47.15, 9.00, 47.70)          # covers the Canton of Zurich (lon/lat)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "zh.json")
-UA = {"User-Agent": "apurion-data-bot/1.0"}
+UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"}
 
 
 def get(url):
@@ -430,6 +430,46 @@ def load_transit(feats, names):
     return out, {"date": day, "window": "07:00-08:00", "to": HB}
 
 
+def load_photos(bfs_list):
+    """One openly licensed photo per municipality: Wikidata 'image' (P18) of the item with the Swiss
+    municipality code (P771), licence and author from Wikimedia Commons. Only CC and public-domain files."""
+    import urllib.parse
+    vals = " ".join('"%s"' % b for b in bfs_list)
+    q = "SELECT ?bfs ?img WHERE { ?item wdt:P771 ?bfs; wdt:P18 ?img. VALUES ?bfs { %s } }" % vals
+    d = fetch_json("https://query.wikidata.org/sparql?" + urllib.parse.urlencode({"query": q, "format": "json"}))
+    if not d:
+        raise RuntimeError("Wikidata query failed")
+    files = {}
+    for r in d["results"]["bindings"]:
+        b, img = r["bfs"]["value"], urllib.parse.unquote(r["img"]["value"].rsplit("/", 1)[-1])
+        files.setdefault(b, img)
+    out, titles, info = {}, sorted(set(files.values())), {}
+    for i in range(0, len(titles), 40):
+        part = titles[i:i + 40]
+        api = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "query", "format": "json", "prop": "imageinfo", "iiprop": "url|extmetadata", "iiurlwidth": "900",
+            "titles": "|".join("File:" + t for t in part)})
+        j = fetch_json(api) or {}
+        norm = {n["to"]: n["from"] for n in j.get("query", {}).get("normalized", [])}
+        for p in j.get("query", {}).get("pages", {}).values():
+            ii = (p.get("imageinfo") or [{}])[0]
+            m = ii.get("extmetadata", {})
+            lic = re.sub(r"<[^>]+>", "", (m.get("LicenseShortName") or {}).get("value", "")).strip()
+            if not re.search(r"CC|Public domain|PD", lic, re.I) or "NC" in lic or "ND" in lic:
+                continue
+            artist = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", (m.get("Artist") or {}).get("value", ""))).strip()[:80]
+            key = norm.get(p.get("title"), p.get("title", "")).replace("File:", "", 1).replace("_", " ")
+            info[key] = {"src": ii.get("thumburl") or ii.get("url"), "page": ii.get("descriptionurl"),
+                         "by": artist or "unknown", "lic": lic}
+        time.sleep(1)
+    for b, f in files.items():
+        x = info.get(f.replace("_", " "))
+        if x and x["src"]:
+            out[b] = x
+    print(f"photos: {len(out)} of {len(bfs_list)} municipalities")
+    return out
+
+
 def main():
     prices, names = load_prices()
     feats = load_boundaries()
@@ -463,6 +503,13 @@ def main():
         transit, transit_meta = previous.get("transit", {}), previous.get("transitMeta", {})
     for f in feats.values():
         f["properties"].pop("sname", None)
+    try:
+        photos = load_photos(sorted(feats, key=int))
+        if len(photos) < 20:
+            raise RuntimeError(f"only {len(photos)} photos")
+    except Exception as e:
+        print("WARNING photos failed, keeping previous values:", e)
+        photos = previous.get("photos", {})
     value, value_models = previous.get("value", {}), previous.get("valueModel", {})
     try:
         import value_model
@@ -476,7 +523,8 @@ def main():
                 "tax": "Statistisches Amt Kanton Zürich, Steuerfüsse der Zürcher Gemeinden (Steuerfuss natürliche Personen ohne Kirche)",
                 "transit": "Swiss public transport timetable via transport.opendata.ch",
                 "income": "Statistisches Amt Kanton Zürich, Gemeindeporträt: median taxable income of natural persons (federal tax statistics)",
-                "taxcap": "Statistisches Amt Kanton Zürich, Gemeindeporträt: tax capacity per inhabitant"},
+                "taxcap": "Statistisches Amt Kanton Zürich, Gemeindeporträt: tax capacity per inhabitant",
+                "photos": "Wikidata (image of each municipality) and Wikimedia Commons; author and licence per photo"},
             "prices": prices,
             "tax": tax,
             "income": extra["income"],
@@ -485,6 +533,7 @@ def main():
             "transitMeta": transit_meta,
             "value": value,
             "valueModel": value_models,
+            "photos": photos,
             "geo": {"type": "FeatureCollection", "features": list(feats.values())}}
     body = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     digest = hashlib.sha256(body.encode()).hexdigest()

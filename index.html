@@ -101,6 +101,11 @@ html.dark .gdark{background:#22262b}
 #guide input[type=range]{width:100%;height:36px;accent-color:var(--accent)}
 .gaddr{position:relative;margin-top:8px}.gaddr input{width:100%;font:inherit;padding:.7rem;border:1px solid var(--line);border-radius:12px;background:var(--field);color:var(--ink);box-sizing:border-box}
 .gcard{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.08);touch-action:pan-y;user-select:none}
+.gscene.photo{background-size:cover;background-position:center;height:210px}
+.gscene.photo::before{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),rgba(0,0,0,0) 60%)}
+.gscene>div{position:relative}
+.gcredit{position:absolute;left:10px;top:10px;font-size:.65rem;color:#fff;background:rgba(0,0,0,.45);padding:2px 6px;border-radius:6px;text-decoration:none;max-width:60%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;z-index:1}
+.dphoto{position:relative;margin:0 0 10px;border-radius:14px;overflow:hidden;height:170px;background-size:cover;background-position:center}
 .gscene{position:relative;height:170px;display:flex;align-items:flex-end;padding:16px;box-sizing:border-box;color:#fff}.gscene b{display:block;font-size:1.8rem;letter-spacing:-.02em}.gscene span{font-size:.9rem;opacity:.9}
 .gbadge{position:absolute;top:12px;right:12px;background:#fff;color:#0f766e;font-size:.78rem;font-weight:700;padding:5px 10px;border-radius:12px;opacity:1!important}.gbadge.part{color:#92400e}
 .ggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px}.ggrid div{background:var(--bg);border-radius:14px;padding:10px 12px}.ggrid span{display:block;font-size:.75rem;color:var(--muted)}.ggrid b{font-size:1.1rem}
@@ -296,6 +301,7 @@ a{color:var(--accent)}
     <details><summary>What does the tax rate show?</summary><p>The municipal tax rate (Steuerfuss) for individuals, without church tax, in percent of the simple cantonal tax. It is the part of the income and wealth tax that differs between municipalities: the cantonal rate is the same everywhere. A rate of 100 % instead of 80 % means about a quarter more municipal tax. Some municipalities have separate rates for parts of their area; the map shows the main rate.</p></details>
     <details><summary>How are travel time and connections calculated?</summary><p>For each municipality we take one stop inside its boundary (a train station where there is one, otherwise its main bus stop) and query the timetable for a regular Tuesday morning. Travel time is the fastest trip to Zürich HB departing between 7:00 and 8:00, including changes. Connections counts the distinct departure times in that hour that lead to Zürich HB, by any route. Parts of a municipality far from that stop may be worse served. The city of Zurich itself is shown grey.</p></details>
     <details><summary>What does "price vs. location" show?</summary><p>A statistical model estimates how expensive a municipality would typically be given only its municipal tax rate, its public transport to Zürich HB (travel time and trains per hour) and its distance to Zurich. It is a spatial model, so neighbouring municipalities are allowed to share unobserved factors. The map shows how far the actual median price (latest three years) lies above or below that estimate: green is cheaper than its location factors suggest, red more expensive. The deviation contains everything the model does not know – lake and views, motorway access, schools, noise, and the mix of homes that happened to be sold – so it is not a buy recommendation. Pale municipalities deviate by less than their own year-to-year price noise. Income is deliberately left out, because wealthy residents are partly a result of high prices.</p></details>
+    <details><summary>Where do the photos come from?</summary><p>Each photo is the image linked to the municipality on Wikidata, hosted on Wikimedia Commons. Only freely licensed photos (Creative Commons without restrictions on commercial use or changes, or public domain) are shown. The author and licence are on every photo; tap it to see the original. Photos show the municipality in general, not the homes for sale.</p></details>
     <details><summary>How are travel times to my places calculated – and what happens with the addresses?</summary><p>Addresses are looked up with the federal geodata search (swisstopo). Car times come from the OpenStreetMap routing server run by FOSSGIS e.V., measured from the main stop of each municipality. Its times match Google Maps outside rush hour when the same start and end points are used. "At rush hour" adds a rough 25 %. Because the start is the municipality's main stop, a specific street address can differ by a few minutes, public transport times from the Swiss timetable via transport.opendata.ch for a Tuesday departing at 8:00, both measured from each municipality's main stop. Public transport is only checked for municipalities that still fit your other criteria. Your places are stored only in your own browser; to calculate, the address search text and the coordinates are sent to these services.</p></details>
     <details><summary>Buy or rent and invest – how is that compared?</summary><p>Both start with the same own funds. If you buy, they go into the home; you pay mortgage interest at your mortgage rate, 1 % upkeep and the amortisation, and at the end you sell at the expected price minus the remaining mortgage and the property gains tax. If you rent, the own funds go into the alternative you chose (shares, bonds or a savings account, with the expected return after tax you set – the defaults of 5 %, 1.5 % and 0.5 % are assumptions, not forecasts) and you pay rent. The rent is estimated for each municipality: official move-in rents for 4-room flats (canton of Zurich, 2022–24, market sector) exist for five regions – rural, agglomeration, lake, Winterthur and Zürich city. Within a region the rent is scaled with the local apartment price, but much less than proportionally (elasticity 0.37, taken from the differences between the regions). Rents therefore make up a smaller share of the price where homes are expensive – roughly 1.5 % a year at the lake versus 2.6 % in rural areas. You can override it with one percentage for all municipalities. The rent rises with prices. Every year the cheaper option invests the difference. The comparison ignores selling and buying fees, the tax on imputed rental value (abolished from 2029) and differences in wealth tax.</p></details>
     <details><summary>Musts and nice-to-haves</summary><p>The budget (own funds and the bank's affordability rule) is always a must. For the way to work and each of your places you can choose "a must" or "nice to have". Municipalities that fit all musts but miss a nice-to-have are shown in orange and listed after the full matches, with what they miss.</p></details>
@@ -538,7 +544,8 @@ function detail(bfs){
   const tys=Object.keys(D.tax&&D.tax[bfs]||{}).map(Number),ty=L==="tax"?y:Math.max(...tys,0),tv=tax(bfs,ty),t=trn(bfs);
   const ty0=tys.length?Math.min(...tys):null,tv0=ty0?tax(bfs,ty0):null;
   const py=L==="price"?y:Math.max(...years);
-  $("detail").innerHTML="<h2>"+name(bfs)+"</h2><div class='grid'>"+
+  const ph=D.photos&&D.photos[bfs];
+  $("detail").innerHTML=(ph?"<div class='dphoto' style='background-image:url(\""+ph.src+"\")'>"+photoCredit(ph)+"</div>":"")+"<h2>"+name(bfs)+"</h2><div class='grid'>"+
    "<div><span>"+TYPES[$("type").value]+", "+py+"</span><b>"+(price(bfs,py)==null?"no data":chf(price(bfs,py)))+"</b></div>"+
    (L==="price"?
     "<div><span>Since "+$("base").value+"</span><b class='"+cls(c)+"'>"+f(c)+"</b></div>"+
@@ -848,12 +855,14 @@ function cardData(bfs){const f=findIn(),x=findOne(bfs,f);if(!x)return null;x.pl=
   const notes=[];if(x.vpct!=null&&x.vsig)notes.push(Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"cheaper":"pricier")+" than its location suggests.");
   if(x.inv)notes.push("Prices grew about "+(x.inv.g*100).toFixed(1)+" % a year.");x.pl.txt.forEach(s=>notes.push(s.charAt(0).toUpperCase()+s.slice(1)+"."));
   return{x,miss,work,tag:[reg?reg.charAt(0).toUpperCase()+reg.slice(1):"",t&&t.trainsPerHour?t.trainsPerHour+" trains an hour":""].filter(Boolean).join(" · "),note:notes.slice(0,2).join(" ")}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const photoCredit=ph=>"<a class='gcredit' href='"+esc(ph.page)+"' target='_blank' rel='noopener'>Photo: "+esc(ph.by)+", "+esc(ph.lic)+"</a>";
 function guideCard(){const box=$("gCard");if(!box)return;
   if(!G.cards||!G.cards.length){box.innerHTML="<div class='gbox'><b>Nothing fits all your musts yet.</b><p class='gsub'>Try more own funds, a longer travel time, or make a place “nice to have”.</p><div class='g2'><button type='button' class='gbig' data-act='go' data-v='2'>Change money</button><button type='button' class='gbig' data-act='go' data-v='3'>Change places</button></div></div>";return}
   if(G.ci>=G.cards.length){box.innerHTML="";finishGuide();return}
   const c=cardData(G.cards[G.ci]);if(!c){G.ci++;return guideCard()}
-  const x=c.x,col=SCENES[G.ci%SCENES.length];
-  box.innerHTML="<div class='gcard' id='gSw'><div class='gscene' style='background:"+col+"'><span class='gbadge"+(c.miss.length?" part":"")+"'>"+(c.miss.length?"Misses: "+c.miss.join(", "):"Fits your musts")+"</span>"+
+  const x=c.x,col=SCENES[G.ci%SCENES.length],ph=D.photos&&D.photos[x.bfs];
+  box.innerHTML="<div class='gcard' id='gSw'><div class='gscene"+(ph?" photo":"")+"' style='background-color:"+col+(ph?";background-image:url(\""+ph.src+"\")":"")+"'>"+(ph?photoCredit(ph):"")+"<span class='gbadge"+(c.miss.length?" part":"")+"'>"+(c.miss.length?"Misses: "+c.miss.join(", "):"Fits your musts")+"</span>"+
     "<div><b>"+name(x.bfs)+"</b><span>"+c.tag+"</span></div></div>"+
     "<div class='ggrid'><div><span>Typical "+(G.type==="efh"?"house":"apartment")+"</span><b>"+kchf(x.P)+"</b></div><div><span>To work</span><b>"+c.work+"</b></div>"+
     "<div><span>All-in per month</span><b>"+chf(x.total/12)+"</b></div><div><span>Tax rate</span><b>"+x.sf.toFixed(0)+" %</b></div></div>"+
@@ -895,7 +904,7 @@ let mapFitted=false,TAB="list";
 const PHONE=window.matchMedia?matchMedia("(max-width: 700px)"):{matches:false};
 const STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
 function updateApp(){const b=document.body,app=PHONE.matches,tabs=app&&(MODE==="simple"||(MODE==="guide"&&G.done));
-  b.classList.toggle("app",app);b.classList.toggle("tabs",tabs);b.classList.toggle("compact",G.done||G.step>1||MODE!=="guide");b.dataset.tab=TAB;
+  b.classList.toggle("app",app);b.classList.toggle("tabs",tabs);b.classList.toggle("compact",G.done||G.step>1||MODE!=="guide");b.dataset.tab=MODE==="simple"?TAB:"guide";
   if(!tabs)b.classList.remove("sheet","sheetfull");
   const on=MODE==="guide"?(G.step===4?"discover":"me"):TAB;
   document.querySelectorAll("#tabbar button").forEach(x=>x.classList.toggle("on",x.dataset.tab===on))}
