@@ -139,6 +139,16 @@ body.tabs #rankLabel{display:block;font-size:.8rem;font-weight:400;color:var(--m
 .rwhy{margin:.2rem 0 .4rem;font-size:.9rem}.rleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted);margin-bottom:.6rem}.rleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .rbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line);margin:4px 0 2px;max-width:340px}.rbar i{display:block;height:100%}
 .rnum{font-variant-numeric:tabular-nums}
+.rbars{display:grid;grid-template-columns:34px minmax(0,1fr) 78px;align-items:center;gap:3px 6px;margin:6px 0 4px;max-width:460px}
+.rbars .rbar{margin:0;max-width:none}.rl{font-size:.72rem;color:var(--muted)}.rt{font-size:.78rem;text-align:right;font-variant-numeric:tabular-nums;color:var(--ink)}
+.rchips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
+.rc{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink);background:var(--field)}
+.rc.g{background:#dcfce7;border-color:#bbf7d0;color:#14532d}.rc.b{background:#fef3c7;border-color:#fde68a;color:#78350f}
+html.dark .rc.g{background:#14532d;border-color:#166534;color:#dcfce7}html.dark .rc.b{background:#78350f;border-color:#92400e;color:#fef3c7}
+.rc.k{box-shadow:0 0 0 2px var(--accent)}.rname{font-weight:600}
+@media (max-width:700px){.cols{grid-template-columns:1fr}#rankLabel{display:none}}
+body:not(.inv) .invonly{display:none!important}
+.chk{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink);cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--accent)}
 .ginst{display:flex;gap:10px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:.9rem}.ginst div{flex:1}
 .rv{color:var(--ink);text-transform:none;letter-spacing:0}
 .part{color:#b45309}html.dark .part{color:#fbbf24}
@@ -256,23 +266,24 @@ a{color:var(--accent)}
     <div class="cc adv" data-layers="find affme"><label for="aRet">Pension income (% of today's gross)</label><input type="number" id="aRet" value="65" step="5" min="0" max="150"></div>
     <div class="cc adv" data-layers="find affme"><label for="aRetMax">Max. share of pension income (%)</label><input type="number" id="aRetMax" value="33.3" step="0.5" min="1"></div>
     <div class="cc adv" data-layers="find"><label for="fTax">Taxable income before child deductions (% of gross)</label><input type="number" id="fTax" value="80" step="5" min="0" max="100"></div>
-    <div class="cc" data-layers="find invest"><label for="iYears">Horizon / sell after: <b class="rv" data-for="iYears"></b></label><input type="range" id="iYears" value="10" step="1" min="1" max="30"></div>
-    <div class="cc" data-layers="find invest"><label for="iMode">Expected price growth</label><select id="iMode">
+    <div class="cc full" data-layers="find"><label class="chk"><input type="checkbox" id="fInv"> Also look at it as an investment <span class="sub">(value growth, return when selling, buy vs. rent and invest)</span></label></div>
+    <div class="cc invonly" data-layers="find invest"><label for="iYears">Horizon / sell after: <b class="rv" data-for="iYears"></b></label><input type="range" id="iYears" value="10" step="1" min="1" max="30"></div>
+    <div class="cc invonly" data-layers="find invest"><label for="iMode">Expected price growth</label><select id="iMode">
       <option value="trend">Own 10-year trend, corrected for noise (recommended)</option>
       <option value="w3">Own average of the last 3 years</option><option value="w5">Own average of the last 5 years</option>
       <option value="w10">Own average of the last 10 years</option><option value="all">Own average of all years</option>
       <option value="flat">Same rate for all municipalities</option></select></div>
-    <div class="cc" data-layers="find invest"><label for="iG">Growth if same for all (% per year)</label><input type="number" id="iG" step="0.25" min="-5" max="10"></div>
+    <div class="cc invonly" data-layers="find invest"><label for="iG">Growth if same for all (% per year)</label><input type="number" id="iG" step="0.25" min="-5" max="10"></div>
     <div class="cc" data-layers="find"><label for="fWork">My way to work</label><select id="fWork"></select></div>
     <div class="cc" data-layers="find"><label for="fMust">Travel time to work is</label><select id="fMust"><option value="hard">a must</option><option value="soft">nice to have</option></select></div>
     <div class="cc full" data-layers="find" id="fMaxBox"><label for="fMax">Max. travel time to <span id="fWorkL">Zürich HB</span>: <b id="fMaxL"></b></label><input type="range" id="fMax" min="10" max="65" step="5" value="35"></div>
-    <div class="cc" data-layers="find"><label for="oAlt">Compare buying with investing in</label><select id="oAlt">
+    <div class="cc invonly" data-layers="find"><label for="oAlt">Compare buying with investing in</label><select id="oAlt">
       <option value="shares">shares (equity fund)</option><option value="bonds">bonds</option><option value="bank">a savings account</option></select></div>
-    <div class="cc adv" data-layers="find"><label for="oRet">Expected return of that alternative (% p.a., after tax; empty = default)</label><input type="number" id="oRet" placeholder="default" step="0.25" min="-5" max="15"></div>
+    <div class="cc adv invonly" data-layers="find"><label for="oRet">Expected return of that alternative (% p.a., after tax; empty = default)</label><input type="number" id="oRet" placeholder="default" step="0.25" min="-5" max="15"></div>
     <div class="cc adv" data-layers="find"><label for="oRent">Rent of a comparable home (% of price per year; empty = local estimate)</label><input type="number" id="oRent" placeholder="local" step="0.1" min="0.5" max="8"></div>
     <div class="cc" data-layers="find"><label for="cTraffic">Car travel times</label><select id="cTraffic"><option value="off">outside rush hour</option><option value="rush">at rush hour (rough)</option></select></div>
     <div class="cc" data-layers="find"><label for="fSort">Sort my matches by</label><select id="fSort">
-      <option value="cost">Lowest total cost per year</option><option value="value">Best price for the location</option>
+      <option value="cost">Lowest total cost per month</option><option value="rent">Cheapest compared with renting</option><option value="value">Best price for the location</option>
       <option value="time">Fastest to Zürich HB</option><option value="tax">Lowest tax rate</option>
       <option value="net">Lowest cost after expected value gain</option><option value="gain">Highest expected return when selling</option>
       <option value="adv">Best investment vs. the alternative</option></select></div>
@@ -793,8 +804,13 @@ const person=(w,h,c)=>"<svg width='"+w+"' height='"+h+"' viewBox='0 0 40 90' ari
 const GICON={etw:"<svg width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' aria-hidden='true'><rect x='5' y='3' width='14' height='18' rx='1'/><path d='M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3'/></svg>",
   efh:"<svg width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' aria-hidden='true'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/><path d='M10 20v-5h4v5'/></svg>"};
 const chip=(act,v,label,on)=>"<button type='button' class='gchip"+(on?" on":"")+"' data-act='"+act+"' data-v='"+v+"'>"+label+"</button>";
-const invOn=()=>MODE==="expert"||G.goal==="invest";
+const invOn=()=>G.goal==="invest";
 const INVSORT=["net","gain","adv"];
+function invGate(){const on=invOn();document.body.classList.toggle("inv",on);if($("fInv"))$("fInv").checked=on;
+  [...$("fSort").options].forEach(o=>{if(INVSORT.includes(o.value))o.hidden=!on});
+  const lo=[...$("layer").options].find(o=>o.value==="invest");if(lo)lo.hidden=!on;
+  if(!on&&INVSORT.includes($("fSort").value))$("fSort").value="cost";
+  if(!on&&$("layer").value==="invest")$("layer").value="find"}
 function applyG(){
   $("cHh").value=G.adults>1?"married":(G.kids?"sparent":"single");$("cKids").value=G.kids;$("aAge").value=AGES[G.age][1];
   $("cType").value=G.type;$("aEq").value=G.eq;$("aInc").value=G.inc;$("iMode").value="trend";$("iG").value="";
@@ -888,8 +904,8 @@ function guideCard(){const box=$("gCard");if(!box)return;
   sw.addEventListener("pointerup",end);sw.addEventListener("pointercancel",end)}
 function swipe(like){const b=G.cards[G.ci];(like?G.likes:G.skips).push(b);G.ci++;saveG();guideCard()}
 function finishGuide(){
-  const f=findIn(),xs=b=>findOne(b,f),F={cost:x=>x.total,time:x=>x.m==null||x.m>=999?null:x.m,tax:x=>x.sf,value:x=>x.vpct,adv:x=>x.bvr?-x.bvr.adv:null};if(G.goal!=="invest")delete F.adv;
-  const LAB={cost:"lower total cost",time:"shorter travel time",tax:"lower tax",value:"lower price for their location",adv:"a better investment case"};
+  const f=findIn(),xs=b=>findOne(b,f),F={cost:x=>x.total,time:x=>x.m==null||x.m>=999?null:x.m,tax:x=>x.sf,value:x=>x.vpct,rent:x=>x.total-x.rentTot,adv:x=>x.bvr?-x.bvr.adv:null};if(G.goal!=="invest")delete F.adv;
+  const LAB={rent:"a smaller gap between buying and renting",cost:"lower total cost",time:"shorter travel time",tax:"lower tax",value:"lower price for their location",adv:"a better investment case"};
   let best="cost",bs=0;
   if(G.likes.length&&G.skips.length){for(const[k,fn]of Object.entries(F)){const L=G.likes.map(xs).filter(Boolean).map(fn).filter(v=>v!=null),S=G.skips.map(xs).filter(Boolean).map(fn).filter(v=>v!=null);
     if(!L.length||!S.length)continue;const all=L.concat(S),m=a=>a.reduce((s,v)=>s+v,0)/a.length,sd=Math.sqrt(m(all.map(v=>(v-m(all))**2)))||1;
@@ -927,6 +943,7 @@ function setMode(m){MODE=m;document.body.dataset.mode=m;try{localStorage.setItem
   updateApp();
   if(m==="guide"){closeSheet();guideUI();window.scrollTo(0,0);return}
   if(m==="simple"){applyG();$("layer").value="find";simpleUI()}
+  invGate();
   fitMap();render();if(m==="simple")window.scrollTo(0,0)}
 let installEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(MODE==="simple")simpleUI()});
 function installHint(){let gone=false;try{gone=localStorage.getItem("apurion.inst")==="x"}catch(e){}
@@ -988,7 +1005,7 @@ const PERSONAS=[
    v:{cType:"etw",cHh:"married",cKids:0,aAge:58,aInc:160000,aEq:600000,fMax:45,fMust:"soft",fSort:"cost",iYears:15,iMode:"trend",oAlt:"bonds"}},
   {id:"investor",t:"📈 Investor",note:"Where do CHF 300–500k of own funds work best compared with an equity fund?",
    v:{cType:"etw",cHh:"married",cKids:0,aAge:45,aInc:220000,aEq:400000,fMax:65,fMust:"soft",fSort:"adv",iYears:10,iMode:"trend",oAlt:"shares"}}];
-function applyPersona(p){for(const[k,v]of Object.entries(p.v)){const e=$(k);if(e)e.value=v}
+function applyPersona(p){G.goal=p.id==="investor"?"invest":"home";saveG();invGate();for(const[k,v]of Object.entries(p.v)){const e=$(k);if(e)e.value=v}
   $("oRet").value="";$("iG").value="";
   document.querySelectorAll(".personas button").forEach(b=>b.classList.toggle("on",b.dataset.p===p.id));
   $("personaNote").textContent=p.note;showRV();render()}
@@ -999,6 +1016,7 @@ const SORT={cost:{f:x=>x.total,fmt:v=>chf(v)+"/yr",lab:"total cost per year"},
   net:{f:x=>x.inv?x.total-x.inv.perYear:1e12,fmt:v=>v>=1e11?"–":chf(v)+"/yr",lab:"cost after expected value gain"},
   gain:{f:x=>x.inv&&x.inv.ann!=null?-x.inv.ann:1e12,fmt:v=>v>=1e11?"–":pc(-v*100)+" p.a.",lab:"expected return on own funds"},
   value:{f:x=>x.vpct==null?1e9:x.vpct,fmt:v=>v>=1e8?"–":pc(v),lab:"price vs. location"},
+  rent:{f:x=>x.total-x.rentTot,fmt:v=>(v>=0?"+":"−")+chf(Math.abs(v)/12)+"/month vs. renting",lab:"buying compared with renting"},
   time:{f:x=>x.m==null?1e9:x.m,fmt:v=>v>=1e8?"–":v+" min",lab:"travel time"},
   adv:{f:x=>x.bvr?-x.bvr.adv:1e12,fmt:v=>v>=1e11?"–":(v<=0?"+":"−")+kchf(Math.abs(v)),lab:"advantage of buying over the alternative"},tax:{f:x=>x.sf,fmt:v=>v.toFixed(0)+" %",lab:"tax rate"}};
 function workSel(){const v=$("fWork").value;return v==="hb"||v==="none"?v:(places[+v]&&places[+v].lat!=null?places[+v]:"hb")}
@@ -1021,11 +1039,16 @@ function findOne(bfs,f){
   const housing=(P-E)*f.rate+E*f.ret+.01*P;
   const tax=hhSimple(f.inc*f.taxShare,f.eq,f.hh,f.kids)*(STATE+sf)/100;
   const time=m==null||m>=999?0:2*m/60*f.days*46*f.vot,v=valObj2(bfs,f.type),t=trn(bfs),inv=invest(bfs,P,E,f,f.iv),bvr=buyVsRent(bfs,P,E,f,f.iv,f.opp);
-  const parts=[(P-E)*f.rate+.01*P,E*f.ret,tax,time];
-  return{parts,bfs,P,m,mPending,work:f.work==="hb"||f.work==="none"?f.work:"place",sf,housing,tax,time,inv,bvr,total:housing+tax+time,vpct:v?v.pct:null,vsig:v?v.sig:false,
+  const parts=[(P-E)*f.rate+.01*P,E*f.ret,tax,time],rentY=rentShare(bfs,P,f.opp)*P;
+  return{parts,rentY,rentTot:rentY+tax+time,bfs,P,m,mPending,work:f.work==="hb"||f.work==="none"?f.work:"place",sf,housing,tax,time,inv,bvr,total:housing+tax+time,vpct:v?v.pct:null,vsig:v?v.sig:false,
     trains:t?t.trainsPerHour:null,eqOk,incOk,near,ok:eqOk&&incOk&&near,
     needEq:Math.max(0,.2*P-f.eq),needInc:Math.max(0,incomeNeeded(P,Math.min(Math.max(f.eq,.2*P),P),f)-f.inc)}}
+const RENTCOL="#9ca3af";
 const PARTS=[["Mortgage interest &amp; upkeep","#0f766e"],["Return your own funds would earn elsewhere","#7ba7d9"],["Income &amp; wealth tax","#e08a1e"],["Value of your commuting time","#a78bfa"]];
+const IC=(()=>{const sv=d=>"<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+d+"</svg>";
+  return{clock:sv("<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>"),pin:sv("<path d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/><circle cx='12' cy='10' r='2.5'/>"),
+    train:sv("<rect x='6' y='3' width='12' height='14' rx='3'/><path d='M6 11h12M9 21l1.5-4M15 21l-1.5-4'/>"),pct:sv("<path d='M19 5L5 19'/><circle cx='7' cy='7' r='2'/><circle cx='17' cy='17' r='2'/>"),
+    tag:sv("<path d='M3 12V4h8l10 10-8 8z'/><circle cx='8' cy='8' r='1.5'/>"),up:sv("<path d='M3 17l6-6 4 4 8-8'/><path d='M15 7h6v6'/>")}})();
 const valObj2=(bfs,type)=>(D.value&&D.value[type]&&D.value[type][bfs])||null;
 function reason(x,sort){const r=x.pl&&x.pl.txt.length?[...x.pl.txt]:[];
 
@@ -1068,13 +1091,30 @@ function renderFind(){
   $("rankUp").className="pick";
   const top=ok.slice(0,8),mx=Math.max(...top.map(x=>x.total),1);
   const why={cost:"Lowest cost per month first. That is everything you pay or give up each month for living there:",
+    rent:"Smallest gap between buying and renting a similar home first.",
     time:"Shortest travel time to "+wl+" first.",tax:"Lowest municipal tax rate first.",value:"Cheapest compared with what the location usually costs first.",
     net:"Lowest monthly cost after the expected value gain first.",gain:"Highest expected return on your own funds when selling first.",adv:"Biggest advantage of buying over renting and investing first."}[f.sort]||"";
-  $("rankWhy").innerHTML=ok.length?"<p class='rwhy'><b>Order:</b> "+why+(f.sort==="cost"?"":" The bar shows what living there costs per month:")+"</p><div class='rleg'>"+PARTS.map((p,i)=>"<span><i style='background:"+p[1]+"'></i>"+p[0]+"</span>").join("")+"</div>":"";
-  $("rankUp").innerHTML=top.map(x=>"<li data-b='"+x.bfs+"'><button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button>"+name(x.bfs)+" <b>"+(f.sort==="cost"?chf(x.total/12)+"/month":S.fmt(S.f(x)))+"</b>"+
-    "<span class='rbar' role='img' aria-label='"+PARTS.map((p,i)=>p[0]+" "+chf(x.parts[i]/12)).join(", ")+" per month'>"+x.parts.map((v,i)=>"<i style='width:"+(Math.max(0,v)/mx*100).toFixed(1)+"%;background:"+PARTS[i][1]+"'></i>").join("")+"</span>"+
-    (f.sort==="cost"?"":"<span class='why rnum'>"+chf(x.total/12)+"/month</span>")+
-    (x.miss.length?"<span class='why part'>misses: "+x.miss.join(", ")+"</span>":"")+"<span class='why'>"+reason(x,f.sort)+"</span></li>").join("")||
+  $("rankWhy").innerHTML=ok.length?"<p class='rwhy'><b>Order:</b> "+why+" Bars: cost per month if you buy, and if you rent a similar home there."+"</p><div class='rleg'>"+PARTS.map((p,i)=>"<span><i style='background:"+p[1]+"'></i>"+p[0]+"</span>").join("")+"<span><i style='background:"+RENTCOL+"'></i>Rent of a similar home (estimate)</span></div>"+
+    "<div class='rleg'><span class='rc g'>better</span><span class='rc b'>worse</span><span>than the middle of your matches</span></div>":"";
+  const med=a=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);return a.length?a[Math.floor(a.length/2)]:null};
+  const mM=med(top.map(x=>x.m!=null&&x.m<999?x.m:null)),mT=med(top.map(x=>x.sf)),mR=med(top.map(x=>x.trains)),mx2=Math.max(mx,...top.map(x=>x.rentTot));
+  const bar=(vals,cols,lab)=>"<span class='rbar' role='img' aria-label='"+lab+"'>"+vals.map((v,i)=>"<i style='width:"+(Math.max(0,v)/mx2*100).toFixed(1)+"%;background:"+cols[i]+"'></i>").join("")+"</span>";
+  const chipH=(ic,t,cls,key)=>"<span class='rc "+(cls||"")+(key===f.sort?" k":"")+"'>"+IC[ic]+t+"</span>";
+  const item=x=>{const c=[];
+    if(x.m!=null&&x.m<999&&f.work!=="none")c.push(chipH("clock",x.m+" min to "+(f.work==="hb"?"Zürich HB":(f.work.label||"work")),x.m<=mM?"g":"b","time"));
+    (x.pl&&x.pl.txt||[]).forEach(t=>{if(f.work!=="hb"&&f.work!=="none"&&t.indexOf(f.work.label||"\u0000")>=0)return;c.push(chipH("pin",t))});
+    if(x.trains)c.push(chipH("train",x.trains+" trains/h",x.trains>=mR?"g":"b"));
+    c.push(chipH("pct","tax "+x.sf.toFixed(0)+" %",x.sf<=mT?"g":"b","tax"));
+    if(x.vpct!=null&&x.vsig)c.push(chipH("tag",Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"below":"above")+" its location's price",x.vpct<0?"g":"b","value"));
+    if(invOn()&&x.inv)c.push(chipH("up","value "+(x.inv.g>=0?"+":"")+(x.inv.g*100).toFixed(1)+" %/yr",x.inv.g>=0.03?"g":"","gain"));
+    if(invOn()&&x.bvr)c.push(chipH("up",(x.bvr.adv>=0?"beats ":"behind ")+ALTLAB[x.bvr.alt]+" by "+kchf(Math.abs(x.bvr.adv)),x.bvr.adv>=0?"g":"b","adv"));
+    const main=f.sort==="cost"?chf(x.total/12)+"/month":S.fmt(S.f(x));
+    return"<li data-b='"+x.bfs+"'><button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button>"+
+      "<span class='rname'>"+name(x.bfs)+"</span> <b>"+main+"</b>"+
+      "<span class='rbars'><span class='rl'>Buy</span>"+bar(x.parts,PARTS.map(p=>p[1]),"Buying: "+PARTS.map((p,i)=>p[0]+" "+chf(x.parts[i]/12)).join(", ")+" per month")+"<span class='rt'>"+chf(x.total/12)+"</span>"+
+      "<span class='rl'>Rent</span>"+bar([x.rentY,x.tax,x.time],[RENTCOL,PARTS[2][1],PARTS[3][1]],"Renting a similar home: rent "+chf(x.rentY/12)+", tax "+chf(x.tax/12)+", commuting "+chf(x.time/12)+" per month")+"<span class='rt'>"+chf(x.rentTot/12)+"</span></span>"+
+      "<span class='rchips'>"+c.join("")+"</span>"+(x.miss.length?"<span class='why part'>misses: "+x.miss.join(", ")+"</span>":"")+"</li>"};
+  $("rankUp").innerHTML=top.map(item).join("")||
     "<li style='list-style:none;margin-left:-20px;color:var(--muted)'>Try a longer travel time, more own funds or a different property type.</li>";
   const close=all.filter(x=>!x.ok&&!x.wait&&(x.near||f.must==="soft")&&x.pl.ok&&!x.pl.pending&&(!x.eqOk||!x.incOk)).sort((a,b)=>(a.needInc+a.needEq*.2)-(b.needInc+b.needEq*.2)).slice(0,5);
   $("rankDownT").textContent="Just out of reach";$("rankDownT").className="";$("rankDown").className="pick";
@@ -1141,6 +1181,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("oAlt").addEventListener("change",()=>{$("oRet").value="";render()});
   $("iMode").addEventListener("input",()=>{$("iG").value=""});
   wirePlaces();showRV();wireGuide();
+  $("fInv").addEventListener("change",e=>{G.goal=e.target.checked?"invest":"home";saveG();invGate();if(MODE==="simple")simpleUI();render()});
   $("advBtn").addEventListener("click",()=>{showAdv=!showAdv;$("advBtn").textContent=showAdv?"Hide advanced settings ▴":"Advanced settings ▾";render()});
   ["rankUp","rankDown"].forEach(id=>$(id).addEventListener("click",e=>{const h=e.target.closest(".heart");
     if(h){const b=h.dataset.h;SHORT=SHORT.includes(b)?SHORT.filter(x=>x!==b):SHORT.concat(b);saveShort();if(MODE==="simple")simpleUI();render();return}
