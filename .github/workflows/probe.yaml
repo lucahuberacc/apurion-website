@@ -8,7 +8,10 @@ jobs:
     steps:
       - run: |
           mkdir out && cd out
-          B=https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/politik-staat/statistik-daten/planen-bauen/raumplanung/immobilienmarkt/wohnungsmieten
-          for f in webseite_nettobestandsmieten.1791503786938.png webseite_qm_nettobestandsmieten.1789072070871.png webseite_einzugsmieten_gesamt.1789072058647.png webseite_einzugsmieten_qm.1789075304646.png webseite_einteilung_der_regionen.1784042444103.png; do curl -sf -o $f "$B/$f" && echo ok $f; done
+          UA="Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/120 Safari/537.36"
+          curl -s -A "$UA" https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/wohnungsmieten.html -o page.html; echo "page $(wc -c < page.html)"
+          grep -oE '/content/dam/[^"'"'"' ]+\.(png|jpg|xlsx|csv|pdf)' page.html | sort -u | tee links.txt
+          for u in $(cat links.txt); do f=$(basename "$u"); curl -s -A "$UA" -o "$f" -w "%{http_code} $f\n" "https://www.zh.ch$u"; done
+          rm -f page.html
           git init -q && git checkout -q -b tmp-probe && git add . && git -c user.name=bot -c user.email=bot@x commit -qm imgs
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-probe
