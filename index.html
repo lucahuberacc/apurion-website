@@ -109,6 +109,8 @@ a{color:var(--accent)}
         <option value="cost">My annual cost of living here</option>
         <option value="net">Tax saving vs. price premium</option>
         <option value="value">Price vs. location (value for money)</option>
+        <option value="afford">Income needed for the median home</option>
+        <option value="affme">Can I afford the median home?</option>
       </select>
     </div>
     <div class="wide" id="yearBox">
@@ -136,7 +138,7 @@ a{color:var(--accent)}
       <label>Noise</label>
       <div class="check"><input type="checkbox" id="smooth" checked><span>3-year average</span></div>
     </div>
-    <div class="cc"><label for="cType">I buy</label><select id="cType"><option value="etw">an apartment</option><option value="efh">a house</option></select></div>
+    <div class="cc" data-layers="cost net afford affme"><label for="cType">I buy</label><select id="cType"><option value="etw">an apartment</option><option value="efh">a house</option></select></div>
     <div class="cc"><label for="cHh">Household</label><select id="cHh"><option value="married">Married / single parent</option><option value="single">Single</option></select></div>
     <div class="cc"><label for="cInc">Taxable income (CHF/yr)</label><input type="number" id="cInc" value="150000" step="10000" min="0"></div>
     <div class="cc"><label for="cWealth">Taxable wealth (CHF)</label><input type="number" id="cWealth" value="300000" step="50000" min="0"></div>
@@ -145,7 +147,11 @@ a{color:var(--accent)}
     <div class="cc"><label for="cRet">Return on own funds (%)</label><input type="number" id="cRet" value="3" step="0.5" min="0"></div>
     <div class="cc"><label for="cDays">Commute days per week</label><input type="number" id="cDays" value="4" step="1" min="0" max="7"></div>
     <div class="cc"><label for="cVot">Value of my time (CHF/h)</label><input type="number" id="cVot" value="30" step="5" min="0"></div>
-    <div class="cc nc"><label for="cRef">Compare with</label><select id="cRef"></select></div>
+    <div class="cc" data-layers="net"><label for="cRef">Compare with</label><select id="cRef"></select></div>
+    <div class="cc" data-layers="affme"><label for="aInc">Gross household income (CHF/yr)</label><input type="number" id="aInc" value="180000" step="10000" min="0"></div>
+    <div class="cc" data-layers="affme"><label for="aEq">Own funds available (CHF)</label><input type="number" id="aEq" value="250000" step="25000" min="0"></div>
+    <div class="cc" data-layers="afford affme"><label for="aRate">Imputed interest rate (%)</label><input type="number" id="aRate" value="5" step="0.25" min="0"></div>
+    <div class="cc" data-layers="afford affme"><label for="aMax">Max. share of income (%)</label><input type="number" id="aMax" value="33.3" step="0.5" min="1"></div>
   </section>
 
   <div id="map" role="application" aria-label="Map of Zurich municipalities"><div id="status">Loading data…</div></div>
@@ -171,6 +177,7 @@ a{color:var(--accent)}
     <details><summary>What does the tax rate show?</summary><p>The municipal tax rate (Steuerfuss) for individuals, without church tax, in percent of the simple cantonal tax. It is the part of the income and wealth tax that differs between municipalities: the cantonal rate is the same everywhere. A rate of 100 % instead of 80 % means about a quarter more municipal tax. Some municipalities have separate rates for parts of their area; the map shows the main rate.</p></details>
     <details><summary>How are travel time and connections calculated?</summary><p>For each municipality we take one stop inside its boundary (a train station where there is one, otherwise its main bus stop) and query the timetable for a regular Tuesday morning. Travel time is the fastest trip to Zürich HB departing between 7:00 and 8:00, including changes. Connections counts the distinct departure times in that hour that lead to Zürich HB, by any route. Parts of a municipality far from that stop may be worse served. The city of Zurich itself is shown grey.</p></details>
     <details><summary>What does "price vs. location" show?</summary><p>A statistical model estimates how expensive a municipality would typically be given only its municipal tax rate, its public transport to Zürich HB (travel time and trains per hour) and its distance to Zurich. It is a spatial model, so neighbouring municipalities are allowed to share unobserved factors. The map shows how far the actual median price (latest three years) lies above or below that estimate: green is cheaper than its location factors suggest, red more expensive. The deviation contains everything the model does not know – lake and views, motorway access, schools, noise, and the mix of homes that happened to be sold – so it is not a buy recommendation. Pale municipalities deviate by less than their own year-to-year price noise. Income is deliberately left out, because wealthy residents are partly a result of high prices.</p></details>
+    <details><summary>How is the income needed calculated?</summary><p>It follows the affordability rule Swiss banks use (Tragbarkeit): you need at least 20 % of the price as own funds, at least half of that not from the pension fund. The annual costs are calculated with an imputed mortgage rate of 5 % on the whole mortgage (not today's rate), amortisation of the second mortgage – the part above two thirds of the price – within 15 years, and 1 % of the price for running costs and upkeep. These costs may be at most one third of the household's gross income. With 20 % own funds this means a gross income of about 17.7 % of the price. The median price is the average of the latest three years. Lenders differ in the details, and purchase fees are not included.</p></details>
     <details><summary>How does the cost calculator work?</summary><p>For your inputs, each municipality shows what buying the median apartment or house there would cost you per year: financing (mortgage rate on the borrowed part, your expected return on the own funds) plus 1 % upkeep, the cantonal and municipal income and wealth tax under the 2026 tariffs (cantonal rate 95 %, municipal rate of the latest year, without church tax), and your commuting time to Zürich HB valued at your hourly rate (46 working weeks; 15 minutes assumed within the city of Zurich). Imputed rental value and mortgage-interest deductions are left out, matching the rules from 2029, when the imputed rental value is abolished. The federal tax is the same everywhere and therefore not included. "Tax saving vs. price premium" compares each municipality with the one you choose: the tax you save there minus the annual cost of its higher (or lower) median price. It is a household calculation, not a statement about why prices differ: prices also reflect lake views, schools, size and age of the homes sold.</p></details>
     <details><summary>Why is a municipality grey?</summary><p>The canton does not publish a median when a municipality has too few sales in a year, to protect privacy and avoid misleading values.</p></details>
     <details><summary>Why use a 3-year average?</summary><p>In small municipalities a handful of sales determines the median, so single years jump around. Averaging the year with the two previous years shows the trend more reliably. Untick the box to see the raw yearly values.</p></details>
@@ -195,10 +202,26 @@ const LAYERS={
   time:{fmt:v=>v.toFixed(0)+" min",scale:SEQ,first:"Fastest to Zürich HB",second:"Slowest to Zürich HB",asc:true,title:"Travel time to Zürich HB",grey:"Grey: Zurich itself, or no stop found."},
   freq:{fmt:v=>(v>=16?"16+":v.toFixed(0))+" per hour",scale:[...SEQ].reverse(),first:"Most connections",second:"Fewest connections",asc:false,title:"Connections to Zürich HB, 7–8 am",grey:"Grey: Zurich itself, or no stop found."},
   cost:{fmt:v=>chf(v)+"/yr",scale:SEQ,first:"Lowest annual cost for you",second:"Highest annual cost for you",asc:true,title:"Your annual cost of living",grey:"Grey: no published median price (too few sales) or no transport data."},
+  afford:{fmt:v=>chf(v)+"/yr",scale:SEQ,first:"Lowest income needed",second:"Highest income needed",asc:true,title:"Gross income needed for the median home (bank rule)",grey:"Grey: no published median price for this property type."},
+  affme:{fmt:v=>(v>=0?"+":"")+v.toFixed(0)+" %",div:["#d73027","#f7f7f7","#1a9850"],first:"Most headroom",second:"Furthest out of reach",asc:false,title:"Your maximum price vs. the median price",grey:"Grey: no published median price for this property type."},
   value:{fmt:v=>pc(v),div:["#1a9850","#f7f7f7","#d73027"],first:"Cheapest for their location",second:"Most expensive for their location",asc:true,title:"Price vs. location factors",grey:"Grey: too few sales or no model value. Pale: deviation within the municipality's normal price noise."},
   net:{fmt:v=>(v>=0?"+":"−")+chf(Math.abs(v)).replace("CHF ","CHF ")+"/yr",div:["#d73027","#f7f7f7","#1a9850"],first:"Best for you",second:"Worst for you",asc:false,title:"Tax saving minus cost of the price premium",grey:"Grey: no published median price, or the comparison municipality itself."}};
 const lay=()=>$("layer").value;
 const CALC=["cost","net"],isCalc=L=>CALC.includes(L);
+const isAff=L=>L==="afford"||L==="affme";
+// Swiss bank affordability rule (Tragbarkeit): imputed interest on the whole mortgage + amortisation of the
+// 2nd mortgage (part above 2/3 of the value) within 15 years + 1 % running costs <= 1/3 of gross income;
+// own funds >= 20 % of the price, of which >= 10 % not from the pension fund.
+function affIn(){return{type:$("cType").value,inc:num("aInc"),eq:num("aEq"),r:num("aRate")/100,max:Math.max(.01,num("aMax")/100)}}
+function affCosts(P,E,a){const M=Math.max(0,P-E),second=Math.max(0,M-P*2/3);
+  return{M,interest:a.r*M,amort:second/15,running:.01*P,total:a.r*M+second/15+.01*P}}
+function affNeed(bfs,a){const P=pLatest(bfs,a.type);if(P==null)return null;
+  const E=.2*P,k=affCosts(P,E,a);return{P,E,hard:.1*P,k,income:k.total/a.max}}
+function affMaxPrice(a){                      // highest price the bank rule allows for given income and own funds
+  const c=a.inc*a.max,E=a.eq;
+  let P=(c+a.r*E+E/15)/(a.r+.01+1/45);                       // case with a 2nd mortgage
+  if(P-E<=P*2/3)P=(c+a.r*E)/(a.r+.01);                      // no 2nd mortgage needed
+  return Math.max(0,Math.min(P,E/.2))}                       // own funds must be >= 20 %
 const vType=()=>($("type").value==="efh"?"efh":"etw");
 const valObj=bfs=>(D.value&&D.value[vType()]&&D.value[vType()][bfs])||null;
 // Canton of Zurich, tariffs valid from tax period 2026 (§35 and §47 StG): [bracket width, rate]
@@ -250,6 +273,8 @@ function lval(bfs,y){const L=lay();
   if(L==="cost"){const k=costParts(bfs,inp());return k?k.total:null}
   if(L==="net")return netVal(bfs,inp());
   if(L==="value"){const v=valObj(bfs);return v?v.pct:null}
+  if(L==="afford"){const n=affNeed(bfs,affIn());return n?n.income:null}
+  if(L==="affme"){const a=affIn(),P=pLatest(bfs,a.type);return P?(affMaxPrice(a)/P-1)*100:null}
   const t=trn(bfs);if(!t)return null;return L==="time"?t.min:t.perHour}
 
 const map=L.map("map",{scrollWheelZoom:false}).setView([47.42,8.65],10);
@@ -278,14 +303,19 @@ const name=bfs=>(D.names[bfs]||bfs);
 function render(){
   const L=lay(),P=L==="price";
   document.querySelectorAll(".pc").forEach(e=>e.classList.toggle("hide",!P&&!(L==="value"&&e.classList.contains("vt"))));
-  document.querySelectorAll(".cc").forEach(e=>e.classList.toggle("hide",!isCalc(L)||(e.classList.contains("nc")&&L!=="net")));
-  $("yearBox").classList.toggle("hide",L==="time"||L==="freq"||isCalc(L));
+  document.querySelectorAll(".cc").forEach(e=>e.classList.toggle("hide",!(e.dataset.layers||"cost net").split(" ").includes(L)));
+  $("yearBox").classList.toggle("hide",L==="time"||L==="freq"||isCalc(L)||isAff(L));
   const y=+$("year").value,m=$("metric").value;
   $("yearLabel").textContent=y;
   const vals={};D.geo.features.forEach(f=>vals[f.id]=P?value(f.id,m,y):lval(f.id,y));
   const list=Object.values(vals).filter(v=>v!=null).sort((a,b)=>a-b);
   let col,lo,hi,fmt;
-  if(L==="value"){
+  if(L==="affme"){
+    fmt=LAYERS.affme.fmt;
+    const abs=list.map(Math.abs).sort((a,b)=>a-b),cap=Math.max(10,abs[Math.floor(abs.length*.95)]||10);
+    col=v=>ramp(LAYERS.affme.div,(v+cap)/(2*cap));$("legBar").style.background="linear-gradient(90deg,"+LAYERS.affme.div.join(",")+")";
+    $("legMin").textContent="≤ −"+cap.toFixed(0)+" % (out of reach)";$("legMax").textContent="≥ +"+cap.toFixed(0)+" % (affordable)";
+  }else if(L==="value"){
     fmt=LAYERS.value.fmt;
     const abs=list.map(Math.abs).sort((a,b)=>a-b),cap=Math.max(5,abs[Math.floor(abs.length*.95)]||5);
     col=v=>ramp(LAYERS.value.div,(v+cap)/(2*cap));$("legBar").style.background="linear-gradient(90deg,"+LAYERS.value.div.join(",")+")";
@@ -324,7 +354,7 @@ function render(){
   }else{
     $("rankTitle").textContent=LAYERS[L].title;
     $("rankUpT").textContent=LAYERS[L].first;$("rankDownT").textContent=LAYERS[L].second;
-    $("rankLabel").textContent=L==="tax"?"("+y+")":L==="value"?"("+TYPES[vType()].split(" (")[0].toLowerCase()+", clear deviations only)":"";
+    $("rankLabel").textContent=isAff(L)?"("+(affIn().type==="etw"?"apartment":"house")+", median of the latest 3 years)":L==="tax"?"("+y+")":L==="value"?"("+TYPES[vType()].split(" (")[0].toLowerCase()+", clear deviations only)":"";
   }
   $("rankUpT").className=P?"up":"";$("rankDownT").className=P?"down":"";
   $("rankUp").innerHTML=r.slice(0,5).map(li).join("");
@@ -360,7 +390,7 @@ function detail(bfs){
    "<div><span>Connections 7–8 am</span><b>"+(t?(t.perHour>=16?"16+":t.perHour)+" per hour":"–")+"</b></div>"+
    "<div><span>Departure stop</span><b>"+(t?t.stop:"–")+"</b></div>"+
    (L==="value"?(()=>{const o=valObj(bfs);return"<div><span>Price vs. location ("+TYPES[vType()].split(" (")[0].toLowerCase()+")</span><b>"+(o?pc(o.pct)+" <span class='sub'>"+(o.sig?"clear deviation":"within normal noise")+"</span>":"–")+"</b></div>"})():"")+
-   "</div>"+(L==="tax"?spark(bfs,y,tax):L==="price"?spark(bfs,y):"")+(isCalc(L)?calcCard(bfs):"");
+   "</div>"+(L==="tax"?spark(bfs,y,tax):L==="price"?spark(bfs,y):"")+(isCalc(L)?calcCard(bfs):"")+(isAff(L)?affCard(bfs):"");
 }
 function calcCard(bfs){
   const c=inp(),k=costParts(bfs,c),ref=c.ref,kr=costParts(ref,c);
@@ -382,6 +412,30 @@ function calcCard(bfs){
       row("Tax saving covers the premium from",breakEven(bfs,c))+"</div>";
   }
   return h;
+}
+
+function affCard(bfs){
+  const a=affIn(),n=affNeed(bfs,a);
+  if(!n)return"<p style='color:var(--muted)'>No published median price for this property type here.</p>";
+  const row=(x,y,cl)=>"<div><span>"+x+"</span><b"+(cl?" class='"+cl+"'":"")+">"+y+"</b></div>";
+  let h="<h3 style='margin:1rem 0 .4rem'>Affordability (bank rule)</h3><div class='grid'>"+
+    row("Median "+(a.type==="etw"?"apartment":"house")+", 3-yr avg.",chf(n.P))+
+    row("Own funds needed (20 %)",chf(n.E)+" <span class='sub'>at least "+chf(n.hard)+" not from the pension fund</span>")+
+    row("Mortgage (80 %)",chf(n.k.M))+
+    row("Imputed interest ("+(a.r*100).toFixed(2).replace(/\.?0+$/,"")+" %)",chf(n.k.interest)+"/yr")+
+    row("Amortisation 2nd mortgage (15 yrs)",chf(n.k.amort)+"/yr")+
+    row("Running costs (1 %)",chf(n.k.running)+"/yr")+
+    row("Gross income needed",chf(n.income)+"/yr <span class='sub'>("+(a.max*100).toFixed(1).replace(/\.0$/,"")+" % rule)</span>")+"</div>";
+  if(lay()==="affme"){
+    const mp=affMaxPrice(a),okEq=a.eq>=n.E,k=affCosts(n.P,Math.min(a.eq,n.P),a),share=a.inc?k.total/a.inc:Infinity,okInc=share<=a.max+1e-9;
+    const needInc=Math.max(0,k.total/a.max),ok=okEq&&okInc;
+    h+="<h3 style='margin:1rem 0 .4rem'>For you</h3><div class='grid'>"+
+      row("Verdict",ok?"Affordable":"Not affordable",ok?"gain":"loss")+
+      row("Your maximum price",chf(mp))+
+      row("Own funds",(okEq?"enough":"missing "+chf(n.E-a.eq)),okEq?"gain":"loss")+
+      row("Cost share of your income",(isFinite(share)?(share*100).toFixed(1)+" %":"–")+(okInc?"":" <span class='sub'>needs "+chf(needInc)+"/yr with your own funds</span>"),okInc?"gain":"loss")+"</div>";
+  }
+  return h+"<p class='sub' style='margin:.2rem 0 0'>Rule of thumb used by Swiss banks; actual criteria differ by lender (e.g. 4.5–5 % imputed rate, retirement age). Purchase fees and the hard/pension split of your own funds are not checked.</p>";
 }
 
 function setupYears(){
@@ -411,7 +465,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("layer").addEventListener("input",()=>{$("year").dataset.set="";if(lay()==="tax"||lay()==="price")setupYears();render()});
   $("cRef").innerHTML=D.geo.features.map(f=>f.id).filter(b=>pLatest(b,"etw")!=null).sort((a,b)=>name(a).localeCompare(name(b),"de")).map(b=>"<option value='"+b+"'>"+name(b)+"</option>").join("");
   $("cRef").value=D.names["261"]?"261":$("cRef").value;
-  ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef"].forEach(id=>$(id).addEventListener("input",render));
+  ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax"].forEach(id=>$(id).addEventListener("input",render));
   if(D.transitMeta&&D.transitMeta.date)$("updated").textContent+=" Timetable: "+D.transitMeta.date+".";
 }).catch(()=>{$("status").textContent="The data has not been generated yet. Run the “Update data” workflow on GitHub."});
 $("y").textContent=new Date().getFullYear();
