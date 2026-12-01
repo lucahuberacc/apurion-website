@@ -145,7 +145,7 @@ body.tabs #rankLabel{display:block;font-size:.8rem;font-weight:400;color:var(--m
 .rc{display:inline-flex;align-items:center;gap:4px;font-size:.76rem;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--ink);background:var(--field)}
 .rc.g{background:#dcfce7;border-color:#bbf7d0;color:#14532d}.rc.b{background:#fef3c7;border-color:#fde68a;color:#78350f}
 html.dark .rc.g{background:#14532d;border-color:#166534;color:#dcfce7}html.dark .rc.b{background:#78350f;border-color:#92400e;color:#fef3c7}
-.rc.k{box-shadow:0 0 0 2px var(--accent)}.rname{font-weight:600}
+.rc.k{box-shadow:0 0 0 2px var(--accent)}.rc.seg{border-color:transparent;font-weight:600}.rc.seg svg{opacity:.8}.rname{font-weight:600}
 @media (max-width:700px){.cols{grid-template-columns:1fr}#rankLabel{display:none}}
 body:not(.inv) .invonly{display:none!important}
 .chk{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink);cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--accent)}
@@ -1121,24 +1121,27 @@ function renderFind(){
   $("rankUpT").textContent="Best matches";$("rankUpT").className="";
   $("rankUp").className="pick";
   const top=ok.slice(0,8),mx=Math.max(...top.map(x=>x.total),1);
-  const why={cost:"Lowest cost per month first. That is everything you pay or give up each month for living there:",
+  const why={cost:"Lowest cost per month first.",
     rent:"Smallest gap between buying and renting a similar home first.",
     time:"Shortest travel time to "+wl+" first.",tax:"Lowest municipal tax rate first.",value:"Cheapest compared with what the location usually costs first.",
     net:"Lowest monthly cost after the expected value gain first.",gain:"Highest expected return on your own funds when selling first.",adv:"Biggest advantage of buying over renting and investing first."}[f.sort]||"";
-  $("rankWhy").innerHTML=ok.length?"<p class='rwhy'><b>Order:</b> "+why+" Bars: cost per month if you buy, and if you rent a similar home there."+"</p><div class='rleg'>"+PARTS.map((p,i)=>"<span><i style='background:"+p[1]+"'></i>"+p[0]+"</span>").join("")+"<span><i style='background:"+RENTCOL+"'></i>Rent of a similar home (estimate)</span></div>"+
-    "<div class='rleg'><span class='rc g'>better</span><span class='rc b'>worse</span><span>than the middle of your matches</span></div>":"";
+  $("rankWhy").innerHTML=ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month.</span>"+"</p>":"";
   const med=a=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);return a.length?a[Math.floor(a.length/2)]:null};
   const mM=med(top.map(x=>x.m!=null&&x.m<999?x.m:null)),mT=med(top.map(x=>x.sf)),mR=med(top.map(x=>x.trains)),mx2=Math.max(mx,...top.map(x=>x.rentTot));
   const bar=(vals,cols,lab)=>"<span class='rbar' role='img' aria-label='"+lab+"'>"+vals.map((v,i)=>"<i style='width:"+(Math.max(0,v)/mx2*100).toFixed(1)+"%;background:"+cols[i]+"'></i>").join("")+"</span>";
   const chipH=(ic,t,cls,key)=>"<span class='rc "+(cls||"")+(key===f.sort?" k":"")+"'>"+IC[ic]+t+"</span>";
-  const item=x=>{const c=[];
-    if(x.m!=null&&x.m<999&&f.work!=="none")c.push(chipH("clock",x.m+" min to "+(f.work==="hb"?"Zürich HB":(f.work.label||"work")),x.m<=mM?"g":"b","time"));
+  const seg=(i,t,key,ic)=>"<span class='rc seg"+(key===f.sort?" k":"")+"' style='background:"+(i<0?RENTCOL:PARTS[i][1])+";color:"+(i===0?"#fff":"#111")+"'>"+(ic?IC[ic]:"")+t+"</span>";
+  const item=x=>{const c=[],mo=v=>Math.round(v/12).toLocaleString("de-CH");
+    c.push(seg(0,"Mortgage &amp; upkeep "+mo(x.parts[0]),"cost"));
+    if(x.parts[1]>0)c.push(seg(1,"Own funds' lost return "+mo(x.parts[1])));
+    c.push(seg(2,"Tax "+mo(x.parts[2])+" · "+(x.sf<=mT?"low":"higher")+" rate "+x.sf.toFixed(0)+" %","tax","pct"));
+    if(x.m!=null&&x.m<999&&f.work!=="none")c.push(seg(3,"Commute "+mo(x.parts[3])+" · "+x.m+" min"+(x.m<=mM?" (short)":" (longer)"),"time","clock"));
+    c.push(seg(-1,"Rent "+mo(x.rentY),"rent"));
     (x.pl&&x.pl.txt||[]).forEach(t=>{if(f.work!=="hb"&&f.work!=="none"&&t.indexOf(f.work.label||"\u0000")>=0)return;c.push(chipH("pin",t))});
-    if(x.trains)c.push(chipH("train",x.trains+" trains/h",x.trains>=mR?"g":"b"));
-    c.push(chipH("pct","tax "+x.sf.toFixed(0)+" %",x.sf<=mT?"g":"b","tax"));
-    if(x.vpct!=null&&x.vsig)c.push(chipH("tag",Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"below":"above")+" its location's price",x.vpct<0?"g":"b","value"));
-    if(invOn()&&x.inv)c.push(chipH("up","value "+(x.inv.g>=0?"+":"")+(x.inv.g*100).toFixed(1)+" %/yr",x.inv.g>=0.03?"g":"","gain"));
-    if(invOn()&&x.bvr)c.push(chipH("up",(x.bvr.adv>=0?"beats ":"behind ")+ALTLAB[x.bvr.alt]+" by "+kchf(Math.abs(x.bvr.adv)),x.bvr.adv>=0?"g":"b","adv"));
+    if(x.trains)c.push(chipH("train",x.trains+" trains/h, "+(x.trains>=mR?"frequent":"fewer")));
+    if(x.vpct!=null&&x.vsig)c.push(chipH("tag",Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"below":"above")+" its location's price",null,"value"));
+    if(invOn()&&x.inv)c.push(chipH("up","value "+(x.inv.g>=0?"+":"")+(x.inv.g*100).toFixed(1)+" %/yr",null,"gain"));
+    if(invOn()&&x.bvr)c.push(chipH("up",(x.bvr.adv>=0?"beats ":"behind ")+ALTLAB[x.bvr.alt]+" by "+kchf(Math.abs(x.bvr.adv)),null,"adv"));
     const main=f.sort==="cost"?chf(x.total/12)+"/month":S.fmt(S.f(x));
     return"<li data-b='"+x.bfs+"'><button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button>"+
       "<span class='rname'>"+name(x.bfs)+"</span> <b>"+main+"</b>"+
