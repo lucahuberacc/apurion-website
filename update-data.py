@@ -411,7 +411,11 @@ def load_transit(feats, names):
             continue
         best = min(peak or cons, key=lambda c: (c["min"], c["transfers"]))
         rail = [c for c in peak if c["rail"]]
-        out[bfs] = {"min": best["min"], "transfers": best["transfers"], "stop": st["name"],
+        c = st.get("coordinate") or {}
+        x, y = c.get("x"), c.get("y")
+        lat, lon = (x, y) if (x is not None and y is not None and x > y) else (y, x)
+        out[bfs] = {"min": best["min"], "transfers": best["transfers"], "stop": st["name"], "sid": st.get("id"),
+                    "lat": round(lat, 5) if lat is not None else None, "lon": round(lon, 5) if lon is not None else None,
                     "perHour": len({c["dep"] for c in peak}),                       # all modes
                     "trainsPerHour": len({c["dep"] for c in rail}),                 # first ride by train
                     "directTrains": len({c["dep"] for c in rail if c["legs"] == 1})}
