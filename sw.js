@@ -1,0 +1,30 @@
+// apurion service worker: makes the site installable and usable offline.
+// Pages and data: network first (always fresh when online), cache as fallback.
+// Map tiles and libraries: cache first. Calls to routing/timetable/search services are never cached.
+const CACHE = "apurion-v1";
+const SHELL = ["/", "/index.html", "/data/zh.json", "/manifest.webmanifest", "/icons/icon-192.png",
+  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+const LIVE = /routing\.openstreetmap|transport\.opendata|api3\.geo\.admin|valhalla/;
+const STATIC = /unpkg\.com|tile\.openstreetmap|basemaps|wmts|upload\.wikimedia\.org/;
+self.addEventListener("fetch", e => {
+  const r = e.request;
+  if (r.method !== "GET" || LIVE.test(r.url)) return;
+  if (STATIC.test(r.url)) {
+    e.respondWith(caches.match(r).then(hit => hit || fetch(r).then(res => {
+      if (res.ok || res.type === "opaque") { const c = res.clone(); caches.open(CACHE).then(k => k.put(r, c)); }
+      return res;
+    })));
+    return;
+  }
+  if (new URL(r.url).origin !== location.origin) return;
+  e.respondWith(fetch(r).then(res => {
+    if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put(r, c)); }
+    return res;
+  }).catch(() => caches.match(r).then(hit => hit || caches.match("/index.html"))));
+});

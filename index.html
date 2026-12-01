@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="apurion">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
 <title>apurion – Property prices, taxes and public transport in the Canton of Zurich by municipality</title>
 <meta name="description" content="Interactive map of every municipality in the Canton of Zurich: median sale prices for houses and apartments over time, municipal tax rates, and public transport travel time and frequency to Zürich HB. Based on official open data.">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -102,6 +110,26 @@ html.dark .gdark{background:#22262b}
 .gnew{background:#16181d;color:#fff;border-radius:14px;padding:12px 14px;margin:8px 0}.gnew b{display:block;color:#3dbfae;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
 .gsave{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:22px;padding:0 4px 0 14px;background:var(--card)}.gx{border:0;background:none;color:var(--muted);font-size:1.2rem;min-width:36px;min-height:40px;cursor:pointer}
 .heart{border:0;background:none;color:#e11d48;font-size:1.05rem;cursor:pointer;padding:0 6px 0 0;min-height:32px}
+#tabbar,.sheet-h{display:none}
+body.tabs #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1500;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:.72rem;background:none;border:0;color:var(--muted);min-height:54px;cursor:pointer;justify-content:center}
+#tabbar button.on{color:var(--accent);font-weight:700}
+body.tabs main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}body.tabs footer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body.app.compact header{padding-top:10px}body.app.compact header p{display:none}body.app.compact header h1{font-size:1.15rem;padding-bottom:8px}
+body.tabs[data-tab=map] main>:not(#map):not(.legend):not(.note):not(#sheet){display:none!important}
+body.tabs[data-tab=map] #map{height:calc(100svh - 200px - env(safe-area-inset-bottom));min-height:300px}
+body.tabs[data-tab=list] #map,body.tabs[data-tab=list] .legend,body.tabs[data-tab=list] .note{display:none}
+body.tabs #sheet{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:1400;max-height:52svh;overflow:auto;transform:translateY(120%);transition:transform .25s ease;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);overscroll-behavior:contain}
+body.tabs.sheet #sheet{transform:none}body.tabs.sheetfull #sheet{max-height:84svh}
+body.tabs #detail{border:0;margin:0;border-radius:0;padding-top:0}
+body.tabs .sheet-h{display:flex;position:sticky;top:0;background:var(--card);justify-content:center;z-index:2}
+.gripb{background:none;border:0;padding:12px 48px;cursor:grab;touch-action:none}.grip{display:block;width:44px;height:5px;border-radius:3px;background:var(--muted);opacity:.5}
+#sheetX{position:absolute;right:6px;top:0;min-width:44px;min-height:44px;border:0;background:none;color:var(--muted);font-size:1.5rem;cursor:pointer}
+.gnext{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 6px 18px rgba(0,0,0,.18);z-index:5}
+body.tabs .gnext{bottom:calc(74px + env(safe-area-inset-bottom))}
+body.tabs .notabs{display:none}body.app.compact .themebtn{top:6px}
+body.tabs #rankLabel{display:block;font-size:.8rem;font-weight:400;color:var(--muted)}
+.ginst{display:flex;gap:10px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:.9rem}.ginst div{flex:1}
 .rv{color:var(--ink);text-transform:none;letter-spacing:0}
 .part{color:#b45309}html.dark .part{color:#fbbf24}
 *{box-sizing:border-box}
@@ -248,12 +276,13 @@ a{color:var(--accent)}
   <div class="legend"><span id="legMin"></span><div class="bar" id="legBar"></div><span id="legMax"></span></div>
   <p class="note"><span class="swatch"></span><span id="greyNote">Grey: no published value (too few sales).</span> <span id="updated"></span></p>
 
+  <div id="sheet"><div class="sheet-h"><button type="button" class="gripb" id="sheetGrip" aria-label="Expand or shrink"><span class="grip"></span></button><button type="button" id="sheetX" aria-label="Close">×</button></div>
   <section class="card" id="detail">
     <h2>Select a municipality</h2>
     <p style="color:var(--muted);margin:0">Tap a municipality to see prices, tax rate and public transport.</p>
-  </section>
+  </section></div>
 
-  <section class="card">
+  <section class="card" id="rankCard">
     <h2><span id="rankTitle">Biggest changes</span> <span id="rankLabel"></span></h2>
     <div class="cols">
       <div><b id="rankUpT">Strongest increase</b><ol id="rankUp"></ol></div>
@@ -261,7 +290,7 @@ a{color:var(--accent)}
     </div>
   </section>
 
-  <section class="card">
+  <section class="card" id="aboutCard">
     <h2>About the data</h2>
     <p>Prices are median sale prices from the cantonal Handänderungsstatistik of the Statistisches Amt des Kantons Zürich, based on property transfers registered with the land registry offices. They reflect prices actually paid, not asking prices. Tax rates come from the canton's open data on municipal tax rates. Public transport figures are computed from the official Swiss timetable via transport.opendata.ch. Boundaries: swisstopo. The data is refreshed automatically every month.</p>
     <details><summary>What does the tax rate show?</summary><p>The municipal tax rate (Steuerfuss) for individuals, without church tax, in percent of the simple cantonal tax. It is the part of the income and wealth tax that differs between municipalities: the cantonal rate is the same everywhere. A rate of 100 % instead of 80 % means about a quarter more municipal tax. Some municipalities have separate rates for parts of their area; the map shows the main rate.</p></details>
@@ -278,6 +307,12 @@ a{color:var(--accent)}
     <details><summary>Does a higher median mean properties became more expensive?</summary><p>Not necessarily. The median also changes when a different mix of properties is sold, e.g. more new or larger homes. Treat changes as an indication, especially where few sales take place.</p></details>
   </section>
 </main>
+<nav id="tabbar" aria-label="Sections">
+  <button type="button" data-tab="discover"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='6' y='3' width='12' height='18' rx='3'/><path d='M10 14l2 2 2-2'/></svg><span>Discover</span></button>
+  <button type="button" data-tab="map"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z'/><path d='M9 4v14M15 6v14'/></svg><span>Map</span></button>
+  <button type="button" data-tab="list"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/></svg><span>Matches</span></button>
+  <button type="button" data-tab="me"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg><span>My answers</span></button>
+</nav>
 <footer>© <span id="y"></span> apurion · <a href="mailto:info@apurion.com">info@apurion.com</a></footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -842,31 +877,51 @@ function finishGuide(){
   const nm=G.likes.map(b=>name(b));
   G.learn=!G.likes.length?"You didn't like any of these – here is the full list, sorted by total cost.":
     "You liked "+(nm.length>2?nm.slice(0,-1).join(", ")+" and "+nm.slice(-1):nm.join(" and "))+". "+(best==="cost"&&bs<.3?"No clear pattern yet, so we sort by total cost.":"They have "+LAB[best]+" than the ones you skipped, so we rank by that.");
-  $("fSort").value=best;G.likes.forEach(b=>{if(!SHORT.includes(b))SHORT.push(b)});saveShort();G.done=true;saveG();setMode("simple")}
+  $("fSort").value=best;G.likes.forEach(b=>{if(!SHORT.includes(b))SHORT.push(b)});saveShort();G.done=true;saveG();TAB="list";setMode("simple")}
 // ---- simple results view
 function simpleUI(){const el=$("simpleBar");
   let fresh="";try{const seen=localStorage.getItem(VKEY);if(seen&&D.updated&&seen!==D.updated)fresh="<div class='gnew'><b>New since your last visit</b>Data updated "+D.updated+" – your matches are recalculated.</div>";if(D.updated)localStorage.setItem(VKEY,D.updated)}catch(e){}
   if(fresh&&!G.freshShown)G.freshShown=fresh;
   const sl=SHORT.filter(b=>D.names[b]);
-  el.innerHTML="<div class='gtop'><h2 style='margin:0'>Your matches</h2><button type='button' class='glink' data-act='expert'>Expert mode</button></div>"+(G.freshShown||"")+
+  el.innerHTML="<div class='gtop'><h2 style='margin:0'>Your matches</h2><button type='button' class='glink' data-act='expert'>Expert mode</button></div>"+installHint()+(G.freshShown||"")+
     (G.learn?"<p class='gsub'>"+G.learn+"</p>":"")+
     "<label for='sSort'>Ranked by</label><select id='sSort'>"+$("fSort").innerHTML+"</select>"+
     "<p class='gq'>Your shortlist <span class='sub'>"+(sl.length?"tap ♥ in the list to add more":"tap ♥ next to a match to save it")+"</span></p>"+
     "<div class='gchips'>"+sl.map(b=>"<span class='gsave'><button type='button' class='glink' data-act='show' data-v='"+b+"'>"+name(b)+"</button><button type='button' class='gx' data-act='unsave' data-v='"+b+"' aria-label='Remove "+name(b)+"'>×</button></span>").join("")+"</div>"+
-    "<div class='g3'>"+(sl.length?"<button type='button' class='gbig' data-act='share'>Share</button>":"")+"<button type='button' class='gbig' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig' data-act='go' data-v='1'>Change my answers</button></div>";
+    "<div class='g3'>"+(sl.length?"<button type='button' class='gbig' data-act='share'>Share</button>":"")+"<button type='button' class='gbig notabs' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig notabs' data-act='go' data-v='1'>Change my answers</button></div>";
   $("sSort").value=$("fSort").value}
-let mapFitted=false;
+let mapFitted=false,TAB="list";
+// ---- app shell on phones: tab bar, full-screen map, pull-up panel for a municipality
+const PHONE=window.matchMedia?matchMedia("(max-width: 700px)"):{matches:false};
+const STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
+function updateApp(){const b=document.body,app=PHONE.matches,tabs=app&&(MODE==="simple"||(MODE==="guide"&&G.done));
+  b.classList.toggle("app",app);b.classList.toggle("tabs",tabs);b.classList.toggle("compact",G.done||G.step>1||MODE!=="guide");b.dataset.tab=TAB;
+  if(!tabs)b.classList.remove("sheet","sheetfull");
+  const on=MODE==="guide"?(G.step===4?"discover":"me"):TAB;
+  document.querySelectorAll("#tabbar button").forEach(x=>x.classList.toggle("on",x.dataset.tab===on))}
+function openSheet(){if(document.body.classList.contains("tabs")){document.body.classList.add("sheet");$("sheet").scrollTop=0}}
+function closeSheet(){document.body.classList.remove("sheet","sheetfull")}
+function fitMap(){setTimeout(()=>{if(map.invalidateSize)map.invalidateSize();if(layer&&(!mapFitted||TAB==="map")){map.fitBounds(layer.getBounds(),{padding:[10,10]});mapFitted=true}},80)}
 function setMode(m){MODE=m;document.body.dataset.mode=m;try{localStorage.setItem(MKEY,m)}catch(e){}
-  if(m==="guide"){guideUI();window.scrollTo(0,0);return}
+  updateApp();
+  if(m==="guide"){closeSheet();guideUI();window.scrollTo(0,0);return}
   if(m==="simple"){applyG();$("layer").value="find";simpleUI()}
-  setTimeout(()=>{if(map.invalidateSize)map.invalidateSize();if(!mapFitted&&layer){map.fitBounds(layer.getBounds(),{padding:[10,10]});mapFitted=true}},60);
-  render();if(m==="simple")window.scrollTo(0,0)}
+  fitMap();render();if(m==="simple")window.scrollTo(0,0)}
+let installEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(MODE==="simple")simpleUI()});
+function installHint(){let gone=false;try{gone=localStorage.getItem("apurion.inst")==="x"}catch(e){}
+  if(STANDALONE||gone||!PHONE.matches)return"";
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  if(installEvt)return"<div class='ginst'><div><b>Get the app</b><br>Install apurion on your home screen – opens full screen, no App Store needed.</div><button type='button' class='gchip' data-act='install'>Install</button><button type='button' class='gx' data-act='instx' aria-label='Dismiss'>×</button></div>";
+  if(ios)return"<div class='ginst'><div><b>Get the app</b><br>Tap the Share button <svg width='14' height='16' viewBox='0 0 14 18' fill='none' stroke='currentColor' stroke-width='1.6' aria-hidden='true' style='vertical-align:-2px'><path d='M7 1v11M3 5l4-4 4 4M1 9v8h12V9'/></svg> in Safari, then “Add to Home Screen”.</div><button type='button' class='gx' data-act='instx' aria-label='Dismiss'>×</button></div>";
+  return""}
 function wireGuide(){
   const act=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v;
     if(a==="pickW"||a==="pickN"){const l=b.dataset.l;if(a==="pickW"){G.wq=l;G.wlat=+b.dataset.lat;G.wlon=+b.dataset.lon}else{G.nq=l;G.nlat=+b.dataset.lat;G.nlon=+b.dataset.lon;const m=l.match(/\d{4}\s+(.+)$/);G.nlabel=m?m[1]:l}saveG();guideUI();return}
     if(a==="share"){const sl=SHORT.filter(b=>D.names[b]).map(b=>name(b)).join(", "),t="My shortlist on apurion: "+sl;
       try{if(navigator.share)await navigator.share({title:"apurion shortlist",text:t,url:"https://apurion.com"});else{await navigator.clipboard.writeText(t+" – https://apurion.com");b.textContent="Copied"}}catch(err){}return}
-    if(a==="show"){selected=v;render();$("detail").scrollIntoView({behavior:"smooth",block:"start"});return}
+    if(a==="show"){selected=v;render();if(document.body.classList.contains("tabs"))openSheet();else $("detail").scrollIntoView({behavior:"smooth",block:"start"});return}
+    if(a==="instx"){try{localStorage.setItem("apurion.inst","x")}catch(err){}simpleUI();return}
+    if(a==="install"&&installEvt){installEvt.prompt();installEvt=null;simpleUI();return}
     if(a==="unsave"){SHORT=SHORT.filter(x=>x!==v);saveShort();simpleUI();render();return}
     if(a==="expert"){if(MODE==="guide")applyG();setMode("expert");return}
     if(a==="like"||a==="skip"){const sw=$("gSw");if(sw){sw.style.transition="transform .2s";sw.style.transform="translateX("+(a==="like"?600:-600)+"px) rotate("+(a==="like"?20:-20)+"deg)"}setTimeout(()=>swipe(a==="like"),180);return}
@@ -881,6 +936,16 @@ function wireGuide(){
   $("guide").addEventListener("focusin",e=>{const id=e.target.id;if((id==="gWq"||id==="gNq")&&!e.target.dataset.w){e.target.dataset.w=1;gSearch(e.target,$(id==="gWq"?"gWs":"gNs"),id==="gWq"?"pickW":"pickN")}});
   $("simpleBar").addEventListener("change",e=>{if(e.target.id==="sSort"){$("fSort").value=e.target.value;G.learn="";saveG();simpleUI();render()}});
   $("toSimple").addEventListener("click",()=>{if(G.done)setMode("simple");else{G.step=1;setMode("guide")}});
+  $("tabbar").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;const v=t.dataset.tab;closeSheet();
+    if(v==="discover"){G.step=4;pickCards();saveG();setMode("guide")}else if(v==="me"){G.step=1;saveG();setMode("guide")}else{TAB=v;setMode("simple")}});
+  $("sheetX").addEventListener("click",()=>{closeSheet();selected=null;render()});
+  let y0=null,dy=0;const g=$("sheetGrip");
+  g.addEventListener("pointerdown",e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId)});
+  g.addEventListener("pointermove",e=>{if(y0!=null)dy=e.clientY-y0});
+  g.addEventListener("pointerup",()=>{if(y0==null)return;y0=null;const b=document.body;
+    if(dy>60){if(b.classList.contains("sheetfull"))b.classList.remove("sheetfull");else closeSheet()}else if(dy<-40)b.classList.add("sheetfull");else b.classList.toggle("sheetfull")});
+  if(PHONE.addEventListener)PHONE.addEventListener("change",()=>{updateApp();fitMap()});
+  if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
   let m="guide";try{m=localStorage.getItem(MKEY)||"guide"}catch(e){}
   if(m==="simple"&&!G.done)m="guide";
   if(m==="guide"&&G.step===4){G.step=G.done?1:3}
@@ -1030,7 +1095,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   D.names={};D.geo.features.forEach(f=>D.names[f.id]=f.properties.name);
   $("type").innerHTML=["etw","efh","land"].filter(k=>D.prices[k]).concat(Object.keys(D.prices).filter(k=>!TYPES[k])).map(k=>"<option value='"+k+"'>"+(TYPES[k]||k)+"</option>").join("");
   if(D.updated)$("updated").textContent="Data updated: "+D.updated+".";
-  layer=L.geoJSON(D.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});l.on("click",()=>{selected=f.id;render()})}}).addTo(map);
+  layer=L.geoJSON(D.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});l.on("click",()=>{selected=f.id;render();openSheet()})}}).addTo(map);
   map.fitBounds(layer.getBounds(),{padding:[10,10]});
   setupYears();render();
   $("year").addEventListener("change",()=>$("year").dataset.set="1");["year","metric","base","smooth"].forEach(id=>$(id).addEventListener("input",render));
@@ -1049,7 +1114,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   ["rankUp","rankDown"].forEach(id=>$(id).addEventListener("click",e=>{const h=e.target.closest(".heart");
     if(h){const b=h.dataset.h;SHORT=SHORT.includes(b)?SHORT.filter(x=>x!==b):SHORT.concat(b);saveShort();if(MODE==="simple")simpleUI();render();return}
     const li=e.target.closest("li[data-b]");if(!li||lay()!=="find")return;
-    selected=li.dataset.b;render();$("detail").scrollIntoView({behavior:"smooth",block:"start"})}));
+    selected=li.dataset.b;render();if(document.body.classList.contains("tabs"))openSheet();else $("detail").scrollIntoView({behavior:"smooth",block:"start"})}));
   if(D.transitMeta&&D.transitMeta.date)$("updated").textContent+=" Timetable: "+D.transitMeta.date+".";
 }).catch(()=>{$("status").textContent="The data has not been generated yet. Run the “Update data” workflow on GitHub."});
 $("y").textContent=new Date().getFullYear();
