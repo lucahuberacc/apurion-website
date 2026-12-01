@@ -194,7 +194,7 @@ a{color:var(--accent)}
     <div class="cc full" data-layers="find" id="fMaxBox"><label for="fMax">Max. travel time to <span id="fWorkL">Zürich HB</span>: <b id="fMaxL"></b></label><input type="range" id="fMax" min="10" max="65" step="5" value="35"></div>
     <div class="cc" data-layers="find"><label for="oAlt">Compare buying with investing in</label><select id="oAlt">
       <option value="shares">shares (equity fund)</option><option value="bonds">bonds</option><option value="bank">a savings account</option></select></div>
-    <div class="cc adv" data-layers="find"><label for="oRet">Expected return of that alternative (% p.a., after tax)</label><input type="number" id="oRet" value="5" step="0.25" min="-5" max="15"></div>
+    <div class="cc adv" data-layers="find"><label for="oRet">Expected return of that alternative (% p.a., after tax; empty = default)</label><input type="number" id="oRet" placeholder="default" step="0.25" min="-5" max="15"></div>
     <div class="cc adv" data-layers="find"><label for="oRent">Rent of a comparable home (% of price per year; empty = local estimate)</label><input type="number" id="oRent" placeholder="local" step="0.1" min="0.5" max="8"></div>
     <div class="cc" data-layers="find"><label for="cTraffic">Car travel times</label><select id="cTraffic"><option value="off">outside rush hour</option><option value="rush">at rush hour (rough)</option></select></div>
     <div class="cc" data-layers="find"><label for="fSort">Sort my matches by</label><select id="fSort">
@@ -577,7 +577,7 @@ function buyVsRent(bfs,P,E,f,iv,o){const x=invest(bfs,P,E,f,iv);if(!x)return nul
     buyPort*=1+r;rentPort*=1+r;const d=buyCost-rentCost;if(d>0)rentPort+=d;else buyPort-=d}
   const buyW=x.Pn-M-x.tax+buyPort;return{buyW,rentW:rentPort,adv:buyW-rentPort,n,alt:o.alt,rs,rentM:rs*P/12}}
 const ALTLAB={shares:"shares",bonds:"bonds",bank:"a savings account"};
-function oppIn(){const v=$("oRent").value;return{alt:$("oAlt").value,ret:num("oRet")/100,rent:v===""?null:parseFloat(v)/100}}
+function oppIn(){const v=$("oRent").value,alt=$("oAlt").value,rv=$("oRet").value;return{alt,ret:(rv===""?ALT[alt]:parseFloat(rv))/100,rent:v===""?null:parseFloat(v)/100}}
 // Local rent level. Official move-in rents (canton of Zurich, Strukturerhebung 2022–24, market sector, 4-room flats,
 // average of buildings 1945–2000 and 2001+) exist only for 5 regions. Within a region the rent is scaled with the
 // local apartment price, using the elasticity between regions (rents rise only ~0.37 % per 1 % higher price).
@@ -710,7 +710,7 @@ const PERSONAS=[
   {id:"investor",t:"📈 Investor",note:"Where do CHF 300–500k of own funds work best compared with an equity fund?",
    v:{cType:"etw",cHh:"married",cKids:0,aAge:45,aInc:220000,aEq:400000,fMax:65,fMust:"soft",fSort:"adv",iYears:10,iMode:"trend",oAlt:"shares"}}];
 function applyPersona(p){for(const[k,v]of Object.entries(p.v)){const e=$(k);if(e)e.value=v}
-  $("oRet").value=ALT[$("oAlt").value];$("iG").value="";
+  $("oRet").value="";$("iG").value="";
   document.querySelectorAll(".personas button").forEach(b=>b.classList.toggle("on",b.dataset.p===p.id));
   $("personaNote").textContent=p.note;showRV();render()}
 
@@ -848,7 +848,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax","fTax","fMax","fSort","cKids","aAge","aRet","aRetMax","iYears","iMode","iG","fWork","fMust","oAlt","oRet","oRent","cTraffic"].forEach(id=>$(id).addEventListener("input",render));
   $("personas").innerHTML=PERSONAS.map(p=>"<button type='button' data-p='"+p.id+"'>"+p.t+"</button>").join("");
   $("personas").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b)applyPersona(PERSONAS.find(p=>p.id===b.dataset.p))});
-  $("oAlt").addEventListener("input",()=>{$("oRet").value=ALT[$("oAlt").value]});
+  $("oAlt").addEventListener("change",()=>{$("oRet").value="";render()});
   $("iMode").addEventListener("input",()=>{$("iG").value=""});
   wirePlaces();showRV();
   $("advBtn").addEventListener("click",()=>{showAdv=!showAdv;$("advBtn").textContent=showAdv?"Hide advanced settings ▴":"Advanced settings ▾";render()});
