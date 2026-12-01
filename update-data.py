@@ -459,6 +459,13 @@ def main():
         transit, transit_meta = previous.get("transit", {}), previous.get("transitMeta", {})
     for f in feats.values():
         f["properties"].pop("sname", None)
+    value, value_models = previous.get("value", {}), previous.get("valueModel", {})
+    try:
+        import value_model
+        value, value_models = value_model.build({"prices": prices, "tax": tax, "transit": transit,
+                                                 "geo": {"features": list(feats.values())}})
+    except Exception as e:
+        print("WARNING value model failed, keeping previous values:", e)
     data = {"source": {
                 "prices": "Amt für Statistik und Daten Kanton Zürich, Handänderungsstatistik (opendata.swiss: " + DATASET + "), median prices",
                 "boundaries": "swisstopo swissBOUNDARIES3D via api3.geo.admin.ch",
@@ -472,6 +479,8 @@ def main():
             "taxcap": extra["taxcap"],
             "transit": transit,
             "transitMeta": transit_meta,
+            "value": value,
+            "valueModel": value_models,
             "geo": {"type": "FeatureCollection", "features": list(feats.values())}}
     body = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     digest = hashlib.sha256(body.encode()).hexdigest()

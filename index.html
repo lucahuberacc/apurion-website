@@ -64,6 +64,7 @@ a{color:var(--accent)}
         <option value="freq">Connections to Zürich HB</option>
         <option value="cost">My annual cost of living here</option>
         <option value="net">Tax saving vs. price premium</option>
+        <option value="value">Price vs. location (value for money)</option>
       </select>
     </div>
     <div class="wide" id="yearBox">
@@ -71,7 +72,7 @@ a{color:var(--accent)}
       <div class="year" id="yearLabel">–</div>
       <input type="range" id="year">
     </div>
-    <div class="pc">
+    <div class="pc vt">
       <label for="type">Property type</label>
       <select id="type"></select>
     </div>
@@ -125,6 +126,7 @@ a{color:var(--accent)}
     <p>Prices are median sale prices from the cantonal Handänderungsstatistik of the Statistisches Amt des Kantons Zürich, based on property transfers registered with the land registry offices. They reflect prices actually paid, not asking prices. Tax rates come from the canton's open data on municipal tax rates. Public transport figures are computed from the official Swiss timetable via transport.opendata.ch. Boundaries: swisstopo. The data is refreshed automatically every month.</p>
     <details><summary>What does the tax rate show?</summary><p>The municipal tax rate (Steuerfuss) for individuals, without church tax, in percent of the simple cantonal tax. It is the part of the income and wealth tax that differs between municipalities: the cantonal rate is the same everywhere. A rate of 100 % instead of 80 % means about a quarter more municipal tax. Some municipalities have separate rates for parts of their area; the map shows the main rate.</p></details>
     <details><summary>How are travel time and connections calculated?</summary><p>For each municipality we take one stop inside its boundary (a train station where there is one, otherwise its main bus stop) and query the timetable for a regular Tuesday morning. Travel time is the fastest trip to Zürich HB departing between 7:00 and 8:00, including changes. Connections counts the distinct departure times in that hour that lead to Zürich HB, by any route. Parts of a municipality far from that stop may be worse served. The city of Zurich itself is shown grey.</p></details>
+    <details><summary>What does "price vs. location" show?</summary><p>A statistical model estimates how expensive a municipality would typically be given only its municipal tax rate, its public transport to Zürich HB (travel time and trains per hour) and its distance to Zurich. It is a spatial model, so neighbouring municipalities are allowed to share unobserved factors. The map shows how far the actual median price (latest three years) lies above or below that estimate: green is cheaper than its location factors suggest, red more expensive. The deviation contains everything the model does not know – lake and views, motorway access, schools, noise, and the mix of homes that happened to be sold – so it is not a buy recommendation. Pale municipalities deviate by less than their own year-to-year price noise. Income is deliberately left out, because wealthy residents are partly a result of high prices.</p></details>
     <details><summary>How does the cost calculator work?</summary><p>For your inputs, each municipality shows what buying the median apartment or house there would cost you per year: financing (mortgage rate on the borrowed part, your expected return on the own funds) plus 1 % upkeep, the cantonal and municipal income and wealth tax under the 2026 tariffs (cantonal rate 95 %, municipal rate of the latest year, without church tax), and your commuting time to Zürich HB valued at your hourly rate (46 working weeks; 15 minutes assumed within the city of Zurich). Imputed rental value and mortgage-interest deductions are left out, matching the rules from 2029, when the imputed rental value is abolished. The federal tax is the same everywhere and therefore not included. "Tax saving vs. price premium" compares each municipality with the one you choose: the tax you save there minus the annual cost of its higher (or lower) median price. It is a household calculation, not a statement about why prices differ: prices also reflect lake views, schools, size and age of the homes sold.</p></details>
     <details><summary>Why is a municipality grey?</summary><p>The canton does not publish a median when a municipality has too few sales in a year, to protect privacy and avoid misleading values.</p></details>
     <details><summary>Why use a 3-year average?</summary><p>In small municipalities a handful of sales determines the median, so single years jump around. Averaging the year with the two previous years shows the trend more reliably. Untick the box to see the raw yearly values.</p></details>
@@ -149,9 +151,12 @@ const LAYERS={
   time:{fmt:v=>v.toFixed(0)+" min",scale:SEQ,first:"Fastest to Zürich HB",second:"Slowest to Zürich HB",asc:true,title:"Travel time to Zürich HB",grey:"Grey: Zurich itself, or no stop found."},
   freq:{fmt:v=>(v>=16?"16+":v.toFixed(0))+" per hour",scale:[...SEQ].reverse(),first:"Most connections",second:"Fewest connections",asc:false,title:"Connections to Zürich HB, 7–8 am",grey:"Grey: Zurich itself, or no stop found."},
   cost:{fmt:v=>chf(v)+"/yr",scale:SEQ,first:"Lowest annual cost for you",second:"Highest annual cost for you",asc:true,title:"Your annual cost of living",grey:"Grey: no published median price (too few sales) or no transport data."},
+  value:{fmt:v=>pc(v),div:["#1a9850","#f7f7f7","#d73027"],first:"Cheapest for their location",second:"Most expensive for their location",asc:true,title:"Price vs. location factors",grey:"Grey: too few sales or no model value. Pale: deviation within the municipality's normal price noise."},
   net:{fmt:v=>(v>=0?"+":"−")+chf(Math.abs(v)).replace("CHF ","CHF ")+"/yr",div:["#d73027","#f7f7f7","#1a9850"],first:"Best for you",second:"Worst for you",asc:false,title:"Tax saving minus cost of the price premium",grey:"Grey: no published median price, or the comparison municipality itself."}};
 const lay=()=>$("layer").value;
 const CALC=["cost","net"],isCalc=L=>CALC.includes(L);
+const vType=()=>($("type").value==="efh"?"efh":"etw");
+const valObj=bfs=>(D.value&&D.value[vType()]&&D.value[vType()][bfs])||null;
 // Canton of Zurich, tariffs valid from tax period 2026 (§35 and §47 StG): [bracket width, rate]
 const INC={single:[[7000,0],[5000,2],[4800,3],[8000,4],[9700,5],[11200,6],[13100,7],[17600,8],[34000,9],[33700,10],[53300,11],[69300,12],[1/0,13]],
   married:[[14100,0],[6400,2],[8100,3],[9800,4],[11200,5],[14500,6],[32200,7],[32400,8],[48500,9],[57900,10],[62900,11],[72600,12],[1/0,13]]};
@@ -200,6 +205,7 @@ function lval(bfs,y){const L=lay();
   if(L==="tax")return tax(bfs,y);
   if(L==="cost"){const k=costParts(bfs,inp());return k?k.total:null}
   if(L==="net")return netVal(bfs,inp());
+  if(L==="value"){const v=valObj(bfs);return v?v.pct:null}
   const t=trn(bfs);if(!t)return null;return L==="time"?t.min:t.perHour}
 
 const map=L.map("map",{scrollWheelZoom:false}).setView([47.42,8.65],10);
@@ -221,7 +227,7 @@ const name=bfs=>(D.names[bfs]||bfs);
 
 function render(){
   const L=lay(),P=L==="price";
-  document.querySelectorAll(".pc").forEach(e=>e.classList.toggle("hide",!P));
+  document.querySelectorAll(".pc").forEach(e=>e.classList.toggle("hide",!P&&!(L==="value"&&e.classList.contains("vt"))));
   document.querySelectorAll(".cc").forEach(e=>e.classList.toggle("hide",!isCalc(L)||(e.classList.contains("nc")&&L!=="net")));
   $("yearBox").classList.toggle("hide",L==="time"||L==="freq"||isCalc(L));
   const y=+$("year").value,m=$("metric").value;
@@ -229,7 +235,12 @@ function render(){
   const vals={};D.geo.features.forEach(f=>vals[f.id]=P?value(f.id,m,y):lval(f.id,y));
   const list=Object.values(vals).filter(v=>v!=null).sort((a,b)=>a-b);
   let col,lo,hi,fmt;
-  if(L==="net"){
+  if(L==="value"){
+    fmt=LAYERS.value.fmt;
+    const abs=list.map(Math.abs).sort((a,b)=>a-b),cap=Math.max(5,abs[Math.floor(abs.length*.95)]||5);
+    col=v=>ramp(LAYERS.value.div,(v+cap)/(2*cap));$("legBar").style.background="linear-gradient(90deg,"+LAYERS.value.div.join(",")+")";
+    $("legMin").textContent="≤ "+pc(-cap)+" (cheaper)";$("legMax").textContent="≥ "+pc(cap)+" (pricier)";
+  }else if(L==="net"){
     fmt=LAYERS.net.fmt;
     const abs=list.map(Math.abs).sort((a,b)=>a-b),cap=Math.max(1,abs[Math.floor(abs.length*.95)]||1);
     col=v=>ramp(LAYERS.net.div,(v+cap)/(2*cap));$("legBar").style.background="linear-gradient(90deg,"+LAYERS.net.div.join(",")+")";
@@ -247,11 +258,12 @@ function render(){
   }
   $("greyNote").textContent=P?"Grey: no published value (too few sales).":LAYERS[L].grey;
   layer.setStyle(f=>{const v=vals[f.id],s=f.id===selected;
-    return{fillColor:v==null?NA:col(v),fillOpacity:.85,color:s?"#000":"#fff",weight:s?2.5:.6}});
-  layer.eachLayer(l=>{const v=vals[l.feature.id];
-    l.setTooltipContent("<b>"+name(l.feature.id)+"</b><br>"+(v==null?"no data":fmt(v)))});
+    const pale=L==="value"&&v!=null&&!valObj(f.id).sig;
+    return{fillColor:v==null?NA:col(v),fillOpacity:pale?.3:.85,color:s?"#000":"#fff",weight:s?2.5:.6}});
+  layer.eachLayer(l=>{const v=vals[l.feature.id],o=L==="value"&&v!=null?valObj(l.feature.id):null;
+    l.setTooltipContent("<b>"+name(l.feature.id)+"</b><br>"+(v==null?"no data":fmt(v)+(o&&!o.sig?" (within normal noise)":""))) });
   const asc=P?false:LAYERS[L].asc;
-  const r=Object.entries(vals).filter(([,v])=>v!=null).sort((a,b)=>asc?a[1]-b[1]:b[1]-a[1]);
+  const r=Object.entries(vals).filter(([b,v])=>v!=null&&(L!=="value"||valObj(b).sig)).sort((a,b)=>asc?a[1]-b[1]:b[1]-a[1]);
   const li=([b,v])=>"<li>"+name(b)+" <b>"+fmt(v)+"</b></li>";
   if(P){
     $("rankTitle").textContent=m==="price"?"Most and least expensive":"Biggest changes";
@@ -261,7 +273,7 @@ function render(){
   }else{
     $("rankTitle").textContent=LAYERS[L].title;
     $("rankUpT").textContent=LAYERS[L].first;$("rankDownT").textContent=LAYERS[L].second;
-    $("rankLabel").textContent=L==="tax"?"("+y+")":"";
+    $("rankLabel").textContent=L==="tax"?"("+y+")":L==="value"?"("+TYPES[vType()].split(" (")[0].toLowerCase()+", clear deviations only)":"";
   }
   $("rankUpT").className=P?"up":"";$("rankDownT").className=P?"down":"";
   $("rankUp").innerHTML=r.slice(0,5).map(li).join("");
@@ -296,6 +308,7 @@ function detail(bfs){
    "<div><span>To Zürich HB</span><b>"+(bfs==="261"?"–":t?t.min+" min <span class='sub'>"+(t.transfers?t.transfers+" change"+(t.transfers>1?"s":""):"direct")+"</span>":"–")+"</b></div>"+
    "<div><span>Connections 7–8 am</span><b>"+(t?(t.perHour>=16?"16+":t.perHour)+" per hour":"–")+"</b></div>"+
    "<div><span>Departure stop</span><b>"+(t?t.stop:"–")+"</b></div>"+
+   (L==="value"?(()=>{const o=valObj(bfs);return"<div><span>Price vs. location ("+TYPES[vType()].split(" (")[0].toLowerCase()+")</span><b>"+(o?pc(o.pct)+" <span class='sub'>"+(o.sig?"clear deviation":"within normal noise")+"</span>":"–")+"</b></div>"})():"")+
    "</div>"+(L==="tax"?spark(bfs,y,tax):L==="price"?spark(bfs,y):"")+(isCalc(L)?calcCard(bfs):"");
 }
 function calcCard(bfs){
