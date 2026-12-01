@@ -121,7 +121,7 @@ body.tabs #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15
 #tabbar button.on{color:var(--accent);font-weight:700}
 body.tabs main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}body.tabs footer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 body.app.compact header{padding-top:10px}body.app.compact header p{display:none}body.app.compact header h1{font-size:1.15rem;padding-bottom:8px}
-body.tabs[data-tab=map] main>:not(#map):not(.legend):not(.note):not(#sheet){display:none!important}
+body.tabs[data-tab=map] main>:not(#map):not(.legend):not(.note):not(#sheet):not(.locrow){display:none!important}
 body.tabs[data-tab=map] #map{height:calc(100svh - 200px - env(safe-area-inset-bottom));min-height:300px}
 body.tabs[data-tab=list] #map,body.tabs[data-tab=list] .legend,body.tabs[data-tab=list] .note{display:none}
 body.tabs #sheet{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:1400;max-height:52svh;overflow:auto;transform:translateY(120%);transition:transform .25s ease;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);overscroll-behavior:contain}
@@ -149,6 +149,12 @@ html.dark .rc.g{background:#14532d;border-color:#166534;color:#dcfce7}html.dark 
 @media (max-width:700px){.cols{grid-template-columns:1fr}#rankLabel{display:none}}
 body:not(.inv) .invonly{display:none!important}
 .chk{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--ink);cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--accent)}
+.locrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px}
+.locbtn{display:inline-flex;align-items:center;gap:6px;font:inherit;font-weight:600;font-size:.9rem;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.locbtn:disabled{opacity:.6}
+body.tabs[data-tab=map] .locrow{position:fixed;top:calc(58px + env(safe-area-inset-top));right:12px;left:12px;z-index:1300;margin:0;justify-content:flex-end;pointer-events:none}
+body.tabs[data-tab=map] .locrow>*{pointer-events:auto}body.tabs[data-tab=map] .locbtn{box-shadow:0 4px 14px rgba(0,0,0,.2)}
+body.tabs[data-tab=map] #locMsg{order:-1;background:var(--card);padding:4px 10px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.15)}body.tabs[data-tab=map] #locMsg:empty{display:none}
 .ginst{display:flex;gap:10px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;font-size:.9rem}.ginst div{flex:1}
 .rv{color:var(--ink);text-transform:none;letter-spacing:0}
 .part{color:#b45309}html.dark .part{color:#fbbf24}
@@ -295,6 +301,7 @@ a{color:var(--accent)}
   </section>
 
   <div id="map" role="application" aria-label="Map of Zurich municipalities"><div id="status">Loading data…</div></div>
+  <div class="locrow"><button type="button" id="locBtn" class="locbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Where am I?</span></button><span id="locMsg" class="sub" role="status"></span></div>
   <div class="legend"><span id="legMin"></span><div class="bar" id="legBar"></div><span id="legMax"></span></div>
   <p class="note"><span class="swatch"></span><span id="greyNote">Grey: no published value (too few sales).</span> <span id="updated"></span></p>
 
@@ -319,6 +326,7 @@ a{color:var(--accent)}
     <details><summary>What does the tax rate show?</summary><p>The municipal tax rate (Steuerfuss) for individuals, without church tax, in percent of the simple cantonal tax. It is the part of the income and wealth tax that differs between municipalities: the cantonal rate is the same everywhere. A rate of 100 % instead of 80 % means about a quarter more municipal tax. Some municipalities have separate rates for parts of their area; the map shows the main rate.</p></details>
     <details><summary>How are travel time and connections calculated?</summary><p>For each municipality we take one stop inside its boundary (a train station where there is one, otherwise its main bus stop) and query the timetable for a regular Tuesday morning. Travel time is the fastest trip to Zürich HB departing between 7:00 and 8:00, including changes. Connections counts the distinct departure times in that hour that lead to Zürich HB, by any route. Parts of a municipality far from that stop may be worse served. The city of Zurich itself is shown grey.</p></details>
     <details><summary>What does "price vs. location" show?</summary><p>A statistical model estimates how expensive a municipality would typically be given only its municipal tax rate, its public transport to Zürich HB (travel time and trains per hour) and its distance to Zurich. It is a spatial model, so neighbouring municipalities are allowed to share unobserved factors. The map shows how far the actual median price (latest three years) lies above or below that estimate: green is cheaper than its location factors suggest, red more expensive. The deviation contains everything the model does not know – lake and views, motorway access, schools, noise, and the mix of homes that happened to be sold – so it is not a buy recommendation. Pale municipalities deviate by less than their own year-to-year price noise. Income is deliberately left out, because wealthy residents are partly a result of high prices.</p></details>
+    <details><summary>What happens with my location?</summary><p>Only when you tap “Where am I?” or “Use my current location”, your phone asks whether apurion may use your location. It is used once, inside your browser, to find the municipality you are in or to measure travel times from there. It is not sent to apurion or stored on a server – if you use it as one of your places, it is kept only on your phone like a typed address. For travel times the coordinates go to the same routing and timetable services as an address you type would.</p></details>
     <details><summary>Where do the photos come from?</summary><p>Each photo is the image linked to the municipality on Wikidata, hosted on Wikimedia Commons. Only freely licensed photos (Creative Commons without restrictions on commercial use or changes, or public domain) are shown. The author and licence are on every photo; tap it to see the original. Photos show the municipality in general, not the homes for sale.</p></details>
     <details><summary>How are travel times to my places calculated – and what happens with the addresses?</summary><p>Addresses are looked up with the federal geodata search (swisstopo). Car times come from the OpenStreetMap routing server run by FOSSGIS e.V., measured from the main stop of each municipality. Its times match Google Maps outside rush hour when the same start and end points are used. "At rush hour" adds a rough 25 %. Because the start is the municipality's main stop, a specific street address can differ by a few minutes, public transport times from the Swiss timetable via transport.opendata.ch for a Tuesday departing at 8:00, both measured from each municipality's main stop. Public transport is only checked for municipalities that still fit your other criteria. Your places are stored only in your own browser; to calculate, the address search text and the coordinates are sent to these services.</p></details>
     <details><summary>Buy or rent and invest – how is that compared?</summary><p>Both start with the same own funds. If you buy, they go into the home; you pay mortgage interest at your mortgage rate, 1 % upkeep and the amortisation, and at the end you sell at the expected price minus the remaining mortgage and the property gains tax. If you rent, the own funds go into the alternative you chose (shares, bonds or a savings account, with the expected return after tax you set – the defaults of 5 %, 1.5 % and 0.5 % are assumptions, not forecasts) and you pay rent. The rent is estimated for each municipality: official move-in rents for 4-room flats (canton of Zurich, 2022–24, market sector) exist for five regions – rural, agglomeration, lake, Winterthur and Zürich city. Within a region the rent is scaled with the local apartment price, but much less than proportionally (elasticity 0.37, taken from the differences between the regions). Rents therefore make up a smaller share of the price where homes are expensive – roughly 1.5 % a year at the lake versus 2.6 % in rural areas. You can override it with one percentage for all municipalities. The rent rises with prices. Every year the cheaper option invests the difference. The comparison ignores selling and buying fees, the tax on imputed rental value (abolished from 2029) and differences in wealth tax.</p></details>
@@ -851,10 +859,10 @@ function guideUI(){const s=G.step,el=$("guide");if(typeof updateApp==="function"
     const must=(a,v)=>chip(a,"1","Must",v)+chip(a,"0","Nice to have",!v);
     h="<h2>Where is your life?</h2><p class='gsub'>We only show places within reach.</p>"+
       "<p class='gq'>Where do you work?</p><div class='gchips'>"+chip("work","hb","Zürich city",G.work==="hb")+chip("work","addr","Somewhere else",G.work==="addr")+chip("work","none","I don't commute",G.work==="none")+"</div>"+
-      (G.work==="addr"?"<div class='gaddr'><input id='gWq' autocomplete='off' placeholder='Address or town of your workplace' value='"+(G.wq||"").replace(/'/g,"&#39;")+"'>"+(G.wlat!=null?"<span class='pl-ok'>✓ found</span>":"")+"<div class='pl-sug hide' id='gWs'></div></div>":"")+
+      (G.work==="addr"?"<div class='gaddr'><input id='gWq' autocomplete='off' placeholder='Address or town of your workplace' value='"+(G.wq||"").replace(/'/g,"&#39;")+"'><button type='button' class='glink' data-act='hereW'>Use my current location</button>"+(G.wlat!=null?"<span class='pl-ok'>✓ found</span>":"")+"<div class='pl-sug hide' id='gWs'></div></div>":"")+
       (G.work!=="none"?"<div class='gchips'>"+mode("wmode",G.wmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+"</div><div class='gslide'><input type='range' id='gWmax' min='10' max='60' step='5' value='"+G.wmax+"' aria-label='Maximum travel time to work'><b id='gWmaxV'>"+G.wmax+" min</b>"+"</div><div class='gchips'>"+must("wmust",G.wmust)+"</div>":"")+
       "<p class='gq'>Anyone you want to live close to? <span class='sub'>optional</span></p>"+
-      "<div class='gaddr'><input id='gNq' autocomplete='off' placeholder='e.g. your parents’ address' value='"+(G.nq||"").replace(/'/g,"&#39;")+"'>"+(G.nlat!=null?"<span class='pl-ok'>✓ "+G.nlabel+"</span> <button type='button' class='glink' data-act='nclear'>remove</button>":"")+"<div class='pl-sug hide' id='gNs'></div></div>"+
+      "<div class='gaddr'><input id='gNq' autocomplete='off' placeholder='e.g. your parents’ address' value='"+(G.nq||"").replace(/'/g,"&#39;")+"'><button type='button' class='glink' data-act='hereN'>Use my current location</button>"+(G.nlat!=null?"<span class='pl-ok'>✓ "+G.nlabel+"</span> <button type='button' class='glink' data-act='nclear'>remove</button>":"")+"<div class='pl-sug hide' id='gNs'></div></div>"+
       (G.nlat!=null?"<div class='gchips'>"+mode("nmode",G.nmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+"</div><div class='gslide'><input type='range' id='gNmax' min='5' max='90' step='5' value='"+G.nmax+"' aria-label='Maximum travel time to this person'><b id='gNmaxV'>"+G.nmax+" min</b>"+"</div><div class='gchips'>"+must("nmust",G.nmust)+"</div>":"")+
       "<button type='button' class='gnext' data-act='next'>Show me places</button>"}
   if(s===4)h="<h2>Would you live here?</h2><p class='gsub'>Swipe right if yes, left if not. We learn what matters to you.</p><div id='gCard'></div>";
@@ -955,6 +963,10 @@ function installHint(){let gone=false;try{gone=localStorage.getItem("apurion.ins
 function wireGuide(){
   const act=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v;
     if(a==="pickW"||a==="pickN"){const l=b.dataset.l;if(a==="pickW"){G.wq=l;G.wlat=+b.dataset.lat;G.wlon=+b.dataset.lon}else{G.nq=l;G.nlat=+b.dataset.lat;G.nlon=+b.dataset.lon;const m=l.match(/\d{4}\s+(.+)$/);G.nlabel=m?m[1]:l}saveG();guideUI();return}
+    if(a==="hereW"||a==="hereN"){b.textContent="Finding your location…";
+      try{const p=await myPos(),m=bfsAt(p.lat,p.lon),lab=m?name(m):"my location";
+        if(a==="hereW"){G.wq="Current location ("+lab+")";G.wlat=p.lat;G.wlon=p.lon}else{G.nq="Current location ("+lab+")";G.nlat=p.lat;G.nlon=p.lon;G.nlabel=lab}saveG();guideUI()}
+      catch(err){b.textContent=locErr(err)}return}
     if(a==="share"){const sl=SHORT.filter(b=>D.names[b]).map(b=>name(b)).join(", "),t="My shortlist on apurion: "+sl;
       try{if(navigator.share)await navigator.share({title:"apurion shortlist",text:t,url:"https://apurion.com"});else{await navigator.clipboard.writeText(t+" – https://apurion.com");b.textContent="Copied"}}catch(err){}return}
     if(a==="show"){selected=v;render();if(document.body.classList.contains("tabs"))openSheet();else $("detail").scrollIntoView({behavior:"smooth",block:"start"});return}
@@ -1049,6 +1061,25 @@ const IC=(()=>{const sv=d=>"<svg width='14' height='14' viewBox='0 0 24 24' fill
   return{clock:sv("<circle cx='12' cy='12' r='9'/><path d='M12 7v5l3 2'/>"),pin:sv("<path d='M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z'/><circle cx='12' cy='10' r='2.5'/>"),
     train:sv("<rect x='6' y='3' width='12' height='14' rx='3'/><path d='M6 11h12M9 21l1.5-4M15 21l-1.5-4'/>"),pct:sv("<path d='M19 5L5 19'/><circle cx='7' cy='7' r='2'/><circle cx='17' cy='17' r='2'/>"),
     tag:sv("<path d='M3 12V4h8l10 10-8 8z'/><circle cx='8' cy='8' r='1.5'/>"),up:sv("<path d='M3 17l6-6 4 4 8-8'/><path d='M15 7h6v6'/>")}})();
+// ---- "Where am I?": the phone's location, used once in the browser only (never stored or sent)
+function ringHas(r,x,y){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+function bfsAt(lat,lon){for(const g of D.geo.features){const polys=g.geometry.type==="Polygon"?[g.geometry.coordinates]:g.geometry.coordinates;
+  if(polys.some(p=>ringHas(p[0],lon,lat)&&!p.slice(1).some(h=>ringHas(h,lon,lat))))return g.id}return null}
+function nearestBfs(lat,lon){let best=null,bd=1e9;D.geo.features.forEach(g=>{const c=centroidOf(g),d=(c[0]-lon)**2*.46+(c[1]-lat)**2;if(d<bd){bd=d;best=g.id}});return best}
+function centroidOf(g){const r=(g.geometry.type==="Polygon"?g.geometry.coordinates:g.geometry.coordinates[0])[0];let x=0,y=0;r.forEach(p=>{x+=p[0];y+=p[1]});return[x/r.length,y/r.length]}
+function myPos(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no(new Error("unsupported"));
+  navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lon:p.coords.longitude}),no,{enableHighAccuracy:false,timeout:12000,maximumAge:60000})})}
+const locErr=e=>e&&e.code===1?"Location access was not allowed. On iPhone: Settings → Privacy → Location Services → Safari Websites.":"Your location could not be found right now.";
+let meDot=null;
+async function whereAmI(){const btn=$("locBtn"),msg=$("locMsg");btn.disabled=true;msg.textContent="Finding your location…";
+  try{const p=await myPos();let b=bfsAt(p.lat,p.lon),out=!b;if(out)b=nearestBfs(p.lat,p.lon);
+    if(meDot&&map.removeLayer)map.removeLayer(meDot);
+    if(L.circleMarker)meDot=L.circleMarker([p.lat,p.lon],{radius:8,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1}).addTo(map);
+    if(map.setView)map.setView([p.lat,p.lon],out?10:12);
+    msg.textContent=out?("You are outside the Canton of Zurich – nearest: "+name(b)):("You are in "+name(b));
+    if(document.body.classList.contains("tabs")&&TAB!=="map"){TAB="map";setMode("simple")}
+    selected=b;render();openSheet();if(!document.body.classList.contains("tabs"))$("detail").scrollIntoView({behavior:"smooth",block:"start"})}
+  catch(e){msg.textContent=locErr(e)}finally{btn.disabled=false}}
 const valObj2=(bfs,type)=>(D.value&&D.value[type]&&D.value[type][bfs])||null;
 function reason(x,sort){const r=x.pl&&x.pl.txt.length?[...x.pl.txt]:[];
 
@@ -1181,6 +1212,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("oAlt").addEventListener("change",()=>{$("oRet").value="";render()});
   $("iMode").addEventListener("input",()=>{$("iG").value=""});
   wirePlaces();showRV();wireGuide();
+  $("locBtn").addEventListener("click",whereAmI);
   $("fInv").addEventListener("change",e=>{G.goal=e.target.checked?"invest":"home";saveG();invGate();if(MODE==="simple")simpleUI();render()});
   $("advBtn").addEventListener("click",()=>{showAdv=!showAdv;$("advBtn").textContent=showAdv?"Hide advanced settings ▴":"Advanced settings ▾";render()});
   ["rankUp","rankDown"].forEach(id=>$(id).addEventListener("click",e=>{const h=e.target.closest(".heart");
