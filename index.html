@@ -195,7 +195,8 @@ a{color:var(--accent)}
     <div class="cc" data-layers="find"><label for="oAlt">Compare buying with investing in</label><select id="oAlt">
       <option value="shares">shares (equity fund)</option><option value="bonds">bonds</option><option value="bank">a savings account</option></select></div>
     <div class="cc adv" data-layers="find"><label for="oRet">Expected return of that alternative (% p.a., after tax)</label><input type="number" id="oRet" value="5" step="0.25" min="-5" max="15"></div>
-    <div class="cc adv" data-layers="find"><label for="oRent">Rent of a comparable home (% of price per year)</label><input type="number" id="oRent" value="2.3" step="0.1" min="0.5" max="8"></div>
+    <div class="cc adv" data-layers="find"><label for="oRent">Rent of a comparable home (% of price per year; empty = local estimate)</label><input type="number" id="oRent" placeholder="local" step="0.1" min="0.5" max="8"></div>
+    <div class="cc" data-layers="find"><label for="cTraffic">Car travel times</label><select id="cTraffic"><option value="off">outside rush hour</option><option value="rush">at rush hour (rough)</option></select></div>
     <div class="cc" data-layers="find"><label for="fSort">Sort my matches by</label><select id="fSort">
       <option value="cost">Lowest total cost per year</option><option value="value">Best price for the location</option>
       <option value="time">Fastest to Zürich HB</option><option value="tax">Lowest tax rate</option>
@@ -231,8 +232,8 @@ a{color:var(--accent)}
     <details><summary>What does the tax rate show?</summary><p>The municipal tax rate (Steuerfuss) for individuals, without church tax, in percent of the simple cantonal tax. It is the part of the income and wealth tax that differs between municipalities: the cantonal rate is the same everywhere. A rate of 100 % instead of 80 % means about a quarter more municipal tax. Some municipalities have separate rates for parts of their area; the map shows the main rate.</p></details>
     <details><summary>How are travel time and connections calculated?</summary><p>For each municipality we take one stop inside its boundary (a train station where there is one, otherwise its main bus stop) and query the timetable for a regular Tuesday morning. Travel time is the fastest trip to Zürich HB departing between 7:00 and 8:00, including changes. Connections counts the distinct departure times in that hour that lead to Zürich HB, by any route. Parts of a municipality far from that stop may be worse served. The city of Zurich itself is shown grey.</p></details>
     <details><summary>What does "price vs. location" show?</summary><p>A statistical model estimates how expensive a municipality would typically be given only its municipal tax rate, its public transport to Zürich HB (travel time and trains per hour) and its distance to Zurich. It is a spatial model, so neighbouring municipalities are allowed to share unobserved factors. The map shows how far the actual median price (latest three years) lies above or below that estimate: green is cheaper than its location factors suggest, red more expensive. The deviation contains everything the model does not know – lake and views, motorway access, schools, noise, and the mix of homes that happened to be sold – so it is not a buy recommendation. Pale municipalities deviate by less than their own year-to-year price noise. Income is deliberately left out, because wealthy residents are partly a result of high prices.</p></details>
-    <details><summary>How are travel times to my places calculated – and what happens with the addresses?</summary><p>Addresses are looked up with the federal geodata search (swisstopo). Car times come from the OpenStreetMap routing server run by FOSSGIS e.V. (free-flowing traffic, no congestion), public transport times from the Swiss timetable via transport.opendata.ch for a Tuesday departing at 8:00, both measured from each municipality's main stop. Public transport is only checked for municipalities that still fit your other criteria. Your places are stored only in your own browser; to calculate, the address search text and the coordinates are sent to these services.</p></details>
-    <details><summary>Buy or rent and invest – how is that compared?</summary><p>Both start with the same own funds. If you buy, they go into the home; you pay mortgage interest at your mortgage rate, 1 % upkeep and the amortisation, and at the end you sell at the expected price minus the remaining mortgage and the property gains tax. If you rent, the own funds go into the alternative you chose (shares, bonds or a savings account, with the expected return after tax you set – the defaults of 5 %, 1.5 % and 0.5 % are assumptions, not forecasts) and you pay rent. The rent is a share of the price (default 2.3 % a year, which is roughly the canton's average new-tenancy rent for a 4-room flat compared with the median apartment price) and rises with prices. Every year the cheaper option invests the difference. The comparison ignores selling and buying fees, the tax on imputed rental value (abolished from 2029) and differences in wealth tax.</p></details>
+    <details><summary>How are travel times to my places calculated – and what happens with the addresses?</summary><p>Addresses are looked up with the federal geodata search (swisstopo). Car times come from the OpenStreetMap routing server run by FOSSGIS e.V., measured from the main stop of each municipality. That router assumes cars drive at about 80 % of the speed limit, so its raw times are too long; they are scaled by 0.87 (calibrated against Google Maps outside rush hour). "At rush hour" adds a rough 25 %. Expect a few minutes of difference from a specific street address, public transport times from the Swiss timetable via transport.opendata.ch for a Tuesday departing at 8:00, both measured from each municipality's main stop. Public transport is only checked for municipalities that still fit your other criteria. Your places are stored only in your own browser; to calculate, the address search text and the coordinates are sent to these services.</p></details>
+    <details><summary>Buy or rent and invest – how is that compared?</summary><p>Both start with the same own funds. If you buy, they go into the home; you pay mortgage interest at your mortgage rate, 1 % upkeep and the amortisation, and at the end you sell at the expected price minus the remaining mortgage and the property gains tax. If you rent, the own funds go into the alternative you chose (shares, bonds or a savings account, with the expected return after tax you set – the defaults of 5 %, 1.5 % and 0.5 % are assumptions, not forecasts) and you pay rent. The rent is estimated for each municipality: official move-in rents for 4-room flats (canton of Zurich, 2022–24, market sector) exist for five regions – rural, agglomeration, lake, Winterthur and Zürich city. Within a region the rent is scaled with the local apartment price, but much less than proportionally (elasticity 0.37, taken from the differences between the regions). Rents therefore make up a smaller share of the price where homes are expensive – roughly 1.5 % a year at the lake versus 2.6 % in rural areas. You can override it with one percentage for all municipalities. The rent rises with prices. Every year the cheaper option invests the difference. The comparison ignores selling and buying fees, the tax on imputed rental value (abolished from 2029) and differences in wealth tax.</p></details>
     <details><summary>Musts and nice-to-haves</summary><p>The budget (own funds and the bank's affordability rule) is always a must. For the way to work and each of your places you can choose "a must" or "nice to have". Municipalities that fit all musts but miss a nice-to-have are shown in orange and listed after the full matches, with what they miss.</p></details>
     <details><summary>How is the expected gain when selling calculated?</summary><p>The median price grows by an expected rate until you sell. You can choose a municipality's own average growth over the last 3, 5 or 10 years or all years (the shorter, the noisier), one rate for all, or – the default – its own ten-year trend pulled towards the canton-wide trend according to how noisy its prices are – a municipality with few, volatile sales gets mostly the canton average. You can instead set one rate for all. The gain is taxed with the Zurich property gains tax: progressive from 10 % to 40 % (above CHF 100,000 of gain), 50 % / 25 % higher if you sell within one / two years, and reduced by 5 % after five full years and 3 % more each year up to 50 % after 20 years; gains under CHF 5,000 are tax-free. The return on own funds compares what you get back at the sale (value minus remaining mortgage and tax) with your own funds and amortisation – it ignores interest, upkeep and the rent you save, which the annual cost covers. Past trends are a weak guide to future prices.</p></details>
     <details><summary>How is the income needed calculated?</summary><p>It follows the affordability rule Swiss banks use (Tragbarkeit): you need at least 20 % of the price as own funds, at least half of that not from the pension fund. The annual costs are calculated with an imputed mortgage rate of 5 % on the whole mortgage (not today's rate), amortisation of the second mortgage – the part above two thirds of the price – within 15 years, and 1 % of the price for running costs and upkeep. These costs may be at most one third of the household's gross income. In "Can I afford it?" and the finder, your age also counts: the second mortgage must be repaid by 65 (so fewer years and higher amortisation for older buyers), and from 50 the first mortgage is also checked against an estimated pension income (default 65 % of today's gross income, one third of it at most – some banks allow up to 38 %). With 20 % own funds this means a gross income of about 17.7 % of the price. The median price is the average of the latest three years. Lenders differ in the details, and purchase fees are not included.</p></details>
@@ -569,14 +570,27 @@ function invest(bfs,P,E,f,iv){              // E = own funds put in; f = afforda
 // amortisation; the renter invests E in the alternative and pays rent (a % of the price, growing with
 // prices). Each year the cheaper side invests the difference in the alternative too. At the end the buyer
 // sells (value - remaining mortgage - property gains tax). Taxes on the portfolio are in its net return.
-function buyVsRent(bfs,P,E,f,iv,o){const x=invest(bfs,P,E,f,iv);if(!x)return null;
+function buyVsRent(bfs,P,E,f,iv,o){const x=invest(bfs,P,E,f,iv);if(!x)return null;const rs=rentShare(bfs,P,o);
   const n=x.n,g=x.g,r=o.ret;let M=Math.max(0,P-E),second=Math.max(0,M-P*2/3),a=second/amortYears(f),buyPort=0,rentPort=E;
   for(let t=1;t<=n;t++){const pay=Math.min(a,second);second-=pay;
-    const buyCost=f.rate*M+.01*P*Math.pow(1+g,t-1)+pay,rentCost=o.rent*P*Math.pow(1+g,t-1);M-=pay;
+    const buyCost=f.rate*M+.01*P*Math.pow(1+g,t-1)+pay,rentCost=rs*P*Math.pow(1+g,t-1);M-=pay;
     buyPort*=1+r;rentPort*=1+r;const d=buyCost-rentCost;if(d>0)rentPort+=d;else buyPort-=d}
-  const buyW=x.Pn-M-x.tax+buyPort;return{buyW,rentW:rentPort,adv:buyW-rentPort,n,alt:o.alt}}
+  const buyW=x.Pn-M-x.tax+buyPort;return{buyW,rentW:rentPort,adv:buyW-rentPort,n,alt:o.alt,rs,rentM:rs*P/12}}
 const ALTLAB={shares:"shares",bonds:"bonds",bank:"a savings account"};
-function oppIn(){return{alt:$("oAlt").value,ret:num("oRet")/100,rent:num("oRent")/100}}
+function oppIn(){const v=$("oRent").value;return{alt:$("oAlt").value,ret:num("oRet")/100,rent:v===""?null:parseFloat(v)/100}}
+// Local rent level. Official move-in rents (canton of Zurich, Strukturerhebung 2022–24, market sector, 4-room flats,
+// average of buildings 1945–2000 and 2001+) exist only for 5 regions. Within a region the rent is scaled with the
+// local apartment price, using the elasticity between regions (rents rise only ~0.37 % per 1 % higher price).
+const RENT_REG={L:1980,A:2265,W:2070,S:2675,Z:2640},RENT_EL=.37,RENT_LAB={L:"rural",A:"agglomeration",W:"Winterthur",S:"lake",Z:"Zürich city"};
+const REGION=Object.fromEntries("1:L,2:A,3:A,4:L,5:A,6:L,7:L,8:L,9:L,10:A,11:A,12:L,13:A,14:A,22:L,23:L,24:L,25:L,26:L,27:L,28:L,29:L,31:L,33:L,34:L,35:L,37:L,38:L,39:L,40:L,41:L,43:L,51:A,52:A,53:A,54:A,55:L,56:L,57:L,58:L,59:A,60:A,61:L,62:A,63:A,64:L,65:L,66:A,67:L,68:L,69:A,70:L,71:L,72:A,81:L,82:A,83:A,84:A,85:A,86:A,87:A,88:L,89:A,90:A,91:L,92:A,93:L,94:A,95:A,96:A,97:A,98:L,99:L,100:L,101:L,102:L,111:L,112:L,113:L,114:L,115:L,116:L,117:L,118:L,119:L,120:L,121:L,131:A,135:S,136:A,137:S,138:S,139:S,141:S,151:S,152:S,153:L,154:S,155:S,156:S,157:L,158:S,159:S,160:A,161:S,172:L,173:L,176:A,177:L,178:L,180:L,181:L,182:L,191:A,192:L,193:A,194:A,195:A,196:L,197:A,198:A,199:A,200:A,211:L,213:L,214:L,215:L,216:L,218:L,219:L,220:L,221:L,223:L,224:L,225:L,226:L,227:L,228:L,230:W,231:L,241:A,242:A,243:A,244:A,245:A,246:A,247:A,248:A,249:A,250:A,251:A,261:Z,291:L,292:L,293:S,294:L,295:S,296:A,297:L,298:L".split(",").map(x=>x.split(":")));
+let RENTMED=null;
+function rentMonthly(bfs){const r=REGION[bfs];if(!r)return null;
+  if(!RENTMED){RENTMED={};const by={};D.geo.features.forEach(g=>{const p=pLatest(g.id,"etw"),q=REGION[g.id];if(p&&q)(by[q]=by[q]||[]).push(p)});
+    for(const[q,v]of Object.entries(by)){v.sort((a,b)=>a-b);RENTMED[q]=v[Math.floor(v.length/2)]}}
+  const p=pLatest(bfs,"etw"),m=RENTMED[r];return RENT_REG[r]*(p&&m?Math.pow(p/m,RENT_EL):1)}
+function rentShare(bfs,P,o){if(o.rent!=null)return o.rent;
+  const m=rentMonthly(bfs);if(m==null)return .023;
+  const pa=pLatest(bfs,"etw")||RENTMED[REGION[bfs]];return 12*m/pa}   // yield of apartments, applied to the price of the home
 function investCard(bfs,P,E,f,iv){
   const x=invest(bfs,P,E,f,iv);if(!x)return"";
   const row=(a,b,cl)=>"<div><span>"+a+"</span><b"+(cl?" class='"+cl+"'":"")+">"+b+"</b></div>",sg=v=>(v>=0?"+":"−")+chf(Math.abs(v));
@@ -611,9 +625,14 @@ async function loadCar(p){const k=pkey(p);if(CAR[k])return;CAR[k]={};
   for(let i=0;i<ids.length;i+=100){const part=ids.slice(i,i+100);
     const coords=[[p.lon,p.lat]].concat(part.map(b=>{const o=origin(b);return[o[1],o[0]]})).map(c=>c[0].toFixed(5)+","+c[1].toFixed(5)).join(";");
     try{const r=await fetch("https://routing.openstreetmap.de/routed-car/table/v1/driving/"+coords+"?destinations=0&sources="+part.map((_,j)=>j+1).join(";"));
-      const d=await r.json();if(d.code==="Ok")part.forEach((b,j)=>{const v=d.durations[j][0];CAR[k][b]=v==null?null:Math.round(v/60)})}catch(e){}
+      const d=await r.json();if(d.code==="Ok")part.forEach((b,j)=>{const v=d.durations[j][0];CAR[k][b]=v==null?null:v/60})}catch(e){}
     if(i+100<ids.length)await sleep(1100)}
   render()}
+// OSRM's car profile drives at ~80 % of the speed limit, so its times are too long compared with real
+// off-peak driving (check: Langnau a.A.–Bünzen OSRM 33.5 min, Google Maps evening 29 min). Times are scaled
+// by a calibration factor; "rush hour" adds a rough 25 %.
+const TRAFFIC={off:.87,rush:1.09};
+function carT(k,b){const v=CAR[k]?CAR[k][b]:undefined;if(v==null)return v;return Math.max(1,Math.round(v*(TRAFFIC[$("cTraffic").value]||.87)))}
 function nextTuesday(){const d=new Date();d.setDate(d.getDate()+((2-d.getDay()+7)%7||7));return d.toISOString().slice(0,10)}
 function queuePT(p,bfs){const k=pkey(p);PT[k]=PT[k]||{};if(bfs in PT[k]||ptQueue.some(q=>q.k===k&&q.b===bfs))return;ptQueue.push({k,p,b:bfs});pumpPT()}
 async function pumpPT(){
@@ -628,7 +647,7 @@ let rT=null;const schedRender=()=>{clearTimeout(rT);rT=setTimeout(render,400)};
 // status of one municipality against all places: {ok, pending, txt[]}
 function placeCheck(bfs){const out={ok:true,pending:false,txt:[],needPT:[],soft:[]};
   places.forEach(p=>{if(p.lat==null||!p.limit)return;const k=pkey(p),lab=p.label||"place";
-    const km=kmTo(bfs,p),car=CAR[k]?CAR[k][bfs]:undefined,pt=PT[k]?PT[k][bfs]:undefined;
+    const km=kmTo(bfs,p),car=carT(k,bfs),pt=PT[k]?PT[k][bfs]:undefined;
     const fit=v=>v!=null&&v<=p.limit;let ok=true,pend=false;
     if(p.mode==="km"){out.txt.push(km.toFixed(0)+" km to "+lab);ok=km<=p.limit}
     else{
@@ -705,7 +724,7 @@ const SORT={cost:{f:x=>x.total,fmt:v=>chf(v)+"/yr",lab:"total cost per year"},
   adv:{f:x=>x.bvr?-x.bvr.adv:1e12,fmt:v=>v>=1e11?"–":(v<=0?"+":"−")+kchf(Math.abs(v)),lab:"advantage of buying over the alternative"},tax:{f:x=>x.sf,fmt:v=>v.toFixed(0)+" %",lab:"tax rate"}};
 function workSel(){const v=$("fWork").value;return v==="hb"||v==="none"?v:(places[+v]&&places[+v].lat!=null?places[+v]:"hb")}
 function workMin(bfs,w){if(w==="hb")return commuteMin(bfs);if(w==="none")return 0;
-  const k=pkey(w),car=CAR[k]?CAR[k][bfs]:undefined,pt=PT[k]?PT[k][bfs]:undefined;
+  const k=pkey(w),car=carT(k,bfs),pt=PT[k]?PT[k][bfs]:undefined;
   if(w.mode==="car")return car;if(w.mode==="pt")return pt;
   if(w.mode==="km")return pt!==undefined?pt:car;
   if(car===undefined||pt===undefined)return car===undefined?pt:(pt===undefined?undefined:Math.min(car??1e9,pt??1e9));
@@ -794,7 +813,7 @@ function findCard(bfs){
     row("Price vs. location",x.vpct==null?"–":pc(x.vpct)+" <span class='sub'>"+(x.vsig?"clear":"within noise")+"</span>",x.vpct!=null&&x.vsig?(x.vpct<0?"gain":"loss"):"")+
     "</div>"+investCard(bfs,x.P,Math.min(f.eq,x.P),f,f.iv)+(x.bvr?"<h3 style='margin:1rem 0 .4rem'>Buy here or rent and invest in "+ALTLAB[x.bvr.alt]+"?</h3><div class='grid'>"+
       row("Wealth after "+x.bvr.n+" years if you buy",chf(x.bvr.buyW))+
-      row("… if you rent and invest",chf(x.bvr.rentW)+" <span class='sub'>at "+(f.opp.ret*100).toFixed(2).replace(/\.?0+$/,"")+" % p.a., rent "+(f.opp.rent*100).toFixed(1)+" % of price</span>")+
+      row("… if you rent and invest",chf(x.bvr.rentW)+" <span class='sub'>at "+(f.opp.ret*100).toFixed(2).replace(/\.?0+$/,"")+" % p.a.; rent today "+chf(x.bvr.rentM)+"/month = "+(x.bvr.rs*100).toFixed(1)+" % of price"+(f.opp.rent==null?", local estimate":"")+"</span>")+
       row(x.bvr.adv>=0?"Buying is better by":"Renting and investing is better by",kchf(Math.abs(x.bvr.adv)),x.bvr.adv>=0?"gain":"loss")+"</div>":"")+"<p class='sub' style='margin:.2rem 0 0'>Affordability follows the usual bank rule (20 % own funds, 5 % imputed rate, 1/3 of gross income; 2nd mortgage repaid by 65; from age 50 also checked on the estimated pension). Annual cost uses your mortgage rate and the 2026 Zurich tax tariffs; see “About the data”.</p>";
 }
 
@@ -826,7 +845,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("layer").addEventListener("input",()=>{$("year").dataset.set="";if(lay()==="tax"||lay()==="price")setupYears();render()});
   $("cRef").innerHTML=D.geo.features.map(f=>f.id).filter(b=>pLatest(b,"etw")!=null).sort((a,b)=>name(a).localeCompare(name(b),"de")).map(b=>"<option value='"+b+"'>"+name(b)+"</option>").join("");
   $("cRef").value=D.names["261"]?"261":$("cRef").value;
-  ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax","fTax","fMax","fSort","cKids","aAge","aRet","aRetMax","iYears","iMode","iG","fWork","fMust","oAlt","oRet","oRent"].forEach(id=>$(id).addEventListener("input",render));
+  ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax","fTax","fMax","fSort","cKids","aAge","aRet","aRetMax","iYears","iMode","iG","fWork","fMust","oAlt","oRet","oRent","cTraffic"].forEach(id=>$(id).addEventListener("input",render));
   $("personas").innerHTML=PERSONAS.map(p=>"<button type='button' data-p='"+p.id+"'>"+p.t+"</button>").join("");
   $("personas").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b)applyPersona(PERSONAS.find(p=>p.id===b.dataset.p))});
   $("oAlt").addEventListener("input",()=>{$("oRet").value=ALT[$("oAlt").value]});
