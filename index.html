@@ -146,7 +146,11 @@ a{color:var(--accent)}
       <div class="check"><input type="checkbox" id="smooth" checked><span>3-year average</span></div>
     </div>
     <div class="cc" data-layers="find cost net afford affme"><label for="cType">I buy</label><select id="cType"><option value="etw">an apartment</option><option value="efh">a house</option></select></div>
-    <div class="cc" data-layers="find cost net"><label for="cHh">Household</label><select id="cHh"><option value="married">Married / single parent</option><option value="single">Single</option></select></div>
+    <div class="cc" data-layers="find cost net"><label for="cHh">Household</label><select id="cHh">
+      <option value="married">Married couple / registered partners</option><option value="couple">Unmarried couple</option>
+      <option value="sparent">Single parent</option><option value="single">Single</option></select></div>
+    <div class="cc" data-layers="find cost net"><label for="cKids">Children in the household</label><input type="number" id="cKids" value="1" step="1" min="0" max="8"></div>
+    <div class="cc" data-layers="find affme"><label for="aAge">Age of the older buyer</label><input type="number" id="aAge" value="40" step="1" min="18" max="80"></div>
     <div class="cc"><label for="cInc">Taxable income (CHF/yr)</label><input type="number" id="cInc" value="150000" step="10000" min="0"></div>
     <div class="cc"><label for="cWealth">Taxable wealth (CHF)</label><input type="number" id="cWealth" value="300000" step="50000" min="0"></div>
     <div class="cc adv" data-layers="find cost net"><label for="cRate">Mortgage rate (%)</label><input type="number" id="cRate" value="1.8" step="0.1" min="0"></div>
@@ -159,7 +163,9 @@ a{color:var(--accent)}
     <div class="cc" data-layers="find affme"><label for="aEq">Own funds available (CHF)</label><input type="number" id="aEq" value="250000" step="25000" min="0"></div>
     <div class="cc adv" data-layers="find afford affme"><label for="aRate">Imputed interest rate (%)</label><input type="number" id="aRate" value="5" step="0.25" min="0"></div>
     <div class="cc adv" data-layers="find afford affme"><label for="aMax">Max. share of income (%)</label><input type="number" id="aMax" value="33.3" step="0.5" min="1"></div>
-    <div class="cc adv" data-layers="find"><label for="fTax">Taxable income (% of gross)</label><input type="number" id="fTax" value="80" step="5" min="0" max="100"></div>
+    <div class="cc adv" data-layers="find affme"><label for="aRet">Pension income (% of today's gross)</label><input type="number" id="aRet" value="65" step="5" min="0" max="150"></div>
+    <div class="cc adv" data-layers="find affme"><label for="aRetMax">Max. share of pension income (%)</label><input type="number" id="aRetMax" value="33.3" step="0.5" min="1"></div>
+    <div class="cc adv" data-layers="find"><label for="fTax">Taxable income before child deductions (% of gross)</label><input type="number" id="fTax" value="80" step="5" min="0" max="100"></div>
     <div class="cc full" data-layers="find"><label for="fMax">Max. travel time to Zürich HB: <b id="fMaxL"></b></label><input type="range" id="fMax" min="10" max="65" step="5" value="35"></div>
     <div class="cc" data-layers="find"><label for="fSort">Sort my matches by</label><select id="fSort">
       <option value="cost">Lowest total cost per year</option><option value="value">Best price for the location</option>
@@ -190,7 +196,7 @@ a{color:var(--accent)}
     <details><summary>What does the tax rate show?</summary><p>The municipal tax rate (Steuerfuss) for individuals, without church tax, in percent of the simple cantonal tax. It is the part of the income and wealth tax that differs between municipalities: the cantonal rate is the same everywhere. A rate of 100 % instead of 80 % means about a quarter more municipal tax. Some municipalities have separate rates for parts of their area; the map shows the main rate.</p></details>
     <details><summary>How are travel time and connections calculated?</summary><p>For each municipality we take one stop inside its boundary (a train station where there is one, otherwise its main bus stop) and query the timetable for a regular Tuesday morning. Travel time is the fastest trip to Zürich HB departing between 7:00 and 8:00, including changes. Connections counts the distinct departure times in that hour that lead to Zürich HB, by any route. Parts of a municipality far from that stop may be worse served. The city of Zurich itself is shown grey.</p></details>
     <details><summary>What does "price vs. location" show?</summary><p>A statistical model estimates how expensive a municipality would typically be given only its municipal tax rate, its public transport to Zürich HB (travel time and trains per hour) and its distance to Zurich. It is a spatial model, so neighbouring municipalities are allowed to share unobserved factors. The map shows how far the actual median price (latest three years) lies above or below that estimate: green is cheaper than its location factors suggest, red more expensive. The deviation contains everything the model does not know – lake and views, motorway access, schools, noise, and the mix of homes that happened to be sold – so it is not a buy recommendation. Pale municipalities deviate by less than their own year-to-year price noise. Income is deliberately left out, because wealthy residents are partly a result of high prices.</p></details>
-    <details><summary>How is the income needed calculated?</summary><p>It follows the affordability rule Swiss banks use (Tragbarkeit): you need at least 20 % of the price as own funds, at least half of that not from the pension fund. The annual costs are calculated with an imputed mortgage rate of 5 % on the whole mortgage (not today's rate), amortisation of the second mortgage – the part above two thirds of the price – within 15 years, and 1 % of the price for running costs and upkeep. These costs may be at most one third of the household's gross income. With 20 % own funds this means a gross income of about 17.7 % of the price. The median price is the average of the latest three years. Lenders differ in the details, and purchase fees are not included.</p></details>
+    <details><summary>How is the income needed calculated?</summary><p>It follows the affordability rule Swiss banks use (Tragbarkeit): you need at least 20 % of the price as own funds, at least half of that not from the pension fund. The annual costs are calculated with an imputed mortgage rate of 5 % on the whole mortgage (not today's rate), amortisation of the second mortgage – the part above two thirds of the price – within 15 years, and 1 % of the price for running costs and upkeep. These costs may be at most one third of the household's gross income. In "Can I afford it?" and the finder, your age also counts: the second mortgage must be repaid by 65 (so fewer years and higher amortisation for older buyers), and from 50 the first mortgage is also checked against an estimated pension income (default 65 % of today's gross income, one third of it at most – some banks allow up to 38 %). With 20 % own funds this means a gross income of about 17.7 % of the price. The median price is the average of the latest three years. Lenders differ in the details, and purchase fees are not included.</p></details>
     <details><summary>How does the cost calculator work?</summary><p>For your inputs, each municipality shows what buying the median apartment or house there would cost you per year: financing (mortgage rate on the borrowed part, your expected return on the own funds) plus 1 % upkeep, the cantonal and municipal income and wealth tax under the 2026 tariffs (cantonal rate 95 %, municipal rate of the latest year, without church tax), and your commuting time to Zürich HB valued at your hourly rate (46 working weeks; 15 minutes assumed within the city of Zurich). Imputed rental value and mortgage-interest deductions are left out, matching the rules from 2029, when the imputed rental value is abolished. The federal tax is the same everywhere and therefore not included. "Tax saving vs. price premium" compares each municipality with the one you choose: the tax you save there minus the annual cost of its higher (or lower) median price. It is a household calculation, not a statement about why prices differ: prices also reflect lake views, schools, size and age of the homes sold.</p></details>
     <details><summary>Why is a municipality grey?</summary><p>The canton does not publish a median when a municipality has too few sales in a year, to protect privacy and avoid misleading values.</p></details>
     <details><summary>Why use a 3-year average?</summary><p>In small municipalities a handful of sales determines the median, so single years jump around. Averaging the year with the two previous years shows the trend more reliably. Untick the box to see the raw yearly values.</p></details>
@@ -225,16 +231,26 @@ const isAff=L=>L==="afford"||L==="affme";
 // Swiss bank affordability rule (Tragbarkeit): imputed interest on the whole mortgage + amortisation of the
 // 2nd mortgage (part above 2/3 of the value) within 15 years + 1 % running costs <= 1/3 of gross income;
 // own funds >= 20 % of the price, of which >= 10 % not from the pension fund.
-function affIn(){return{type:$("cType").value,inc:num("aInc"),eq:num("aEq"),r:num("aRate")/100,max:Math.max(.01,num("aMax")/100)}}
-function affCosts(P,E,a){const M=Math.max(0,P-E),second=Math.max(0,M-P*2/3);
-  return{M,interest:a.r*M,amort:second/15,running:.01*P,total:a.r*M+second/15+.01*P}}
+// Age: the 2nd mortgage must be repaid within 15 years but at the latest by 65, and from about 50 banks
+// also check that the 1st mortgage (max. 2/3) is still affordable on the pension income.
+function affIn(){return{type:$("cType").value,inc:num("aInc"),eq:num("aEq"),r:num("aRate")/100,max:Math.max(.01,num("aMax")/100),
+  age:num("aAge")||null,retShare:num("aRet")/100,retMax:Math.max(.01,num("aRetMax")/100)}}
+const amortYears=a=>a.age?Math.max(1,Math.min(15,65-a.age)):15;
+const retCheck=a=>a.age!=null&&a.age>=50;
+function affCosts(P,E,a){const M=Math.max(0,P-E),second=Math.max(0,M-P*2/3),n=amortYears(a);
+  return{M,interest:a.r*M,amort:second/n,years:n,running:.01*P,total:a.r*M+second/n+.01*P}}
+function retCost(P,E,a){const M=Math.min(Math.max(0,P-E),P*2/3);return a.r*M+.01*P}   // after the 2nd mortgage is repaid
+function incomeNeeded(P,E,a){let need=affCosts(P,E,a).total/a.max;
+  if(retCheck(a)&&a.retShare>0)need=Math.max(need,retCost(P,E,a)/(a.retMax*a.retShare));
+  return need}
 function affNeed(bfs,a){const P=pLatest(bfs,a.type);if(P==null)return null;
-  const E=.2*P,k=affCosts(P,E,a);return{P,E,hard:.1*P,k,income:k.total/a.max}}
-function affMaxPrice(a){                      // highest price the bank rule allows for given income and own funds
-  const c=a.inc*a.max,E=a.eq;
-  let P=(c+a.r*E+E/15)/(a.r+.01+1/45);                       // case with a 2nd mortgage
-  if(P-E<=P*2/3)P=(c+a.r*E)/(a.r+.01);                      // no 2nd mortgage needed
-  return Math.max(0,Math.min(P,E/.2))}                       // own funds must be >= 20 %
+  const E=.2*P,k=affCosts(P,E,a);return{P,E,hard:.1*P,k,income:incomeNeeded(P,E,a)}}
+function affordable(P,a){const E=Math.min(a.eq,P);return a.eq>=.2*P-1e-6&&incomeNeeded(P,E,a)<=a.inc+1e-6}
+function affMaxPrice(a){                      // highest price the bank rule allows (monotone -> bisection)
+  let lo=0,hi=Math.max(1e5,a.eq*5);
+  if(!affordable(1,a))return 0;
+  for(let i=0;i<60;i++){const mid=(lo+hi)/2;affordable(mid,a)?lo=mid:hi=mid}
+  return lo}
 const vType=()=>($("type").value==="efh"?"efh":"etw");
 const valObj=bfs=>(D.value&&D.value[vType()]&&D.value[vType()][bfs])||null;
 // Canton of Zurich, tariffs valid from tax period 2026 (§35 and §47 StG): [bracket width, rate]
@@ -246,10 +262,22 @@ const STATE=95;            // cantonal tax rate 2026 (% of the simple tax)
 const ZH_MIN=15;           // assumed commute within the city of Zurich (minutes)
 function simple(x,tab,div){let t=0,rest=Math.max(0,x);for(const[w,r]of tab){const a=Math.min(rest,w);t+=a*r/div;rest-=a;if(rest<=0)break}return t}
 const num=id=>Math.max(0,parseFloat($(id).value)||0);
-function inp(){const hh=$("cHh").value;return{hh,inc:num("cInc"),w:num("cWealth"),rate:num("cRate")/100,eq:Math.min(1,num("cEq")/100),ret:num("cRet")/100,days:num("cDays"),vot:num("cVot"),type:$("cType").value,ref:$("cRef").value}}
+function inp(){const hh=$("cHh").value;return{hh,kids:Math.round(num("cKids")),inc:num("cInc"),w:num("cWealth"),rate:num("cRate")/100,eq:Math.min(1,num("cEq")/100),ret:num("cRet")/100,days:num("cDays"),vot:num("cVot"),type:$("cType").value,ref:$("cRef").value}}
 function capRate(c){return(1-c.eq)*c.rate+c.eq*c.ret+0.01}   // financing + 1 % maintenance per year
 function sfLatest(bfs){const s=D.tax&&D.tax[bfs];if(!s)return null;const y=Math.max(...Object.keys(s).map(Number));return s[y]}
-function simpleTax(c){return simple(c.inc,INC[c.hh],100)+simple(c.w,WEALTH[c.hh],1000)}
+const KID=9400;              // child deduction per child, tax period 2026 (§34 StG)
+// Simple state tax (income + wealth) for a household. inc = taxable income before child deductions.
+// Married couples and single parents: married tariff. Unmarried couples: two taxpayers, income and
+// wealth split 50/50; the partner living with the children uses the married tariff and the deductions.
+function hhSimple(inc,w,hh,kids,deduct=true){
+  const ded=deduct?kids*KID:0;
+  if(hh==="couple"){const a=inc/2,b=w/2,k=kids>0;
+    return simple(Math.max(0,a-ded),INC[k?"married":"single"],100)+simple(b,WEALTH[k?"married":"single"],1000)
+          +simple(a,INC.single,100)+simple(b,WEALTH.single,1000)}
+  const t=(hh==="married"||(hh==="sparent"&&kids>0))?"married":"single";
+  return simple(Math.max(0,inc-ded),INC[t],100)+simple(w,WEALTH[t],1000)}
+// calculator layers: the income entered is already taxable (after child deductions); kids only pick the tariff
+function simpleTax(c){return hhSimple(c.inc,c.w,c.hh,c.kids,false)}
 function taxAt(bfs,c){const sf=sfLatest(bfs);return sf==null?null:simpleTax(c)*(STATE+sf)/100}
 const LAST={};
 function pLatest(bfs,type){             // 3-year average of the latest published years (at least 2 values)
@@ -274,7 +302,7 @@ function breakEven(bfs,c){       // taxable income at which the tax saving pays 
   const sf=sfLatest(bfs),sr=sfLatest(c.ref),dp=(pLatest(bfs,c.type)-pLatest(c.ref,c.type))*capRate(c);
   if(sf>=sr)return dp<=0?"never needed – cheaper here":"never – tax is not lower here";
   if(dp<=0)return"any income – cheaper and lower tax";
-  const f=y=>(simple(y,INC[c.hh],100)+simple(c.w,WEALTH[c.hh],1000))*(sr-sf)/100-dp;
+  const f=y=>hhSimple(y,c.w,c.hh,c.kids,false)*(sr-sf)/100-dp;
   if(f(1e7)<0)return"above CHF 10 M";
   let lo=0,hi=1e7;for(let i=0;i<60;i++){const mid=(lo+hi)/2;f(mid)<0?lo=mid:hi=mid}
   return chf(Math.ceil(hi/1000)*1000);
@@ -286,7 +314,7 @@ function lval(bfs,y){const L=lay();
   if(L==="cost"){const k=costParts(bfs,inp());return k?k.total:null}
   if(L==="net")return netVal(bfs,inp());
   if(L==="value"){const v=valObj(bfs);return v?v.pct:null}
-  if(L==="afford"){const n=affNeed(bfs,affIn());return n?n.income:null}
+  if(L==="afford"){const n=affNeed(bfs,{...affIn(),age:null});return n?n.income:null}
   if(L==="affme"){const a=affIn(),P=pLatest(bfs,a.type);return P?(affMaxPrice(a)/P-1)*100:null}
   const t=trn(bfs);if(!t)return null;return L==="time"?t.min:t.perHour}
 
@@ -430,7 +458,7 @@ function calcCard(bfs){
 }
 
 function affCard(bfs){
-  const a=affIn(),n=affNeed(bfs,a);
+  const a=lay()==="afford"?{...affIn(),age:null}:affIn(),n=affNeed(bfs,a);
   if(!n)return"<p style='color:var(--muted)'>No published median price for this property type here.</p>";
   const row=(x,y,cl)=>"<div><span>"+x+"</span><b"+(cl?" class='"+cl+"'":"")+">"+y+"</b></div>";
   let h="<h3 style='margin:1rem 0 .4rem'>Affordability (bank rule)</h3><div class='grid'>"+
@@ -438,19 +466,21 @@ function affCard(bfs){
     row("Own funds needed (20 %)",chf(n.E)+" <span class='sub'>at least "+chf(n.hard)+" not from the pension fund</span>")+
     row("Mortgage (80 %)",chf(n.k.M))+
     row("Imputed interest ("+(a.r*100).toFixed(2).replace(/\.?0+$/,"")+" %)",chf(n.k.interest)+"/yr")+
-    row("Amortisation 2nd mortgage (15 yrs)",chf(n.k.amort)+"/yr")+
+    row("Amortisation 2nd mortgage ("+n.k.years+" yrs"+(n.k.years<15?", until 65":"")+")",chf(n.k.amort)+"/yr")+
     row("Running costs (1 %)",chf(n.k.running)+"/yr")+
     row("Gross income needed",chf(n.income)+"/yr <span class='sub'>("+(a.max*100).toFixed(1).replace(/\.0$/,"")+" % rule)</span>")+"</div>";
   if(lay()==="affme"){
-    const mp=affMaxPrice(a),okEq=a.eq>=n.E,k=affCosts(n.P,Math.min(a.eq,n.P),a),share=a.inc?k.total/a.inc:Infinity,okInc=share<=a.max+1e-9;
-    const needInc=Math.max(0,k.total/a.max),ok=okEq&&okInc;
+    const E=Math.min(a.eq,n.P),mp=affMaxPrice(a),okEq=a.eq>=n.E,k=affCosts(n.P,E,a),share=a.inc?k.total/a.inc:Infinity,okNow=share<=a.max+1e-9;
+    const rc=retCheck(a)?retCost(n.P,E,a):null,rShare=rc!=null&&a.inc*a.retShare>0?rc/(a.inc*a.retShare):null,okRet=rc==null||(rShare!=null&&rShare<=a.retMax+1e-9);
+    const needInc=incomeNeeded(n.P,E,a),okInc=okNow&&okRet,ok=okEq&&okInc;
     h+="<h3 style='margin:1rem 0 .4rem'>For you</h3><div class='grid'>"+
       row("Verdict",ok?"Affordable":"Not affordable",ok?"gain":"loss")+
       row("Your maximum price",chf(mp))+
       row("Own funds",(okEq?"enough":"missing "+chf(n.E-a.eq)),okEq?"gain":"loss")+
-      row("Cost share of your income",(isFinite(share)?(share*100).toFixed(1)+" %":"–")+(okInc?"":" <span class='sub'>needs "+chf(needInc)+"/yr with your own funds</span>"),okInc?"gain":"loss")+"</div>";
+      row("Cost share of your income",(isFinite(share)?(share*100).toFixed(1)+" %":"–")+(okNow?"":" <span class='sub'>needs "+chf(needInc)+"/yr with your own funds</span>"),okNow?"gain":"loss")+
+      (rc!=null?row("Retirement check (from 50)",(rShare!=null?(rShare*100).toFixed(1)+" % of pension":"–")+" <span class='sub'>pension est. "+chf(a.inc*a.retShare)+"/yr"+(okRet?"":", needs today's income "+chf(needInc))+"</span>",okRet?"gain":"loss"):"")+"</div>";
   }
-  return h+"<p class='sub' style='margin:.2rem 0 0'>Rule of thumb used by Swiss banks; actual criteria differ by lender (e.g. 4.5–5 % imputed rate, retirement age). Purchase fees and the hard/pension split of your own funds are not checked.</p>";
+  return h+"<p class='sub' style='margin:.2rem 0 0'>Rule of thumb used by Swiss banks; actual criteria differ by lender (e.g. 4.5–5 % imputed rate, 33–38 % limit in retirement). Purchase fees and the hard/pension split of your own funds are not checked.</p>";
 }
 
 // ---------------------------------------------------------------- Finder: everything combined
@@ -458,19 +488,19 @@ let showAdv=false;
 const SORT={cost:{f:x=>x.total,fmt:v=>chf(v)+"/yr",lab:"total cost per year"},
   value:{f:x=>x.vpct==null?1e9:x.vpct,fmt:v=>v>=1e8?"–":pc(v),lab:"price vs. location"},
   time:{f:x=>x.m,fmt:v=>v+" min",lab:"travel time"},tax:{f:x=>x.sf,fmt:v=>v.toFixed(0)+" %",lab:"tax rate"}};
-function findIn(){const a=affIn();return{...a,hh:$("cHh").value,rate:num("cRate")/100,ret:num("cRet")/100,days:num("cDays"),vot:num("cVot"),
+function findIn(){const a=affIn();return{...a,hh:$("cHh").value,kids:Math.round(num("cKids")),rate:num("cRate")/100,ret:num("cRet")/100,days:num("cDays"),vot:num("cVot"),
   taxShare:Math.min(1,num("fTax")/100),maxMin:+$("fMax").value,sort:$("fSort").value}}
 function findOne(bfs,f){
   const P=pLatest(bfs,f.type),m=commuteMin(bfs),sf=sfLatest(bfs);
   if(P==null||m==null||sf==null)return null;
-  const E=Math.min(f.eq,P),k=affCosts(P,E,f),share=f.inc?k.total/f.inc:Infinity;
-  const eqOk=f.eq>=.2*P,incOk=share<=f.max+1e-9,near=f.maxMin>=65||m<=f.maxMin;
+  const E=Math.min(f.eq,P);
+  const eqOk=f.eq>=.2*P,incOk=incomeNeeded(P,E,f)<=f.inc+1e-6,near=f.maxMin>=65||m<=f.maxMin;
   const housing=(P-E)*f.rate+E*f.ret+.01*P;
-  const tax=simple(f.inc*f.taxShare,INC[f.hh],100)*(STATE+sf)/100+simple(f.eq,WEALTH[f.hh],1000)*(STATE+sf)/100;
+  const tax=hhSimple(f.inc*f.taxShare,f.eq,f.hh,f.kids)*(STATE+sf)/100;
   const time=2*m/60*f.days*46*f.vot,v=valObj2(bfs,f.type),t=trn(bfs);
   return{bfs,P,m,sf,housing,tax,time,total:housing+tax+time,vpct:v?v.pct:null,vsig:v?v.sig:false,
     trains:t?t.trainsPerHour:null,eqOk,incOk,near,ok:eqOk&&incOk&&near,
-    needEq:Math.max(0,.2*P-f.eq),needInc:Math.max(0,affCosts(P,Math.min(Math.max(f.eq,.2*P),P),f).total/f.max-f.inc)}}
+    needEq:Math.max(0,.2*P-f.eq),needInc:Math.max(0,incomeNeeded(P,Math.min(Math.max(f.eq,.2*P),P),f)-f.inc)}}
 const valObj2=(bfs,type)=>(D.value&&D.value[type]&&D.value[type][bfs])||null;
 function reason(x,sort){const r=[];
   if(sort!=="cost")r.push(chf(x.total)+"/yr all-in");
@@ -514,13 +544,13 @@ function findCard(bfs){
     row("Verdict",verdict,x.ok?"gain":"loss")+
     row("Median "+(f.type==="etw"?"apartment":"house")+", 3-yr avg.",chf(x.P))+
     row("Own funds (20 % needed)",x.eqOk?"enough":"missing "+chf(x.needEq),x.eqOk?"gain":"loss")+
-    row("Income (bank rule)",x.incOk?"enough":"missing "+chf(x.needInc)+"/yr",x.incOk?"gain":"loss")+
+    row("Income (bank rule"+(retCheck(f)?", incl. retirement":"")+")",x.incOk?"enough":"missing "+chf(x.needInc)+"/yr",x.incOk?"gain":"loss")+
     row("Housing: financing + upkeep",chf(x.housing)+"/yr")+
-    row("Income + wealth tax",chf(x.tax)+"/yr <span class='sub'>est. at "+Math.round(f.taxShare*100)+" % of gross</span>")+
+    row("Income + wealth tax",chf(x.tax)+"/yr <span class='sub'>"+({married:"married",couple:"unmarried couple",sparent:"single parent",single:"single"})[f.hh]+(f.kids?", "+f.kids+" child"+(f.kids>1?"ren":""):"")+"; taxable est. "+Math.round(f.taxShare*100)+" % of gross</span>")+
     row("Commuting time ("+x.m+" min)",chf(x.time)+"/yr")+
     row("Total per year",chf(x.total))+
     row("Price vs. location",x.vpct==null?"–":pc(x.vpct)+" <span class='sub'>"+(x.vsig?"clear":"within noise")+"</span>",x.vpct!=null&&x.vsig?(x.vpct<0?"gain":"loss"):"")+
-    "</div><p class='sub' style='margin:.2rem 0 0'>Affordability follows the usual bank rule (20 % own funds, 5 % imputed rate, 1/3 of gross income). Annual cost uses your mortgage rate and the 2026 Zurich tax tariffs; see “About the data”.</p>";
+    "</div><p class='sub' style='margin:.2rem 0 0'>Affordability follows the usual bank rule (20 % own funds, 5 % imputed rate, 1/3 of gross income; 2nd mortgage repaid by 65; from age 50 also checked on the estimated pension). Annual cost uses your mortgage rate and the 2026 Zurich tax tariffs; see “About the data”.</p>";
 }
 
 function setupYears(){
@@ -550,7 +580,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("layer").addEventListener("input",()=>{$("year").dataset.set="";if(lay()==="tax"||lay()==="price")setupYears();render()});
   $("cRef").innerHTML=D.geo.features.map(f=>f.id).filter(b=>pLatest(b,"etw")!=null).sort((a,b)=>name(a).localeCompare(name(b),"de")).map(b=>"<option value='"+b+"'>"+name(b)+"</option>").join("");
   $("cRef").value=D.names["261"]?"261":$("cRef").value;
-  ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax","fTax","fMax","fSort"].forEach(id=>$(id).addEventListener("input",render));
+  ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax","fTax","fMax","fSort","cKids","aAge","aRet","aRetMax"].forEach(id=>$(id).addEventListener("input",render));
   $("advBtn").addEventListener("click",()=>{showAdv=!showAdv;$("advBtn").textContent=showAdv?"Hide advanced settings ▴":"Advanced settings ▾";render()});
   ["rankUp","rankDown"].forEach(id=>$(id).addEventListener("click",e=>{const li=e.target.closest("li[data-b]");if(!li||lay()!=="find")return;
     selected=li.dataset.b;render();$("detail").scrollIntoView({behavior:"smooth",block:"start"})}));
