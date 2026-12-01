@@ -331,8 +331,13 @@ def origin_stop(names, geom):
 RAIL = {"S", "SN", "R", "RE", "IR", "IRE", "IC", "ICE", "EC", "EN", "EXT", "TGV", "RJ", "RJX", "PE", "NJ", "ICN", "D", "TER"}
 
 
+def is_rail(cat, number):
+    # The Forchbahn (S18 Zürich Stadelhofen - Esslingen) is listed as tram "T 18" in the timetable.
+    return cat in RAIL or (cat == "T" and number.lstrip("0") == "18")
+
+
 def parse_connection(c):
-    """Departure time, duration, changes and whether the longest ride is a train."""
+    """Departure time, duration, changes and whether the first ride is a train."""
     legs = []
     for sec in c.get("sections") or []:
         j = sec.get("journey")
@@ -340,10 +345,11 @@ def parse_connection(c):
             continue                                  # walking leg
         t0 = ((sec.get("departure") or {}).get("departureTimestamp")) or 0
         t1 = ((sec.get("arrival") or {}).get("arrivalTimestamp")) or 0
-        legs.append(((j.get("category") or "").upper(), max(0, t1 - t0)))
-    main = max(legs, key=lambda l: l[1])[0] if legs else ""
+        legs.append(((j.get("category") or "").upper(), str(j.get("number") or ""), max(0, t1 - t0)))
+    # A connection counts as a train connection only if the first ride is a train (walking to
+    # the station is fine). Feeder buses to another town's station don't count.
     return {"dep": c["from"]["departure"][11:16], "min": minutes(c["duration"]),
-            "transfers": c.get("transfers") or 0, "rail": main in RAIL,
+            "transfers": c.get("transfers") or 0, "rail": bool(legs) and is_rail(legs[0][0], legs[0][1]),
             "legs": len(legs), "cats": {l[0] for l in legs}}
 
 
@@ -357,6 +363,7 @@ def load_transit(feats, names):
         base = [n for n in dict.fromkeys([names.get(bfs), feats[bfs]["properties"].get("sname")]) if n]
         queries = [re.sub(r"\s*\((\w+)\)", r" \1", n) for n in base]
         queries += [q + " ZH" for q in queries if not q.endswith(" ZH")]
+        queries += [re.split(r"[\s(.,-]", q)[0] for q in queries]     # "Langnau" finds Langnau-Gattikon
         st = origin_stop(list(dict.fromkeys(queries)), feats[bfs]["geometry"])
         if not st:
             failed.append(base[0] if base else bfs)
@@ -374,7 +381,7 @@ def load_transit(feats, names):
         rail = [c for c in peak if c["rail"]]
         out[bfs] = {"min": best["min"], "transfers": best["transfers"], "stop": st["name"],
                     "perHour": len({c["dep"] for c in peak}),                       # all modes
-                    "trainsPerHour": len({c["dep"] for c in rail}),                 # main leg by rail
+                    "trainsPerHour": len({c["dep"] for c in rail}),                 # first ride by train
                     "directTrains": len({c["dep"] for c in rail if c["legs"] == 1})}
         for c in cons:
             cats.update(c["cats"])
