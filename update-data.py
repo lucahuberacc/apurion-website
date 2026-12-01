@@ -327,10 +327,30 @@ def origin_stop(names, geom):
     return (train or cands)[0]
 
 
+# Timetable categories that count as rail (S-Bahn, regional, long-distance, international).
+RAIL = {"S", "SN", "R", "RE", "IR", "IRE", "IC", "ICE", "EC", "EN", "EXT", "TGV", "RJ", "RJX", "PE", "NJ", "ICN", "D", "TER"}
+
+
+def parse_connection(c):
+    """Departure time, duration, changes and whether the longest ride is a train."""
+    legs = []
+    for sec in c.get("sections") or []:
+        j = sec.get("journey")
+        if not j:
+            continue                                  # walking leg
+        t0 = ((sec.get("departure") or {}).get("departureTimestamp")) or 0
+        t1 = ((sec.get("arrival") or {}).get("arrivalTimestamp")) or 0
+        legs.append(((j.get("category") or "").upper(), max(0, t1 - t0)))
+    main = max(legs, key=lambda l: l[1])[0] if legs else ""
+    return {"dep": c["from"]["departure"][11:16], "min": minutes(c["duration"]),
+            "transfers": c.get("transfers") or 0, "rail": main in RAIL,
+            "legs": len(legs), "cats": {l[0] for l in legs}}
+
+
 def load_transit(feats, names):
     """Fastest trip and number of departures to Zurich HB, weekday 07:00-07:59, from each municipality."""
     day = next_tuesday().isoformat()
-    out, failed = {}, []
+    out, failed, cats = {}, [], set()
     for bfs in sorted(feats, key=int):
         if bfs == HB_BFS:
             continue
@@ -345,17 +365,23 @@ def load_transit(feats, names):
         if not d or not d.get("connections"):
             failed.append(st["name"])
             continue
-        cons = [(c["from"]["departure"][11:16], minutes(c["duration"]), c.get("transfers") or 0)
-                for c in d["connections"] if c.get("duration") and (c.get("from") or {}).get("departure")]
-        peak = [c for c in cons if "07:00" <= c[0] < "08:00"]
+        cons = [parse_connection(c) for c in d["connections"] if c.get("duration") and (c.get("from") or {}).get("departure")]
+        peak = [c for c in cons if "07:00" <= c["dep"] < "08:00"]
         if not cons:
             failed.append(st["name"])
             continue
-        best = min(peak or cons, key=lambda c: (c[1], c[2]))
-        out[bfs] = {"min": best[1], "perHour": len({c[0] for c in peak}), "transfers": best[2], "stop": st["name"]}
+        best = min(peak or cons, key=lambda c: (c["min"], c["transfers"]))
+        rail = [c for c in peak if c["rail"]]
+        out[bfs] = {"min": best["min"], "transfers": best["transfers"], "stop": st["name"],
+                    "perHour": len({c["dep"] for c in peak}),                       # all modes
+                    "trainsPerHour": len({c["dep"] for c in rail}),                 # main leg by rail
+                    "directTrains": len({c["dep"] for c in rail if c["legs"] == 1})}
+        for c in cons:
+            cats.update(c["cats"])
         time.sleep(0.3)
     print(f"transit: {len(out)} municipalities, date {day}; Adliswil {out.get('131')}")
     print(f"  no stop found inside boundary: {failed or 'none'}")
+    print(f"  vehicle categories seen: {sorted(cats)}; not classified as rail: {sorted(cats - RAIL)}")
     if len(out) < 140:
         raise RuntimeError("too few municipalities with transit data")
     return out, {"date": day, "window": "07:00-08:00", "to": HB}
