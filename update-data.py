@@ -266,6 +266,38 @@ def load_taxes(valid):
     return tax
 
 
+# ---------------------------------------------------------------- income / tax capacity (Gemeindeporträt)
+PORTRAIT = {
+    "income": "https://www.web.statistik.zh.ch/ogd/data/KANTON_ZUERICH_316.csv",     # median taxable income, natural persons [CHF]
+    "taxcap": "https://www.web.statistik.zh.ch/ogd/data/KANTON_ZUERICH_378.csv",     # tax capacity per inhabitant [CHF]
+}
+
+
+def load_portrait(url, valid):
+    """Gemeindeporträt indicator CSV -> {bfs: {year: value}}. Columns are detected by name."""
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120, context=zh_context()) as r:
+        rows = read_csv(r.read().decode("utf-8-sig", errors="replace"))
+    if not rows:
+        raise RuntimeError("empty CSV")
+    cols = list(rows[0].keys())
+    pick = lambda *keys: next((c for c in cols if any(k in c.upper() for k in keys)), None)
+    c_bfs, c_year, c_val = pick("BFS"), pick("JAHR", "YEAR"), pick("VALUE", "WERT")
+    print(f"  {url.rsplit('/', 1)[1]}: columns {cols}; using {c_bfs}, {c_year}, {c_val}")
+    out = {}
+    for r in rows:
+        bfs, yr, val = num(r.get(c_bfs)), str(r.get(c_year, ""))[:4], num(r.get(c_val))
+        if bfs is None or not yr.isdigit() or not val:
+            continue
+        bfs = str(int(bfs))
+        if bfs in valid:
+            out.setdefault(bfs, {})[yr] = round(val)
+    latest = max((y for s in out.values() for y in s), default=None)
+    print(f"  -> {len(out)} municipalities, years up to {latest}, Adliswil {out.get('131', {}).get(latest)}")
+    if len(out) < 150:
+        raise RuntimeError("too few municipalities")
+    return out
+
+
 # ---------------------------------------------------------------- public transport to Zurich HB
 TRANSPORT = "https://transport.opendata.ch/v1/connections"
 HB, HB_BFS = "Zürich HB", "261"
@@ -413,6 +445,13 @@ def main():
     except Exception as e:                    # keep the last good values rather than dropping the layer
         print("WARNING taxes failed, keeping previous values:", e)
         tax = previous.get("tax", {})
+    extra = {}
+    for key, url in PORTRAIT.items():
+        try:
+            extra[key] = load_portrait(url, set(feats))
+        except Exception as e:
+            print(f"WARNING {key} failed, keeping previous values:", e)
+            extra[key] = previous.get(key, {})
     try:
         transit, transit_meta = load_transit(feats, names)
     except Exception as e:
@@ -424,9 +463,13 @@ def main():
                 "prices": "Amt für Statistik und Daten Kanton Zürich, Handänderungsstatistik (opendata.swiss: " + DATASET + "), median prices",
                 "boundaries": "swisstopo swissBOUNDARIES3D via api3.geo.admin.ch",
                 "tax": "Statistisches Amt Kanton Zürich, Steuerfüsse der Zürcher Gemeinden (Steuerfuss natürliche Personen ohne Kirche)",
-                "transit": "Swiss public transport timetable via transport.opendata.ch"},
+                "transit": "Swiss public transport timetable via transport.opendata.ch",
+                "income": "Statistisches Amt Kanton Zürich, Gemeindeporträt: median taxable income of natural persons (federal tax statistics)",
+                "taxcap": "Statistisches Amt Kanton Zürich, Gemeindeporträt: tax capacity per inhabitant"},
             "prices": prices,
             "tax": tax,
+            "income": extra["income"],
+            "taxcap": extra["taxcap"],
             "transit": transit,
             "transitMeta": transit_meta,
             "geo": {"type": "FeatureCollection", "features": list(feats.values())}}
