@@ -52,8 +52,12 @@ html.dark .leaflet-control-attribution{background:rgba(17,19,21,.75);color:#9b9a
 html.dark .leaflet-tooltip{background:#22262b;color:#e7e5e0;border-color:#2d3137}html.dark .leaflet-tooltip-top:before{border-top-color:#22262b}
 html.dark .swatch{border-color:#555}
 .themebtn{position:absolute;top:18px;right:16px;font:inherit;font-size:.85rem;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-header{position:relative}
+header{position:relative}header h1{padding-right:92px}
 .gain{color:var(--gain)}.loss{color:var(--loss)}
+.full{grid-column:1/-1}
+.advbtn{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px dashed var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.pick li{cursor:pointer}.pick li:hover{text-decoration:underline}
+.why{display:block;font-size:.8rem;color:var(--muted);font-weight:400}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
 header,main{max-width:1100px;margin:0 auto;padding:0 16px}
@@ -95,13 +99,15 @@ a{color:var(--accent)}
 <header>
   <button class="themebtn" id="themeBtn" type="button" aria-label="Colour theme"></button>
   <h1><span>apurion</span> · Zurich municipalities</h1>
-  <p>Property prices, taxes and public transport for every municipality in the Canton of Zurich.</p>
+  <p>Where in the Canton of Zurich can you afford a home – and what does it really cost you? Prices, taxes and public transport for every municipality.</p>
 </header>
 <main>
   <section class="controls">
     <div class="wide">
       <label for="layer">Map</label>
       <select id="layer">
+        <option value="find" selected>★ Find my municipality</option>
+        <optgroup label="Explore the data">
         <option value="price">Property prices</option>
         <option value="tax">Municipal tax rate</option>
         <option value="time">Travel time to Zürich HB</option>
@@ -111,6 +117,7 @@ a{color:var(--accent)}
         <option value="value">Price vs. location (value for money)</option>
         <option value="afford">Income needed for the median home</option>
         <option value="affme">Can I afford the median home?</option>
+        </optgroup>
       </select>
     </div>
     <div class="wide" id="yearBox">
@@ -138,20 +145,26 @@ a{color:var(--accent)}
       <label>Noise</label>
       <div class="check"><input type="checkbox" id="smooth" checked><span>3-year average</span></div>
     </div>
-    <div class="cc" data-layers="cost net afford affme"><label for="cType">I buy</label><select id="cType"><option value="etw">an apartment</option><option value="efh">a house</option></select></div>
-    <div class="cc"><label for="cHh">Household</label><select id="cHh"><option value="married">Married / single parent</option><option value="single">Single</option></select></div>
+    <div class="cc" data-layers="find cost net afford affme"><label for="cType">I buy</label><select id="cType"><option value="etw">an apartment</option><option value="efh">a house</option></select></div>
+    <div class="cc" data-layers="find cost net"><label for="cHh">Household</label><select id="cHh"><option value="married">Married / single parent</option><option value="single">Single</option></select></div>
     <div class="cc"><label for="cInc">Taxable income (CHF/yr)</label><input type="number" id="cInc" value="150000" step="10000" min="0"></div>
     <div class="cc"><label for="cWealth">Taxable wealth (CHF)</label><input type="number" id="cWealth" value="300000" step="50000" min="0"></div>
-    <div class="cc"><label for="cRate">Mortgage rate (%)</label><input type="number" id="cRate" value="1.8" step="0.1" min="0"></div>
+    <div class="cc adv" data-layers="find cost net"><label for="cRate">Mortgage rate (%)</label><input type="number" id="cRate" value="1.8" step="0.1" min="0"></div>
     <div class="cc"><label for="cEq">Own funds (% of price)</label><input type="number" id="cEq" value="20" step="5" min="0" max="100"></div>
-    <div class="cc"><label for="cRet">Return on own funds (%)</label><input type="number" id="cRet" value="3" step="0.5" min="0"></div>
-    <div class="cc"><label for="cDays">Commute days per week</label><input type="number" id="cDays" value="4" step="1" min="0" max="7"></div>
-    <div class="cc"><label for="cVot">Value of my time (CHF/h)</label><input type="number" id="cVot" value="30" step="5" min="0"></div>
+    <div class="cc adv" data-layers="find cost net"><label for="cRet">Return on own funds (%)</label><input type="number" id="cRet" value="3" step="0.5" min="0"></div>
+    <div class="cc adv" data-layers="find cost net"><label for="cDays">Commute days per week</label><input type="number" id="cDays" value="4" step="1" min="0" max="7"></div>
+    <div class="cc adv" data-layers="find cost net"><label for="cVot">Value of my time (CHF/h)</label><input type="number" id="cVot" value="30" step="5" min="0"></div>
     <div class="cc" data-layers="net"><label for="cRef">Compare with</label><select id="cRef"></select></div>
-    <div class="cc" data-layers="affme"><label for="aInc">Gross household income (CHF/yr)</label><input type="number" id="aInc" value="180000" step="10000" min="0"></div>
-    <div class="cc" data-layers="affme"><label for="aEq">Own funds available (CHF)</label><input type="number" id="aEq" value="250000" step="25000" min="0"></div>
-    <div class="cc" data-layers="afford affme"><label for="aRate">Imputed interest rate (%)</label><input type="number" id="aRate" value="5" step="0.25" min="0"></div>
-    <div class="cc" data-layers="afford affme"><label for="aMax">Max. share of income (%)</label><input type="number" id="aMax" value="33.3" step="0.5" min="1"></div>
+    <div class="cc" data-layers="find affme"><label for="aInc">Gross household income (CHF/yr)</label><input type="number" id="aInc" value="180000" step="10000" min="0"></div>
+    <div class="cc" data-layers="find affme"><label for="aEq">Own funds available (CHF)</label><input type="number" id="aEq" value="250000" step="25000" min="0"></div>
+    <div class="cc adv" data-layers="find afford affme"><label for="aRate">Imputed interest rate (%)</label><input type="number" id="aRate" value="5" step="0.25" min="0"></div>
+    <div class="cc adv" data-layers="find afford affme"><label for="aMax">Max. share of income (%)</label><input type="number" id="aMax" value="33.3" step="0.5" min="1"></div>
+    <div class="cc adv" data-layers="find"><label for="fTax">Taxable income (% of gross)</label><input type="number" id="fTax" value="80" step="5" min="0" max="100"></div>
+    <div class="cc full" data-layers="find"><label for="fMax">Max. travel time to Zürich HB: <b id="fMaxL"></b></label><input type="range" id="fMax" min="10" max="65" step="5" value="35"></div>
+    <div class="cc" data-layers="find"><label for="fSort">Sort my matches by</label><select id="fSort">
+      <option value="cost">Lowest total cost per year</option><option value="value">Best price for the location</option>
+      <option value="time">Fastest to Zürich HB</option><option value="tax">Lowest tax rate</option></select></div>
+    <div class="cc" data-layers="find"><label>&nbsp;</label><button type="button" class="advbtn" id="advBtn">Advanced settings ▾</button></div>
   </section>
 
   <div id="map" role="application" aria-label="Map of Zurich municipalities"><div id="status">Loading data…</div></div>
@@ -303,8 +316,9 @@ const name=bfs=>(D.names[bfs]||bfs);
 function render(){
   const L=lay(),P=L==="price";
   document.querySelectorAll(".pc").forEach(e=>e.classList.toggle("hide",!P&&!(L==="value"&&e.classList.contains("vt"))));
-  document.querySelectorAll(".cc").forEach(e=>e.classList.toggle("hide",!(e.dataset.layers||"cost net").split(" ").includes(L)));
-  $("yearBox").classList.toggle("hide",L==="time"||L==="freq"||isCalc(L)||isAff(L));
+  document.querySelectorAll(".cc").forEach(e=>e.classList.toggle("hide",!(e.dataset.layers||"cost net").split(" ").includes(L)||(L==="find"&&e.classList.contains("adv")&&!showAdv)));
+  $("yearBox").classList.toggle("hide",L==="time"||L==="freq"||isCalc(L)||isAff(L)||L==="find");
+  if(L==="find")return renderFind();
   const y=+$("year").value,m=$("metric").value;
   $("yearLabel").textContent=y;
   const vals={};D.geo.features.forEach(f=>vals[f.id]=P?value(f.id,m,y):lval(f.id,y));
@@ -357,6 +371,7 @@ function render(){
     $("rankLabel").textContent=isAff(L)?"("+(affIn().type==="etw"?"apartment":"house")+", median of the latest 3 years)":L==="tax"?"("+y+")":L==="value"?"("+TYPES[vType()].split(" (")[0].toLowerCase()+", clear deviations only)":"";
   }
   $("rankUpT").className=P?"up":"";$("rankDownT").className=P?"down":"";
+  $("rankUp").className="";$("rankDown").className="";
   $("rankUp").innerHTML=r.slice(0,5).map(li).join("");
   $("rankDown").innerHTML=r.slice(-5).reverse().map(li).join("");
   if(selected)detail(selected);
@@ -390,7 +405,7 @@ function detail(bfs){
    "<div><span>Connections 7–8 am</span><b>"+(t?(t.perHour>=16?"16+":t.perHour)+" per hour":"–")+"</b></div>"+
    "<div><span>Departure stop</span><b>"+(t?t.stop:"–")+"</b></div>"+
    (L==="value"?(()=>{const o=valObj(bfs);return"<div><span>Price vs. location ("+TYPES[vType()].split(" (")[0].toLowerCase()+")</span><b>"+(o?pc(o.pct)+" <span class='sub'>"+(o.sig?"clear deviation":"within normal noise")+"</span>":"–")+"</b></div>"})():"")+
-   "</div>"+(L==="tax"?spark(bfs,y,tax):L==="price"?spark(bfs,y):"")+(isCalc(L)?calcCard(bfs):"")+(isAff(L)?affCard(bfs):"");
+   "</div>"+(L==="tax"?spark(bfs,y,tax):L==="price"?spark(bfs,y):"")+(isCalc(L)?calcCard(bfs):"")+(isAff(L)?affCard(bfs):"")+(L==="find"?findCard(bfs):"");
 }
 function calcCard(bfs){
   const c=inp(),k=costParts(bfs,c),ref=c.ref,kr=costParts(ref,c);
@@ -438,6 +453,76 @@ function affCard(bfs){
   return h+"<p class='sub' style='margin:.2rem 0 0'>Rule of thumb used by Swiss banks; actual criteria differ by lender (e.g. 4.5–5 % imputed rate, retirement age). Purchase fees and the hard/pension split of your own funds are not checked.</p>";
 }
 
+// ---------------------------------------------------------------- Finder: everything combined
+let showAdv=false;
+const SORT={cost:{f:x=>x.total,fmt:v=>chf(v)+"/yr",lab:"total cost per year"},
+  value:{f:x=>x.vpct==null?1e9:x.vpct,fmt:v=>v>=1e8?"–":pc(v),lab:"price vs. location"},
+  time:{f:x=>x.m,fmt:v=>v+" min",lab:"travel time"},tax:{f:x=>x.sf,fmt:v=>v.toFixed(0)+" %",lab:"tax rate"}};
+function findIn(){const a=affIn();return{...a,hh:$("cHh").value,rate:num("cRate")/100,ret:num("cRet")/100,days:num("cDays"),vot:num("cVot"),
+  taxShare:Math.min(1,num("fTax")/100),maxMin:+$("fMax").value,sort:$("fSort").value}}
+function findOne(bfs,f){
+  const P=pLatest(bfs,f.type),m=commuteMin(bfs),sf=sfLatest(bfs);
+  if(P==null||m==null||sf==null)return null;
+  const E=Math.min(f.eq,P),k=affCosts(P,E,f),share=f.inc?k.total/f.inc:Infinity;
+  const eqOk=f.eq>=.2*P,incOk=share<=f.max+1e-9,near=f.maxMin>=65||m<=f.maxMin;
+  const housing=(P-E)*f.rate+E*f.ret+.01*P;
+  const tax=simple(f.inc*f.taxShare,INC[f.hh],100)*(STATE+sf)/100+simple(f.eq,WEALTH[f.hh],1000)*(STATE+sf)/100;
+  const time=2*m/60*f.days*46*f.vot,v=valObj2(bfs,f.type),t=trn(bfs);
+  return{bfs,P,m,sf,housing,tax,time,total:housing+tax+time,vpct:v?v.pct:null,vsig:v?v.sig:false,
+    trains:t?t.trainsPerHour:null,eqOk,incOk,near,ok:eqOk&&incOk&&near,
+    needEq:Math.max(0,.2*P-f.eq),needInc:Math.max(0,affCosts(P,Math.min(Math.max(f.eq,.2*P),P),f).total/f.max-f.inc)}}
+const valObj2=(bfs,type)=>(D.value&&D.value[type]&&D.value[type][bfs])||null;
+function reason(x,sort){const r=[];
+  if(sort!=="cost")r.push(chf(x.total)+"/yr all-in");
+  if(sort!=="time")r.push(x.m+" min to HB");
+  if(x.trains)r.push(x.trains+" train"+(x.trains>1?"s":"")+"/h");
+  if(sort!=="value"&&x.vpct!=null&&x.vsig)r.push(Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"cheaper":"pricier")+" than its location");
+  if(sort!=="tax")r.push("tax "+x.sf.toFixed(0)+" %");
+  r.push("median "+chf(x.P));return r.join(" · ")}
+function renderFind(){
+  const f=findIn();$("fMaxL").textContent=f.maxMin>=65?"any":f.maxMin+" min";
+  const all=D.geo.features.map(g=>findOne(g.id,f)).filter(Boolean),S=SORT[f.sort];
+  const ok=all.filter(x=>x.ok).sort((a,b)=>S.f(a)-S.f(b));
+  const vals=ok.map(S.f),lo=vals[0],hi=vals[Math.max(0,Math.floor((vals.length-1)*.95))];
+  const col=v=>ramp(["#1a9850","#a6d96a","#fee08b"],(v-lo)/((hi-lo)||1)),byId={};ok.forEach(x=>byId[x.bfs]=x);
+  const dk=document.documentElement.classList.contains("dark");
+  layer.setStyle(g=>{const x=byId[g.id],s=g.id===selected;
+    return{fillColor:x?col(S.f(x)):(dk?"#3a3e44":NA),fillOpacity:x?.85:.55,color:s?(dk?"#fff":"#000"):(dk?"#111315":"#fff"),weight:s?2.5:.6}});
+  const anyX={};all.forEach(x=>anyX[x.bfs]=x);
+  layer.eachLayer(l=>{const x=anyX[l.feature.id];l.setTooltipContent("<b>"+name(l.feature.id)+"</b><br>"+(!x?"no data":x.ok?"Match · "+S.fmt(S.f(x)):!x.near?"Beyond your travel time":"Out of budget"))});
+  $("legBar").style.background="linear-gradient(90deg,#1a9850,#a6d96a,#fee08b)";
+  $("legMin").textContent=ok.length?"Best: "+S.fmt(lo):"";$("legMax").textContent=ok.length?S.fmt(hi):"";
+  $("greyNote").textContent="Grey: out of budget, beyond your travel time, or no published median price.";
+  $("rankTitle").textContent=ok.length?"Your top matches":"No match yet";
+  $("rankLabel").textContent="("+ok.length+" of "+all.length+" municipalities with a median price fit · sorted by "+S.lab+")";
+  $("rankUpT").textContent="Best matches";$("rankUpT").className="";
+  $("rankUp").className="pick";
+  $("rankUp").innerHTML=ok.slice(0,8).map(x=>"<li data-b='"+x.bfs+"'>"+name(x.bfs)+" <b>"+S.fmt(S.f(x))+"</b><span class='why'>"+reason(x,f.sort)+"</span></li>").join("")||
+    "<li style='list-style:none;margin-left:-20px;color:var(--muted)'>Try a longer travel time, more own funds or a different property type.</li>";
+  const close=all.filter(x=>!x.ok&&x.near).sort((a,b)=>(a.needInc+a.needEq*.2)-(b.needInc+b.needEq*.2)).slice(0,5);
+  $("rankDownT").textContent="Just out of reach";$("rankDownT").className="";$("rankDown").className="pick";
+  $("rankDown").innerHTML=close.map(x=>"<li data-b='"+x.bfs+"'>"+name(x.bfs)+"<span class='why'>"+
+    [x.needEq>0?"+"+chf(x.needEq)+" own funds":"",x.needInc>0?"+"+chf(x.needInc)+"/yr income":""].filter(Boolean).join(" and ")+" needed</span></li>").join("");
+  if(selected)detail(selected);
+}
+function findCard(bfs){
+  const f=findIn(),x=findOne(bfs,f);
+  if(!x)return"<p style='color:var(--muted)'>No published median price for this property type here.</p>";
+  const row=(a,b,cl)=>"<div><span>"+a+"</span><b"+(cl?" class='"+cl+"'":"")+">"+b+"</b></div>";
+  const verdict=x.ok?"Fits your criteria":!x.near?"Beyond your travel time":"Out of budget";
+  return"<h3 style='margin:1rem 0 .4rem'>For you</h3><div class='grid'>"+
+    row("Verdict",verdict,x.ok?"gain":"loss")+
+    row("Median "+(f.type==="etw"?"apartment":"house")+", 3-yr avg.",chf(x.P))+
+    row("Own funds (20 % needed)",x.eqOk?"enough":"missing "+chf(x.needEq),x.eqOk?"gain":"loss")+
+    row("Income (bank rule)",x.incOk?"enough":"missing "+chf(x.needInc)+"/yr",x.incOk?"gain":"loss")+
+    row("Housing: financing + upkeep",chf(x.housing)+"/yr")+
+    row("Income + wealth tax",chf(x.tax)+"/yr <span class='sub'>est. at "+Math.round(f.taxShare*100)+" % of gross</span>")+
+    row("Commuting time ("+x.m+" min)",chf(x.time)+"/yr")+
+    row("Total per year",chf(x.total))+
+    row("Price vs. location",x.vpct==null?"–":pc(x.vpct)+" <span class='sub'>"+(x.vsig?"clear":"within noise")+"</span>",x.vpct!=null&&x.vsig?(x.vpct<0?"gain":"loss"):"")+
+    "</div><p class='sub' style='margin:.2rem 0 0'>Affordability follows the usual bank rule (20 % own funds, 5 % imputed rate, 1/3 of gross income). Annual cost uses your mortgage rate and the 2026 Zurich tax tariffs; see “About the data”.</p>";
+}
+
 function setupYears(){
   const s=new Set(),src=lay()==="tax"?Object.values(D.tax||{}):Object.values(D.prices[$("type").value]);
   src.forEach(o=>Object.keys(o).forEach(k=>s.add(+k)));
@@ -465,7 +550,10 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("layer").addEventListener("input",()=>{$("year").dataset.set="";if(lay()==="tax"||lay()==="price")setupYears();render()});
   $("cRef").innerHTML=D.geo.features.map(f=>f.id).filter(b=>pLatest(b,"etw")!=null).sort((a,b)=>name(a).localeCompare(name(b),"de")).map(b=>"<option value='"+b+"'>"+name(b)+"</option>").join("");
   $("cRef").value=D.names["261"]?"261":$("cRef").value;
-  ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax"].forEach(id=>$(id).addEventListener("input",render));
+  ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax","fTax","fMax","fSort"].forEach(id=>$(id).addEventListener("input",render));
+  $("advBtn").addEventListener("click",()=>{showAdv=!showAdv;$("advBtn").textContent=showAdv?"Hide advanced settings ▴":"Advanced settings ▾";render()});
+  ["rankUp","rankDown"].forEach(id=>$(id).addEventListener("click",e=>{const li=e.target.closest("li[data-b]");if(!li||lay()!=="find")return;
+    selected=li.dataset.b;render();$("detail").scrollIntoView({behavior:"smooth",block:"start"})}));
   if(D.transitMeta&&D.transitMeta.date)$("updated").textContent+=" Timetable: "+D.transitMeta.date+".";
 }).catch(()=>{$("status").textContent="The data has not been generated yet. Run the “Update data” workflow on GitHub."});
 $("y").textContent=new Date().getFullYear();
