@@ -1,0 +1,23 @@
+name: build-ag
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: data-update
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python build_ag.py
+      - name: Commit
+        run: |
+          git config user.name "apurion-data-bot"
+          git config user.email "apurion-data-bot@users.noreply.github.com"
+          git add data/ag.json
+          git diff --cached --quiet || git commit -m "Aargau map layer (estimates + boundaries)"
+          git pull --rebase -q && git push
