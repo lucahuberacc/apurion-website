@@ -61,7 +61,7 @@ def main():
                       "properties": {"name": x.get("name") or p.get("gemname") or p.get("label") or ""},
                       "geometry": upd.simplify(f["geometry"])})
         info[bfs] = {k: v for k, v in {
-            "etw": e and e["etw"], "efh": e and e["efh"], "pt": x.get("ptMin"), "tph": x.get("ptPerHour"),
+            "etw": e and e["etw"], "efh": e and e["efh"], "land": e and e.get("land"), "pt": x.get("ptMin"), "tph": x.get("ptPerHour"),
             "centre": x.get("centre"), "inc": x.get("incMed"), "lake": x.get("lakeKm"),
             "zh": (zpt.get(bfs) or {}).get("zhMin"), "zhph": (zpt.get(bfs) or {}).get("zhPerHour")}.items() if v is not None}
     missing = sorted(set(est["est"]) - set(best))
