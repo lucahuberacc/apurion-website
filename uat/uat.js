@@ -37,7 +37,8 @@ async function swipeAll(p,pattern){for(let i=0;i<8;i++){if(!await p.$('[data-act
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  // ---------- J1: young couple, first apartment, works in Zürich, train ----------
  {log('J1 couple, apartment, Zürich by train');const {ctx,p,errs}=await newPhone(b);const t0=Date.now();
-  await p.goto(URL,{waitUntil:'networkidle'});log('  load ms',Date.now()-t0);await T(800);await shot(p,'j1_01_start');
+  await p.goto(URL,{waitUntil:'networkidle'});log('  load ms',Date.now()-t0);await T(800);await shot(p,'j1_00_welcome');
+  if(!await p.$('[data-h=start]'))log('  !! no welcome screen');await p.click('[data-h=start]');await T(400);await shot(p,'j1_01_start');
   await p.click('[data-act=next]');await T(300);await shot(p,'j1_02_money');
   log('  money card:',await txt(p,'#gCard'));
   await p.click('[data-act=next]');await T(300);await shot(p,'j1_03_where');
@@ -52,7 +53,7 @@ async function swipeAll(p,pattern){for(let i=0;i<8;i++){if(!await p.$('[data-act
   log('  errors',JSON.stringify(errs));await ctx.close()}
  // ---------- J2: family, house, works in Baden by car, parents in Langnau ----------
  {log('J2 family, house, Baden by car, parents nearby');const {ctx,p,errs}=await newPhone(b,{dark:true});
-  await p.goto(URL,{waitUntil:'networkidle'});await T(800);
+  await p.goto(URL,{waitUntil:'networkidle'});await T(800);await p.click('[data-h=start]');await T(300);
   await p.click("[data-act=addK]").catch(()=>log('  !! no add child'));await p.click("[data-act=type][data-v=efh]").catch(()=>log('  !! no house chip'));
   await shot(p,'j2_01_who');await p.click('[data-act=next]');await T(300);
   await p.fill('#gEq','400000').catch(()=>{});await p.evaluate(()=>{const e=document.getElementById('gEq');e.value=400000;e.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -70,7 +71,7 @@ async function swipeAll(p,pattern){for(let i=0;i<8;i++){if(!await p.$('[data-act
   log('  errors',JSON.stringify(errs));await ctx.close()}
  // ---------- J3: Aargau visitor (located in Aarau) ----------
  {log('J3 Aargau visitor');const {ctx,p,errs}=await newPhone(b,{geo:{latitude:47.3925,longitude:8.0444}});
-  await p.goto(URL,{waitUntil:'networkidle'});await T(800);
+  await p.goto(URL,{waitUntil:'networkidle'});await T(800);await p.click('[data-h=start]');await T(300);
   for(const _ of [1,2,3])await p.click('[data-act=next]');await T(1500);await swipeAll(p,()=>true);await T(500);
   await p.click('#tabbar [data-tab=map]').catch(()=>{});await T(1200);
   await p.click('#locBtn').catch(()=>log('  !! no locate button'));await T(2000);await shot(p,'j3_01_located');
@@ -80,12 +81,15 @@ async function swipeAll(p,pattern){for(let i=0;i<8;i++){if(!await p.$('[data-act
   log('  errors',JSON.stringify(errs));await ctx.close()}
  // ---------- J4: returning user ----------
  {log('J4 returning user');const {ctx,p,errs}=await newPhone(b);
-  await p.goto(URL,{waitUntil:'networkidle'});await T(600);for(const _ of [1,2,3])await p.click('[data-act=next]');await T(1500);await swipeAll(p,()=>true);await T(500);
-  await p.reload({waitUntil:'networkidle'});await T(1200);await shot(p,'j4_01_return');log('  after reload:',(await txt(p,'body')||'').slice(0,250));
+  await p.goto(URL,{waitUntil:'networkidle'});await T(600);await p.click('[data-h=start]');await T(300);for(const _ of [1,2,3])await p.click('[data-act=next]');await T(1500);await swipeAll(p,()=>true);await T(500);
+  await p.reload({waitUntil:'networkidle'});await T(1200);await shot(p,'j4_01_return');log('  after reload:',(await txt(p,'#home')||'').slice(0,250));
+  await p.click('[data-h=show]').catch(()=>log('  !! no best-match card'));await T(800);await shot(p,'j4_02_best');
+  await p.click('#tabbar [data-tab=home]');await T(600);await p.click('[data-h=ag]').catch(()=>log('  !! no Aargau news'));await T(1200);await shot(p,'j4_03_ag');
   log('  errors',JSON.stringify(errs));await ctx.close()}
  // ---------- J5: desktop expert ----------
  {log('J5 desktop expert');const ctx=await b.newContext({viewport:{width:1366,height:900}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto(URL,{waitUntil:'networkidle'});await T(800);await p.screenshot({path:`${OUT}/j5_01_desktop.png`,fullPage:false});
+  await p.click('[data-h=explore]').catch(()=>log('  !! no explore link'));await T(400);
   await p.click('[data-act=expert]').catch(()=>log('  !! no expert link on start'));await T(600);await p.screenshot({path:`${OUT}/j5_02_expert.png`});
   await p.selectOption('#layer','price').catch(()=>{});await p.selectOption('#metric','price').catch(()=>{});await T(800);await p.screenshot({path:`${OUT}/j5_03_price.png`});if(process.env.PRINT){const j=await p.screenshot({type:'jpeg',quality:45,scale:'css'});console.log('IMG j5_03_price '+j.toString('base64'))}
   log('  errors',JSON.stringify(errs));await ctx.close()}

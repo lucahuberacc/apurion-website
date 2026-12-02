@@ -78,7 +78,7 @@ header{position:relative}header h1{padding-right:92px}
 .personas button{flex:0 0 auto;font:inherit;font-size:.9rem;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;white-space:nowrap}
 .personas button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;color:var(--accent)}
 .cc.off{display:none!important}
-body[data-mode=guide] main>:not(#guide){display:none!important}
+body[data-mode=guide]:not(.home) main>:not(#guide){display:none!important}
 body:not([data-mode=guide]) #guide,body:not([data-mode=simple]) #simpleBar,body:not([data-mode=simple]) #instBox,body.tabs:not([data-tab=list]) #instBox,body[data-mode=simple] .controls{display:none}
 .gwrap{max-width:520px;margin:0 auto 24px}
 .gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
@@ -128,7 +128,7 @@ body.tabs #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15
 #tabbar button.on{color:var(--accent);font-weight:700}
 body.tabs main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}body.tabs footer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 body.app.compact header{padding-top:10px}body.app.compact header p{display:none}body.app.compact header h1{font-size:1.15rem;padding-bottom:8px}
-body.tabs[data-tab=map] main>:not(#map):not(.legend):not(.note):not(#sheet):not(.locrow){display:none!important}
+body.tabs[data-tab=map]:not(.home) main>:not(#map):not(.legend):not(.note):not(#sheet):not(.locrow){display:none!important}
 body.tabs[data-tab=map] #map{height:calc(100svh - 200px - env(safe-area-inset-bottom));min-height:300px}
 body.tabs[data-tab=list] #map,body.tabs[data-tab=list] .legend,body.tabs[data-tab=list] .note{display:none}
 body.tabs #sheet{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:1400;max-height:52svh;overflow:auto;transform:translateY(120%);transition:transform .25s ease;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);overscroll-behavior:contain}
@@ -201,15 +201,55 @@ details{border-top:1px solid var(--line);padding:10px 0}summary{font-weight:600;
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:20px 16px 40px}
 a{color:var(--accent)}
 #status{padding:12px;color:var(--muted)}
+
+/* ---- Home / welcome ---- */
+#home{display:none}
+body.home #home{display:block}
+body.home main>:not(#home){display:none!important}
+body.home header p,body.home .h1s{display:none}
+#home h2{font-size:1.9rem;line-height:1.12;letter-spacing:-.02em;margin:6px 0 10px}
+.hhi{color:var(--muted);font-size:1rem;margin:4px 0 0}
+.hcol{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:6px;height:230px;margin:4px 0 18px}
+.hcol>div{border-radius:16px;background:#ccc center/cover no-repeat;position:relative;overflow:hidden}
+.hcol>div:first-child{grid-row:1/3}
+.hcol .gcredit,.hhero .gcredit,.hcard .gcredit{position:absolute;left:6px;right:auto;top:auto;bottom:4px;width:auto;height:auto;max-width:calc(100% - 12px);padding:0;background:none;border-radius:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:9px;color:#fff;opacity:.85;text-shadow:0 1px 2px #000;text-decoration:none}
+.hhero .gcredit,.hcard .gcredit{top:6px;bottom:auto}
+.hcol span.hl{position:absolute;left:10px;top:8px;color:#fff;font-weight:700;font-size:.85rem;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.hlead{font-size:1.05rem;line-height:1.5;color:var(--muted);margin:0 0 16px}
+.hfeat{list-style:none;padding:0;margin:0 0 22px;display:grid;gap:12px}
+.hfeat li{display:flex;gap:12px;align-items:flex-start;line-height:1.35}
+.hfeat .hi{flex:0 0 40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;background:var(--chip,rgba(15,118,110,.12))}
+.hfeat b{display:block}
+.hfeat small{color:var(--muted);font-size:.9rem}
+.hcta{display:block;width:100%;min-height:56px;border:0;border-radius:28px;background:var(--accent,#0f766e);color:#fff;font-size:1.1rem;font-weight:700;cursor:pointer}
+.hsec{display:block;width:100%;min-height:48px;margin-top:8px;border:0;background:none;color:var(--accent,#0f766e);font-size:1rem;font-weight:600;cursor:pointer}
+.hpriv{text-align:center;color:var(--muted);font-size:.85rem;margin:10px 0 0}
+.hhero{position:relative;display:block;width:100%;height:250px;border:0;padding:0;border-radius:20px;overflow:hidden;background:#2a6f6a center/cover no-repeat;text-align:left;cursor:pointer;margin:10px 0 12px;color:#fff}
+.hhero .hov{position:absolute;inset:auto 0 0 0;padding:60px 16px 22px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.hhero small{opacity:.9;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+.hhero b{display:block;font-size:1.8rem;line-height:1.1;margin:2px 0 4px}
+.hhero span{font-size:.95rem;opacity:.95}
+.hrow{display:flex;gap:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;margin:0 -2px 14px;scroll-snap-type:x mandatory}
+.hcard{flex:0 0 140px;height:150px;border:0;padding:0;border-radius:16px;position:relative;overflow:hidden;background:#4b7f7a center/cover no-repeat;text-align:left;cursor:pointer;scroll-snap-align:start;color:#fff}
+.hcard .hov{position:absolute;inset:auto 0 0 0;padding:28px 10px 16px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.hcard b{display:block;font-size:1rem}.hcard span{font-size:.8rem;opacity:.95}
+#home h3{font-size:1.1rem;margin:16px 0 8px}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 16px}
+.htile{min-height:96px;border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text,inherit);text-align:left;padding:14px;cursor:pointer;font:inherit}
+.htile .ti{font-size:1.4rem;display:block;margin-bottom:6px}.htile b{display:block;font-size:.98rem}.htile small{color:var(--muted);font-size:.82rem}
+.hnews{display:flex;gap:10px;align-items:center;border-radius:14px;padding:12px 14px;background:#fff3cd;color:#5f4700;margin:4px 0 8px}
+.dark .hnews{background:#3d3410;color:#f6e3a1}
+.hnews button{margin-left:auto;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:44px;cursor:pointer;font:inherit;font-weight:700}
 </style>
 </head>
 <body>
 <header>
   <button class="themebtn" id="themeBtn" type="button" aria-label="Colour theme"></button>
-  <h1><span>apurion</span> · Zurich municipalities</h1>
+  <h1><span>apurion</span><span class="h1s"> · Zurich municipalities</span></h1>
   <p>Where in the Canton of Zurich can you afford a home – and what does it really cost you? Prices, taxes and public transport for every municipality.</p>
 </header>
 <main>
+  <section id="home"></section>
   <section id="guide" aria-live="polite"></section>
   <section class="card" id="simpleBar"></section>
   <section class="controls">
@@ -350,10 +390,11 @@ a{color:var(--accent)}
   </section>
 </main>
 <nav id="tabbar" aria-label="Sections">
+  <button type="button" data-tab="home"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h5v-6h4v6h5V10'/></svg><span>Home</span></button>
   <button type="button" data-tab="discover"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='6' y='3' width='12' height='18' rx='3'/><path d='M10 14l2 2 2-2'/></svg><span>Discover</span></button>
   <button type="button" data-tab="map"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z'/><path d='M9 4v14M15 6v14'/></svg><span>Map</span></button>
   <button type="button" data-tab="list"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z'/></svg><span>Matches</span></button>
-  <button type="button" data-tab="me"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg><span>My answers</span></button>
+  <button type="button" data-tab="me"><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='8' r='4'/><path d='M4 21a8 8 0 0 1 16 0'/></svg><span>Answers</span></button>
 </nav>
 <footer>© <span id="y"></span> apurion · <a href="mailto:info@apurion.com">info@apurion.com</a></footer>
 
@@ -972,9 +1013,11 @@ let mapFitted=false,TAB="list";
 const PHONE=window.matchMedia?matchMedia("(max-width: 700px)"):{matches:false};
 const STANDALONE=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true;
 function updateApp(){const b=document.body,app=PHONE.matches,tabs=app&&(MODE==="simple"||(MODE==="guide"&&G.done));
-  b.classList.toggle("app",app);b.classList.toggle("tabs",tabs);b.classList.toggle("compact",G.done||G.step>1||MODE!=="guide");b.dataset.tab=MODE==="simple"?TAB:"guide";
+  b.classList.toggle("app",app);b.classList.toggle("tabs",tabs);
+  const home=WELCOME||(tabs&&MODE==="simple"&&TAB==="home");b.classList.toggle("home",home);b.classList.toggle("compact",G.done||G.step>1||MODE!=="guide");b.dataset.tab=MODE==="simple"?TAB:"guide";
   if(!tabs)b.classList.remove("sheet","sheetfull");
   const on=MODE==="guide"?(G.step===4?"discover":"me"):TAB;
+  if(home)setTimeout(homeUI,0);
   document.querySelectorAll("#tabbar button").forEach(x=>x.classList.toggle("on",x.dataset.tab===on))}
 function openSheet(){if(document.body.classList.contains("tabs")){document.body.classList.add("sheet");$("sheet").scrollTop=0}}
 function closeSheet(){document.body.classList.remove("sheet","sheetfull")}
@@ -1019,7 +1062,7 @@ function wireGuide(){
   $("simpleBar").addEventListener("change",e=>{if(e.target.id==="sSort"){$("fSort").value=e.target.value;G.learn="";saveG();simpleUI();render()}});
   $("toSimple").addEventListener("click",()=>{if(G.done)setMode("simple");else{G.step=1;setMode("guide")}});
   $("tabbar").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;const v=t.dataset.tab;closeSheet();
-    if(v==="discover"){G.step=4;pickCards();saveG();setMode("guide")}else if(v==="me"){G.step=1;saveG();setMode("guide")}else{TAB=v;setMode("simple")}});
+    if(v==="home"){TAB="home";setMode("simple");window.scrollTo(0,0)}else if(v==="discover"){G.step=4;pickCards();saveG();setMode("guide")}else if(v==="me"){G.step=1;saveG();setMode("guide")}else{TAB=v;setMode("simple")}});
   $("sheetX").addEventListener("click",()=>{closeSheet();selected=null;render()});
   let y0=null,dy=0;const g=$("sheetGrip");
   g.addEventListener("pointerdown",e=>{y0=e.clientY;dy=0;g.setPointerCapture(e.pointerId)});
@@ -1031,7 +1074,10 @@ function wireGuide(){
   let m="guide";try{m=localStorage.getItem(MKEY)||"guide"}catch(e){}
   if(m==="simple"&&!G.done)m="guide";
   if(m==="guide"&&G.step===4){G.step=G.done?1:3}
-  setMode(m)}
+  let welcomed=false;try{welcomed=!!localStorage.getItem("apurion.welcomed")||!!localStorage.getItem(GKEY)}catch(e){}
+  if(m==="guide"&&!G.done&&G.step===1&&!welcomed)WELCOME=true;     // first visit: welcome screen
+  if(m==="simple"&&PHONE.matches)TAB="home";                        // returning on the phone: home screen
+  setMode(m);$("home").addEventListener("click",homeAct)}
 
 // ---------------------------------------------------------------- Profiles and slider read-outs
 const kchf=v=>Math.abs(v)>=1e6?"CHF "+(v/1e6).toFixed(2).replace(/\.?0+$/,"")+" M":"CHF "+Math.round(v/1000)+"k";
@@ -1236,6 +1282,52 @@ function setupYears(){
 }
 
 
+
+/* ---------------------------------------------------------------- Home / welcome */
+let WELCOME=false;
+const HPHOTOS=["154","230","158","55","193","151","131"];
+function bg(b){const ph=D.photos&&D.photos[b];return ph?"background-image:url(\""+ph.src+"\")":""}
+function homeUI(){const el=$("home");if(!el||!D)return;
+  if(WELCOME){const ps=HPHOTOS.filter(b=>D.photos&&D.photos[b]).slice(0,3);
+    el.innerHTML="<div class='hcol'>"+ps.map(b=>"<div style='"+bg(b)+"'><span class='hl'>"+esc(name(b))+"</span>"+photoCredit(D.photos[b])+"</div>").join("")+"</div>"+
+    "<h2>Where can you afford a home – and what will it really cost you?</h2>"+
+    "<p class='hlead'>Answer four quick questions. We show the places that fit your budget and your daily life.</p>"+
+    "<ul class='hfeat'><li><span class='hi'>🏷️</span><div><b>Real sale prices</b><small>Official figures for all 160 Zurich municipalities</small></div></li>"+
+    "<li><span class='hi'>🧾</span><div><b>The true monthly cost</b><small>Mortgage, upkeep, tax and commute – and what renting would cost instead</small></div></li>"+
+    "<li><span class='hi'>🚆</span><div><b>Fits your daily life</b><small>Travel time to your work and the people you want to live close to</small></div></li>"+
+    (AG?"<li><span class='hi'>🗺️</span><div><b>New: Aargau</b><small>Price estimates for all 196 Aargau municipalities on the map</small></div></li>":"")+"</ul>"+
+    "<button type='button' class='hcta' data-h='start'>Start – takes 1 minute</button>"+
+    "<button type='button' class='hsec' data-h='explore'>Just explore the map</button>"+
+    "<p class='hpriv'>No sign-up. Your answers stay on your phone.</p>";return}
+  // returning visitor
+  const li=document.querySelector("#rankUp li[data-b]"),top=li?li.dataset.b:null,n=document.querySelectorAll("#rankUp li[data-b]").length;
+  const m=li?(li.innerText.match(/Buy\s*CHF\s*([\d’',.]+)/)||[])[1]:null,y=+$("year").value,tl=$("type").value==="efh"?"house":"apartment";
+  const pr=b=>{const v=price(b,y);return v==null?"":"Typical "+tl+" "+kchf(Math.round(v/10000)*10000)};
+  const sl=SHORT.filter(b=>D.names[b]);
+  el.innerHTML="<p class='hhi'>Welcome back</p>"+
+    (top?"<button type='button' class='hhero' data-h='show' data-b='"+top+"' style='"+bg(top)+"'>"+(D.photos&&D.photos[top]?photoCredit(D.photos[top]):"")+
+      "<div class='hov'><small>Your best match</small><b>"+esc(name(top))+"</b><span>"+(m?"CHF "+m+" a month to buy · ":"")+pr(top)+"</span></div></button>"+
+      "<button type='button' class='hcta' data-h='list'>See all "+n+" matches</button>"
+     :"<h2>Nothing fits right now</h2><button type='button' class='hcta' data-h='me'>Change my answers</button>")+
+    (sl.length?"<h3>Your shortlist</h3><div class='hrow'>"+sl.map(b=>"<button type='button' class='hcard' data-h='show' data-b='"+b+"' style='"+bg(b)+"'>"+(D.photos&&D.photos[b]?photoCredit(D.photos[b]):"")+"<div class='hov'><b>"+esc(name(b))+"</b><span>"+pr(b).replace("Typical ","")+"</span></div></button>").join("")+"</div>":"")+
+    (AG?"<div class='hnews'><span>🆕 Aargau prices are on the map – as estimates.</span><button type='button' data-h='ag'>Show</button></div>":"")+
+    "<div class='hgrid'>"+
+      "<button type='button' class='htile' data-h='discover'><span class='ti'>👆</span><b>Swipe new places</b><small>We learn what you like</small></button>"+
+      "<button type='button' class='htile' data-h='map'><span class='ti'>🗺️</span><b>Explore the map</b><small>Prices, tax, travel</small></button>"+
+      "<button type='button' class='htile' data-h='where'><span class='ti'>📍</span><b>Where am I?</b><small>Prices where you stand</small></button>"+
+      "<button type='button' class='htile' data-h='me'><span class='ti'>✏️</span><b>Change my answers</b><small>Budget, work, family</small></button>"+
+    "</div>"}
+function homeAct(e){const b=e.target.closest("[data-h]");if(!b)return;const h=b.dataset.h;
+  if(h==="start"){WELCOME=false;try{localStorage.setItem("apurion.welcomed","1")}catch(x){}G.step=1;saveG();setMode("guide");return}
+  if(h==="explore"){WELCOME=false;try{localStorage.setItem("apurion.welcomed","1")}catch(x){}setMode("expert");$("layer").value="price";$("metric").value="price";render();
+    setTimeout(()=>$("map").scrollIntoView({behavior:"smooth",block:"start"}),150);return}
+  if(h==="show"){TAB="list";setMode("simple");selected=b.dataset.b;render();openSheet();return}
+  if(h==="list"||h==="map"){TAB=h;setMode("simple");return}
+  if(h==="discover"){G.step=4;pickCards();saveG();setMode("guide");return}
+  if(h==="me"){G.step=1;saveG();setMode("guide");return}
+  if(h==="where"){TAB="map";setMode("simple");setTimeout(whereAmI,300);return}
+  if(h==="ag"){TAB="map";setMode("simple");setTimeout(()=>{if(map.setView)map.setView([47.39,8.15],10)},250);return}}
+
 /* ---- Aargau: provisional model estimates (separate layer, not part of finder/ranking) ---- */
 let AG=null,agLayer=null,PR=null;
 function agType(){const t=$("type").value;return t==="efh"?"efh":"etw"}
@@ -1272,7 +1364,7 @@ function loadAG(){
     AG=d;$("agNote").classList.remove("hide");
     agLayer=L.geoJSON(AG.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});
       l.bindPopup(()=>agPopup(f.id),{maxWidth:300,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});l.on("popupopen",()=>{agSel=f.id;if(l.closeTooltip)l.closeTooltip();agStyle()});l.on("popupclose",()=>{if(agSel===f.id){agSel=null;agStyle()}})}}).addTo(map);
-    agLayer.bringToBack();$("agShow").addEventListener("change",agStyle);render();
+    agLayer.bringToBack();$("agShow").addEventListener("change",agStyle);render();if(document.body.classList.contains("home"))homeUI();
   }).catch(()=>{});
 }
 
