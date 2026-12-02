@@ -5,6 +5,9 @@ on:
       cantons:
         description: "Cantons (lower case, space separated)"
         default: "zh bl tg"
+      only:
+        description: "Only recompute a part (estv) or leave empty"
+        default: ""
 permissions:
   contents: write
 concurrency: data-update
@@ -19,6 +22,8 @@ jobs:
           python-version: "3.12"
       - run: pip install -q openpyxl==3.1.5
       - run: python build_features_ch.py ${{ github.event.inputs.cantons }}
+        env:
+          ONLY: ${{ github.event.inputs.only }}
       - name: Commit
         run: |
           git config user.name "apurion-data-bot"

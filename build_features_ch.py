@@ -63,6 +63,12 @@ def norm(s):
 
 
 def main():
+    import os
+    if os.environ.get("ONLY") == "estv":
+        doc = json.load(open("data/features_ch.json")); out = doc["byBfs"]
+        estv(out)
+        json.dump(doc, open("data/features_ch.json", "w"), ensure_ascii=False, separators=(",", ":"))
+        return
     out, cent, canton_of = {}, {}, {}
     # ---------------- GWR, all cantons (centres for everyone, building stats for target cantons)
     for c in ALL:
@@ -231,6 +237,41 @@ def main():
     except Exception as e:
         print("WARNING pt", repr(e)[:200])
 
+    estv(out)
+
+    # ---------------- open land prices of other cantons (test targets)
+    ext = {}
+    try:
+        raw = get("https://data.bl.ch/api/v2/catalog/datasets/10200/exports/csv?use_labels=true").decode("utf-8-sig")
+        rd = list(csv.DictReader(io.StringIO(raw), delimiter=";"))
+        print("BL land columns:", list(rd[0].keys()), rd[0])
+        ext["bl"] = rd
+    except Exception as e:
+        print("WARNING BL land", repr(e)[:200])
+    try:
+        pk = jget("https://ckan.opendata.swiss/api/3/action/package_show?id=thurgauer-bodenpreis-basisdaten")
+        res = pk["result"]["resources"]
+        print("TG resources:", [(r.get("format"), r.get("download_url") or r.get("url")) for r in res][:8])
+        csvr = next((r for r in res if (r.get("format") or "").upper() == "CSV"), None)
+        if csvr:
+            raw = get(csvr.get("download_url") or csvr["url"]).decode("utf-8-sig")
+            dl = ";" if raw.count(";") > raw.count(",") else ","
+            rd = list(csv.DictReader(io.StringIO(raw), delimiter=dl))
+            print("TG land columns:", list(rd[0].keys()), rd[0])
+            ext["tg"] = rd
+    except Exception as e:
+        print("WARNING TG land", repr(e)[:200])
+
+    for v in out.values():
+        v.pop("_lp", None)
+    json.dump({"generated": time.strftime("%Y-%m-%d"), "cantons": TARGET, "byBfs": out}, open("data/features_ch.json", "w"),
+              ensure_ascii=False, separators=(",", ":"))
+    json.dump(ext, open("data/land_ext.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    keys = ["newShare", "foreign", "jobsReach", "lakeKm", "elev", "carCentre", "ptMin", "ptTrains"]
+    print("filled:", {k: sum(1 for v in out.values() if v.get(k) is not None) for k in keys})
+
+
+def estv(out):
     # ---------------- ESTV direct federal tax 2023: taxpayers by class of net income, all municipalities
     try:
         import openpyxl
@@ -249,7 +290,8 @@ def main():
                 zr = next((r for r in rows[hi + 1:] if r and str(r[2] or "").strip() == "261"), None)
                 tot = sum(float(x) for x in zr[4:] if isinstance(x, (int, float))) if zr else 0
                 print("ESTV", l.rsplit("/", 1)[-1], sn, "Zürich total", round(tot), "|", title[:160], "| classes", [str(x) for x in rows[hi][4:]])
-                if "rein" in title.lower() and (best is None or tot > best[0]):
+                counts = 1000 < tot < 5e6                        # number of taxpayers, not CHF amounts
+                if counts and "normalf" in title.lower() and "mit und ohne" in title.lower() and (best is None or tot > best[0]):
                     best = (tot, l, sn, rows, hi)
         if best:
             tot, l, sn, rows, hi = best
@@ -283,36 +325,6 @@ def main():
     except Exception as e:
         print("WARNING ESTV", repr(e)[:200])
 
-    # ---------------- open land prices of other cantons (test targets)
-    ext = {}
-    try:
-        raw = get("https://data.bl.ch/api/v2/catalog/datasets/10200/exports/csv?use_labels=true").decode("utf-8-sig")
-        rd = list(csv.DictReader(io.StringIO(raw), delimiter=";"))
-        print("BL land columns:", list(rd[0].keys()), rd[0])
-        ext["bl"] = rd
-    except Exception as e:
-        print("WARNING BL land", repr(e)[:200])
-    try:
-        pk = jget("https://ckan.opendata.swiss/api/3/action/package_show?id=thurgauer-bodenpreis-basisdaten")
-        res = pk["result"]["resources"]
-        print("TG resources:", [(r.get("format"), r.get("download_url") or r.get("url")) for r in res][:8])
-        csvr = next((r for r in res if (r.get("format") or "").upper() == "CSV"), None)
-        if csvr:
-            raw = get(csvr.get("download_url") or csvr["url"]).decode("utf-8-sig")
-            dl = ";" if raw.count(";") > raw.count(",") else ","
-            rd = list(csv.DictReader(io.StringIO(raw), delimiter=dl))
-            print("TG land columns:", list(rd[0].keys()), rd[0])
-            ext["tg"] = rd
-    except Exception as e:
-        print("WARNING TG land", repr(e)[:200])
-
-    for v in out.values():
-        v.pop("_lp", None)
-    json.dump({"generated": time.strftime("%Y-%m-%d"), "cantons": TARGET, "byBfs": out}, open("data/features_ch.json", "w"),
-              ensure_ascii=False, separators=(",", ":"))
-    json.dump(ext, open("data/land_ext.json", "w"), ensure_ascii=False, separators=(",", ":"))
-    keys = ["newShare", "foreign", "jobsReach", "lakeKm", "elev", "carCentre", "ptMin", "ptTrains"]
-    print("filled:", {k: sum(1 for v in out.values() if v.get(k) is not None) for k in keys})
 
 
 if __name__ == "__main__":
