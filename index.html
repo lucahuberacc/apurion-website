@@ -115,6 +115,14 @@ html.dark .gdark{background:#22262b}
 .gnew{background:#16181d;color:#fff;border-radius:14px;padding:12px 14px;margin:8px 0}.gnew b{display:block;color:#3dbfae;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
 .gsave{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:22px;padding:0 4px 0 14px;background:var(--card)}.gx{border:0;background:none;color:var(--muted);font-size:1.2rem;min-width:44px;min-height:44px;cursor:pointer}
 .gripb{min-height:44px}
+.rcptbar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;margin:.2rem 0 .5rem}.rcptbar>i{display:block;min-width:2px}
+.rcpt{display:flex;flex-direction:column;gap:9px}.rcptl{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:start;border:0;border-radius:0;padding:0;background:none}
+.rcptl>i{display:block;width:12px;height:12px;border-radius:3px;margin-top:4px}.rcptl span{display:block;color:var(--muted);font-size:.82rem;line-height:1.35}
+.rcptv{white-space:nowrap;font-variant-numeric:tabular-nums}.rcptt{border-top:1px solid var(--line);padding-top:9px}.rcptl em{font-style:normal;font-weight:600}
+body.tabs:not([data-tab=map]) #smap{display:none}
+.smap{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.smap button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:.9rem;cursor:pointer}
+.smap button.on{background:var(--accent,#0f766e);border-color:transparent;color:#fff}
+body:not([data-mode=simple]) #smap{display:none}
 .split{display:flex;gap:2px;height:12px;border-radius:8px;overflow:hidden;font-size:.75rem;font-weight:600;margin:.3rem 0 0}
 .split>div{display:flex;align-items:center;padding:0 8px;min-width:0;white-space:nowrap;overflow:hidden}
 .split .sp1{background:#94a3b8;color:#0f172a}.split .sp2{background:#0f766e;color:#fff}
@@ -135,7 +143,9 @@ body.tabs #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15
 #tabbar button.on{color:var(--accent);font-weight:700}
 body.tabs main{padding-bottom:calc(90px + env(safe-area-inset-bottom))}body.tabs footer{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 body.app.compact header{padding-top:10px}body.app.compact header p{display:none}body.app.compact header h1{font-size:1.15rem;padding-bottom:8px}
-body.tabs[data-tab=map]:not(.home) main>:not(#map):not(.legend):not(.note):not(#sheet):not(.locrow){display:none!important}
+body.tabs[data-tab=map]:not(.home) main>:not(#map):not(.legend):not(.note):not(#sheet):not(.locrow):not(#smap){display:none!important}
+body.tabs[data-tab=map] #smap{margin:0 0 6px;flex-wrap:nowrap;overflow-x:auto}body.tabs[data-tab=map] #smap button{flex:0 0 auto;min-height:36px;font-size:.85rem;padding:0 12px}
+body.tabs[data-tab=map] #map{height:calc(100svh - 246px - env(safe-area-inset-bottom))}
 body.tabs[data-tab=map] #map{height:calc(100svh - 200px - env(safe-area-inset-bottom));min-height:300px}
 body.tabs[data-tab=list] #map,body.tabs[data-tab=list] .legend,body.tabs[data-tab=list] .note{display:none}
 body.tabs #sheet{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:1400;max-height:52svh;overflow:auto;transform:translateY(120%);transition:transform .25s ease;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -8px 28px rgba(0,0,0,.18);overscroll-behavior:contain}
@@ -354,6 +364,7 @@ body.home header p,body.home .h1s{display:none}
       <div class="sub" id="placeStatus"></div></div>
   </section>
 
+  <div id="smap" class="smap" role="group" aria-label="Colour the map by"><button type="button" data-s="find" class="on">Your matches</button><button type="button" data-s="price">Price today</button><button type="button" data-s="chg">Change since 2008</button></div>
   <div id="map" role="application" aria-label="Map of Zurich municipalities"><div id="status">Loading data…</div></div>
   <div class="locrow"><button type="button" id="locBtn" class="locbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Where am I?</span></button><span id="locMsg" class="sub" role="status"></span></div>
   <div class="legend"><span id="legMin"></span><div class="bar" id="legBar"></div><span id="legMax"></span></div>
@@ -591,9 +602,14 @@ function render(){
     $("legMin").textContent=fmt(lo);$("legMax").textContent=fmt(hi);
   }else{
     fmt=pc;
+    const srt=list.slice().sort((a,b)=>a-b),q5=srt[Math.floor(srt.length*.05)],q95=srt[Math.min(srt.length-1,Math.floor(srt.length*.95))];
+    if(q5!=null&&q5>=0&&q95>q5){        // everything rose: run the colours from the smallest to the largest rise
+      col=v=>ramp(SEQ,(v-q5)/(q95-q5));if(P)PR={lo:q5,hi:q95,scale:SEQ};$("legBar").style.background="linear-gradient(90deg,"+SEQ.join(",")+")";
+      $("legMin").textContent="≤ "+pc(q5)+" rise";$("legMax").textContent="≥ "+pc(q95);
+    }else{
     const abs=list.map(Math.abs).sort((a,b)=>a-b),cap=Math.max(1,abs[Math.floor(abs.length*.95)]||1);
     col=v=>ramp(DIV,(v+cap)/(2*cap));if(P)PR={div:true,cap};$("legBar").style.background="linear-gradient(90deg,"+DIV.join(",")+")";
-    $("legMin").textContent="≤ "+pc(-cap);$("legMax").textContent="≥ "+pc(cap);
+    $("legMin").textContent="≤ "+pc(-Math.min(cap,100));$("legMax").textContent="≥ "+pc(cap);}
   }
   $("greyNote").textContent=P?"Grey: no published value (too few sales).":LAYERS[L].grey;
   layer.setStyle(f=>{const v=vals[f.id],s=f.id===selected;
@@ -1041,10 +1057,19 @@ function updateApp(){const b=document.body,app=PHONE.matches,tabs=app&&(MODE==="
 function openSheet(){if(document.body.classList.contains("tabs")){document.body.classList.add("sheet");$("sheet").scrollTop=0}}
 function closeSheet(){document.body.classList.remove("sheet","sheetfull")}
 function fitMap(){setTimeout(()=>{if(map.invalidateSize)map.invalidateSize();if(layer&&(!mapFitted||TAB==="map")){map.fitBounds(layer.getBounds(),{padding:[10,10]});mapFitted=true}},80)}
+let SMAP="find";
+function applySMAP(){
+  const useFind=SMAP==="find"||(document.body.classList.contains("tabs")&&TAB!=="map");
+  if(useFind){$("layer").value="find"}
+  else{$("layer").value="price";$("type").value=G.type||"etw";$("smooth").checked=true;$("year").value=Math.max(...years);
+    $("metric").value=SMAP==="chg"?"chg":"price";
+    if(SMAP==="chg"){const b=$("base"),o=[...b.options].map(x=>+x.value),y=o.includes(2008)?2008:Math.min(...o);b.value=y;
+      const bt=$("smap").querySelector("[data-s=chg]");if(bt)bt.textContent="Change since "+y}}
+  document.querySelectorAll("#smap button").forEach(x=>x.classList.toggle("on",x.dataset.s===SMAP))}
 function setMode(m){MODE=m;document.body.dataset.mode=m;try{localStorage.setItem(MKEY,m)}catch(e){}
   updateApp();
   if(m==="guide"){closeSheet();guideUI();window.scrollTo(0,0);return}
-  if(m==="simple"){applyG();$("layer").value="find";simpleUI()}
+  if(m==="simple"){applyG();applySMAP();simpleUI()}
   invGate();
   fitMap();render();if(m==="simple")window.scrollTo(0,0)}
 let installEvt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;if(MODE==="simple")simpleUI()});
@@ -1096,7 +1121,8 @@ function wireGuide(){
   let welcomed=false;try{welcomed=!!localStorage.getItem("apurion.welcomed")||!!localStorage.getItem(GKEY)}catch(e){}
   if(m==="guide"&&!G.done&&G.step===1&&!welcomed)WELCOME=true;     // first visit: welcome screen
   if(m==="simple"&&PHONE.matches)TAB="home";                        // returning on the phone: home screen
-  setMode(m);$("home").addEventListener("click",homeAct)}
+  setMode(m);$("home").addEventListener("click",homeAct);
+  $("smap").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;SMAP=b.dataset.s;applySMAP();if(selected)closeSheet();render()})}
 
 // ---------------------------------------------------------------- Profiles and slider read-outs
 const kchf=v=>Math.abs(v)>=1e6?"CHF "+(v/1e6).toFixed(2).replace(/\.?0+$/,"")+" M":"CHF "+Math.round(v/1000)+"k";
@@ -1230,7 +1256,7 @@ function renderFind(){
     rent:"Smallest gap between buying and renting a similar home first.",
     time:"Shortest travel time to "+wl+" first.",tax:"Lowest municipal tax rate first.",value:"Cheapest compared with what the location usually costs first.",
     net:"Lowest monthly cost after the expected value gain first.",gain:"Highest expected return on your own funds when selling first.",adv:"Biggest advantage of buying over renting and investing first."}[f.sort]||"";
-  $("rankWhy").innerHTML=ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month.</span>"+"</p>":"";
+  $("rankWhy").innerHTML=ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month. Tap a place to see the calculation line by line and its price since 2008.</span>"+"</p>":"";
   const med=a=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);return a.length?a[Math.floor(a.length/2)]:null};
   const mM=med(top.map(x=>x.m!=null&&x.m<999?x.m:null)),mT=med(top.map(x=>x.sf)),mR=med(top.map(x=>x.trains)),mx2=Math.max(mx,...top.map(x=>x.rentTot));
   const bar=(vals,cols,lab)=>"<span class='rbar' role='img' aria-label='"+lab+"'>"+vals.map((v,i)=>"<i style='width:"+(Math.max(0,v)/mx2*100).toFixed(1)+"%;background:"+cols[i]+"'></i>").join("")+"</span>";
@@ -1272,12 +1298,9 @@ function findCard(bfs){
     row("Median "+(f.type==="etw"?"apartment":"house")+", 3-yr avg.",chf(x.P))+
     row("Own funds (20 % needed)",x.eqOk?"enough":"missing "+chf(x.needEq),x.eqOk?"gain":"loss")+
     row("Income (bank rule"+(retCheck(f)?", incl. retirement":"")+")",x.incOk?"enough":"missing "+chf(x.needInc)+"/yr",x.incOk?"gain":"loss")+
-    row("Housing: financing + upkeep",chf(x.housing)+"/yr")+
-    row("Income + wealth tax",chf(x.tax)+"/yr <span class='sub'>"+({married:"married",couple:"unmarried couple",sparent:"single parent",single:"single"})[f.hh]+(f.kids?", "+f.kids+" child"+(f.kids>1?"ren":""):"")+"; taxable est. "+Math.round(f.taxShare*100)+" % of gross</span>")+
-    row(f.work==="none"?"Commuting":"Commuting time ("+(x.m==null?"…":x.m>=999?"no connection":x.m+" min")+" to "+(f.work==="hb"?"Zürich HB":(f.work.label||"work"))+")",chf(x.time)+"/yr")+
+    "</div>"+costReceipt(x,f)+priceHist(bfs,f.type)+"<div class='grid'>"+
     (()=>{const pc2=placeCheck(bfs);return pc2.txt.length?row("Your places",pc2.txt.join("<br>"),pc2.ok?"":"loss"):""})()+
-    row("Total per year",chf(x.total))+
-    (x.inv?row("Expected value gain after tax",(x.inv.perYear>=0?"−":"+")+chf(Math.abs(x.inv.perYear))+"/yr",x.inv.perYear>=0?"gain":"loss")+
+    (x.inv&&invOn()?row("Expected value gain after tax",(x.inv.perYear>=0?"−":"+")+chf(Math.abs(x.inv.perYear))+"/yr",x.inv.perYear>=0?"gain":"loss")+
       row("Cost after value gain",chf(x.total-x.inv.perYear)+"/yr"):"")+
     row("Price vs. location",x.vpct==null?"–":pc(x.vpct)+" <span class='sub'>"+(x.vsig?"clear":"within noise")+"</span>",x.vpct!=null&&x.vsig?(x.vpct<0?"gain":"loss"):"")+
     "</div>"+(invOn()?investCard(bfs,x.P,Math.min(f.eq,x.P),f,f.iv):"")+(x.bvr&&invOn()?"<h3 style='margin:1rem 0 .4rem'>Buy here or rent and invest in "+ALTLAB[x.bvr.alt]+"?</h3><div class='grid'>"+
@@ -1347,6 +1370,49 @@ function homeAct(e){const b=e.target.closest("[data-h]");if(!b)return;const h=b.
   if(h==="where"){TAB="map";setMode("simple");setTimeout(whereAmI,300);return}
   if(h==="ag"){TAB="map";setMode("simple");setTimeout(()=>{if(map.setView)map.setView([47.39,8.15],10)},250);return}}
 
+
+
+/* ---- the monthly cost, line by line ---- */
+function costReceipt(x,f){
+  const P=x.P,E=Math.min(f.eq,P),M=P-E,mo=v=>chf(Math.round(v/12/10)*10),k=v=>kchf(Math.round(v/10000)*10000),pct=v=>(v*100).toFixed(2).replace(/\.?0+$/,"")+" %";
+  const mort=M*f.rate,upk=.01*P,opp=E*f.ret,tax=x.tax,time=x.time,tot=mort+upk+opp+tax+time,cash=mort+upk+tax;
+  const hhTxt=({married:"married",couple:"unmarried couple",sparent:"single parent",single:"single"})[f.hh]+(f.kids?", "+f.kids+" child"+(f.kids>1?"ren":""):"");
+  const L=[
+    [PARTS[0][1],"Mortgage interest",k(M)+" mortgage × "+pct(f.rate)+" interest",mort,"cash"],
+    [PARTS[0][1],"Upkeep &amp; repairs","1 % of the price ("+k(P)+") per year",upk,"cash"],
+    [PARTS[1][1],"Return your own funds would earn",k(E)+" own funds × "+pct(f.ret)+" you no longer earn elsewhere",opp,"not cash"],
+    [PARTS[2][1],"Income &amp; wealth tax here","canton + municipal tax ("+Math.round(x.sf)+" % municipal rate) for "+hhTxt+", taxable income ≈ "+Math.round(f.taxShare*100)+" % of "+k(f.inc),tax,"cash"],
+    [PARTS[3][1],"Your commuting time",x.m==null||x.m>=999?"no commute counted":"2 × "+x.m+" min × "+f.days+" days × 46 weeks × CHF "+f.vot+"/h",time,"not cash"]];
+  const bar="<div class='rcptbar'>"+L.map(l=>"<i style='flex:"+Math.max(l[3],0)+";background:"+l[0]+"'></i>").join("")+"</div>";
+  return "<h3 style='margin:1rem 0 .3rem'>Your monthly cost here, step by step</h3>"+
+    "<p class='sub' style='margin:0 0 .5rem'>For the median "+(f.type==="etw"?"apartment":"house")+" here ("+k(P)+", average of the last 3 years) and your answers.</p>"+bar+
+    "<div class='rcpt'>"+L.map(l=>"<div class='rcptl'><i style='background:"+l[0]+"'></i><div><b>"+l[1]+"</b><span>"+l[2]+(l[4]==="not cash"?" · <em>not paid in cash</em>":"")+"</span></div><b class='rcptv'>"+mo(l[3])+"</b></div>").join("")+
+    "<div class='rcptl rcptt'><i></i><div><b>Total per month</b><span>of which you actually pay "+mo(cash)+" in cash</span></div><b class='rcptv'>"+mo(tot)+"</b></div>"+
+    (x.rentY?"<div class='rcptl'><i style='background:"+RENTCOL+"'></i><div><b>Renting a similar home here instead</b><span>estimated rent "+mo(x.rentY)+" + the same tax and commute</span></div><b class='rcptv'>"+mo(x.rentTot)+"</b></div>":"")+
+    "</div><p class='sub' style='margin:.3rem 0 0'>Paying off the mortgage (amortisation) is not a cost – it is saving – so it is not included. Change rate, return, commute days and the value of your time in expert mode.</p>"}
+
+/* ---- price development since the first published year ---- */
+const CMED={};
+function cantonMed(t,y){const key=t+y;if(key in CMED)return CMED[key];
+  const v=Object.values(D.prices[t]||{}).map(o=>o[y]).filter(x=>x!=null).sort((a,b)=>a-b);return CMED[key]=v.length?v[Math.floor(v.length/2)]:null}
+function priceHist(bfs,t){
+  const s=D.prices[t]&&D.prices[t][bfs];if(!s)return "";
+  const ys=Object.keys(s).map(Number).filter(y=>y>=2007).sort((a,b)=>a-b);if(ys.length<3)return "<h3 style='margin:1rem 0 .3rem'>Price development</h3><p class='sub'>Too few sales here for a price history.</p>";
+  const pts=ys.map(y=>[y,s[y]]),med=ys.map(y=>[y,cantonMed(t,y)]).filter(p=>p[1]!=null),all=pts.concat(med).map(p=>p[1]);
+  const W=320,H=150,l=8,r=8,tp=12,bt=22,x0=ys[0],x1=ys[ys.length-1],lo=Math.min(...all),hi=Math.max(...all);
+  const X=y=>l+(y-x0)/(x1-x0||1)*(W-l-r),Y=v=>tp+(1-(v-lo)/(hi-lo||1))*(H-tp-bt);
+  const line=(a,st)=>"<polyline fill='none' "+st+" points='"+a.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+"'/>";
+  const a=pts[0],b=pts[pts.length-1],av=arr=>arr.reduce((q,p)=>q+p[1],0)/arr.length,A=av(pts.slice(0,3)),B=av(pts.slice(-3)),
+    n=(pts[pts.length-2][0])-(pts[1][0]),ch=(B/A-1)*100,pa=(Math.pow(B/A,1/(n||1))-1)*100;
+  const mA=med.filter(p=>p[0]<=pts[2][0]),mB=med.filter(p=>p[0]>=pts[pts.length-3][0]),mch=mA.length&&mB.length?(av(mB)/av(mA)-1)*100:null;
+  const ticks=[x0,Math.round((x0+x1)/2),x1].map(y=>"<text x='"+X(y).toFixed(1)+"' y='"+(H-6)+"' text-anchor='middle' font-size='10' fill='currentColor' opacity='.6'>"+y+"</text>").join("");
+  return "<h3 style='margin:1rem 0 .3rem'>Price development since "+a[0]+"</h3>"+
+    "<p style='margin:0 0 .3rem'><b class='"+(ch>=0?"up":"down")+"'>"+(ch>=0?"+":"")+ch.toFixed(0)+" %</b> from "+pts[0][0]+"–"+pts[2][0]+" to "+pts[pts.length-3][0]+"–"+b[0]+" ("+(pa>=0?"+":"")+pa.toFixed(1)+" % a year)"+
+    (mch!=null?" · canton median "+(mch>=0?"+":"")+mch.toFixed(0)+" %":"")+"</p>"+
+    "<svg viewBox='0 0 "+W+" "+H+"' width='100%' height='"+H+"' role='img' aria-label='Median price per year'>"+line(med,"stroke='#9ca3af' stroke-width='1.5' stroke-dasharray='4 3'")+line(pts,"stroke='#0f766e' stroke-width='2.5'")+
+    "<text x='"+l+"' y='10' font-size='10' fill='currentColor' opacity='.6'>"+kchf(hi)+"</text><text x='"+l+"' y='"+(H-bt-2)+"' font-size='10' fill='currentColor' opacity='.6'>"+kchf(lo)+"</text>"+ticks+"</svg>"+
+    "<div class='splitl'><span><i style='background:#0f766e'></i>"+name(bfs)+" ("+kchf(a[1])+" → "+kchf(b[1])+")</span><span><i style='background:#9ca3af'></i>Canton median</span></div>"+
+    "<p class='sub' style='margin:.2rem 0 0'>Median sale price per year (only years with at least 15 sales). Single years can jump when unusual homes were sold, so the change compares 3-year averages.</p>"}
 
 /* ---- Other cantons: measured prices (Genève, Basel-Landschaft, Thurgau) ---- */
 let EXT=null,extLayer=null,extSel=null;
