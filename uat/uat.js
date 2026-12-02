@@ -20,7 +20,9 @@ async function audit(p,tag){
     out.small=[...new Set(out.small)].slice(0,12);out.tiny=[...new Set(out.tiny)].slice(0,10);return out});
   log(`  [${tag}] overflow:${JSON.stringify(r.overflow)} small-tap:${JSON.stringify(r.small)} tiny-text:${JSON.stringify(r.tiny)}`);
 }
-async function shot(p,name){await p.screenshot({path:`${OUT}/${name}.png`});await audit(p,name)}
+async function shot(p,name){await p.screenshot({path:`${OUT}/${name}.png`});
+  if(process.env.PRINT){const j=await p.screenshot({type:'jpeg',quality:45,scale:'css'});console.log('IMG '+name+' '+j.toString('base64'))}
+  await audit(p,name)}
 async function newPhone(b,opts={}){const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,hasTouch:true,isMobile:true,userAgent:IPHONE,locale:'de-CH',
   geolocation:opts.geo,permissions:opts.geo?['geolocation']:[],colorScheme:opts.dark?'dark':'light'});
   const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text().slice(0,160))});
@@ -85,6 +87,6 @@ async function swipeAll(p,pattern){for(let i=0;i<8;i++){if(!await p.$('[data-act
  {log('J5 desktop expert');const ctx=await b.newContext({viewport:{width:1366,height:900}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto(URL,{waitUntil:'networkidle'});await T(800);await p.screenshot({path:`${OUT}/j5_01_desktop.png`,fullPage:false});
   await p.click('[data-act=expert]').catch(()=>log('  !! no expert link on start'));await T(600);await p.screenshot({path:`${OUT}/j5_02_expert.png`});
-  await p.selectOption('#layer','price').catch(()=>{});await p.selectOption('#metric','price').catch(()=>{});await T(800);await p.screenshot({path:`${OUT}/j5_03_price.png`});
+  await p.selectOption('#layer','price').catch(()=>{});await p.selectOption('#metric','price').catch(()=>{});await T(800);await p.screenshot({path:`${OUT}/j5_03_price.png`});if(process.env.PRINT){const j=await p.screenshot({type:'jpeg',quality:45,scale:'css'});console.log('IMG j5_03_price '+j.toString('base64'))}
   log('  errors',JSON.stringify(errs));await ctx.close()}
  fs.writeFileSync(`${OUT}/report.txt`,REPORT.join('\n'));await b.close()})();
