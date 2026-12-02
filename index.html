@@ -92,6 +92,9 @@ body:not([data-mode=guide]) #guide,body:not([data-mode=simple]) #simpleBar,body:
 .gbig{font:inherit;font-weight:600;min-height:56px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}.gbig:disabled{opacity:.4}
 .gtype{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px}.gtype.on,.gchip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .gchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.gcity{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:.85rem;color:var(--muted)}
+.gcityb{min-height:36px;padding:0 12px;border-radius:18px;border:1px dashed var(--line);background:none;color:inherit;font:inherit;font-size:.85rem;cursor:pointer}
+.gcityb.on{border-style:solid;border-color:var(--accent,#0f766e);color:var(--accent,#0f766e);font-weight:600}
 .gchip{font:inherit;font-size:.9rem;font-weight:600;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .gnext{display:block;width:100%;margin-top:26px;min-height:56px;border:0;border-radius:28px;background:var(--accent);color:#fff;font:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
 html.dark .gnext{color:#0b1f1c}
@@ -665,6 +668,7 @@ function detail(bfs){
     "<div><span>Values</span><b>"+($("smooth").checked?"3-year avg.":"single year")+"</b></div>":"")+
    "<div><span>Tax rate "+(tv==null?"":ty)+"</span><b>"+(tv==null?"–":tv.toFixed(0)+" %")+(tv!=null&&tv0!=null&&ty0!==ty?" <span class='sub'>("+tv0.toFixed(0)+" % in "+ty0+")</span>":"")+"</b></div>"+
    "<div><span>To Zürich HB</span><b>"+(bfs==="261"?"–":t?t.min+" min <span class='sub'>"+(t.transfers?t.transfers+" change"+(t.transfers>1?"s":""):"direct")+"</span>":"–")+"</b></div>"+
+   (regTxt(bfs)?"<div><span>Nearest other city</span><b>"+regTxt(bfs)+"</b></div>":"")+
    "<div><span>Connections 7–8 am</span><b>"+(t?(t.perHour>=16?"16+":t.perHour)+" per hour":"–")+"</b></div>"+
    "<div><span>Departure stop</span><b>"+(t?t.stop:"–")+"</b></div>"+
    (L==="value"?(()=>{const o=valObj(bfs);return"<div><span>Price vs. location ("+TYPES[vType()].split(" (")[0].toLowerCase()+")</span><b>"+(o?pc(o.pct)+" <span class='sub'>"+(o.sig?"clear deviation":"within normal noise")+"</span>":"–")+"</b></div>"})():"")+
@@ -952,6 +956,7 @@ function guideUI(){const s=G.step,el=$("guide");if(typeof updateApp==="function"
     const must=(a,v)=>chip(a,"1","Must",v)+chip(a,"0","Nice to have",!v);
     h="<h2>Where is your life?</h2><p class='gsub'>We only show places within reach.</p>"+
       "<p class='gq'>Where do you work?</p><div class='gchips'>"+chip("work","hb","Zürich city",G.work==="hb")+chip("work","addr","Somewhere else",G.work==="addr")+chip("work","none","I don't commute",G.work==="none")+"</div>"+
+      "<div class='gcity'><span>or in</span>"+Object.keys(WCITY).map(c=>"<button type='button' class='gcityb"+(G.work==="addr"&&G.wq===c+" (station)"?" on":"")+"' data-act='wcity' data-v='"+c+"'>"+c+"</button>").join("")+"</div>"+
       (G.work==="addr"?"<div class='gaddr'><input id='gWq' autocomplete='off' placeholder='Address or town of your workplace' value='"+(G.wq||"").replace(/'/g,"&#39;")+"'><button type='button' class='glink' data-act='hereW'>Use my current location</button>"+(G.wlat!=null?"<span class='pl-ok'>✓ found</span>":"")+"<div class='pl-sug hide' id='gWs'></div></div>":"")+
       (G.work!=="none"?"<div class='gchips'>"+mode("wmode",G.wmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+"</div><div class='gslide'><input type='range' id='gWmax' min='10' max='60' step='5' value='"+G.wmax+"' aria-label='Maximum travel time to work'><b id='gWmaxV'>"+G.wmax+" min</b>"+"</div><div class='gchips'>"+must("wmust",G.wmust)+"</div>":"")+
       "<p class='gq'>Anyone you want to live close to? <span class='sub'>optional</span></p>"+
@@ -1057,6 +1062,9 @@ function updateApp(){const b=document.body,app=PHONE.matches,tabs=app&&(MODE==="
 function openSheet(){if(document.body.classList.contains("tabs")){document.body.classList.add("sheet");$("sheet").scrollTop=0}}
 function closeSheet(){document.body.classList.remove("sheet","sheetfull")}
 function fitMap(){setTimeout(()=>{if(map.invalidateSize)map.invalidateSize();if(layer&&(!mapFitted||TAB==="map")){map.fitBounds(layer.getBounds(),{padding:[10,10]});mapFitted=true}},80)}
+const WCITY={Winterthur:[47.5003,8.7237],Baden:[47.4764,8.3077],Aarau:[47.3913,8.0513],Zug:[47.1736,8.5150]};
+let REG=null;fetch("data/regional_pt.json").then(r=>r.ok?r.json():null).then(d=>{REG=d}).catch(()=>{});
+const regTxt=b=>{const r=REG&&REG[b];return r?(r.min===0?"in "+r.c:r.min+" min to "+r.c+(r.ph?" · "+r.ph+"/h":"")):null};
 let SMAP="find";
 function applySMAP(){
   const useFind=SMAP==="find"||(document.body.classList.contains("tabs")&&TAB!=="map");
@@ -1081,6 +1089,7 @@ function installHint(){let gone=false;try{gone=localStorage.getItem("apurion.ins
   return""}
 function wireGuide(){
   const act=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v;
+    if(a==="wcity"){const c=WCITY[b.dataset.v];G.work="addr";G.wq=b.dataset.v+" (station)";G.wlat=c[0];G.wlon=c[1];G.wmode=G.wmode==="car"?"car":"pt";saveG();guideUI();return}
     if(a==="pickW"||a==="pickN"){const l=b.dataset.l;if(a==="pickW"){G.wq=l;G.wlat=+b.dataset.lat;G.wlon=+b.dataset.lon}else{G.nq=l;G.nlat=+b.dataset.lat;G.nlon=+b.dataset.lon;const m=l.match(/\d{4}\s+(.+)$/);G.nlabel=m?m[1]:l}saveG();guideUI();return}
     if(a==="hereW"||a==="hereN"){b.textContent="Finding your location…";
       try{const p=await myPos(),m=bfsAt(p.lat,p.lon),lab=m?name(m):"my location";
@@ -1502,7 +1511,8 @@ function agPopup(bfs){
     row("Apartment",i.etw)+row("House",i.efh)+(i[agType()]?"<div style='margin-top:8px'>"+splitBar(i[agType()][0],agType())+"</div>":"")+
     (i.land?"<div style='font-size:12px'>🟩 Building land ≈ CHF "+i.land.toLocaleString("de-CH")+"/m² (estimate)</div>":"")+
     "<div style='margin-top:8px;font-size:12px;line-height:1.5'>"+(i.zh!=null?"🚆 "+i.zh+" min to Zürich HB"+(i.zhph?" · "+i.zhph+" connections/h":"")+"<br>":"")+
-    (i.pt!=null&&i.centre&&i.centre!=="Zürich HB"?"🚆 "+i.pt+" min to "+i.centre+"<br>":(i.zh==null&&i.pt!=null?"🚆 "+i.pt+" min to "+i.centre+"<br>":""))+
+    (regTxt(bfs)?"🚉 "+regTxt(bfs)+"<br>":"")+
+    (i.pt!=null&&i.centre&&i.centre!=="Zürich HB"?"🚆 "+i.pt+" min to "+i.centre+"<br>":"")+
     (i.inc?"💶 Median taxable income "+kchf(i.inc)+"<br>":"")+(i.lake!=null&&i.lake<2?"🌊 Lake within "+i.lake.toFixed(1)+" km<br>":"")+"</div>"+
     "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>The range is for the median, not for a single home. No price history is published per Aargau municipality, so there is no change over time yet. Train times: fastest trip leaving 7–8 am on a Tuesday from the main stop. Price level provisional until the federal sales statistics (Dec 2026). Aargau is not yet in the finder, costs or rankings.</div></div>";
 }
