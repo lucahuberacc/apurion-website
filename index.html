@@ -260,6 +260,90 @@ body.home header p,body.home .h1s{display:none}
 .hnews{display:flex;gap:10px;align-items:center;border-radius:14px;padding:12px 14px;background:#fff3cd;color:#5f4700;margin:4px 0 8px}
 .dark .hnews{background:#3d3410;color:#f6e3a1}
 .hnews button{margin-left:auto;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:44px;cursor:pointer;font:inherit;font-weight:700}
+
+/* ================= v2 design layer: calm, Apple-like ================= */
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--muted:#6e6e73;--line:#e5e5ea;--accent:#0b7a6f;--field:#f2f2f7;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.06);--r:20px}
+html.dark{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--muted:#98989d;--line:#2c2c2e;--accent:#30d5c8;--field:#2c2c2e;--shadow:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em;background:var(--bg)}
+h1,h2,h3,.gtitle,#home h2{letter-spacing:-.022em}
+.card,section.card{border:0!important;border-radius:var(--r);box-shadow:var(--shadow)}
+html.dark .card{border:0!important}
+header h1{font-size:1.35rem;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+header h1 span:first-child{color:var(--ink)}
+body:not([data-mode=expert]) .h1s,body:not([data-mode=expert]) header p{display:none}
+.themebtn{width:40px;height:40px;padding:0;border-radius:50%;font-size:1.05rem;line-height:1;border:0;background:var(--field);color:var(--ink);top:14px}
+header h1{padding-right:56px}
+/* primary action: solid ink, like Apple/Tesla */
+.gnext,.hcta{background:var(--ink)!important;color:var(--bg)!important;border-radius:14px!important;font-weight:600!important;letter-spacing:-.01em;box-shadow:none}
+html.dark .gnext,html.dark .hcta{color:#000!important}
+.gbig,.gcard,.htile{border:0!important;background:var(--card);box-shadow:var(--shadow)}
+html.dark .gbig,html.dark .htile{background:var(--card)}
+.htile{border-radius:18px}
+/* frosted tab bar */
+body.tabs #tabbar{background:color-mix(in srgb,var(--card) 78%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line)}
+#tabbar button span{font-size:.68rem;font-weight:500;letter-spacing:0}
+.gtype.on,.gchip.on,.gbig.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.gtype.on *,.gbig.on *{color:inherit!important;opacity:.85}
+.gchip{border:0;background:var(--field)}
+
+/* matches: clean cards */
+.mtitle{margin:0;font-size:1.9rem;font-weight:700}
+.quiet{color:var(--muted)!important;font-size:.9rem}
+.mseg{display:flex;gap:6px;overflow-x:auto;margin:12px -2px 4px;padding:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.mseg::-webkit-scrollbar{display:none}
+.mseg button{flex:0 0 auto;min-height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--field);color:var(--ink);font:inherit;font-size:.88rem;font-weight:500;cursor:pointer}
+.mseg button.on{background:var(--ink);color:var(--bg)}
+.mlearn{color:var(--muted);font-size:.85rem;margin:8px 0 0}
+body.tabs .mshort{display:none!important}
+body[data-mode=simple] #rankCard h2,body[data-mode=simple] #rankUpT,body[data-mode=simple] #rankLabel{display:none}
+.mwhy{color:var(--muted);font-size:.85rem;margin:0 0 6px}
+body[data-mode=simple] #rankUp{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:2px}
+li.mcard{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:14px;align-items:center;padding:10px 0;border-bottom:.5px solid var(--line);cursor:pointer;text-decoration:none!important}
+li.mcard:last-child{border-bottom:0}
+.mthumb{width:64px;height:64px;border-radius:14px;background:var(--field) center/cover no-repeat}
+.mbody{display:flex;flex-direction:column;min-width:0}
+.mname{font-weight:600;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprice{font-size:.95rem;color:var(--muted)}.mprice b{color:var(--ink);font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}
+.mfacts{font-size:.8rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mmiss{font-size:.8rem;color:#c2410c}
+li.mcard .heart{justify-self:end}
+
+/* details: hero, big number, tiles, tappable sections */
+.dhero{position:relative;height:220px;margin:-4px -4px 14px;border-radius:18px;background:#3b6f6a center/cover no-repeat;overflow:hidden}
+.dhero .gcredit{top:8px;bottom:auto}
+.dhov{position:absolute;inset:auto 0 0 0;padding:50px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff}
+.dhov h2{margin:0;font-size:1.8rem;font-weight:700;letter-spacing:-.02em;color:#fff}.dhov span{opacity:.92;font-size:.95rem}
+.dbig{display:flex;flex-direction:column;gap:4px;margin:4px 0 14px}.dbig b{font-size:2.2rem;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.dbig>span{color:var(--muted);margin-top:-4px}.dbig small{color:var(--muted);font-size:.88rem}
+.dpill{align-self:flex-start;margin:6px 0 2px;padding:4px 10px;border-radius:12px;font-size:.85rem;font-weight:600}
+.dpill.ok{background:rgba(52,199,89,.14);color:#1f8a3a}.dpill.no{background:rgba(255,149,0,.15);color:#b45309}
+html.dark .dpill.ok{color:#4ade80}html.dark .dpill.no{color:#fbbf24}
+.dtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.dtile{background:var(--field);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
+.dtile span{font-size:.78rem;color:var(--muted)}.dtile b{font-size:1.2rem;font-weight:700}.dtile small{font-size:.75rem;color:var(--muted)}
+.dplaces{font-size:.9rem;margin:-4px 0 12px}
+.dsecs{border-radius:14px;overflow:hidden;background:var(--field)}
+.dsec{border-bottom:.5px solid var(--line)}.dsec:last-child{border-bottom:0}
+.dsec>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 14px;cursor:pointer;font-weight:500}
+.dsec>summary::-webkit-details-marker{display:none}
+.dsec>summary::after{content:"›";font-size:1.3rem;color:var(--muted);transition:transform .2s;margin-left:6px}
+.dsec[open]>summary::after{transform:rotate(90deg)}
+.dsr{margin-left:auto;color:var(--muted);font-size:.9rem;font-variant-numeric:tabular-nums}
+.dsb{padding:0 14px 14px}.dsb h3:first-child{margin-top:0!important}
+.dkv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:.5px solid var(--line);font-size:.9rem}.dkv span{color:var(--muted)}.dkv b{white-space:nowrap}
+
+.dsec{padding:0!important;border-top:0!important;margin:0}
+.dsec>summary{padding:14px!important;min-height:0;font-weight:500!important;font-size:1rem}
+.dsec>summary>span:first-child{flex:1;min-width:0}
+body[data-mode=simple] #rankCard{padding-top:10px}
+body.tabs[data-tab=map] .locrow{top:calc(112px + env(safe-area-inset-top))!important}
+body[data-mode=simple] .note{font-size:.78rem}
+body[data-mode=simple] #updated{display:none}
+/* links and small print calmer */
+.glink{font-weight:500}
+.sub{color:var(--muted)}
+.hnews{background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--shadow);border-radius:16px}
+.hnews button{color:var(--accent)!important;text-decoration:none!important}
 </style>
 </head>
 <body>
@@ -372,7 +456,7 @@ body.home header p,body.home .h1s{display:none}
   <div class="locrow"><button type="button" id="locBtn" class="locbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Where am I?</span></button><span id="locMsg" class="sub" role="status"></span></div>
   <div class="legend"><span id="legMin"></span><div class="bar" id="legBar"></div><span id="legMax"></span></div>
   <p class="note"><span class="swatch"></span><span id="greyNote">Grey: no published value (too few sales).</span> <span id="updated"></span></p>
-  <p class="note hide" id="agNote"><span class="swatch" style="background:transparent;border:1.5px dashed #777"></span>Other cantons: <b>solid</b> = measured official prices (Genève, Basel-Landschaft land, Thurgau land), <b>dashed</b> = Aargau model estimates. <label style="white-space:nowrap"><input type="checkbox" id="agShow" checked> show</label></p>
+  <p class="note hide" id="agNote"><span class="swatch" style="background:transparent;border:1.5px dashed #777"></span>Other cantons: solid outline = official figures, dashed = Aargau estimates. <label style="white-space:nowrap"><input type="checkbox" id="agShow" checked> show</label></p>
 
   <div id="sheet"><div class="sheet-h"><button type="button" class="gripb" id="sheetGrip" aria-label="Expand or shrink"><span class="grip"></span></button><button type="button" id="sheetX" aria-label="Close">×</button></div>
   <section class="card" id="detail">
@@ -543,8 +627,8 @@ if(window.ResizeObserver)new ResizeObserver(()=>map.invalidateSize&&map.invalida
 const HOVER=window.matchMedia&&matchMedia("(hover:hover)").matches;
 // Theme button: Auto (follows device + daylight) -> Light -> Dark
 (function(){const b=$("themeBtn"),next={auto:"light",light:"dark",dark:"auto"},
-  label={auto:"◐ Auto",light:"☀ Light",dark:"☾ Dark"};
-  const show=()=>{b.textContent=label[themePref()];b.title=themePref()==="auto"?"Dark at night or when your device is in dark mode":""};
+  label={auto:"◐",light:"☀",dark:"☾"},name={auto:"Theme: automatic",light:"Theme: light",dark:"Theme: dark"};
+  const show=()=>{b.textContent=label[themePref()];b.title=name[themePref()]+(themePref()==="auto"?" (dark at night or when your device is in dark mode)":"");b.setAttribute("aria-label",name[themePref()]+" – tap to change")};
   b.addEventListener("click",()=>{setThemePref(next[themePref()]);show()});show();
   window.onThemeChange=()=>{if(typeof layer!=="undefined"&&layer&&D)render()};})();
 L.tileLayer("https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.pixelkarte-grau/default/current/3857/{z}/{x}/{y}.jpeg",{maxZoom:17,attribution:"Map & boundaries © swisstopo"}).addTo(map);
@@ -654,6 +738,7 @@ function spark(bfs,y,get){
 }
 
 function detail(bfs){
+  if(MODE==="simple"){$("detail").innerHTML=simpleDetail(bfs);return}
   const L=lay(),y=+$("year").value,p=price(bfs,y),c=value(bfs,"chg",y),c1=value(bfs,"chg1",y);
   const cls=v=>v==null?"":v>=0?"up":"down",f=v=>v==null?"–":pc(v);
   const tys=Object.keys(D.tax&&D.tax[bfs]||{}).map(Number),ty=L==="tax"?y:Math.max(...tys,0),tv=tax(bfs,ty),t=trn(bfs);
@@ -932,7 +1017,7 @@ function moneyTxt(){applyG();const a=affIn(),max=affMaxPrice(a),f=findIn();
   return{max:kchf(Math.round(max/10000)*10000),lim:max<byEq*.98?"Your income sets the limit – your own funds would allow "+kchf(byEq)+".":"Your own funds set the limit – the bank wants 20 % of the price.",
     n:n+" municipalit"+(n===1?"y has":"ies have")+" a typical "+(G.type==="efh"?"house":"apartment")+" in reach."}}
 function guideUI(){const s=G.step,el=$("guide");if(typeof updateApp==="function")updateApp();
-  const bar="<div class='gtop'><span>"+(s>1?"<button type='button' class='glink' data-act='back'>‹ Back</button>":"<span></span>")+"</span><span class='sub'>Step "+s+" of 4</span><button type='button' class='glink' data-act='expert'>Expert mode</button></div>"+
+  const bar="<div class='gtop'><span>"+(s>1?"<button type='button' class='glink' data-act='back'>‹ Back</button>":"<span></span>")+"</span><span class='sub'>Step "+s+" of 4</span><button type='button' class='glink quiet' data-act='expert'>Expert</button></div>"+
     "<div class='gprog'>"+[1,2,3,4].map(i=>"<i class='"+(i<=s?"on":"")+"'></i>").join("")+"</div>";
   let h="";
   if(s===1){const fig=[];for(let i=0;i<G.adults;i++)fig.push("<button type='button' data-act='rmA' aria-label='Remove adult'>"+person(44,100,i?"#e08a1e":"#0f766e")+"</button>");
@@ -1033,19 +1118,23 @@ function finishGuide(){
   if(bs<.3)best="cost";
   const nm=G.likes.map(b=>name(b));
   G.learn=!G.likes.length?"You didn't like any of these – here is the full list, sorted by total cost.":
-    "You liked "+(nm.length>2?nm.slice(0,-1).join(", ")+" and "+nm.slice(-1):nm.join(" and "))+". "+(best==="cost"&&bs<.3?"No clear pattern yet, so we sort by total cost.":"They have "+LAB[best]+" than the ones you skipped, so we rank by that.");
+    (best==="cost"&&bs<.3?"Sorted by total cost – no clear pattern in your likes yet.":"Sorted by what your likes have in common: "+LAB[best]+".");
   $("fSort").value=best;G.likes.forEach(b=>{if(!SHORT.includes(b))SHORT.push(b)});saveShort();G.done=true;saveG();TAB="list";setMode("simple")}
 // ---- simple results view
 function simpleUI(){const el=$("simpleBar");
   let fresh="";try{const seen=localStorage.getItem(VKEY);if(seen&&D.updated&&seen!==D.updated)fresh="<div class='gnew'><b>New since your last visit</b>Data updated "+D.updated+" – your matches are recalculated.</div>";if(D.updated)localStorage.setItem(VKEY,D.updated)}catch(e){}
   if(fresh&&!G.freshShown)G.freshShown=fresh;
   const sl=SHORT.filter(b=>D.names[b]);
-  el.innerHTML="<div class='gtop'><h2 style='margin:0'>Your matches</h2><button type='button' class='glink' data-act='expert'>Expert mode</button></div>"+(G.freshShown||"")+
-    (G.learn?"<p class='gsub'>"+G.learn+"</p>":"")+
-    "<label for='sSort'>Ranked by</label><select id='sSort'>"+[...$("fSort").options].filter(o=>invOn()||!INVSORT.includes(o.value)).map(o=>"<option value='"+o.value+"'>"+o.text+"</option>").join("")+"</select>"+
+  const SHORTLAB={cost:"Cheapest",rent:"vs. renting",value:"Best value",time:"Shortest trip",tax:"Lowest tax",net:"After value gain",gain:"Best return",adv:"vs. investing"};
+  const opts=[...$("fSort").options].filter(o=>invOn()||!INVSORT.includes(o.value));
+  el.innerHTML="<div class='gtop'><h2 class='mtitle'>Your matches</h2><button type='button' class='glink quiet' data-act='expert'>Expert</button></div>"+(G.freshShown||"")+
+    "<div class='mseg' role='group' aria-label='Sort by'>"+opts.map(o=>"<button type='button' data-sort='"+o.value+"' class='"+(o.value===$("fSort").value?"on":"")+"'>"+(SHORTLAB[o.value]||o.text)+"</button>").join("")+"</div>"+
+    (G.learn?"<p class='mlearn'>"+G.learn+"</p>":"")+
+    "<select id='sSort' class='hide' aria-hidden='true' tabindex='-1'>"+opts.map(o=>"<option value='"+o.value+"'>"+o.text+"</option>").join("")+"</select>"+
+    "<div class='mshort'>"+
     "<p class='gq'>Your shortlist <span class='sub'>"+(sl.length?"tap ♥ in the list to add more":"tap ♥ next to a match to save it")+"</span></p>"+
     "<div class='gchips'>"+sl.map(b=>"<span class='gsave'><button type='button' class='glink' data-act='show' data-v='"+b+"'>"+name(b)+"</button><button type='button' class='gx' data-act='unsave' data-v='"+b+"' aria-label='Remove "+name(b)+"'>×</button></span>").join("")+"</div>"+
-    "<div class='g3'>"+(sl.length?"<button type='button' class='glink' data-act='share' style='min-height:44px'>Share my shortlist ↗</button>":"")+"<button type='button' class='gbig notabs' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig notabs' data-act='go' data-v='1'>Change my answers</button></div>";
+    "</div><div class='g3'>"+(sl.length?"<button type='button' class='glink mshort' data-act='share' style='min-height:44px'>Share my shortlist ↗</button>":"")+"<button type='button' class='gbig notabs' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig notabs' data-act='go' data-v='1'>Change my answers</button></div>";
   if($("instBox"))$("instBox").innerHTML=installHint();
   $("sSort").value=$("fSort").value}
 let mapFitted=false,TAB="list";
@@ -1112,6 +1201,7 @@ function wireGuide(){
   $("guide").addEventListener("input",e=>{if(e.target.id==="gWmax"||e.target.id==="gNmax"){const k=e.target.id==="gWmax"?"wmax":"nmax";G[k]=+e.target.value;$(e.target.id+"V").textContent=G[k]+" min";saveG();return}if(e.target.id==="gEq"||e.target.id==="gInc"){G[e.target.id==="gEq"?"eq":"inc"]=+e.target.value;saveG();
     $("gEqV").textContent=kchf(G.eq);$("gIncV").textContent=kchf(G.inc);clearTimeout(wireGuide.t);wireGuide.t=setTimeout(()=>{const m=moneyTxt();$("gMax").textContent=m.max;$("gLim").textContent=m.lim;$("gN").textContent=m.n},60)}});
   $("guide").addEventListener("focusin",e=>{const id=e.target.id;if((id==="gWq"||id==="gNq")&&!e.target.dataset.w){e.target.dataset.w=1;gSearch(e.target,$(id==="gWq"?"gWs":"gNs"),id==="gWq"?"pickW":"pickN")}});
+  $("simpleBar").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;$("fSort").value=b.dataset.sort;G.learn="";saveG();simpleUI();render()});
   $("simpleBar").addEventListener("change",e=>{if(e.target.id==="sSort"){$("fSort").value=e.target.value;G.learn="";saveG();simpleUI();render()}});
   $("toSimple").addEventListener("click",()=>{if(G.done)setMode("simple");else{G.step=1;setMode("guide")}});
   $("tabbar").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;const v=t.dataset.tab;closeSheet();
@@ -1254,8 +1344,8 @@ function renderFind(){
   const anyX={};all.forEach(x=>anyX[x.bfs]=x);
   layer.eachLayer(l=>{const x=anyX[l.feature.id];l.setTooltipContent("<b>"+name(l.feature.id)+"</b><br>"+(!x?"no data":x.ok?(x.miss.length?"Partial match – misses "+x.miss.join(", "):"Match · "+S.fmt(S.f(x))):!x.near?"Beyond your travel time":!x.pl.ok?"Too far from your places":x.pl.pending?"Checking…":"Out of budget"))});
   $("legBar").style.background="linear-gradient(90deg,#1a9850,#a6d96a,#fee08b)";
-  $("legMin").textContent=ok.length?"Best: "+S.fmt(lo):"";$("legMax").textContent=ok.length?S.fmt(hi):"";
-  $("greyNote").textContent="Green to yellow: full matches (best first). Orange: fits all musts but misses a nice-to-have. Grey: out of budget, misses a must, or no median price.";
+  $("legMin").textContent=ok.length?(MODE==="simple"?"Best match":"Best: "+S.fmt(lo)):"";$("legMax").textContent=ok.length?(MODE==="simple"?"less good":S.fmt(hi)):"";
+  $("greyNote").textContent=MODE==="simple"?"Orange: misses a nice-to-have · grey: doesn't fit":"Green to yellow: full matches (best first). Orange: fits all musts but misses a nice-to-have. Grey: out of budget, misses a must, or no median price.";
   $("rankTitle").textContent=ok.length?"Your top matches":"No match yet";
   $("rankLabel").textContent="("+full+" full and "+(ok.length-full)+" partial matches of "+all.length+" municipalities with a median price · sorted by "+S.lab+")";
   $("rankUpT").textContent="Best matches";$("rankUpT").className="";
@@ -1265,7 +1355,7 @@ function renderFind(){
     rent:"Smallest gap between buying and renting a similar home first.",
     time:"Shortest travel time to "+wl+" first.",tax:"Lowest municipal tax rate first.",value:"Cheapest compared with what the location usually costs first.",
     net:"Lowest monthly cost after the expected value gain first.",gain:"Highest expected return on your own funds when selling first.",adv:"Biggest advantage of buying over renting and investing first."}[f.sort]||"";
-  $("rankWhy").innerHTML=ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month. Tap a place to see the calculation line by line and its price since 2008.</span>"+"</p>":"";
+  $("rankWhy").innerHTML=!ok.length?"":MODE==="simple"?(G.learn?"":"<p class='mwhy'>"+why.replace(/ first\.$/,"")+" first</p>"):ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month. Tap a place to see the calculation line by line and its price since 2008.</span>"+"</p>":"";
   const med=a=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);return a.length?a[Math.floor(a.length/2)]:null};
   const mM=med(top.map(x=>x.m!=null&&x.m<999?x.m:null)),mT=med(top.map(x=>x.sf)),mR=med(top.map(x=>x.trains)),mx2=Math.max(mx,...top.map(x=>x.rentTot));
   const bar=(vals,cols,lab)=>"<span class='rbar' role='img' aria-label='"+lab+"'>"+vals.map((v,i)=>"<i style='width:"+(Math.max(0,v)/mx2*100).toFixed(1)+"%;background:"+cols[i]+"'></i>").join("")+"</span>";
@@ -1282,6 +1372,17 @@ function renderFind(){
     if(x.vpct!=null&&x.vsig)c.push(chipH("tag",Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"below":"above")+" its location's price",null,"value"));
     if(invOn()&&x.inv)c.push(chipH("up","value "+(x.inv.g>=0?"+":"")+(x.inv.g*100).toFixed(1)+" %/yr",null,"gain"));
     if(invOn()&&x.bvr)c.push(chipH("up",(x.bvr.adv>=0?"beats ":"behind ")+ALTLAB[x.bvr.alt]+" by "+kchf(Math.abs(x.bvr.adv)),null,"adv"));
+    if(MODE==="simple"){
+      const ph=D.photos&&D.photos[x.bfs],facts=[];
+      if(f.sort==="value"&&x.vpct!=null)facts.push(Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"below":"above")+" its usual price");
+      if(f.sort==="rent")facts.push("rent instead ≈ "+chf(x.rentTot/12));
+      if(x.m!=null&&x.m<999&&f.work!=="none")facts.push(x.m+" min "+(f.work==="hb"?"to Zürich":"to work"));
+      facts.push("tax "+(x.sf<=mT?"low":"higher"));
+      if(f.sort!=="rent")facts.push("rent ≈ "+chf(x.rentTot/12));
+      return"<li data-b='"+x.bfs+"' class='mcard'><span class='mthumb' style='"+(ph?"background-image:url(\""+ph.src+"\")":"")+"'></span>"+
+        "<span class='mbody'><span class='mname'>"+name(x.bfs)+"</span><span class='mprice'><b>"+chf(x.total/12)+"</b> a month</span>"+
+        "<span class='mfacts'>"+facts.slice(0,3).join(" · ")+"</span>"+(x.miss.length?"<span class='mmiss'>Misses: "+x.miss.join(", ")+"</span>":"")+"</span>"+
+        "<button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button></li>"}
     const main=f.sort==="cost"?chf(x.total/12)+"/month":S.fmt(S.f(x));
     return"<li data-b='"+x.bfs+"'><button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button>"+
       "<span class='rname'>"+name(x.bfs)+"</span> <b>"+main+"</b>"+
@@ -1346,7 +1447,7 @@ function homeUI(){const el=$("home");if(!el||!D)return;
     "<ul class='hfeat'><li><span class='hi'>🏷️</span><div><b>Real sale prices</b><small>Official figures for all 160 Zurich municipalities</small></div></li>"+
     "<li><span class='hi'>🧾</span><div><b>The true monthly cost</b><small>Mortgage, upkeep, tax and commute – and what renting would cost instead</small></div></li>"+
     "<li><span class='hi'>🚆</span><div><b>Fits your daily life</b><small>Travel time to your work and the people you want to live close to</small></div></li>"+
-    (AG?"<li><span class='hi'>🗺️</span><div><b>New: Aargau</b><small>Price estimates for all 196 Aargau municipalities on the map</small></div></li>":"")+"</ul>"+
+    (AG?"<li><span class='hi'>🗺️</span><div><b>More cantons</b><small>Genève, Basel-Landschaft, Thurgau and Aargau on the map</small></div></li>":"")+"</ul>"+
     "<button type='button' class='hcta' data-h='start'>Start – takes 1 minute</button>"+
     "<button type='button' class='hsec' data-h='explore'>Just explore the map</button>"+
     "<p class='hpriv'>No sign-up. Your answers stay on your phone.</p>";return}
@@ -1361,7 +1462,7 @@ function homeUI(){const el=$("home");if(!el||!D)return;
       "<button type='button' class='hcta' data-h='list'>See all "+n+" matches</button>"
      :"<h2>Nothing fits right now</h2><button type='button' class='hcta' data-h='me'>Change my answers</button>")+
     (sl.length?"<h3>Your shortlist</h3><div class='hrow'>"+sl.map(b=>"<button type='button' class='hcard' data-h='show' data-b='"+b+"' style='"+bg(b)+"'>"+(D.photos&&D.photos[b]?photoCredit(D.photos[b]):"")+"<div class='hov'><b>"+esc(name(b))+"</b><span>"+pr(b).replace("Typical ","")+"</span></div></button>").join("")+"</div>":"")+
-    (AG?"<div class='hnews'><span>🆕 New on the map: Genève, Basel-Landschaft and Thurgau (official figures) and Aargau (estimates).</span><button type='button' data-h='ag'>Show</button></div>":"")+
+    (AG?"<div class='hnews'><span><b>New</b> · Genève, Basel-Landschaft, Thurgau and Aargau on the map</span><button type='button' data-h='ag'>Show</button></div>":"")+
     "<div class='hgrid'>"+
       "<button type='button' class='htile' data-h='discover'><span class='ti'>👆</span><b>Swipe new places</b><small>We learn what you like</small></button>"+
       "<button type='button' class='htile' data-h='map'><span class='ti'>🗺️</span><b>Explore the map</b><small>Prices, tax, travel</small></button>"+
@@ -1392,6 +1493,33 @@ function loadRates(){
     if(!rateTouched){$("cRate").value=RATE.rate.toFixed(2);$("rateSrc").textContent="Current 10-year fixed rate: "+RATE.rate.toFixed(2)+" % (SNB, new mortgages, "+monthTxt(RATE.month)+")"}
     render();if(MODE==="guide"&&G.step===4)guideCard()}).catch(()=>{});
   $("cRate").addEventListener("input",()=>{rateTouched=true})}
+
+/* ---- details for normal users: the answer first, everything else one tap away ---- */
+function histPct(bfs,t){const s=D.prices[t]&&D.prices[t][bfs];if(!s)return null;
+  const pts=Object.keys(s).map(Number).filter(y=>y>=2007).sort((a,b)=>a-b).map(y=>[y,s[y]]);if(pts.length<4)return null;
+  const av=a=>a.reduce((q,p)=>q+p[1],0)/a.length;return{pct:(av(pts.slice(-3))/av(pts.slice(0,3))-1)*100,from:pts[0][0]}}
+function simpleDetail(bfs){
+  const f=findIn(),x=findOne(bfs,f),t=trn(bfs),sf=sfLatest(bfs),ph=D.photos&&D.photos[bfs],ty=f.type,tl=ty==="efh"?"house":"apartment";
+  const P=x?x.P:pLatest(bfs,ty),hp=histPct(bfs,ty),k=v=>kchf(Math.round(v/10000)*10000);
+  const sec=(title,right,body,open)=>"<details class='dsec'"+(open?" open":"")+"><summary><span>"+title+"</span><span class='dsr'>"+(right||"")+"</span></summary><div class='dsb'>"+body+"</div></details>";
+  const tile=(lab,val,sub)=>"<div class='dtile'><span>"+lab+"</span><b>"+val+"</b>"+(sub?"<small>"+sub+"</small>":"")+"</div>";
+  let h="<div class='dhero' style='"+(ph?"background-image:url(\""+ph.src+"\")":"")+"'>"+(ph?photoCredit(ph):"")+"<div class='dhov'><h2>"+name(bfs)+"</h2>"+(P?"<span>Typical "+tl+" "+k(P)+"</span>":"<span>No published "+tl+" price</span>")+"</div></div>";
+  if(x){const fit=x.ok?"<span class='dpill ok'>✓ Fits your budget"+(x.near?"":" · longer trip")+"</span>":"<span class='dpill no'>"+(!x.near?"Beyond your travel time":"Out of budget"+(x.needEq>0?" · "+k(x.needEq)+" more own funds":x.needInc>0?" · "+k(x.needInc)+" more income":""))+"</span>";
+    h+="<div class='dbig'><b>"+chf(x.total/12)+"</b><span>a month to buy and live here</span>"+fit+(x.rentTot?"<small>Renting a similar home: about "+chf(x.rentTot/12)+" a month</small>":"")+"</div>"}
+  h+="<div class='dtiles'>"+
+    tile("Train to Zürich",bfs==="261"?"in the city":t?t.min+" min":"–",t?(t.perHour>=16?"16+":t.perHour)+" per hour":"")+
+    tile("Tax",sf!=null?taxWord(sf):"–",sf!=null?Math.round(sf)+" % municipal rate":"")+
+    tile("Price since "+(hp?hp.from:"2007"),hp?(hp.pct>=0?"+":"")+hp.pct.toFixed(0)+" %":"–",hp?"median price":"too few sales")+
+    tile("Nearest other city",REG&&REG[bfs]?(REG[bfs].min===0?"–":REG[bfs].min+" min"):"–",REG&&REG[bfs]?REG[bfs].c:"")+"</div>";
+  const pl=placeCheck(bfs);if(pl.txt.length)h+="<p class='dplaces'>"+pl.txt.join(" · ")+"</p>";
+  h+="<div class='dsecs'>";
+  if(x)h+=sec("Monthly cost, step by step",chf(x.total/12),costReceipt(x,f));
+  h+=sec("Price over time",hp?(hp.pct>=0?"+":"")+hp.pct.toFixed(0)+" %":"",priceHist(bfs,ty));
+  if(P)h+=sec("What you pay for","land "+Math.round(100*(P-Math.min(BUILD[ty],P*.85))/P)+" %",splitBar(P,ty));
+  if(x)h+=sec("Can you afford it?",x.eqOk&&x.incOk?"yes":"not yet","<div class='dkv'><span>Own funds (20 % of "+k(x.P)+" needed)</span><b>"+(x.eqOk?"enough ✓":"missing "+k(x.needEq))+"</b></div><div class='dkv'><span>Income (banks count 5 % interest, 1 % upkeep and amortisation, at most 1/3 of income)</span><b>"+(x.incOk?"enough ✓":"missing "+k(x.needInc)+"/yr")+"</b></div>");
+  if(x&&invOn())h+=sec("As an investment","",investCard(bfs,x.P,Math.min(f.eq,x.P),f,f.iv));
+  h+=sec("Sources","","<p class='sub'>Sale prices: Statistical Office of the Canton of Zurich (median of all sales, years with at least 15 sales). Tax rates: Canton of Zurich, 2026 tariffs. Train times: Swiss public transport timetable, fastest trip leaving 7–8 am on a Tuesday"+(t&&t.stop?" from "+esc(t.stop):"")+". Mortgage rate: Swiss National Bank, average for new 10-year fixed mortgages. Rent: regional rents of the Canton of Zurich, adjusted to the local price level. All figures are estimates for orientation, not an offer.</p>");
+  return h+"</div>"}
 
 /* ---- the monthly cost, line by line ---- */
 function costReceipt(x,f){
