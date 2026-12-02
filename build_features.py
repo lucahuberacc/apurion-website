@@ -24,6 +24,20 @@ def get(url, data=None, timeout=300):
         return r.read()
 
 
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+
+
+def overpass(q):
+    last = None
+    for u in OVERPASS:
+        try:
+            return json.loads(get(u, urllib.parse.urlencode({"data": q}).encode(), timeout=240))
+        except Exception as e:
+            last = e; print("overpass mirror failed:", u, repr(e)[:120])
+    raise last
+
+
 def km(a, b):
     dy = (a[0] - b[0]) * 111.2
     dx = (a[1] - b[1]) * 111.2 * math.cos(math.radians(47))
@@ -63,7 +77,7 @@ def main():
         lon0 = min(origin[b][1] for b in feats) - 0.1; lon1 = max(origin[b][1] for b in feats) + 0.1
         q = f'[out:json][timeout:180];(way["natural"="water"]["water"="lake"]({lat0},{lon0},{lat1},{lon1});' \
             f'relation["natural"="water"]["water"="lake"]({lat0},{lon0},{lat1},{lon1}););out geom;'
-        j = json.loads(get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": q}).encode()))
+        j = overpass(q)
         lakes = []
         for el in j["elements"]:
             pts = []
@@ -242,12 +256,27 @@ def extra(out, feats):
         wb = openpyxl.load_workbook(io.BytesIO(get(f"https://dam-api.bfs.admin.ch/hub/api/dam/assets/{aid}/master")), read_only=True, data_only=True)
         ws = wb.worksheets[0]
         rows = list(ws.iter_rows(values_only=True))
-        hdr_i = next(i for i, r in enumerate(rows[:15]) if r and r[0] and "gemeinde" in norm(r[0]) or (r and r[1] and "gemeinde" in norm(r[1])))
-        heads = [" ".join(str(rows[k][j] or "") for k in range(max(0, hdr_i), min(hdr_i + 4, len(rows)))) for j in range(len(rows[hdr_i]))]
-        print("portrait headers:", [h[:50] for h in heads][:45])
-        want = {"popChg": ["veränderungin%", "veranderungin%"], "foreign": ["ausländer", "auslander"], "age65": ["64jahre", "65jahre", "65undmehr"],
-                "density": ["bevölkerungsdichte", "bevolkerungsdichte"], "jobs": ["beschaftigtetotal", "beschäftigtetotal"],
-                "vacancy": ["leerwohnungsziffer"], "newDw": ["neugebautewohnungen"], "social": ["sozialhilfequote"], "settle": ["siedlungsflache", "siedlungsfläche"]}
+        first = next(i for i, r in enumerate(rows[:30]) if r and r[0] is not None and str(r[0]).strip().split(".")[0].isdigit())
+        for k in range(first):
+            print("portrait row", k, [str(x)[:25] for x in rows[k][:40]])
+        ncol = max(len(r) for r in rows[:first + 1])
+        heads = []
+        for j in range(ncol):
+            parts = []
+            for k in range(first):
+                v = rows[k][j] if j < len(rows[k]) else None
+                if v is None and k < first - 1:      # carry the category name forward from the left
+                    jj = j
+                    while jj > 0 and (rows[k][jj] if jj < len(rows[k]) else None) is None:
+                        jj -= 1
+                    v = rows[k][jj] if jj < len(rows[k]) else None
+                parts.append(str(v or ""))
+            heads.append(" | ".join(parts))
+        hdr_i = first - 1
+        print("portrait headers:", [norm(h)[:60] for h in heads])
+        want = {"popChg": ["veränderungin%", "veranderungin%"], "foreign": ["ausländerin%", "auslanderin%", "ausländer"], "age65": ["64jahren", "65jahreundmehr", "über64", "65undmehr", "ueber64"],
+                "density": ["dichte"], "jobs": ["beschäftigtetotal", "beschaftigtetotal", "beschäftigte|total", "total|beschäftigte"],
+                "vacancy": ["leerwohnungsziffer"], "newDw": ["neugebautewohnungen"], "social": ["sozialhilfequote"], "settle": ["siedlungsfläche", "siedlungsflache"]}
         col = {}
         for k, keys in want.items():
             for j, h in enumerate(heads):
@@ -291,7 +320,7 @@ def extra(out, feats):
     # ---- schools from OpenStreetMap (all, private, international)
     try:
         q = '[out:json][timeout:180];area["ISO3166-2"="CH-ZH"]->.a;(nwr["amenity"="school"](area.a););out center tags;'
-        j = json.loads(get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": q}).encode()))
+        j = overpass(q)
         sch = []
         for el in j["elements"]:
             c = el.get("center") or {"lat": el.get("lat"), "lon": el.get("lon")}
@@ -325,8 +354,8 @@ def extra(out, feats):
 
     # ---- cars: share of electric passenger cars (BFS road vehicles by municipality and fuel, PX)
     try:
-        aid = dam_latest("px-x-1103020100_101") if False else None
-        url = "https://dam-api.bfs.admin.ch/hub/api/dam/assets/30445308/master"
+        aid = dam_latest("px-x-1103020100_111")
+        url = f"https://dam-api.bfs.admin.ch/hub/api/dam/assets/{aid}/master"
         raw = get(url).decode("iso-8859-1")
         meta, data = raw.split("DATA=", 1)
         def vals(key):
@@ -385,7 +414,10 @@ def extra(out, feats):
     try:
         page = get("https://www.estv.admin.ch/de/statistiken-natuerliche-personen-gemeinden-1983-bis-heute").decode("utf-8", "ignore")
         links = sorted(set(re.findall(r'href="([^"]+\.(?:xlsx|xls|zip)[^"]*)"', page)))
-        print("ESTV links:", links[:30])
+        yrs = sorted({int(m) for l in links for m in re.findall(r"gemeinde-(\d{4})", l)})
+        print("ESTV years:", yrs[-5:])
+        print("ESTV newest:", [l.rsplit("/", 1)[-1] for l in links if yrs and str(yrs[-1]) in l])
+        print("ESTV other:", [l.rsplit("/", 1)[-1] for l in links if "gemeinde-" not in l][:20])
     except Exception as e:
         print("WARNING ESTV discovery failed:", repr(e))
 
