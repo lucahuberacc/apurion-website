@@ -1,0 +1,24 @@
+name: probe-data
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: opendata.swiss search
+        run: |
+          for q in "Bodenpreis" "Bodenpreise Gemeinde" "Handänderung" "Handänderungen Gemeinde" "Immobilienpreise Gemeinde" "prix immobilier commune" "transactions immobilières" "Quadratmeterpreis" "Kaufpreis Wohneigentum" "Stockwerkeigentum Preis"; do
+            echo "=== $q"
+            curl -s -G "https://ckan.opendata.swiss/api/3/action/package_search" --data-urlencode "q=$q" --data-urlencode "rows=25" \
+              | python3 -c "import sys,json; r=json.load(sys.stdin)['result']; [print(' -', p['name'], '|', (p.get('organization') or {}).get('name'), '|', (p.get('title') or {}).get('de') or (p.get('title') or {}).get('fr')) for p in r['results']]"
+          done
+      - name: Geneva OCSTAT tables
+        run: |
+          for u in "https://statistique.ge.ch/domaines/05/05_05/tableaux.asp" "https://statistique.ge.ch/statistique/domaines/05/05_05/tableaux.asp" "https://statistique.ge.ch/domaines/apercu.asp?dom=05_05"; do
+            echo "=== $u"; curl -sL -A "apurion-data-bot/1.0 (+https://apurion.com)" "$u" | grep -oiE 'href="[^"]+\.(xls|xlsx|csv)"[^<]*<?[^<]{0,160}' | head -60
+          done
+      - name: Basel-Stadt catalogue
+        run: |
+          for q in "Handänderung" "Bodenpreis" "Liegenschaft Preis"; do echo "=== $q"; curl -s -G "https://data.bs.ch/api/explore/v2.1/catalog/datasets" --data-urlencode "where=search(\"$q\")" --data-urlencode "limit=20" | python3 -c "import sys,json; [print(' -', d['dataset_id'], '|', d['metas']['default'].get('title')) for d in json.load(sys.stdin).get('results',[])]"; done
