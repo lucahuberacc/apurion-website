@@ -64,6 +64,18 @@ def norm(s):
 
 def main():
     import os
+    if os.environ.get("ONLY") == "names":   # official municipality names (BFS commune register)
+        rows = list(csv.DictReader(io.StringIO(get("https://www.agvchapp.bfs.admin.ch/api/communes/levels?date=01-01-2026&format=csv").decode("utf-8-sig"))))
+        print(list(rows[0].keys())[:12])
+        idc = next(c for c in rows[0] if c.upper() in ("BFS CODE", "BFSNR", "GDENR", "BFS_NR", "BFS-NR") or "BFS" in c.upper())
+        nc = next(c for c in rows[0] if c.lower() in ("name", "gemeindename", "commune", "gdename") or "name" in c.lower())
+        doc = json.load(open("data/features_ch.json"))
+        for r in rows:
+            b = str(r[idc]).strip()
+            if b in doc["byBfs"]:
+                doc["byBfs"][b]["name"] = r[nc]
+        json.dump(doc, open("data/features_ch.json", "w"), ensure_ascii=False, separators=(",", ":"))
+        print("names:", sum(1 for v in doc["byBfs"].values() if v.get("name"))); return
     if os.environ.get("ONLY") == "blapt":   # BL average apartment sale prices by district, rooms and year (level check)
         raw = get("https://data.bl.ch/api/v2/catalog/datasets/10210/exports/csv?use_labels=true").decode("utf-8-sig")
         open("data/bl_apartments.csv", "w").write(raw); print(raw[:400]); return
