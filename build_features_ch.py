@@ -140,9 +140,11 @@ def main():
 
     # ---------------- lakes (whole of Switzerland) + elevation
     try:
-        q = '[out:json][timeout:240];(way["natural"="water"]["water"="lake"](45.8,5.9,47.85,10.5);relation["natural"="water"]["water"="lake"](45.8,5.9,47.85,10.5););out geom;'
+        la = [v["lat"] for v in out.values()]; lo = [v["lon"] for v in out.values()]
+        bb = f"{min(la)-0.15},{min(lo)-0.2},{max(la)+0.15},{max(lo)+0.2}"
+        q = f'[out:json][timeout:240];(way["natural"="water"]["water"="lake"]({bb});relation["natural"="water"]["water"="lake"]({bb}););out geom;'
         j = None
-        for u in OVERPASS:
+        for u in OVERPASS * 2:
             try:
                 j = json.loads(get(u, urllib.parse.urlencode({"data": q}).encode(), timeout=300)); break
             except Exception as e:
@@ -229,20 +231,55 @@ def main():
     except Exception as e:
         print("WARNING pt", repr(e)[:200])
 
-    # ---------------- ESTV direct federal tax 2023 per municipality – log the structure, parse if obvious
+    # ---------------- ESTV direct federal tax 2023: taxpayers by class of net income, all municipalities
     try:
         import openpyxl
         page = get("https://www.estv.admin.ch/de/statistiken-natuerliche-personen-gemeinden-1983-bis-heute").decode("utf-8", "ignore")
         links = sorted(set(re.findall(r'href="([^"]+gemeinden-2023-\d+\.xlsx)"', page)))
+        best = None
         for l in links:
             url = l if l.startswith("http") else "https://www.estv.admin.ch" + l
             wb = openpyxl.load_workbook(io.BytesIO(get(url)), read_only=True, data_only=True)
-            for sn in wb.sheetnames[2:3]:
-                rows = list(wb[sn].iter_rows(min_row=1, max_row=14, values_only=True))
-                print("ESTV", l.rsplit("/", 1)[-1], sn)
-                for k, r in enumerate(rows):
-                    if any(x is not None for x in r):
-                        print("   ", k, [str(x)[:28] for x in r[:12]])
+            for sn in wb.sheetnames[2:]:
+                rows = list(wb[sn].iter_rows(values_only=True))
+                hi = next((k for k, r in enumerate(rows[:10]) if r and str(r[0] or "").startswith("Kanton")), None)
+                if hi is None:
+                    continue
+                title = " ".join(str(x) for x in rows[0][:8] if x) + " | " + " ".join(str(x) for x in rows[1][:8] if x)
+                zr = next((r for r in rows[hi + 1:] if r and str(r[2] or "").strip() == "261"), None)
+                tot = sum(float(x) for x in zr[4:] if isinstance(x, (int, float))) if zr else 0
+                print("ESTV", l.rsplit("/", 1)[-1], sn, "Zürich total", round(tot), "|", title[:160], "| classes", [str(x) for x in rows[hi][4:]])
+                if "rein" in title.lower() and (best is None or tot > best[0]):
+                    best = (tot, l, sn, rows, hi)
+        if best:
+            tot, l, sn, rows, hi = best
+            print("ESTV using", l.rsplit("/", 1)[-1], sn)
+            heads = [str(x) for x in rows[hi][4:]]
+            def bounds(h):
+                nums = [float(x.replace("'", "")) for x in re.findall(r"[\d']+", h)]
+                if not nums:
+                    return None
+                return (nums[0], nums[1]) if len(nums) > 1 else ((0, 0) if nums[0] == 0 else (nums[0], nums[0] * 2))
+            bnd = [bounds(h) for h in heads]
+            for r in rows[hi + 1:]:
+                b = str(r[2] or "").strip()
+                if b not in out:
+                    continue
+                cnt = [float(x) if isinstance(x, (int, float)) else 0.0 for x in r[4:4 + len(bnd)]]
+                n = sum(cnt)
+                if n < 20:
+                    continue
+                acc = 0; med = None
+                for c, bd in zip(cnt, bnd):
+                    if bd is None:
+                        continue
+                    if acc + c >= n / 2 and c > 0:
+                        med = bd[0] + (n / 2 - acc) / c * (bd[1] - bd[0]); break
+                    acc += c
+                top = sum(c for c, bd in zip(cnt, bnd) if bd and bd[0] >= 200000) / n
+                out[b]["incMed"] = round(med) if med else None
+                out[b]["incTop"] = round(top, 4)
+            print("ESTV income for", sum(1 for v in out.values() if v.get("incMed")), "municipalities")
     except Exception as e:
         print("WARNING ESTV", repr(e)[:200])
 
