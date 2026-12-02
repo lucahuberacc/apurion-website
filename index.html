@@ -79,7 +79,7 @@ header{position:relative}header h1{padding-right:92px}
 .personas button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;color:var(--accent)}
 .cc.off{display:none!important}
 body[data-mode=guide] main>:not(#guide){display:none!important}
-body:not([data-mode=guide]) #guide,body:not([data-mode=simple]) #simpleBar,body[data-mode=simple] .controls{display:none}
+body:not([data-mode=guide]) #guide,body:not([data-mode=simple]) #simpleBar,body:not([data-mode=simple]) #instBox,body.tabs:not([data-tab=list]) #instBox,body[data-mode=simple] .controls{display:none}
 .gwrap{max-width:520px;margin:0 auto 24px}
 .gtop{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px}
 .glink{font:inherit;font-size:.9rem;background:none;border:0;color:var(--accent);cursor:pointer;padding:8px 0;min-height:44px}
@@ -115,6 +115,8 @@ html.dark .gdark{background:#22262b}
 .gnew{background:#16181d;color:#fff;border-radius:14px;padding:12px 14px;margin:8px 0}.gnew b{display:block;color:#3dbfae;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
 .gsave{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:22px;padding:0 4px 0 14px;background:var(--card)}.gx{border:0;background:none;color:var(--muted);font-size:1.2rem;min-width:44px;min-height:44px;cursor:pointer}
 .gripb{min-height:44px}
+.gspin{width:28px;height:28px;margin:0 auto 14px;border:3px solid var(--line);border-top-color:var(--accent,#0f766e);border-radius:50%;animation:gsp 1s linear infinite}@keyframes gsp{to{transform:rotate(360deg)}}
+.leaflet-popup-close-button{width:36px!important;height:36px!important;font-size:24px!important;line-height:36px!important}
 .leaflet-touch .leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important}
 [data-act=rmK],[data-act=rmA]{min-width:40px}
 body.tabs[data-tab=list] .locrow{display:none}
@@ -325,6 +327,7 @@ a{color:var(--accent)}
       <div><b id="rankDownT">Weakest development</b><ol id="rankDown"></ol></div>
     </div>
   </section>
+  <div id="instBox" style="margin:12px 0"></div>
 
   <section class="card" id="aboutCard">
     <h2>About the data</h2>
@@ -524,8 +527,13 @@ function render(){
     $("legMin").textContent="≤ −"+chf(cap).replace("CHF ","CHF ");$("legMax").textContent="≥ +"+chf(cap);
   }else if(!P||m==="price"){
     const C=P?{fmt:chf,scale:SEQ}:LAYERS[L];fmt=C.fmt;
-    lo=list[Math.floor(list.length*.05)]||0;hi=list[Math.min(list.length-1,Math.floor(list.length*.95))]||1;if(P)PR={lo,hi,scale:C.scale};
-    col=v=>ramp(C.scale,(v-lo)/(hi-lo||1));$("legBar").style.background="linear-gradient(90deg,"+C.scale.join(",")+")";
+    lo=list[Math.floor(list.length*.05)]||0;hi=list[Math.min(list.length-1,Math.floor(list.length*.95))]||1;
+    if(P&&m==="price"&&AG&&$("agShow").checked&&(($("type").value==="etw")||($("type").value==="efh"))){
+      const t=$("type").value,all=list.concat(Object.values(AG.info).map(i=>i[t]&&i[t][0]).filter(Boolean)).sort((a,b)=>a-b);
+      lo=all[Math.floor(all.length*.05)];hi=all[Math.min(all.length-1,Math.floor(all.length*.95))];
+      const a=Math.log(lo),bb=Math.log(hi);col=v=>ramp(C.scale,(Math.log(v)-a)/(bb-a||1));PR={lo,hi,scale:C.scale,log:true}}
+    else{col=v=>ramp(C.scale,(v-lo)/(hi-lo||1));if(P)PR={lo,hi,scale:C.scale}}
+    $("legBar").style.background="linear-gradient(90deg,"+C.scale.join(",")+")";
     $("legMin").textContent=fmt(lo);$("legMax").textContent=fmt(hi);
   }else{
     fmt=pc;
@@ -731,6 +739,7 @@ function origin(bfs){if(ORIG[bfs])return ORIG[bfs];const t=trn(bfs);
   return ORIG[bfs]=[y/ring.length,x/ring.length]}
 function kmTo(bfs,p){const[a,b]=origin(bfs);return Math.hypot((b-p.lon)*111.32*Math.cos((a+p.lat)/2*Math.PI/180),(a-p.lat)*110.57)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const CARDONE={};
 async function loadCar(p){const k=pkey(p);if(CAR[k])return;CAR[k]={};
   const ids=D.geo.features.map(f=>f.id);
   for(let i=0;i<ids.length;i+=100){const part=ids.slice(i,i+100);
@@ -740,7 +749,8 @@ async function loadCar(p){const k=pkey(p);if(CAR[k])return;CAR[k]={};
         const d=r.ok?await r.json():{};if(d.code==="Ok"){part.forEach((b,j)=>{const v=d.durations[j][0];CAR[k][b]=v==null?null:v/60});break}}catch(e){}
       await sleep(1500*(a+1))}            // rate-limited or offline: wait and try again
     if(i+100<ids.length)await sleep(1100)}
-  render();if(MODE==="guide"&&G.step===4)guideCard()}
+  CARDONE[k]=true;render();
+  if(MODE==="guide"&&G.step===4){if(G.waitCar)pickCards();guideCard()}}
 // OSRM times match Google Maps outside rush hour (check: Langnau-Gattikon station – Bünzen station, OSRM 33.5 min,
 // Google 33 min). Differences come from the starting point (main stop of the municipality, not the street address).
 // "Rush hour" adds a rough 25 %.
@@ -887,7 +897,11 @@ function gSearch(inp,box,act){let t=null;inp.addEventListener("input",()=>{const
     box.classList.remove("hide")}catch(e){}},300)})}
 // ---- step 4: a few different municipalities that fit, one card at a time
 const SCENES=["#2f6b4f","#4a5a78","#7a4e2d","#3d6e86","#6b4f7a","#5c6b2f","#865a3d","#2f5f6b"];
-function pickCards(){applyG();const f=findIn(),all=[];
+function pickCards(){applyG();
+  // car times must be known before we can say a place "fits your musts"
+  G.waitCar=places.some(p=>p.lat!=null&&(p.mode==="car"||p.mode==="any")&&!CARDONE[pkey(p)]);
+  if(G.waitCar){G.cards=[];G.ci=0;G.likes=[];G.skips=[];return}
+  const f=findIn(),all=[];
   D.geo.features.forEach(g=>{const x=findOne(g.id,f);if(!x||!x.eqOk||!x.incOk)return;x.pl=placeCheck(x.bfs);
     if(!x.pl.ok||(!x.near&&f.must==="hard"&&!x.mPending))return;all.push(x)});
   const keys=[x=>x.total,x=>x.m==null?1e9:x.m,x=>x.vpct==null?1e9:x.vpct,x=>x.sf,x=>x.bvr&&invOn()?-x.bvr.adv:0,x=>x.trains?-x.trains:0],out=[];
@@ -907,6 +921,7 @@ let TAXMED=null;
 function taxWord(sf){if(TAXMED==null){const v=D.geo.features.map(f=>{const t=D.tax&&D.tax[f.id];if(!t)return null;const y=Math.max(...Object.keys(t).map(Number));return t[y]}).filter(x=>x!=null).sort((a,b)=>a-b);TAXMED=v[Math.floor(v.length/2)]||100}
   return sf<=TAXMED-6?"low":sf>=TAXMED+6?"high":"average"}
 function guideCard(){const box=$("gCard");if(!box)return;
+  if(G.waitCar){box.innerHTML="<div class='gbox' style='text-align:center;padding:40px 16px'><div class='gspin'></div><b>Checking travel times by car…</b><p class='gsub'>This takes a few seconds, so we only show places that really fit.</p></div>";return}
   if(!G.cards||!G.cards.length){box.innerHTML="<div class='gbox'><b>Nothing fits all your musts yet.</b><p class='gsub'>Try more own funds, a longer travel time, or make a place “nice to have”.</p><div class='g2'><button type='button' class='gbig' data-act='go' data-v='2'>Change money</button><button type='button' class='gbig' data-act='go' data-v='3'>Change places</button></div></div>";return}
   if(G.ci>=G.cards.length){box.innerHTML="";finishGuide();return}
   const c=cardData(G.cards[G.ci]);if(!c){G.ci++;return guideCard()}
@@ -946,7 +961,8 @@ function simpleUI(){const el=$("simpleBar");
     "<label for='sSort'>Ranked by</label><select id='sSort'>"+[...$("fSort").options].filter(o=>invOn()||!INVSORT.includes(o.value)).map(o=>"<option value='"+o.value+"'>"+o.text+"</option>").join("")+"</select>"+
     "<p class='gq'>Your shortlist <span class='sub'>"+(sl.length?"tap ♥ in the list to add more":"tap ♥ next to a match to save it")+"</span></p>"+
     "<div class='gchips'>"+sl.map(b=>"<span class='gsave'><button type='button' class='glink' data-act='show' data-v='"+b+"'>"+name(b)+"</button><button type='button' class='gx' data-act='unsave' data-v='"+b+"' aria-label='Remove "+name(b)+"'>×</button></span>").join("")+"</div>"+
-    "<div class='g3'>"+(sl.length?"<button type='button' class='gbig' data-act='share'>Share</button>":"")+"<button type='button' class='gbig notabs' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig notabs' data-act='go' data-v='1'>Change my answers</button></div>"+installHint();
+    "<div class='g3'>"+(sl.length?"<button type='button' class='glink' data-act='share' style='min-height:44px'>Share my shortlist ↗</button>":"")+"<button type='button' class='gbig notabs' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig notabs' data-act='go' data-v='1'>Change my answers</button></div>";
+  if($("instBox"))$("instBox").innerHTML=installHint();
   $("sSort").value=$("fSort").value}
 let mapFitted=false,TAB="list";
 // ---- app shell on phones: tab bar, full-screen map, pull-up panel for a municipality
@@ -993,7 +1009,7 @@ function wireGuide(){
       nmode:()=>G.nmode=v,nmax:()=>G.nmax=+v,nmust:()=>G.nmust=v==="1",nclear:()=>{G.nlat=null;G.nq="";G.nlabel=""},
       back:()=>G.step=Math.max(1,G.step-1),next:()=>{G.step++;if(G.step===4)pickCards()},go:()=>{G.step=+v;if(G.step===4)pickCards()}};
     if(set[a]){set[a]();saveG();if(MODE!=="guide")setMode("guide");else{guideUI();if(a==="next"||a==="back"||a==="go")window.scrollTo(0,0)}}};
-  $("guide").addEventListener("click",act);$("simpleBar").addEventListener("click",act);
+  $("guide").addEventListener("click",act);$("simpleBar").addEventListener("click",act);$("instBox").addEventListener("click",act);
   $("guide").addEventListener("input",e=>{if(e.target.id==="gWmax"||e.target.id==="gNmax"){const k=e.target.id==="gWmax"?"wmax":"nmax";G[k]=+e.target.value;$(e.target.id+"V").textContent=G[k]+" min";saveG();return}if(e.target.id==="gEq"||e.target.id==="gInc"){G[e.target.id==="gEq"?"eq":"inc"]=+e.target.value;saveG();
     $("gEqV").textContent=kchf(G.eq);$("gIncV").textContent=kchf(G.inc);clearTimeout(wireGuide.t);wireGuide.t=setTimeout(()=>{const m=moneyTxt();$("gMax").textContent=m.max;$("gLim").textContent=m.lim;$("gN").textContent=m.n},60)}});
   $("guide").addEventListener("focusin",e=>{const id=e.target.id;if((id==="gWq"||id==="gNq")&&!e.target.dataset.w){e.target.dataset.w=1;gSearch(e.target,$(id==="gWq"?"gWs":"gNs"),id==="gWq"?"pickW":"pickN")}});
@@ -1227,7 +1243,7 @@ function agStyle(){
   if(!map.hasLayer(agLayer))agLayer.addTo(map);
   const t=$("type").value,useCol=PR&&$("metric").value==="price"&&(t==="etw"||t==="efh");
   agLayer.setStyle(f=>{const i=AG.info[f.id]||{},e=i[agType()],s=f.id===agSel;
-    return{fillColor:useCol&&e?ramp(PR.scale,(e[0]-PR.lo)/(PR.hi-PR.lo||1)):(dk?"#3a3e44":NA),fillOpacity:useCol&&e?.6:.25,
+    return{fillColor:useCol&&e?ramp(PR.scale,PR.log?(Math.log(e[0])-Math.log(PR.lo))/(Math.log(PR.hi)-Math.log(PR.lo)):(e[0]-PR.lo)/(PR.hi-PR.lo||1)):(dk?"#3a3e44":NA),fillOpacity:useCol&&e?.7:.25,
       color:s?(dk?"#fff":"#000"):(dk?"#9aa0a6":"#666"),weight:s?2.5:.8,dashArray:s?null:"4 3"}});
   agLayer.eachLayer(l=>{const i=AG.info[l.feature.id]||{},e=i[agType()];
     l.setTooltipContent("<b>"+l.feature.properties.name+"</b> (AG)<br>"+(e?"Estimate "+kchf(e[0])+" <span style='opacity:.7'>("+kchf(e[1])+"–"+kchf(e[2])+")</span>":"no estimate"))});
@@ -1252,7 +1268,7 @@ function loadAG(){
   fetch("data/ag.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     AG=d;$("agNote").classList.remove("hide");
     agLayer=L.geoJSON(AG.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});
-      l.bindPopup(()=>agPopup(f.id),{maxWidth:300});l.on("popupopen",()=>{agSel=f.id;agStyle()});l.on("popupclose",()=>{if(agSel===f.id){agSel=null;agStyle()}})}}).addTo(map);
+      l.bindPopup(()=>agPopup(f.id),{maxWidth:300,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});l.on("popupopen",()=>{agSel=f.id;agStyle()});l.on("popupclose",()=>{if(agSel===f.id){agSel=null;agStyle()}})}}).addTo(map);
     agLayer.bringToBack();$("agShow").addEventListener("change",agStyle);render();
   }).catch(()=>{});
 }
