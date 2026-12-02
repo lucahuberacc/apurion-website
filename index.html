@@ -1453,7 +1453,7 @@ function homeUI(){const el=$("home");if(!el||!D)return;
     "<p class='hpriv'>No sign-up. Your answers stay on your phone.</p>";return}
   // returning visitor
   const li=document.querySelector("#rankUp li[data-b]"),top=li?li.dataset.b:null,n=document.querySelectorAll("#rankUp li[data-b]").length;
-  const m=li?(li.innerText.match(/Buy\s*CHF\s*([\d’',.]+)/)||[])[1]:null,y=+$("year").value,tl=$("type").value==="efh"?"house":"apartment";
+  const tx=top?findOne(top,findIn()):null,m=tx?Math.round(tx.total/12).toLocaleString("de-CH"):null,y=+$("year").value,tl=$("type").value==="efh"?"house":"apartment";
   const pr=b=>{const v=price(b,y);return v==null?"":"Typical "+tl+" "+kchf(Math.round(v/10000)*10000)};
   const sl=SHORT.filter(b=>D.names[b]);
   el.innerHTML="<p class='hhi'>Welcome back</p>"+
