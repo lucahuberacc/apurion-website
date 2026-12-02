@@ -308,7 +308,7 @@ def estv(out):
                 if b not in out:
                     continue
                 cnt = [float(x) if isinstance(x, (int, float)) else 0.0 for x in r[4:4 + len(bnd)]]
-                n = sum(cnt)
+                n = sum(c for c, bd in zip(cnt, bnd) if bd is not None)   # without a "Total" column
                 if n < 20:
                     continue
                 acc = 0; med = None
