@@ -5,7 +5,7 @@
 - Basel-Landschaft (data.bl.ch 10200): average price of residential building land per m2, since 1979.
 - Thurgau (data.tg.ch dfs-sv-1): assessed land price ranges for single-family-house zones (mid-point).
 Use of OCSTAT results is allowed with mention of the source."""
-import importlib.util, io, json, os, re, unicodedata, urllib.parse
+import importlib.util, io, json, os, re, unicodedata, urllib.parse, urllib.request
 from datetime import date
 import openpyxl
 
@@ -44,6 +44,11 @@ def boundaries(code, bbox, lo, hi, year):
                 best[b] = (j, f, p.get("gemname") or p.get("label") or "")
     return best
 
+def getb(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        return r.read()
+
 def num(v):
     if isinstance(v, (int, float)):
         return float(v)
@@ -54,7 +59,7 @@ def num(v):
 
 def ge_table(fname, scale):
     """{year: {name or group-members tuple: median}}; median of the free-market 'Ensemble' block if present."""
-    wb = openpyxl.load_workbook(io.BytesIO(upd.get(OC + fname)), read_only=True, data_only=True)
+    wb = openpyxl.load_workbook(io.BytesIO(getb(OC + fname)), read_only=True, data_only=True)
     out = {}
     for ws in wb.worksheets:
         try:
@@ -96,7 +101,7 @@ def ge_table(fname, scale):
 def ge_size():
     """Typical size of a sold apartment (m2) = canton median price / canton median price per m2, latest year."""
     try:
-        wb = openpyxl.load_workbook(io.BytesIO(upd.get(OC + "T_05_05_1_4_01.xlsx")), read_only=True, data_only=True)
+        wb = openpyxl.load_workbook(io.BytesIO(getb(OC + "T_05_05_1_4_01.xlsx")), read_only=True, data_only=True)
         for ws in wb.worksheets:
             print("1_4_01 sheet", ws.title)
             for i, r in enumerate(ws.iter_rows(values_only=True)):
