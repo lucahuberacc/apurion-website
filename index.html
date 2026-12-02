@@ -113,8 +113,13 @@ html.dark .gdark{background:#22262b}
 .gbtns{display:flex;justify-content:center;align-items:center;gap:28px;margin-top:16px}
 .gno,.gyes{width:68px;height:68px;border-radius:50%;font-size:1.6rem;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}.gyes{background:var(--accent);border-color:var(--accent);color:#fff}
 .gnew{background:#16181d;color:#fff;border-radius:14px;padding:12px 14px;margin:8px 0}.gnew b{display:block;color:#3dbfae;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em}
-.gsave{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:22px;padding:0 4px 0 14px;background:var(--card)}.gx{border:0;background:none;color:var(--muted);font-size:1.2rem;min-width:36px;min-height:40px;cursor:pointer}
-.heart{border:0;background:none;color:#e11d48;font-size:1.05rem;cursor:pointer;padding:0 6px 0 0;min-height:32px}
+.gsave{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:22px;padding:0 4px 0 14px;background:var(--card)}.gx{border:0;background:none;color:var(--muted);font-size:1.2rem;min-width:44px;min-height:44px;cursor:pointer}
+.gripb{min-height:44px}
+.leaflet-touch .leaflet-bar a{width:40px!important;height:40px!important;line-height:40px!important}
+[data-act=rmK],[data-act=rmA]{min-width:40px}
+body.tabs[data-tab=list] .locrow{display:none}
+.gsave .glink{min-width:44px;min-height:44px}
+.heart{border:0;background:none;color:#e11d48;font-size:1.25rem;cursor:pointer;padding:0 8px 0 0;min-height:44px;min-width:40px}
 #tabbar,.sheet-h{display:none}
 body.tabs #tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:1500;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 #tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:.72rem;background:none;border:0;color:var(--muted);min-height:54px;cursor:pointer;justify-content:center}
@@ -575,7 +580,7 @@ function detail(bfs){
   const py=L==="price"?y:Math.max(...years);
   const ph=D.photos&&D.photos[bfs];
   $("detail").innerHTML=(ph?"<div class='dphoto' style='background-image:url(\""+ph.src+"\")'>"+photoCredit(ph)+"</div>":"")+"<h2>"+name(bfs)+"</h2><div class='grid'>"+
-   "<div><span>"+TYPES[$("type").value]+", "+py+"</span><b>"+(price(bfs,py)==null?"no data":chf(price(bfs,py)))+"</b></div>"+
+   "<div><span>"+TYPES[$("type").value]+", "+py+"</span><b>"+(price(bfs,py)==null?"no data":kchf(Math.round(price(bfs,py)/10000)*10000))+"</b></div>"+
    (L==="price"?
     "<div><span>Since "+$("base").value+"</span><b class='"+cls(c)+"'>"+f(c)+"</b></div>"+
     "<div><span>Vs previous year</span><b class='"+cls(c1)+"'>"+f(c1)+"</b></div>"+
@@ -730,10 +735,12 @@ async function loadCar(p){const k=pkey(p);if(CAR[k])return;CAR[k]={};
   const ids=D.geo.features.map(f=>f.id);
   for(let i=0;i<ids.length;i+=100){const part=ids.slice(i,i+100);
     const coords=[[p.lon,p.lat]].concat(part.map(b=>{const o=origin(b);return[o[1],o[0]]})).map(c=>c[0].toFixed(5)+","+c[1].toFixed(5)).join(";");
-    try{const r=await fetch("https://routing.openstreetmap.de/routed-car/table/v1/driving/"+coords+"?destinations=0&sources="+part.map((_,j)=>j+1).join(";"));
-      const d=await r.json();if(d.code==="Ok")part.forEach((b,j)=>{const v=d.durations[j][0];CAR[k][b]=v==null?null:v/60})}catch(e){}
+    for(let a=0;a<4;a++){
+      try{const r=await fetch("https://routing.openstreetmap.de/routed-car/table/v1/driving/"+coords+"?destinations=0&sources="+part.map((_,j)=>j+1).join(";"));
+        const d=r.ok?await r.json():{};if(d.code==="Ok"){part.forEach((b,j)=>{const v=d.durations[j][0];CAR[k][b]=v==null?null:v/60});break}}catch(e){}
+      await sleep(1500*(a+1))}            // rate-limited or offline: wait and try again
     if(i+100<ids.length)await sleep(1100)}
-  render()}
+  render();if(MODE==="guide"&&G.step===4)guideCard()}
 // OSRM times match Google Maps outside rush hour (check: Langnau-Gattikon station – Bünzen station, OSRM 33.5 min,
 // Google 33 min). Differences come from the starting point (main stop of the municipality, not the street address).
 // "Rush hour" adds a rough 25 %.
@@ -896,6 +903,9 @@ function cardData(bfs){const f=findIn(),x=findOne(bfs,f);if(!x)return null;x.pl=
   return{x,miss,work,tag:[reg?reg.charAt(0).toUpperCase()+reg.slice(1):"",t&&t.trainsPerHour?t.trainsPerHour+" trains an hour":""].filter(Boolean).join(" · "),note:notes.slice(0,2).join(" ")}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const photoCredit=ph=>"<a class='gcredit' href='"+esc(ph.page)+"' target='_blank' rel='noopener'>Photo: "+esc(ph.by)+", "+esc(ph.lic)+"</a>";
+let TAXMED=null;
+function taxWord(sf){if(TAXMED==null){const v=D.geo.features.map(f=>{const t=D.tax&&D.tax[f.id];if(!t)return null;const y=Math.max(...Object.keys(t).map(Number));return t[y]}).filter(x=>x!=null).sort((a,b)=>a-b);TAXMED=v[Math.floor(v.length/2)]||100}
+  return sf<=TAXMED-6?"low":sf>=TAXMED+6?"high":"average"}
 function guideCard(){const box=$("gCard");if(!box)return;
   if(!G.cards||!G.cards.length){box.innerHTML="<div class='gbox'><b>Nothing fits all your musts yet.</b><p class='gsub'>Try more own funds, a longer travel time, or make a place “nice to have”.</p><div class='g2'><button type='button' class='gbig' data-act='go' data-v='2'>Change money</button><button type='button' class='gbig' data-act='go' data-v='3'>Change places</button></div></div>";return}
   if(G.ci>=G.cards.length){box.innerHTML="";finishGuide();return}
@@ -903,8 +913,8 @@ function guideCard(){const box=$("gCard");if(!box)return;
   const x=c.x,col=SCENES[G.ci%SCENES.length],ph=D.photos&&D.photos[x.bfs];
   box.innerHTML="<div class='gcard' id='gSw'><div class='gscene"+(ph?" photo":"")+"' style='background-color:"+col+(ph?";background-image:url(\""+ph.src+"\")":"")+"'>"+(ph?photoCredit(ph):"")+"<span class='gbadge"+(c.miss.length?" part":"")+"'>"+(c.miss.length?"Misses: "+c.miss.join(", "):"Fits your musts")+"</span>"+
     "<div><b>"+name(x.bfs)+"</b><span>"+c.tag+"</span></div></div>"+
-    "<div class='ggrid'><div><span>Typical "+(G.type==="efh"?"house":"apartment")+"</span><b>"+kchf(x.P)+"</b></div><div><span>To work</span><b>"+c.work+"</b></div>"+
-    "<div><span>All-in per month</span><b>"+chf(x.total/12)+"</b></div><div><span>Tax rate</span><b>"+x.sf.toFixed(0)+" %</b></div></div>"+
+    "<div class='ggrid'><div><span>Typical "+(G.type==="efh"?"house":"apartment")+"</span><b>"+kchf(x.P)+"</b></div><div><span>To work</span><b>"+(c.work==="…"?"<small style='font-weight:500;color:var(--muted)'>calculating…</small>":c.work)+"</b></div>"+
+    "<div><span>All-in per month</span><b>"+chf(x.total/12)+"</b></div><div><span>Tax rate</span><b>"+x.sf.toFixed(0)+" % <small style='font-weight:500;color:var(--muted)'>"+taxWord(x.sf)+"</small></b></div></div>"+
     (c.note?"<p class='gnote'>"+c.note+"</p>":"")+"</div>"+
     "<div class='gbtns'><button type='button' class='gno' data-act='skip' aria-label='Not for me'>✕</button><span class='sub'>"+(G.ci+1)+" of "+G.cards.length+"</span><button type='button' class='gyes' data-act='like' aria-label='I like it'>♥</button></div>";
   const sw=$("gSw");let x0=null,dx=0;
@@ -931,12 +941,12 @@ function simpleUI(){const el=$("simpleBar");
   let fresh="";try{const seen=localStorage.getItem(VKEY);if(seen&&D.updated&&seen!==D.updated)fresh="<div class='gnew'><b>New since your last visit</b>Data updated "+D.updated+" – your matches are recalculated.</div>";if(D.updated)localStorage.setItem(VKEY,D.updated)}catch(e){}
   if(fresh&&!G.freshShown)G.freshShown=fresh;
   const sl=SHORT.filter(b=>D.names[b]);
-  el.innerHTML="<div class='gtop'><h2 style='margin:0'>Your matches</h2><button type='button' class='glink' data-act='expert'>Expert mode</button></div>"+installHint()+(G.freshShown||"")+
+  el.innerHTML="<div class='gtop'><h2 style='margin:0'>Your matches</h2><button type='button' class='glink' data-act='expert'>Expert mode</button></div>"+(G.freshShown||"")+
     (G.learn?"<p class='gsub'>"+G.learn+"</p>":"")+
     "<label for='sSort'>Ranked by</label><select id='sSort'>"+[...$("fSort").options].filter(o=>invOn()||!INVSORT.includes(o.value)).map(o=>"<option value='"+o.value+"'>"+o.text+"</option>").join("")+"</select>"+
     "<p class='gq'>Your shortlist <span class='sub'>"+(sl.length?"tap ♥ in the list to add more":"tap ♥ next to a match to save it")+"</span></p>"+
     "<div class='gchips'>"+sl.map(b=>"<span class='gsave'><button type='button' class='glink' data-act='show' data-v='"+b+"'>"+name(b)+"</button><button type='button' class='gx' data-act='unsave' data-v='"+b+"' aria-label='Remove "+name(b)+"'>×</button></span>").join("")+"</div>"+
-    "<div class='g3'>"+(sl.length?"<button type='button' class='gbig' data-act='share'>Share</button>":"")+"<button type='button' class='gbig notabs' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig notabs' data-act='go' data-v='1'>Change my answers</button></div>";
+    "<div class='g3'>"+(sl.length?"<button type='button' class='gbig' data-act='share'>Share</button>":"")+"<button type='button' class='gbig notabs' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig notabs' data-act='go' data-v='1'>Change my answers</button></div>"+installHint();
   $("sSort").value=$("fSort").value}
 let mapFitted=false,TAB="list";
 // ---- app shell on phones: tab bar, full-screen map, pull-up panel for a municipality
@@ -1075,11 +1085,19 @@ function myPos(){return new Promise((ok,no)=>{if(!navigator.geolocation)return n
 const locErr=e=>e&&e.code===1?"Location access was not allowed. On iPhone: Settings → Privacy → Location Services → Safari Websites.":"Your location could not be found right now.";
 let meDot=null;
 async function whereAmI(){const btn=$("locBtn"),msg=$("locMsg");btn.disabled=true;msg.textContent="Finding your location…";
-  try{const p=await myPos();let b=bfsAt(p.lat,p.lon),out=!b;if(out)b=nearestBfs(p.lat,p.lon);
+  try{const p=await myPos();let b=bfsAt(p.lat,p.lon),out=!b;
+    const ag=out&&AG?agAt(p.lat,p.lon):null;
+    if(ag){if(meDot&&map.removeLayer)map.removeLayer(meDot);
+      if(L.circleMarker)meDot=L.circleMarker([p.lat,p.lon],{radius:8,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1}).addTo(map);
+      if(document.body.classList.contains("tabs")&&TAB!=="map"){TAB="map";setMode("simple")}
+      if(map.setView)map.setView([p.lat,p.lon],12);
+      msg.textContent="You are in "+ag.feature.properties.name+" (Aargau) – estimated prices";
+      setTimeout(()=>{if(ag.openPopup)ag.openPopup([p.lat,p.lon])},400);return}
+    if(out)b=nearestBfs(p.lat,p.lon);
     if(meDot&&map.removeLayer)map.removeLayer(meDot);
     if(L.circleMarker)meDot=L.circleMarker([p.lat,p.lon],{radius:8,color:"#fff",weight:3,fillColor:"#2563eb",fillOpacity:1}).addTo(map);
     if(map.setView)map.setView([p.lat,p.lon],out?10:12);
-    msg.textContent=out?("You are outside the Canton of Zurich – nearest: "+name(b)):("You are in "+name(b));
+    msg.textContent=out?("You are outside Zurich and Aargau – nearest: "+name(b)):("You are in "+name(b));
     if(document.body.classList.contains("tabs")&&TAB!=="map"){TAB="map";setMode("simple")}
     selected=b;render();openSheet();if(!document.body.classList.contains("tabs"))$("detail").scrollIntoView({behavior:"smooth",block:"start"})}
   catch(e){msg.textContent=locErr(e)}finally{btn.disabled=false}}
@@ -1227,6 +1245,9 @@ function agPopup(bfs){
     (i.inc?"💶 Median taxable income "+kchf(i.inc)+"<br>":"")+(i.lake!=null&&i.lake<2?"🌊 Lake within "+i.lake.toFixed(1)+" km<br>":"")+"</div>"+
     "<div style='margin-top:6px;font-size:11px;color:#666;line-height:1.35'>Range: 8 in 10 sales should fall inside. Price level provisional, to be re-anchored with federal statistics (Dec 2026). Aargau is not yet in the finder, costs or rankings.</div></div>";
 }
+function agAt(lat,lon){let hit=null;if(!agLayer)return null;agLayer.eachLayer(l=>{if(hit)return;const g=l.feature.geometry,polys=g.type==="Polygon"?[g.coordinates]:g.coordinates;
+  if(polys.some(pg=>inRing(lon,lat,pg[0])))hit=l});return hit}
+function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function loadAG(){
   fetch("data/ag.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     AG=d;$("agNote").classList.remove("hide");

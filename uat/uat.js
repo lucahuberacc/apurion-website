@@ -73,8 +73,8 @@ async function swipeAll(p,pattern){for(let i=0;i<8;i++){if(!await p.$('[data-act
   await p.click('#tabbar [data-tab=map]').catch(()=>{});await T(1200);
   await p.click('#locBtn').catch(()=>log('  !! no locate button'));await T(2000);await shot(p,'j3_01_located');
   log('  locate msg:',await txt(p,'#locMsg'));
-  const pt=await p.evaluate(()=>{if(!window.agLayer||!map.latLngToContainerPoint)return null;map.setView([47.3925,8.0444],11);const c=map.latLngToContainerPoint([47.3925,8.0444]),r=document.getElementById('map').getBoundingClientRect();return[c.x+r.left,c.y+r.top]});
-  await T(1200);if(pt){await p.mouse.click(pt[0],pt[1]);await T(800);await shot(p,'j3_02_popup');log('  popup:',await txt(p,'.leaflet-popup-content'))}else log('  !! Aargau layer missing');
+  const pt=await p.evaluate(()=>{if(typeof agLayer==='undefined'||!agLayer||!map.latLngToContainerPoint)return null;map.setView([47.3925,8.0444],11);const c=map.latLngToContainerPoint([47.3925,8.0444]),r=document.getElementById('map').getBoundingClientRect();return[c.x+r.left,c.y+r.top]});
+  await T(1200);if(pt){if(await p.$('.leaflet-popup-content'))log('  popup already open after locate');await p.mouse.click(pt[0],pt[1]);await T(800);await shot(p,'j3_02_popup');log('  popup:',await txt(p,'.leaflet-popup-content'))}else log('  !! Aargau layer missing');
   log('  errors',JSON.stringify(errs));await ctx.close()}
  // ---------- J4: returning user ----------
  {log('J4 returning user');const {ctx,p,errs}=await newPhone(b);

@@ -21,6 +21,10 @@ jobs:
         env:
           URL: ${{ github.event.inputs.url }}
           OUT: uat-out
+      - name: Print screenshots (small JPEG, base64) for review
+        if: always()
+        run: |
+          for f in uat-out/*.png; do n=$(basename $f .png); convert "$f" -resize 50% -quality 55 /tmp/$n.jpg; echo "IMG $n $(base64 -w0 /tmp/$n.jpg)"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
