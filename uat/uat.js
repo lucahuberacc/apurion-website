@@ -64,7 +64,7 @@ async function swipeAll(p,pattern){for(let i=0;i<8;i++){if(!await p.$('[data-act
   await p.click("[data-act=wmode][data-v=car]").catch(()=>{});
   await p.fill('#gNq','Langnau am Albis');await T(2500);const s2=await p.$('#gNs button, #gNs [data-i], #gNs div');if(s2){await s2.click();await T(400)}else log('  !! no suggestion parents');
   await shot(p,'j2_04_where');log('  where:',await txt(p,'#gCard'));
-  await p.click('[data-act=next]');await T(12000);await shot(p,'j2_05_swipe');log('  card:',(await txt(p,'#gCard')||'').slice(0,300));
+  await p.click('[data-act=next]');const tw=Date.now();await p.waitForSelector('[data-act=like]',{timeout:45000}).catch(()=>log('  !! no cards after 45 s'));log('  car check took ms',Date.now()-tw);await T(500);await shot(p,'j2_05_swipe');log('  card:',(await txt(p,'#gCard')||'').slice(0,300));
   await swipeAll(p,i=>i%2===0);await T(800);await shot(p,'j2_06_matches');
   log('  matches:',((await txt(p,'#rankWhy'))||'')+' | '+((await txt(p,'#rankUp'))||'').slice(0,300));
   log('  errors',JSON.stringify(errs));await ctx.close()}
