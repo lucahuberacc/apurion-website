@@ -44,6 +44,10 @@ def fetch(year):
 def main():
     est = json.load(open(os.path.join(HERE, "data", "ag_estimates.json")))
     fch = json.load(open(os.path.join(HERE, "data", "features_ch.json")))["byBfs"]
+    try:
+        zpt = json.load(open(os.path.join(HERE, "data", "ag_pt.json")))
+    except Exception:
+        zpt = {}
     best = {}
     for y in range(date.today().year, date.today().year - 4, -1):
         best = fetch(y)
@@ -58,7 +62,8 @@ def main():
                       "geometry": upd.simplify(f["geometry"])})
         info[bfs] = {k: v for k, v in {
             "etw": e and e["etw"], "efh": e and e["efh"], "pt": x.get("ptMin"), "tph": x.get("ptPerHour"),
-            "centre": x.get("centre"), "inc": x.get("incMed"), "lake": x.get("lakeKm")}.items() if v is not None}
+            "centre": x.get("centre"), "inc": x.get("incMed"), "lake": x.get("lakeKm"),
+            "zh": (zpt.get(bfs) or {}).get("zhMin"), "zhph": (zpt.get(bfs) or {}).get("zhPerHour")}.items() if v is not None}
     missing = sorted(set(est["est"]) - set(best))
     print("estimates without boundary:", missing or "none")
     out = {"updated": date.today().isoformat(), "level": est["level"], "method": est["method"],
