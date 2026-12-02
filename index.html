@@ -358,7 +358,7 @@ body.home header p,body.home .h1s{display:none}
   <div class="locrow"><button type="button" id="locBtn" class="locbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Where am I?</span></button><span id="locMsg" class="sub" role="status"></span></div>
   <div class="legend"><span id="legMin"></span><div class="bar" id="legBar"></div><span id="legMax"></span></div>
   <p class="note"><span class="swatch"></span><span id="greyNote">Grey: no published value (too few sales).</span> <span id="updated"></span></p>
-  <p class="note hide" id="agNote"><span class="swatch" style="background:transparent;border:1.5px dashed #777"></span>Aargau (dashed): model estimates with ranges, not measured prices. <label style="white-space:nowrap"><input type="checkbox" id="agShow" checked> show</label></p>
+  <p class="note hide" id="agNote"><span class="swatch" style="background:transparent;border:1.5px dashed #777"></span>Other cantons: <b>solid</b> = measured official prices (Genève, Basel-Landschaft land, Thurgau land), <b>dashed</b> = Aargau model estimates. <label style="white-space:nowrap"><input type="checkbox" id="agShow" checked> show</label></p>
 
   <div id="sheet"><div class="sheet-h"><button type="button" class="gripb" id="sheetGrip" aria-label="Expand or shrink"><span class="grip"></span></button><button type="button" id="sheetX" aria-label="Close">×</button></div>
   <section class="card" id="detail">
@@ -391,6 +391,7 @@ body.home header p,body.home .h1s{display:none}
     <details><summary>How is the income needed calculated?</summary><p>It follows the affordability rule Swiss banks use (Tragbarkeit): you need at least 20 % of the price as own funds, at least half of that not from the pension fund. The annual costs are calculated with an imputed mortgage rate of 5 % on the whole mortgage (not today's rate), amortisation of the second mortgage – the part above two thirds of the price – within 15 years, and 1 % of the price for running costs and upkeep. These costs may be at most one third of the household's gross income. Age is not asked: it only matters for buyers aged 50 or more (banks then want the second mortgage repaid by 65 and check affordability on the expected pension). Expert mode has an optional age slider for that case. With 20 % own funds this means a gross income of about 17.7 % of the price. The median price is the average of the latest three years. Lenders differ in the details, and purchase fees are not included.</p></details>
     <details><summary>How does the cost calculator work?</summary><p>For your inputs, each municipality shows what buying the median apartment or house there would cost you per year: financing (mortgage rate on the borrowed part, your expected return on the own funds) plus 1 % upkeep, the cantonal and municipal income and wealth tax under the 2026 tariffs (cantonal rate 95 %, municipal rate of the latest year, without church tax), and your commuting time to Zürich HB valued at your hourly rate (46 working weeks; 15 minutes assumed within the city of Zurich). Imputed rental value and mortgage-interest deductions are left out, matching the rules from 2029, when the imputed rental value is abolished. The federal tax is the same everywhere and therefore not included. "Tax saving vs. price premium" compares each municipality with the one you choose: the tax you save there minus the annual cost of its higher (or lower) median price. It is a household calculation, not a statement about why prices differ: prices also reflect lake views, schools, size and age of the homes sold.</p></details>
     <details><summary>What makes homes expensive in one place and cheap in another?</summary><p>Mostly the land. Building a home costs roughly the same across the canton, so the price difference between two places is mainly what the land and the location are worth. In Zurich, the official building-land price alone explains about 78 % of the differences in apartment prices between municipalities (70 % for houses). Each municipality's details show the split as a bar: building part and land &amp; location part.</p></details>
+    <details><summary>Which other cantons are on the map?</summary><p>Only where a canton publishes prices per municipality as open data. <b>Genève</b>: median sale prices of houses and median prices per m² of apartments on the free market, since 1990, from the cantonal statistics office (OCSTAT); municipalities with few sales are published in groups, and each member is shown with its group's value. Apartment prices are the price per m² times the typical size of an apartment sold in Genève (about 127 m², including half of balconies and terraces). <b>Basel-Landschaft</b>: average price of residential building land per m² since 1979 – choose "Building land" as the type. <b>Thurgau</b>: the canton's assessed land values for single-family-house zones (the middle of the official range), not sale prices. Measured cantons have solid outlines; Aargau (dashed) is a model estimate. Ticino, Basel-Stadt, Luzern and the other cantons publish no open prices per municipality. None of these cantons is in the finder, costs or rankings yet, because their taxes and rents are still missing.</p></details>
     <details><summary>Where do the Aargau prices come from?</summary><p>Aargau publishes no prices per municipality, so the Aargau values (dashed outlines) are model estimates, not measured prices. A model learns from Zurich's official sale prices which openly published facts go with higher or lower prices: the age and type of the homes (federal building register), population structure, the median taxable income (federal tax statistics) and closeness to a lake. It then applies this to Aargau. Tested on Zurich municipalities it had not seen, it was typically off by about 11 % for apartments and 13 % for houses. The overall price level comes from a second, simple model: price = building + land. In Zurich the land price alone explains about 78 % of the differences in apartment prices; the building part is about CHF 310'000 for an apartment and CHF 360'000 for a house almost everywhere. Land prices are published openly in Zurich and Basel-Landschaft, and can be estimated for Aargau from the same open facts. Checked on Basel-Landschaft districts, this put the level within a few percent of the official averages. It will be checked again against the federal sales statistics (first published December 2026). No price history is published per Aargau municipality, and tests showed it cannot be estimated reliably, so the Aargau map shows no change over time. Each estimate is the median sale price (half of the homes sold cost less, half more, across all sizes) and comes with a range we are 80 % sure the true median lies in – a single large or new home can cost well above it. Aargau is not yet included in the finder, the cost calculations or the rankings, because its tax rates and rents are still missing.</p></details>
     <details><summary>Why is a municipality grey?</summary><p>The canton does not publish a median when a municipality has too few sales in a year, to protect privacy and avoid misleading values.</p></details>
     <details><summary>Why use a 3-year average?</summary><p>In small municipalities a handful of sales determines the median, so single years jump around. Averaging the year with the two previous years shows the trend more reliably. Untick the box to see the raw yearly values.</p></details>
@@ -577,8 +578,12 @@ function render(){
   }else if(!P||m==="price"){
     const C=P?{fmt:chf,scale:SEQ}:LAYERS[L];fmt=C.fmt;
     lo=list[Math.floor(list.length*.05)]||0;hi=list[Math.min(list.length-1,Math.floor(list.length*.95))]||1;
-    if(P&&m==="price"&&AG&&$("agShow").checked&&(($("type").value==="etw")||($("type").value==="efh"))){
-      const t=$("type").value,all=list.concat(Object.values(AG.info).map(i=>i[t]&&i[t][0]).filter(Boolean)).sort((a,b)=>a-b);
+    const othersOn=$("agShow").checked&&(AG||EXT);
+    if(P&&m==="price"&&othersOn){
+      const t=$("type").value,yy=+$("year").value;let all=list.slice();
+      if(AG&&(t==="etw"||t==="efh"))all=all.concat(Object.values(AG.info).map(i=>i[t]&&i[t][0]).filter(Boolean));
+      if(EXT)all=all.concat(Object.keys(EXT.s).map(b=>extPrice(b,yy)).filter(v=>v!=null));
+      all.sort((a,b)=>a-b);
       lo=all[Math.floor(all.length*.05)];hi=all[Math.min(all.length-1,Math.floor(all.length*.95))];
       const a=Math.log(lo),bb=Math.log(hi);col=v=>ramp(C.scale,(Math.log(v)-a)/(bb-a||1));PR={lo,hi,scale:C.scale,log:true}}
     else{col=v=>ramp(C.scale,(v-lo)/(hi-lo||1));if(P)PR={lo,hi,scale:C.scale}}
@@ -587,7 +592,7 @@ function render(){
   }else{
     fmt=pc;
     const abs=list.map(Math.abs).sort((a,b)=>a-b),cap=Math.max(1,abs[Math.floor(abs.length*.95)]||1);
-    col=v=>ramp(DIV,(v+cap)/(2*cap));$("legBar").style.background="linear-gradient(90deg,"+DIV.join(",")+")";
+    col=v=>ramp(DIV,(v+cap)/(2*cap));if(P)PR={div:true,cap};$("legBar").style.background="linear-gradient(90deg,"+DIV.join(",")+")";
     $("legMin").textContent="≤ "+pc(-cap);$("legMax").textContent="≥ "+pc(cap);
   }
   $("greyNote").textContent=P?"Grey: no published value (too few sales).":LAYERS[L].grey;
@@ -1324,7 +1329,7 @@ function homeUI(){const el=$("home");if(!el||!D)return;
       "<button type='button' class='hcta' data-h='list'>See all "+n+" matches</button>"
      :"<h2>Nothing fits right now</h2><button type='button' class='hcta' data-h='me'>Change my answers</button>")+
     (sl.length?"<h3>Your shortlist</h3><div class='hrow'>"+sl.map(b=>"<button type='button' class='hcard' data-h='show' data-b='"+b+"' style='"+bg(b)+"'>"+(D.photos&&D.photos[b]?photoCredit(D.photos[b]):"")+"<div class='hov'><b>"+esc(name(b))+"</b><span>"+pr(b).replace("Typical ","")+"</span></div></button>").join("")+"</div>":"")+
-    (AG?"<div class='hnews'><span>🆕 Aargau prices are on the map – as estimates.</span><button type='button' data-h='ag'>Show</button></div>":"")+
+    (AG?"<div class='hnews'><span>🆕 New on the map: Genève, Basel-Landschaft and Thurgau (official figures) and Aargau (estimates).</span><button type='button' data-h='ag'>Show</button></div>":"")+
     "<div class='hgrid'>"+
       "<button type='button' class='htile' data-h='discover'><span class='ti'>👆</span><b>Swipe new places</b><small>We learn what you like</small></button>"+
       "<button type='button' class='htile' data-h='map'><span class='ti'>🗺️</span><b>Explore the map</b><small>Prices, tax, travel</small></button>"+
@@ -1342,17 +1347,67 @@ function homeAct(e){const b=e.target.closest("[data-h]");if(!b)return;const h=b.
   if(h==="where"){TAB="map";setMode("simple");setTimeout(whereAmI,300);return}
   if(h==="ag"){TAB="map";setMode("simple");setTimeout(()=>{if(map.setView)map.setView([47.39,8.15],10)},250);return}}
 
+
+/* ---- Other cantons: measured prices (Genève, Basel-Landschaft, Thurgau) ---- */
+let EXT=null,extLayer=null,extSel=null;
+function extRaw(b,y){const s=EXT&&EXT.s[b],t=$("type").value;return s&&s[t]&&s[t][y]!=null?s[t][y]:null}
+function extPrice(b,y){if(!$("smooth").checked)return extRaw(b,y);
+  const v=[y,y-1,y-2].map(k=>extRaw(b,k)).filter(x=>x!=null);return extRaw(b,y)==null||v.length<2?null:v.reduce((a,c)=>a+c,0)/v.length}
+function extVal(b,m,y){const p=extPrice(b,y);if(p==null)return null;if(m==="price")return p;const q=extPrice(b,m==="chg"?+$("base").value:y-1);return q?(p/q-1)*100:null}
+function extStyle(){
+  if(!extLayer)return;
+  const on=$("agShow").checked,dk=document.documentElement.classList.contains("dark");
+  if(!on){if(map.hasLayer(extLayer))map.removeLayer(extLayer);return}
+  if(!map.hasLayer(extLayer))extLayer.addTo(map);
+  const P=lay()==="price",m=$("metric").value,y=+$("year").value,t=$("type").value;
+  extLayer.setStyle(f=>{const v=P&&PR?extVal(f.id,m,y):null,s=f.id===extSel;
+    return{fillColor:v!=null?prCol(v):(dk?"#3a3e44":NA),fillOpacity:v!=null?.85:.25,color:s?(dk?"#fff":"#000"):(dk?"#9aa0a6":"#555"),weight:s?2.5:.7}});
+  extLayer.eachLayer(l=>{const b=l.feature.id,v=P?extVal(b,m,y):extPrice(b,Math.max(...extYears(b)));const kt=EXT.cantons[l.feature.properties.kt];
+    l.setTooltipContent("<b>"+l.feature.properties.name+"</b> ("+l.feature.properties.kt.toUpperCase()+")<br>"+(v==null?"no data for "+TYPES[t].toLowerCase()+(P?" in "+y:""):(m==="price"||!P?(t==="land"?"CHF "+Math.round(v).toLocaleString("de-CH")+"/m²":kchf(v)):pc(v))))});
+}
+function extYears(b){const s=EXT.s[b]||{},t=$("type").value;return Object.keys(s[t]||{}).map(Number).concat([0])}
+function extSpark(ser,fmt){const ys=Object.keys(ser).map(Number).sort((a,b)=>a-b).filter(y=>y>=2005);if(ys.length<2)return "";
+  const v=ys.map(y=>ser[y]),lo=Math.min(...v),hi=Math.max(...v),W=240,H=46,x=i=>4+i*(W-8)/(ys.length-1),yy=q=>H-4-(q-lo)/(hi-lo||1)*(H-8);
+  return "<svg viewBox='0 0 "+W+" "+H+"' width='100%' height='"+H+"' role='img' aria-label='price history'><polyline fill='none' stroke='#0f766e' stroke-width='2' points='"+ys.map((y,i)=>x(i).toFixed(1)+","+yy(ser[y]).toFixed(1)).join(" ")+"'/></svg>"+
+    "<div class='agm' style='display:flex;justify-content:space-between;font-size:11px'><span>"+ys[0]+": "+fmt(ser[ys[0]])+"</span><span>"+ys[ys.length-1]+": "+fmt(ser[ys[ys.length-1]])+"</span></div>"}
+function extPopup(b){
+  const f=EXT.geo.features.find(x=>x.id===b),kt=f.properties.kt,K=EXT.cantons[kt],s=EXT.s[b]||{};
+  const last=o=>{const ys=Object.keys(o||{}).map(Number);return ys.length?Math.max(...ys):null};
+  const blk=(lab,key,fmt,extra)=>{const o=s[key];if(!o)return "";const y=last(o),g=s["grp_"+key]&&s["grp_"+key][y];
+    return "<div style='margin-top:9px'><b>"+lab+"</b> "+fmt(o[y])+" <span class='agm'>("+y+")</span>"+(extra?extra(y):"")+
+      (g?"<div class='agm' style='font-size:11.5px'>Published together for: "+esc(g)+"</div>":"")+extSpark(o,fmt)+"</div>"};
+  const chfk=v=>kchf(Math.round(v/10000)*10000),m2=v=>"CHF "+Math.round(v).toLocaleString("de-CH")+"/m²";
+  return "<div style='min-width:230px;max-width:290px'><div style='font-size:15px'><b>"+esc(f.properties.name)+"</b> <span class='agm'>· "+K.name+"</span></div>"+
+    "<div style='display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;background:#dcfce7;color:#14532d;font-size:11.5px'>Measured – official statistics</div>"+
+    blk("House (median)","efh",chfk)+
+    blk("Apartment (median)","etw",chfk,y=>s.m2&&s.m2[y]?"<div class='agm' style='font-size:11.5px'>"+m2(s.m2[y])+" × "+EXT.size+" m² typical size</div>":"")+
+    blk(kt==="tg"?"Building land, assessed":"Building land","land",m2)+
+    (!s.efh&&!s.etw&&!s.land?"<p class='agm'>No published value for this municipality.</p>":"")+
+    "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>"+esc(K.note)+" Source: <a href='"+K.url+"' target='_blank' rel='noopener'>"+esc(K.src)+"</a>. Not yet in the finder, costs or rankings.</div></div>"}
+function loadEXT(){
+  fetch("data/ext.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+    EXT=d;$("agNote").classList.remove("hide");
+    extLayer=L.geoJSON(EXT.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});
+      l.bindPopup(()=>extPopup(f.id),{maxWidth:310,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});
+      l.on("popupopen",()=>{extSel=f.id;if(l.closeTooltip)l.closeTooltip();extStyle()});l.on("popupclose",()=>{if(extSel===f.id){extSel=null;extStyle()}})}}).addTo(map);
+    extLayer.bringToBack();render();if(document.body.classList.contains("home"))homeUI();
+  }).catch(()=>{});
+}
+
 /* ---- Aargau: provisional model estimates (separate layer, not part of finder/ranking) ---- */
 let AG=null,agLayer=null,PR=null;
 function agType(){const t=$("type").value;return t==="efh"?"efh":"etw"}
+function prCol(v){if(PR.div)return ramp(DIV,(v+PR.cap)/(2*PR.cap));
+  return ramp(PR.scale,PR.log?(Math.log(v)-Math.log(PR.lo))/(Math.log(PR.hi)-Math.log(PR.lo)):(v-PR.lo)/(PR.hi-PR.lo||1))}
 function agStyle(){
+  extStyle();
   if(!agLayer)return;
   const on=$("agShow").checked,dk=document.documentElement.classList.contains("dark");
   if(!on){if(map.hasLayer(agLayer))map.removeLayer(agLayer);return}
   if(!map.hasLayer(agLayer))agLayer.addTo(map);
-  const t=$("type").value,useCol=PR&&$("metric").value==="price"&&(t==="etw"||t==="efh");
+  const t=$("type").value,useCol=PR&&!PR.div&&$("metric").value==="price"&&(t==="etw"||t==="efh");
   agLayer.setStyle(f=>{const i=AG.info[f.id]||{},e=i[agType()],s=f.id===agSel;
-    return{fillColor:useCol&&e?ramp(PR.scale,PR.log?(Math.log(e[0])-Math.log(PR.lo))/(Math.log(PR.hi)-Math.log(PR.lo)):(e[0]-PR.lo)/(PR.hi-PR.lo||1)):(dk?"#3a3e44":NA),fillOpacity:useCol&&e?.7:.25,
+    return{fillColor:useCol&&e?prCol(e[0]):(dk?"#3a3e44":NA),fillOpacity:useCol&&e?.7:.25,
       color:s?(dk?"#fff":"#000"):(dk?"#9aa0a6":"#666"),weight:s?2.5:.8,dashArray:s?null:"4 3"}});
   agLayer.eachLayer(l=>{const i=AG.info[l.feature.id]||{},e=i[agType()];
     l.setTooltipContent("<b>"+l.feature.properties.name+"</b> (AG)<br>"+(e?"Estimate "+kchf(e[0])+" <span style='opacity:.7'>("+kchf(e[1])+"–"+kchf(e[2])+")</span>":"no estimate"))});
@@ -1392,7 +1447,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   if(D.updated)$("updated").textContent="Data updated: "+D.updated+".";
   layer=L.geoJSON(D.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});l.on("click",()=>{selected=f.id;render();openSheet()})}}).addTo(map);
   map.fitBounds(layer.getBounds(),{padding:[10,10]});
-  setupYears();render();loadAG();
+  setupYears();render();loadAG();loadEXT();
   $("year").addEventListener("change",()=>$("year").dataset.set="1");["year","metric","base","smooth"].forEach(id=>$(id).addEventListener("input",render));
   $("type").addEventListener("input",()=>{setupYears();render()});
   $("cType").addEventListener("input",()=>{$("iG").value=""});
