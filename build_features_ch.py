@@ -64,6 +64,9 @@ def norm(s):
 
 def main():
     import os
+    if os.environ.get("ONLY") == "blapt":   # BL average apartment sale prices by district, rooms and year (level check)
+        raw = get("https://data.bl.ch/api/v2/catalog/datasets/10210/exports/csv?use_labels=true").decode("utf-8-sig")
+        open("data/bl_apartments.csv", "w").write(raw); print(raw[:400]); return
     if os.environ.get("ONLY") == "estv":
         doc = json.load(open("data/features_ch.json")); out = doc["byBfs"]
         estv(out)
