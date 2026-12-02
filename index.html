@@ -739,8 +739,10 @@ function origin(bfs){if(ORIG[bfs])return ORIG[bfs];const t=trn(bfs);
   return ORIG[bfs]=[y/ring.length,x/ring.length]}
 function kmTo(bfs,p){const[a,b]=origin(bfs);return Math.hypot((b-p.lon)*111.32*Math.cos((a+p.lat)/2*Math.PI/180),(a-p.lat)*110.57)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const CARDONE={};
-async function loadCar(p){const k=pkey(p);if(CAR[k])return;CAR[k]={};
+const CARDONE={};let CARQ=Promise.resolve();
+// one routing request at a time (the free service allows about 1 per second)
+function loadCar(p){const k=pkey(p);if(CAR[k])return CARQ;CAR[k]={};CARQ=CARQ.then(()=>loadCar1(p,k));return CARQ}
+async function loadCar1(p,k){
   const ids=D.geo.features.map(f=>f.id);
   for(let i=0;i<ids.length;i+=100){const part=ids.slice(i,i+100);
     const coords=[[p.lon,p.lat]].concat(part.map(b=>{const o=origin(b);return[o[1],o[0]]})).map(c=>c[0].toFixed(5)+","+c[1].toFixed(5)).join(";");
@@ -899,8 +901,9 @@ function gSearch(inp,box,act){let t=null;inp.addEventListener("input",()=>{const
 const SCENES=["#2f6b4f","#4a5a78","#7a4e2d","#3d6e86","#6b4f7a","#5c6b2f","#865a3d","#2f5f6b"];
 function pickCards(){applyG();
   // car times must be known before we can say a place "fits your musts"
-  G.waitCar=places.some(p=>p.lat!=null&&(p.mode==="car"||p.mode==="any")&&!CARDONE[pkey(p)]);
-  if(G.waitCar){G.cards=[];G.ci=0;G.likes=[];G.skips=[];return}
+  G.waitCar=!G.carGiveUp&&places.some(p=>p.lat!=null&&(p.mode==="car"||p.mode==="any")&&!CARDONE[pkey(p)]);
+  if(G.waitCar){G.cards=[];G.ci=0;G.likes=[];G.skips=[];
+    clearTimeout(pickCards.t);pickCards.t=setTimeout(()=>{if(G.waitCar&&MODE==="guide"&&G.step===4){G.carGiveUp=true;pickCards();G.carGiveUp=false;guideCard()}},20000);return}
   const f=findIn(),all=[];
   D.geo.features.forEach(g=>{const x=findOne(g.id,f);if(!x||!x.eqOk||!x.incOk)return;x.pl=placeCheck(x.bfs);
     if(!x.pl.ok||(!x.near&&f.must==="hard"&&!x.mPending))return;all.push(x)});
@@ -926,7 +929,7 @@ function guideCard(){const box=$("gCard");if(!box)return;
   if(G.ci>=G.cards.length){box.innerHTML="";finishGuide();return}
   const c=cardData(G.cards[G.ci]);if(!c){G.ci++;return guideCard()}
   const x=c.x,col=SCENES[G.ci%SCENES.length],ph=D.photos&&D.photos[x.bfs];
-  box.innerHTML="<div class='gcard' id='gSw'><div class='gscene"+(ph?" photo":"")+"' style='background-color:"+col+(ph?";background-image:url(\""+ph.src+"\")":"")+"'>"+(ph?photoCredit(ph):"")+"<span class='gbadge"+(c.miss.length?" part":"")+"'>"+(c.miss.length?"Misses: "+c.miss.join(", "):"Fits your musts")+"</span>"+
+  box.innerHTML="<div class='gcard' id='gSw'><div class='gscene"+(ph?" photo":"")+"' style='background-color:"+col+(ph?";background-image:url(\""+ph.src+"\")":"")+"'>"+(ph?photoCredit(ph):"")+"<span class='gbadge"+(c.miss.length||(x.pl&&x.pl.pending)?" part":"")+"'>"+(c.miss.length?"Misses: "+c.miss.join(", "):x.pl&&x.pl.pending?"Travel time not checked yet":"Fits your musts")+"</span>"+
     "<div><b>"+name(x.bfs)+"</b><span>"+c.tag+"</span></div></div>"+
     "<div class='ggrid'><div><span>Typical "+(G.type==="efh"?"house":"apartment")+"</span><b>"+kchf(x.P)+"</b></div><div><span>To work</span><b>"+(c.work==="…"?"<small style='font-weight:500;color:var(--muted)'>calculating…</small>":c.work)+"</b></div>"+
     "<div><span>All-in per month</span><b>"+chf(x.total/12)+"</b></div><div><span>Tax rate</span><b>"+x.sf.toFixed(0)+" % <small style='font-weight:500;color:var(--muted)'>"+taxWord(x.sf)+"</small></b></div></div>"+
@@ -1268,7 +1271,7 @@ function loadAG(){
   fetch("data/ag.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     AG=d;$("agNote").classList.remove("hide");
     agLayer=L.geoJSON(AG.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});
-      l.bindPopup(()=>agPopup(f.id),{maxWidth:300,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});l.on("popupopen",()=>{agSel=f.id;agStyle()});l.on("popupclose",()=>{if(agSel===f.id){agSel=null;agStyle()}})}}).addTo(map);
+      l.bindPopup(()=>agPopup(f.id),{maxWidth:300,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});l.on("popupopen",()=>{agSel=f.id;if(l.closeTooltip)l.closeTooltip();agStyle()});l.on("popupclose",()=>{if(agSel===f.id){agSel=null;agStyle()}})}}).addTo(map);
     agLayer.bringToBack();$("agShow").addEventListener("change",agStyle);render();
   }).catch(()=>{});
 }
