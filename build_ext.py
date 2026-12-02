@@ -18,7 +18,9 @@ CANTONS = {"ge": ("GE", (5.95, 46.12, 6.32, 46.38), 6601, 6699),
            "tg": ("TG", (8.66, 47.37, 9.50, 47.70), 4401, 4999)}
 
 def norm(s):
-    s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\s*\([^)]*\)\s*$", "", str(s).strip())
+    s = re.sub(r"^(le|la|les)\s+", "", s, flags=re.I)
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z]", "", s.replace("saint", "st"))
 
 def boundaries(code, bbox, lo, hi, year):
@@ -99,17 +101,25 @@ def ge_table(fname, scale):
     return out
 
 def ge_size():
-    """Typical size of a sold apartment (m2) = canton median price / canton median price per m2, latest year."""
+    """Typical size of a sold apartment (m2) = canton median price / canton median price per m2 (free market,
+    all apartments), average of the last 3 years."""
     try:
         wb = openpyxl.load_workbook(io.BytesIO(getb(OC + "T_05_05_1_4_01.xlsx")), read_only=True, data_only=True)
-        for ws in wb.worksheets:
-            print("1_4_01 sheet", ws.title)
-            for i, r in enumerate(ws.iter_rows(values_only=True)):
-                if i < 60:
-                    print("  ", i, [c for c in r[:12]])
+        med = {}
+        for name, scale in (("prix par m2", 1), ("prix", 1000)):
+            rows = [list(r) for r in wb[name].iter_rows(values_only=True)]
+            hdr = next(i for i, r in enumerate(rows) if "Médiane" in r)
+            ens = next(r for r in rows[max(0, hdr - 4):hdr] if any(isinstance(c, str) and c.startswith("Ensemble") for c in r))
+            e = next(j for j, c in enumerate(ens) if isinstance(c, str) and c.startswith("Ensemble"))
+            col = max(j for j, c in enumerate(rows[hdr]) if c == "Médiane" and j <= e)
+            med[name] = {r[0]: num(r[col]) * scale for r in rows[hdr + 1:] if isinstance(r[0], int) and num(r[col])}
+        ys = sorted(y for y in med["prix"] if y in med["prix par m2"])[-3:]
+        size = sum(med["prix"][y] / med["prix par m2"][y] for y in ys) / len(ys)
+        print("GE typical apartment size", round(size, 1), "m2 from", ys)
+        return round(size)
     except Exception as e:
-        print("size table failed", repr(e)[:100])
-    return 100.0
+        print("size table failed", repr(e)[:120])
+        return 100
 
 def main():
     names, series, geo = {}, {}, []
