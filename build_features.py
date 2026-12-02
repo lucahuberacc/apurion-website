@@ -10,10 +10,12 @@ Sources (all open):
 - Municipality type: BFS typology 2012 (9 types), if the BFS commune API answers
 Runs in GitHub Actions (manual). Each block fails independently and logs why.
 """
-import csv, io, json, math, sys, time, urllib.parse, urllib.request, zipfile
+import csv, io, json, math, re, sys, time, urllib.parse, urllib.request, zipfile
 
 UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"}
 CANTONS = sys.argv[1:] or ["zh"]
+# neighbours whose municipalities count for "jobs within reach"
+NEAR = ["zh", "ag", "zg", "sz", "sg", "tg", "sh", "lu", "so", "bl", "bs"]
 
 
 def get(url, data=None, timeout=300):
@@ -113,7 +115,8 @@ def main():
 
     # ---- building age from the GWR (per canton download)
     try:
-        for c in CANTONS:
+        cent = {}
+        for c in sorted(set(CANTONS) | set(NEAR)):
             raw = get(f"https://public.madd.bfs.admin.ch/{c}.zip", timeout=900)
             z = zipfile.ZipFile(io.BytesIO(raw))
             name = next(n for n in z.namelist() if n.lower().startswith("gebaeude") and n.lower().endswith((".csv", ".txt")))
@@ -123,7 +126,14 @@ def main():
                 agg = {}
                 for r in rd:
                     b = r.get("GGDENR"); w = r.get("GANZWHG") or "0"; y = r.get("GBAUJ") or ""
-                    if b not in out or not w.isdigit() or int(w) == 0:
+                    if not w.isdigit() or int(w) == 0:
+                        continue
+                    try:
+                        e_, n_ = float(r["GKODE"]), float(r["GKODN"]); cc = cent.setdefault(b, [0, 0, 0])
+                        cc[0] += e_ * int(w); cc[1] += n_ * int(w); cc[2] += int(w)
+                    except (KeyError, ValueError):
+                        pass
+                    if b not in out:
                         continue
                     a = agg.setdefault(b, {"w": 0, "new": 0, "ys": [], "sfh": 0})
                     w = int(w); a["w"] += w
@@ -141,7 +151,9 @@ def main():
                         med = y; break
                 out[b].update({"dwellings": a["w"], "newShare": round(a["new"] / a["w"], 3), "medYear": med,
                                "sfhShare": round(a["sfh"] / a["w"], 3)})
-            print("GWR done for", c, len(agg), "municipalities")
+            print("GWR done for", c, len(agg), "municipalities in the target set,", len(cent), "centroids so far")
+        global CENT
+        CENT = {b: (v[0] / v[2], v[1] / v[2]) for b, v in cent.items() if v[2]}
     except Exception as e:
         print("WARNING GWR failed:", e)
 
@@ -185,6 +197,7 @@ def main():
     except Exception as e:
         print("WARNING typology failed:", e)
 
+    extra(out, feats)
     for b in out:
         out[b].pop("_lakePt", None)
     json.dump({"generated": time.strftime("%Y-%m-%d"), "cantons": CANTONS,
@@ -193,6 +206,188 @@ def main():
     filled = {k: sum(1 for v in out.values() if v.get(k) is not None) for k in
               ["lakeKm", "lakeShore", "elev", "aboveLake", "newShare", "medYear", "sfhShare", "carZurich", "carCentre", "type9"]}
     print("filled:", filled)
+
+
+CENT = {}
+
+
+def dam_latest(order):
+    """Newest BFS asset for an order number, via the BFS DAM API."""
+    j = json.loads(get(f"https://dam-api.bfs.admin.ch/hub/api/dam/assets?orderNr={order}&limit=5"))
+    items = j.get("data") or j.get("items") or j
+    ids = []
+    for it in items:
+        i = it.get("ids", {}).get("damId") or it.get("damId") or it.get("id")
+        d = (it.get("bfs", {}) or {}).get("embargo") or it.get("publicationDate") or ""
+        ids.append((str(d), i))
+    ids.sort(reverse=True)
+    print("DAM", order, ids[:3])
+    return ids[0][1]
+
+
+def lv95_dist(a, b):
+    return math.hypot(a[0] - b[0], a[1] - b[1]) / 1000
+
+
+def norm(s):
+    return re.sub(r"[^a-z0-9%]", "", str(s).lower().replace("ä", "a").replace("ö", "o").replace("ü", "u"))
+
+
+def extra(out, feats):
+    # ---- BFS regional portraits: key figures of all municipalities
+    jobs = {}
+    try:
+        import openpyxl
+        aid = dam_latest("je-d-21.03.01")
+        wb = openpyxl.load_workbook(io.BytesIO(get(f"https://dam-api.bfs.admin.ch/hub/api/dam/assets/{aid}/master")), read_only=True, data_only=True)
+        ws = wb.worksheets[0]
+        rows = list(ws.iter_rows(values_only=True))
+        hdr_i = next(i for i, r in enumerate(rows[:15]) if r and r[0] and "gemeinde" in norm(r[0]) or (r and r[1] and "gemeinde" in norm(r[1])))
+        heads = [" ".join(str(rows[k][j] or "") for k in range(max(0, hdr_i), min(hdr_i + 4, len(rows)))) for j in range(len(rows[hdr_i]))]
+        print("portrait headers:", [h[:50] for h in heads][:45])
+        want = {"popChg": ["veränderungin%", "veranderungin%"], "foreign": ["ausländer", "auslander"], "age65": ["64jahre", "65jahre", "65undmehr"],
+                "density": ["bevölkerungsdichte", "bevolkerungsdichte"], "jobs": ["beschaftigtetotal", "beschäftigtetotal"],
+                "vacancy": ["leerwohnungsziffer"], "newDw": ["neugebautewohnungen"], "social": ["sozialhilfequote"], "settle": ["siedlungsflache", "siedlungsfläche"]}
+        col = {}
+        for k, keys in want.items():
+            for j, h in enumerate(heads):
+                if any(norm(x) in norm(h) for x in keys):
+                    col[k] = j; break
+        print("portrait columns used:", {k: heads[j][:40] for k, j in col.items()})
+        for r in rows[hdr_i + 1:]:
+            if not r or r[0] is None:
+                continue
+            b = str(r[0]).strip().split(".")[0]
+            if not b.isdigit():
+                continue
+            vals = {}
+            for k, j in col.items():
+                try:
+                    vals[k] = float(r[j])
+                except (TypeError, ValueError):
+                    pass
+            if "jobs" in vals:
+                jobs[b] = vals["jobs"]
+            if b in out:
+                out[b].update({k: round(v, 3) for k, v in vals.items() if k != "jobs"})
+                if "jobs" in vals:
+                    out[b]["jobsLocal"] = vals["jobs"]
+        print("portrait rows matched:", sum(1 for b in out if "foreign" in out[b]), "jobs for", len(jobs))
+    except Exception as e:
+        print("WARNING portrait failed:", repr(e))
+
+    # ---- jobs within reach (distance decay 8 km) using dwelling-weighted centroids
+    try:
+        if CENT and jobs:
+            for b in out:
+                if b not in CENT:
+                    continue
+                acc = sum(n * math.exp(-lv95_dist(CENT[b], CENT[o]) / 8) for o, n in jobs.items() if o in CENT)
+                out[b]["jobsReach"] = round(acc)
+            print("jobs within reach done")
+    except Exception as e:
+        print("WARNING jobs reach failed:", repr(e))
+
+    # ---- schools from OpenStreetMap (all, private, international)
+    try:
+        q = '[out:json][timeout:180];area["ISO3166-2"="CH-ZH"]->.a;(nwr["amenity"="school"](area.a););out center tags;'
+        j = json.loads(get("https://overpass-api.de/api/interpreter", urllib.parse.urlencode({"data": q}).encode()))
+        sch = []
+        for el in j["elements"]:
+            c = el.get("center") or {"lat": el.get("lat"), "lon": el.get("lon")}
+            if c.get("lat") is None:
+                continue
+            t = el.get("tags", {}); nm = (t.get("name") or "").lower()
+            intl = "international" in nm or "isz" in nm.split() or t.get("isced:level") == "IB"
+            priv = t.get("operator:type") == "private" or "privat" in nm or intl
+            sch.append((c["lat"], c["lon"], priv, intl))
+        print("OSM schools:", len(sch), "private", sum(s[2] for s in sch), "international", sum(s[3] for s in sch))
+        for b, f in feats.items():
+            g = f["geometry"]; polys = [g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]
+            def ins(lat, lon):
+                for p in polys:
+                    r = p[0]; c = False
+                    for i in range(len(r)):
+                        x1, y1 = r[i]; x2, y2 = r[i - 1]
+                        if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1) + x1:
+                            c = not c
+                    if c:
+                        return True
+                return False
+            mine = [s for s in sch if ins(s[0], s[1])]
+            o = centroid(f)
+            out[b]["schools"] = len(mine)
+            out[b]["privSchools"] = sum(s[2] for s in mine)
+            dints = [km(o, (s[0], s[1])) for s in sch if s[3]]
+            out[b]["intlSchoolKm"] = round(min(dints), 1) if dints else None
+    except Exception as e:
+        print("WARNING schools failed:", repr(e))
+
+    # ---- cars: share of electric passenger cars (BFS road vehicles by municipality and fuel, PX)
+    try:
+        aid = dam_latest("px-x-1103020100_101") if False else None
+        url = "https://dam-api.bfs.admin.ch/hub/api/dam/assets/30445308/master"
+        raw = get(url).decode("iso-8859-1")
+        meta, data = raw.split("DATA=", 1)
+        def vals(key):
+            m = re.search(r'VALUES\("' + re.escape(key) + r'"\)=(.*?);', meta, re.S)
+            return re.findall(r'"([^"]*)"', m.group(1)) if m else []
+        stub = re.findall(r'"([^"]*)"', re.search(r"STUB=(.*?);", meta, re.S).group(1))
+        head = re.findall(r'"([^"]*)"', re.search(r"HEADING=(.*?);", meta, re.S).group(1))
+        dims = stub + head
+        lists = [vals(d) for d in dims]
+        print("PX dims:", [(d, len(l), l[:4]) for d, l in zip(dims, lists)])
+        nums = [x for x in re.split(r"[\s;]+", data.strip()) if x]
+        def val(tok):
+            try:
+                return float(tok)
+            except ValueError:
+                return None
+        sizes = [len(l) for l in lists]
+        idx = {d: i for i, d in enumerate(dims)}
+        gd = next(d for d in dims if "gemeinde" in d.lower() or "commune" in d.lower())
+        fd = next(d for d in dims if "treib" in d.lower() or "carbur" in d.lower())
+        vd = next(d for d in dims if "fahrzeuggruppe" in d.lower() or "groupe" in d.lower())
+        yd = next(d for d in dims if "jahr" in d.lower() or "ann" in d.lower())
+        yi = len(lists[idx[yd]]) - 1
+        vi = next(i for i, v in enumerate(lists[idx[vd]]) if "personenwagen" in v.lower())
+        fl = lists[idx[fd]]
+        fe = [i for i, v in enumerate(fl) if v.lower().startswith("elektr")]
+        ft = next((i for i, v in enumerate(fl) if "total" in v.lower()), None)
+        strides = [1] * len(sizes)
+        for k in range(len(sizes) - 2, -1, -1):
+            strides[k] = strides[k + 1] * sizes[k + 1]
+        def at(sel):
+            return val(nums[sum(sel[k] * strides[k] for k in range(len(sizes)))])
+        for gi, gname in enumerate(lists[idx[gd]]):
+            m = re.match(r"\.*\s*(\d+)", gname) or re.search(r"(\d{1,4})", gname)
+            if not m:
+                continue
+            b = m.group(1)
+            if b not in out:
+                continue
+            sel = [0] * len(sizes); sel[idx[gd]] = gi; sel[idx[vd]] = vi; sel[idx[yd]] = yi
+            tot = 0; ev = 0
+            for fi in range(len(fl)):
+                sel[idx[fd]] = fi; v = at(sel) or 0
+                if ft is not None and fi == ft:
+                    continue
+                tot += v
+                if fi in fe:
+                    ev += v
+            if tot:
+                out[b]["evShare"] = round(ev / tot, 4); out[b]["cars"] = tot
+        print("EV shares:", sum(1 for b in out if "evShare" in out[b]), "year", lists[idx[yd]][yi])
+    except Exception as e:
+        print("WARNING cars failed:", repr(e))
+
+    # ---- income: direct federal tax, statistics per municipality (ESTV) – discover the Excel link
+    try:
+        page = get("https://www.estv.admin.ch/de/statistiken-natuerliche-personen-gemeinden-1983-bis-heute").decode("utf-8", "ignore")
+        links = sorted(set(re.findall(r'href="([^"]+\.(?:xlsx|xls|zip)[^"]*)"', page)))
+        print("ESTV links:", links[:30])
+    except Exception as e:
+        print("WARNING ESTV discovery failed:", repr(e))
 
 
 if __name__ == "__main__":

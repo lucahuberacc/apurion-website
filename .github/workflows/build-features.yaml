@@ -12,6 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: pip install -q openpyxl==3.1.5
       - run: python build_features.py zh
       - name: Commit features
         run: |
