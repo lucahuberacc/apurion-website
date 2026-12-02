@@ -1,0 +1,29 @@
+name: uat
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Site to test"
+        default: "https://apurion.com"
+permissions:
+  contents: read
+jobs:
+  uat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm i -q playwright@1.49.1 && npx playwright install --with-deps chromium
+      - run: node uat/uat.js
+        env:
+          URL: ${{ github.event.inputs.url }}
+          OUT: uat-out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uat
+          path: uat-out
+          retention-days: 3
