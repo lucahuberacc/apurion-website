@@ -354,9 +354,16 @@ def extra(out, feats):
 
     # ---- cars: share of electric passenger cars (BFS road vehicles by municipality and fuel, PX)
     try:
-        aid = dam_latest("px-x-1103020100_111")
-        url = f"https://dam-api.bfs.admin.ch/hub/api/dam/assets/{aid}/master"
-        raw = get(url).decode("iso-8859-1")
+        raw = None
+        for url in ["https://www.pxweb.bfs.admin.ch/DownloadFile.aspx?file=px-x-1103020100_111",
+                    "https://www.bfs.admin.ch/bfsstatic/dam/assets/33827764/master",
+                    "https://dam-api.bfs.admin.ch/hub/api/dam/assets/33827764/master?lang=de"]:
+            try:
+                raw = get(url).decode("iso-8859-1"); print("vehicles from", url, len(raw)); break
+            except Exception as e:
+                print("vehicles source failed:", url, repr(e)[:100])
+        if raw is None or "DATA=" not in raw:
+            raise RuntimeError("no PX file")
         meta, data = raw.split("DATA=", 1)
         def vals(key):
             m = re.search(r'VALUES\("' + re.escape(key) + r'"\)=(.*?);', meta, re.S)
@@ -417,7 +424,14 @@ def extra(out, feats):
         yrs = sorted({int(m) for l in links for m in re.findall(r"gemeinde-(\d{4})", l)})
         print("ESTV years:", yrs[-5:])
         print("ESTV newest:", [l.rsplit("/", 1)[-1] for l in links if yrs and str(yrs[-1]) in l])
-        print("ESTV other:", [l.rsplit("/", 1)[-1] for l in links if "gemeinde-" not in l][:20])
+        import openpyxl
+        for l in sorted(l for l in links if "gemeinden-2023-" in l):
+            wb = openpyxl.load_workbook(io.BytesIO(get(l if l.startswith("http") else "https://www.estv.admin.ch" + l)), read_only=True, data_only=True)
+            ws = wb.worksheets[0]
+            rr = list(ws.iter_rows(min_row=1, max_row=12, values_only=True))
+            print("ESTV", l.rsplit("/", 1)[-1], "sheets", wb.sheetnames[:5])
+            for k, r in enumerate(rr):
+                print("   row", k, [str(x)[:22] for x in r[:14]])
     except Exception as e:
         print("WARNING ESTV discovery failed:", repr(e))
 
