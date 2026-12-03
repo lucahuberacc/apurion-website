@@ -15,19 +15,25 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  const cnt=()=>p.evaluate(()=>(document.querySelector('.count')||{}).textContent||'');const merk=()=>p.evaluate(()=>(document.getElementById('only')||{}).textContent||'');
  // 1 fresh session: start → detail
  await p.goto(URL);await T(1500);await shot('01_start');ok(await p.$('#go'),'start page with one main action');ok(!(await p.$('#res')),'fresh visit: nothing to continue');
+ await T(12500);await p.click('.hmap path[data-b="118"]');await T(600);ok((await h())==='#gemeinde/118','tap on start map opens the municipality');await p.goBack();await T(600);
  await p.click('#go');await T(400);ok((await h())==='#suche','→ inputs');await shot('02_inputs');
- await p.fill('#eq','250000');await p.fill('#inc','180000');await p.click('[data-k=max] [data-v="30"]');await p.click('#show');await T(600);
- ok((await h())==='#liste','"Gemeinden anzeigen" → list directly');const c1=await cnt();ok(await rows()>0,'list: '+c1+' · toast: '+await tst());await shot('03_list');
+ await p.fill('#eq','250000');await p.fill('#inc','180000');await p.click('#show');await T(600);
+ const setT=async v=>{await p.evaluate(v=>{const r=document.getElementById('tr');r.value=v;r.dispatchEvent(new Event('input'))},v);await T(250)};
+ ok((await h())==='#liste','"Gemeinden anzeigen" → list directly');
+ const cA=await cnt();await setT(20);const cB=await cnt();ok(cA!==cB,'live travel slider: 40 → 20 Min.: '+cA+' → '+cB);await setT(30);
+ await p.click('#tm [data-v=car]');await T(250);const cC=await cnt();ok(/Auto/.test(await p.textContent('#tv')),'car mode: '+await p.textContent('#tv')+' · '+cC);await p.click('#tm [data-v=pt]');await T(250);
+ const c1=await cnt();ok(await rows()>0,'list: '+c1+' · toast: '+await tst());await shot('03_list');
  const name1=await p.$eval('#view .row .rn',e=>e.textContent);
  await p.click('#view .heart');await T(300);ok(/gemerkt/.test(await tst()),'favourite: '+await tst());ok(/\(1\)/.test(await merk()),'Merkliste '+await merk());
  await p.click('#view .row');await T(500);ok((await h()).startsWith('#gemeinde/'),'detail '+name1);await shot('04_detail');
- const dtxt=await p.evaluate(()=>document.getElementById('view').innerText);ok(!/Miete|Monatskosten|pro Monat/.test(dtxt),'no rents or modelled monthly costs on detail');
+ const dtxt=await p.evaluate(()=>document.getElementById('view').innerText);ok(!/Miete|Monatskosten|pro Monat/.test(dtxt),'no rents or modelled monthly costs on detail');ok(/Auto nach Zürich HB/.test(dtxt),'car time on detail');
+ ok(await p.$('.pchart .ax'),'price chart has a scale');
  ok(/Statistisches Amt/.test(dtxt)&&/20\d\d/.test(dtxt),'source and period on detail');
  await p.goBack();await T(400);ok((await h())==='#liste'&&(await cnt())===c1,'browser back → same list');await p.goForward();await T(400);
  // 2 change an input from the open detail
  await p.click('#chg2');await T(400);ok((await h())==='#suche','"Angaben ändern" from detail opens inputs');
  ok((await p.inputValue('#eq')).replace(/\D/g,'')==='250000','current inputs kept ('+await p.inputValue('#eq')+')');await shot('05_change');
- await p.click('[data-k=max] [data-v="45"]');await p.click('#show');await T(600);
+ await p.fill('#eq','400000');await p.click('#show');await T(600);
  const c2=await cnt();ok((await h())==='#liste','→ list after update');ok(/aktualisiert/.test(await tst()),'feedback: '+await tst());ok(c2!==c1,'results recalculated: '+c1+' → '+c2);
  ok(/\(1\)/.test(await merk()),'favourite kept within the search: '+await merk());await shot('06_updated');
  // 3 new visit: continue restores search + favourite
@@ -37,7 +43,7 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  await p.click('#rs');await T(500);ok((await h())==='#suche','"Neue Suche" → inputs');ok((await p.inputValue('#eq')).replace(/\D/g,'')==='200000','defaults');ok(/Neue Suche/.test(await tst()),'feedback: '+await tst());
  await p.click('#show');await T(600);ok(/\(0\)/.test(await merk()),'new search: empty Merkliste '+await merk());await shot('08_newsearch');
  // 5 empty result + deep link without search
- await p.goto(URL+'#suche');await T(800);await p.fill('#eq','60000');await p.fill('#inc','60000');await p.click('[data-k=max] [data-v="20"]');await p.click('#show');await T(600);
+ await p.goto(URL+'#suche');await T(800);await p.fill('#eq','60000');await p.fill('#inc','60000');await p.click('#show');await T(600);await setT(10);
  ok(await p.$('#view .empty'),'empty result message');
  const p3=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,locale:'de-CH'})).newPage();await p3.goto(URL+'#liste');await p3.waitForTimeout(1200);
  ok((await p3.evaluate(()=>location.hash))==='#suche','fresh browser, link to list → inputs');

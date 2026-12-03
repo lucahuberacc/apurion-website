@@ -5,6 +5,10 @@ import json
 d = json.load(open("data/zh.json"))
 names = {f["id"]: f["properties"]["name"] for f in d["geo"]["features"]}
 ty = max(int(y) for v in d["tax"].values() for y in v)
+try:
+    car = json.load(open("data/car_times.json"))
+except Exception:
+    car = {}
 out = {}
 for b, n in names.items():
     m = {"n": n}
@@ -18,6 +22,8 @@ for b, n in names.items():
     tr = d["transit"].get(b)
     if tr and tr.get("min") is not None:
         m["pt"] = {"min": tr["min"], "ph": tr.get("perHour"), "stop": tr.get("stop"), "tr": tr.get("transfers")}
+    if isinstance(car.get(b), dict) and car[b].get("Zürich HB") is not None:
+        m["car"] = car[b]["Zürich HB"]
     ph = d["photos"].get(b)
     if ph:
         m["ph"] = ph
@@ -30,6 +36,7 @@ meta = {
     "src": {"prices": "Statistisches Amt des Kantons Zürich, Handänderungsstatistik: Median der Verkaufspreise (nur Jahre mit genügend Verkäufen)",
             "tax": "Statistisches Amt des Kantons Zürich: Steuerfuss natürliche Personen ohne Kirchensteuer",
             "transit": "Schweizer ÖV-Fahrplan (transport.opendata.ch): schnellste Verbindung mit Abfahrt 07:00–08:00 an einem Dienstag",
+            "car": "OpenStreetMap-Routing (FOSSGIS), Fahrzeit ohne Verkehr ab dem Zentrum der Gemeinde bis Zürich HB",
             "photos": "Wikimedia Commons (Urheber und Lizenz beim Foto)"}}
 # simplified outlines for the start-page map (SVG coordinates, width 1000)
 import math
