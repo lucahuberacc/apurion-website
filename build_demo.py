@@ -24,6 +24,18 @@ for b, n in names.items():
         m["pt"] = {"min": tr["min"], "ph": tr.get("perHour"), "stop": tr.get("stop"), "tr": tr.get("transfers")}
     if isinstance(car.get(b), dict) and car[b].get("Zürich HB") is not None:
         m["car"] = car[b]["Zürich HB"]
+    # Preisentwicklung über 10 Jahre aus den veröffentlichten Medianen: Durchschnitt 2013–2015 vs. 2023–2025,
+    # je mindestens zwei veröffentlichte Jahre; als durchschnittliche Veränderung pro Jahr
+    g = {}
+    for t in ("etw", "efh"):
+        s_ = d["prices"][t].get(b) or {}
+        a = [s_[str(y)] for y in (2013, 2014, 2015) if str(y) in s_]
+        z = [s_[str(y)] for y in (2023, 2024, 2025) if str(y) in s_]
+        if len(a) >= 2 and len(z) >= 2:
+            ra = sum(a) / len(a); rz = sum(z) / len(z)
+            g[t] = {"pa": round(100 * ((rz / ra) ** (1 / 10) - 1), 1), "tot": round(100 * (rz / ra - 1))}
+    if g:
+        m["g"] = g
     ph = d["photos"].get(b)
     if ph:
         m["ph"] = ph
@@ -58,5 +70,13 @@ for f in feats:
         if len(keep) >= 4: parts.append("M" + "L".join(f"{x:g},{y:g}" for x, y in keep) + "Z")
     shapes[f["id"]] = "".join(parts)
 meta["map"] = {"w": W, "h": H}
+try:
+    r = json.load(open("data/rates.json"))
+    pi = r.get("priceIdx", {})
+    if "EW-AP" in pi and "MW-AP" in pi:
+        meta["idx"] = {"buy": {y: v for y, v in pi["EW-AP"].items() if int(y) >= 2008}, "rent": {y: v for y, v in pi["MW-AP"].items() if int(y) >= 2008},
+                       "src": "Schweizerische Nationalbank, Datenwürfel plimoincha: Angebotspreise Eigentumswohnungen und Angebotsmieten Mietwohnungen, Schweiz (Wüest Partner)"}
+except Exception as e:
+    print("no index", e)
 json.dump({"meta": meta, "m": out, "shapes": shapes}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "municipalities")

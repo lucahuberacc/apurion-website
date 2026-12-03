@@ -14,7 +14,7 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  const tst=()=>p.evaluate(()=>document.getElementById('toast').textContent);const rows=()=>p.$$eval('#view .list .row',r=>r.length);
  const cnt=()=>p.evaluate(()=>(document.querySelector('.count')||{}).textContent||'');const merk=()=>p.evaluate(()=>(document.getElementById('only')||{}).textContent||'');
  // 1 fresh session: start → detail
- await p.goto(URL);await T(1500);await shot('01_start');ok(await p.$('#go'),'start page with one main action');ok(!(await p.$('#res')),'fresh visit: nothing to continue');
+ await p.goto(URL);await T(1500);await shot('01_start');ok(await p.$('#go'),'start page with one main action');ok(/Eigentumswohnungen \+\d+ %/.test(await p.textContent('.idx')),'buy vs rent index on start page');ok(!(await p.$('#res')),'fresh visit: nothing to continue');
  await T(12500);await p.click('.hmap path[data-b="118"]');await T(600);ok((await h())==='#gemeinde/118','tap on start map opens the municipality');await p.goBack();await T(600);
  await p.click('#go');await T(400);ok((await h())==='#suche','→ inputs');await shot('02_inputs');
  await p.fill('#eq','250000');await p.fill('#inc','180000');await p.click('#show');await T(600);
@@ -22,7 +22,7 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  ok((await h())==='#liste','"Gemeinden anzeigen" → list directly');
  const cA=await cnt();await setT(20);const cB=await cnt();ok(cA!==cB,'live travel slider: 40 → 20 Min.: '+cA+' → '+cB);await setT(30);
  await p.click('#tm [data-v=car]');await T(250);const cC=await cnt();ok(/Auto/.test(await p.textContent('#tv')),'car mode: '+await p.textContent('#tv')+' · '+cC);await p.click('#tm [data-v=pt]');await T(250);
- const c1=await cnt();ok(await rows()>0,'list: '+c1+' · toast: '+await tst());await shot('03_list');
+ await p.selectOption('#sort','growth');await T(300);{const g=await p.$$eval('#lres .rm',a=>a.map(e=>(e.textContent.match(/([+-]?\d+[.,]?\d*)\s*%\/Jahr/)||[])[1]).filter(Boolean).map(v=>+v.replace(',','.')));ok(g.length>1&&g.every((v,i)=>!i||g[i-1]>=v),'sort by 10-year growth: '+g.slice(0,3).join(', '))}await p.selectOption('#sort','price');await T(300);const c1=await cnt();ok(await rows()>0,'list: '+c1+' · toast: '+await tst());await shot('03_list');
  const name1=await p.$eval('#view .row .rn',e=>e.textContent);
  await p.click('#view .heart');await T(300);ok(/gemerkt/.test(await tst()),'favourite: '+await tst());ok(/\(1\)/.test(await merk()),'Merkliste '+await merk());
  await p.click('#view .row');await T(500);ok((await h()).startsWith('#gemeinde/'),'detail '+name1);await shot('04_detail');

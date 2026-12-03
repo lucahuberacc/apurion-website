@@ -59,6 +59,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .kv div{background:var(--card);border-radius:16px;padding:14px}
 .kv small{display:block;color:var(--muted);font-size:.78rem}.kv b{display:block;font-size:1.2rem;margin:2px 0}.kv span{font-size:.78rem;color:var(--muted)}
 .kv .wide{grid-column:1/-1}
+.idx{margin-top:2.2rem}.idx h3{margin:0 0 .4rem;font-size:1.05rem}.idx svg{display:block;width:100%;height:auto}.idx .gl{stroke:var(--line)}.idx .ax{font-size:10px;fill:var(--muted)}
+.ileg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;margin:6px 0 2px}.ileg i{display:inline-block;width:12px;height:4px;border-radius:2px;margin:0 6px 3px 0;vertical-align:middle}
 .pchart{display:block;width:100%;height:auto;margin:10px 0 2px}.pchart rect{fill:var(--accent);cursor:pointer}.pchart rect.miss{fill:var(--na)}.pchart rect.on{fill:var(--ink)}
 .pchart .gl{stroke:var(--line);stroke-width:1}.pchart .ax{font-size:10px;fill:var(--muted)}
 .hist{display:flex;align-items:flex-end;gap:3px;height:110px;margin:10px 0 4px}
@@ -158,6 +160,7 @@ function vStart(){setTop(null);const L=lastSearch();
     "<button class='cta' id='go'>"+(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='hres' id='res'>oder letzte Suche fortsetzen ("+TL[L.q.type]+" bis "+kchf(maxPrice(L.q.eq,L.q.inc))+", "+L.saved.length+" gemerkt)</button>":"")+
     (S.q?"<button class='hres' id='new'>Neue Suche</button>":"")+"</div></div>"+
+    idxChart()+
     "<section class='about'><h3>Über die Daten</h3>"+
     "<p><b>Karte:</b> Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, "+HY0+"–"+HY1+". Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.</p>"+
     "<p><b>Suche:</b> zusätzlich Steuerfuss "+DATA.meta.taxYear+" (Statistisches Amt Kanton Zürich), Reisezeit mit dem ÖV nach Zürich HB (Schweizer Fahrplan, schnellste Verbindung mit Abfahrt 7–8 Uhr) und mit dem Auto (OpenStreetMap-Routing, ohne Verkehr).</p>"+
@@ -166,6 +169,20 @@ function vStart(){setTop(null);const L=lastSearch();
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
   heroWire()}
+
+/* Kaufen vs. Mieten: Angebotspreise Eigentumswohnungen und Angebotsmieten, Schweiz (Wüest Partner via SNB), 2008 = 100 */
+function idxChart(){const I=DATA.meta.idx;if(!I)return "";const ys=Object.keys(I.buy).filter(y=>I.rent[y]).map(Number).sort((a,b)=>a-b);if(ys.length<3)return "";
+  const y0=ys[0],y1=ys[ys.length-1],b=y=>100*I.buy[y]/I.buy[y0],r=y=>100*I.rent[y]/I.rent[y0],vals=ys.flatMap(y=>[b(y),r(y)]);
+  const W=340,H=170,L=34,R=8,T=12,B=22,lo=Math.floor(Math.min(...vals)/10)*10,hi=Math.ceil(Math.max(...vals)/10)*10;
+  const X=y=>L+(y-y0)*(W-L-R)/(y1-y0),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  const line=(f,c)=>"<polyline fill='none' stroke='"+c+"' stroke-width='3' stroke-linejoin='round' points='"+ys.map(y=>X(y).toFixed(1)+","+Y(f(y)).toFixed(1)).join(" ")+"'/>";
+  let g="";for(let v=lo;v<=hi;v+=10)if((v-lo)%20===0)g+="<line x1='"+L+"' x2='"+(W-R)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' class='gl'/><text x='"+(L-5)+"' y='"+(Y(v)+4)+"' text-anchor='end' class='ax'>"+v+"</text>";
+  const xl=[y0,2015,2020,y1].map((y,i,a)=>"<text x='"+X(y)+"' y='"+(H-5)+"' text-anchor='"+(i===0?"start":i===a.length-1?"end":"middle")+"' class='ax'>"+y+"</text>").join("");
+  const pb=Math.round(b(y1)-100),pr=Math.round(r(y1)-100);
+  return "<section class='card idx'><h3>Kaufen oder mieten: Preise seit "+y0+"</h3>"+
+    "<svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='Index der Wohnungspreise und Mieten'>"+g+line(r,"var(--muted)")+line(b,"var(--accent)")+xl+"</svg>"+
+    "<div class='ileg'><span><i style='background:var(--accent)'></i>Eigentumswohnungen <b>+"+pb+" %</b></span><span><i style='background:var(--muted)'></i>Mieten <b>+"+pr+" %</b></span></div>"+
+    "<p class='hint'>Index "+y0+" = 100. Angebotspreise und Angebotsmieten, ganze Schweiz. Quelle: "+esc(I.src)+". Rückblick, keine Prognose und keine Finanzberatung.</p></section>"}
 
 /* ---------------- Startseiten-Karte: Medianpreise Wohnungen je Gemeinde, 2008–2025 ---------------- */
 const HY0=2008,HY1=2025;let HY=HY1,HT=null;
@@ -223,7 +240,8 @@ function compute(){const q=Object.assign({},DEF,S.q),P=maxPrice(q.eq,q.inc),ok=[
     if(!pr){noPrice.push(b);continue}
     if(pr.v>P){tooDear++;continue}
     ok.push({b,m,pr,t})}
-  const key={price:x=>x.pr.v,time:x=>x.t??999,tax:x=>x.m.tax??999,name:x=>0}[S.sort]||(x=>x.pr.v);
+  const gr=x=>x.m.g&&x.m.g[q.type]?x.m.g[q.type].pa:null;
+  const key={price:x=>x.pr.v,time:x=>x.t??999,tax:x=>x.m.tax??999,growth:x=>gr(x)!=null?-gr(x):999,name:x=>0}[S.sort]||(x=>x.pr.v);
   ok.sort((a,c)=>key(a)-key(c)||a.m.n.localeCompare(c.m.n,"de"));
   return{P,ok,noPrice,tooFar,tooDear,within}}
 function vList(){setTop("suche","Angaben");const q=Object.assign({},DEF,S.q);S.q=q;const P=maxPrice(q.eq,q.inc),M=DATA.meta.map;
@@ -252,17 +270,17 @@ function listResults(){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b));
   const tx=x=>isCity(x.b)?"in der Stadt Zürich":x.t!=null?x.t+" Min. "+(q.mode==="car"?"mit dem Auto":"mit dem ÖV"):"Reisezeit: keine Daten";
   const row=x=>"<li><div class='row' data-b='"+x.b+"' role='button' tabindex='0'><div class='ph' "+ph(x.m)+"></div><div class='rb'><div class='rn'>"+esc(x.m.n)+"</div>"+
     "<div class='rp'>"+TL[q.type]+" "+(x.pr?kchf(x.pr.v)+" <span class='rm'>(Median "+x.pr.y+")</span>":"– <span class='rm'>Keine bestätigten Daten verfügbar</span>")+"</div>"+
-    "<div class='rm'>"+tx(x)+" · Steuerfuss "+(x.m.tax!=null?x.m.tax+" %":"–")+"</div></div>"+
+    "<div class='rm'>"+tx(x)+" · Steuerfuss "+(x.m.tax!=null?x.m.tax+" %":"–")+(x.m.g&&x.m.g[q.type]?" · <span style='white-space:nowrap'>"+(x.m.g[q.type].pa>=0?"↗ +":"↘ ")+x.m.g[q.type].pa.toLocaleString("de-CH")+"&nbsp;%/Jahr</span>":"")+"</div></div>"+
     "<button class='heart' data-h='"+x.b+"' aria-label='"+(S.saved.includes(x.b)?"Von der Merkliste entfernen":"Merken")+"'>"+(S.saved.includes(x.b)?"♥":"♡")+"</button></div></li>";
   const np=R.noPrice.map(b=>({b,m:DATA.m[b],pr:null,t:tmin(b,DATA.m[b],q.mode)}));
   $("lres").innerHTML=(R.ok.length?"<p class='count'>"+R.ok.length+" "+(R.ok.length===1?"Gemeinde passt":"Gemeinden passen")+"</p>"+
-      "<div class='bar'><label for='sort' class='vh'>Sortieren nach</label><select id='sort'><option value='price'>Sortiert: tiefster Preis</option><option value='time'>Sortiert: kürzeste Reisezeit</option><option value='tax'>Sortiert: tiefster Steuerfuss</option></select>"+
+      "<div class='bar'><label for='sort' class='vh'>Sortieren nach</label><select id='sort'><option value='price'>Sortiert: tiefster Preis</option><option value='time'>Sortiert: kürzeste Reisezeit</option><option value='tax'>Sortiert: tiefster Steuerfuss</option><option value='growth'>Sortiert: Preisanstieg 10 J.</option></select>"+
       "<button class='chip' id='only' aria-pressed='"+S.onlySaved+"'>♥ Merkliste ("+S.saved.filter(b=>okS.has(b)).length+")</button></div>"+
       (rows.length?"<ul class='list'>"+rows.map(row).join("")+"</ul>":"<div class='empty'><p>Noch keine Gemeinde auf der Merkliste. Tippe auf ♡, um eine zu merken.</p></div>")
      :"<div class='empty card'><b>Keine Gemeinde passt.</b><p>"+(R.tooDear?R.tooDear+" Gemeinden in Reichweite sind teurer als "+kchf(R.P)+". ":"")+"Ziehe die Reisezeit nach rechts oder ändere Budget oder Objektart.</p></div>")+
     (R.noPrice.length?"<div class='card'><p class='rm' style='margin:0'>"+R.noPrice.length+" Gemeinden in Reichweite haben keinen aktuellen bestätigten Medianpreis (seit "+RECENT+" zu wenige Verkäufe).</p>"+
       "<button class='link' id='np'>"+(S.showNoPrice?"Ausblenden":"Trotzdem anzeigen")+"</button>"+(S.showNoPrice?"<ul class='list'>"+np.map(row).join("")+"</ul>":"")+"</div>":"")+
-    "<p class='note'>Preise: Median der tatsächlichen Verkäufe ("+TL[q.type]+"n, jede Grösse), Statistisches Amt Kanton Zürich. ÖV: schnellste Verbindung nach Zürich HB mit Abfahrt 7–8 Uhr an einem Dienstag. Auto: Fahrzeit ohne Verkehr (OpenStreetMap-Routing), zu Stosszeiten länger. Sortierung nach veröffentlichten Werten – keine Bewertung.</p>";
+    "<p class='note'>Preise: Median der tatsächlichen Verkäufe ("+TL[q.type]+"n, jede Grösse), Statistisches Amt Kanton Zürich. ÖV: schnellste Verbindung nach Zürich HB mit Abfahrt 7–8 Uhr an einem Dienstag. Auto: Fahrzeit ohne Verkehr (OpenStreetMap-Routing), zu Stosszeiten länger. Preisanstieg: durchschnittliche Veränderung pro Jahr zwischen dem Durchschnitt 2013–2015 und 2023–2025 der veröffentlichten Mediane (nur wo je mindestens zwei Jahre vorliegen). Sortierung nach veröffentlichten Werten – keine Bewertung.</p>";
   if($("sort")){$("sort").value=S.sort;$("sort").onchange=e=>{S.sort=e.target.value;save();listResults();toast(e.target.selectedOptions[0].text+".")}}
   if($("only"))$("only").onclick=()=>{S.onlySaved=!S.onlySaved;save();listResults()};
   if($("np"))$("np").onclick=()=>{S.showNoPrice=!S.showNoPrice;save();listResults()};
@@ -295,6 +313,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
       "<div class='wide'><small>Medianpreis "+TL[t]+"</small>"+(pr?"<b>"+kchf(pr.v)+"</b><span>Verkäufe "+pr.y+", jede Grösse und jedes Alter</span>":"<b style='font-size:1rem'>"+NA+"</b>"+(la?"<span>Letzter veröffentlichter Wert: "+kchf(la.v)+" ("+la.y+")</span>":""))+"</div>"+
       "<div><small>🚆 ÖV nach Zürich HB</small>"+(isCity(b)?"<b>–</b><span>in der Stadt</span>":m.pt?"<b>"+m.pt.min+" Min.</b><span>"+(m.pt.ph?m.pt.ph+" Verbindungen pro Stunde":"")+"</span>":"<b style='font-size:1rem'>"+NA+"</b>")+"</div>"+
       "<div><small>🚗 Auto nach Zürich HB</small>"+(isCity(b)?"<b>–</b><span>in der Stadt</span>":m.car!=null?"<b>"+m.car+" Min.</b><span>ohne Verkehr</span>":"<b style='font-size:1rem'>"+NA+"</b>")+"</div>"+
+      "<div class='wide'><small>Preisentwicklung "+TL[t]+", 10 Jahre</small>"+(m.g&&m.g[t]?"<b>"+(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString("de-CH")+" % pro Jahr</b><span>insgesamt "+(m.g[t].tot>=0?"+":"")+m.g[t].tot+" % · Ø 2013–2015 → Ø 2023–2025 der veröffentlichten Mediane</span>":"<b style='font-size:1rem'>"+NA+"</b><span>zu wenige Jahre mit veröffentlichtem Median</span>")+"</div>"+
       "<div class='wide'><small>Steuerfuss "+DATA.meta.taxYear+"</small>"+(m.tax!=null?"<b>"+m.tax+" %</b><span>Gemeinde, ohne Kirche</span>":"<b style='font-size:1rem'>"+NA+"</b>")+"</div>"+
     "</div>"+
     "<div class='card'><b>Medianpreis "+TL[t]+" pro Jahr</b>"+hist+"</div>"+
