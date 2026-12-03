@@ -22,7 +22,7 @@ const URL=process.env.URL||'https://apurion.com';
      if(v[3]+v[4]!==v[5])out.push(b+" cash out "+v[5]+" ≠ "+v[3]+"+"+v[4]);
      if(v.length>=9&&v[6]+v[7]!==v[8])out.push(b+" rent rows don't add up");
      const card=num(document.querySelector('#sheet .dbig b').textContent);if(card!==v[3])out.push(b+" card "+card+" ≠ breakdown "+v[3]);
-     const rentCard=(document.querySelector('#sheet .dbig').innerText.match(/about CHF ([\d']+)/)||[])[1];
+     const rentCard=(document.querySelector('#sheet .dbig').innerText.match(/about CHF ([\d'’]+)/)||[])[1];
      if(v.length>=9&&rentCard&&num(rentCard)!==v[8])out.push(b+" card rent "+rentCard+" ≠ breakdown "+v[8])}
    return {n,out}});
  console.log('cost check: municipalities',fails.n,'failures',fails.out.length);fails.out.slice(0,20).forEach(x=>console.log('  FAIL',x));
