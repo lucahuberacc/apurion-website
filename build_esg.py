@@ -4,9 +4,12 @@
 - Noise: BAFU sonBASE road and rail noise (day, dB(A)), cloud-optimised GeoTIFFs on data.geo.admin.ch,
   read at every residential building (highest value within ~15 m, i.e. roughly at the facade), weighted by dwellings.
   Share of dwellings at or above 60 dB(A) by day (the limit value for residential zones, ES II).
+- Everyday infrastructure (OpenStreetMap via Overpass): share of homes within 800 m (about 10 minutes on foot,
+  straight line) of a supermarket, primary school, kindergarten/childcare, pharmacy and doctor; straight-line
+  distance from the municipality's dwelling-weighted centre to the nearest hospital and international school.
 Output: data/esg.json
 """
-import csv, io, json, sys, urllib.request, zipfile
+import csv, io, json, re, sys, urllib.parse, urllib.request, zipfile
 from datetime import date
 import numpy as np, rasterio
 from rasterio.windows import from_bounds
@@ -19,9 +22,71 @@ CAT = {"7520": "gas", "7530": "oil", "7501": "hp", "7510": "hp", "7511": "hp", "
        "7580": "district", "7581": "district", "7582": "district", "7540": "wood", "7541": "wood", "7542": "wood", "7543": "wood",
        "7560": "elec", "7570": "solar", "7550": "other", "7599": "other"}   # 7500 none, 7598 unknown, '' missing -> not counted
 
-def get(u, t=900):
-    with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=t) as r:
+def get(u, t=900, data=None):
+    with urllib.request.urlopen(urllib.request.Request(u, data=data, headers=UA), timeout=t) as r:
         return r.read()
+
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+            "https://overpass.kumi.systems/api/interpreter"]
+POI = {"supermarket": '["shop"="supermarket"]', "school": '["amenity"="school"]', "kita": '["amenity"~"^(kindergarten|childcare)$"]',
+       "pharmacy": '["amenity"="pharmacy"]', "doctor": '["amenity"="doctors"]', "hospital": '["amenity"="hospital"]'}
+INTL = re.compile(r"international|inter-community|\bISZL\b|\bSIS\b|british school|american school|ecole internationale", re.I)
+
+def lv95(lat, lon):   # swisstopo approximation WGS84 -> LV95
+    p, l = (lat * 3600 - 169028.66) / 10000, (lon * 3600 - 26782.5) / 10000
+    return (2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l ** 3,
+            1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p ** 3)
+
+def osm(bb):
+    q = "[out:json][timeout:300];(" + "".join(f"nwr{f}({bb});" for f in POI.values()) + ");out center tags;"
+    for u in OVERPASS * 2:
+        try:
+            return json.loads(get(u, 400, urllib.parse.urlencode({"data": q}).encode()))["elements"]
+        except Exception as e:
+            print("overpass failed", u, repr(e)[:100])
+    return []
+
+def infra(pts, out):
+    from scipy.spatial import cKDTree
+    allp = [p for v in pts.values() for p in v]
+    import numpy as _np
+    E = _np.array([p[0] for p in allp]); N = _np.array([p[1] for p in allp])
+    # bbox in WGS from LV95 extremes (rough inverse via search on corners)
+    lat0, lat1, lon0, lon1 = 47.10, 47.72, 7.70, 9.00
+    els = osm(f"{lat0},{lon0},{lat1},{lon1}"); print("osm elements", len(els))
+    kinds = {k: [] for k in POI}; intl = []
+    for el in els:
+        c = el.get("center") or ({"lat": el.get("lat"), "lon": el.get("lon")} if "lat" in el else None)
+        if not c:
+            continue
+        t = el.get("tags", {}); xy = lv95(c["lat"], c["lon"])
+        if t.get("shop") == "supermarket": kinds["supermarket"].append(xy)
+        a = t.get("amenity")
+        if a == "school":
+            nm = t.get("name", "")
+            if INTL.search(nm) or "international" in (t.get("school", "") + t.get("operator:type", "")).lower():
+                intl.append((xy, nm))
+            if not re.search(r"gymnasium|kantonsschule|berufs|hochschule|universit|fachhochschule|musikschule|fahrschule|sprachschule|tanzschule", nm, re.I):
+                kinds["school"].append(xy)
+        elif a in ("kindergarten", "childcare"): kinds["kita"].append(xy)
+        elif a == "pharmacy": kinds["pharmacy"].append(xy)
+        elif a == "doctors": kinds["doctor"].append(xy)
+        elif a == "hospital": kinds["hospital"].append(xy)
+    print({k: len(v) for k, v in kinds.items()}, "international schools", len(intl), sorted({n for _, n in intl})[:40])
+    trees = {k: cKDTree(_np.array(v)) for k, v in kinds.items() if v}
+    itree = cKDTree(_np.array([p for p, _ in intl])) if intl else None
+    for b, plist in pts.items():
+        xy = _np.array([(p[0], p[1]) for p in plist]); w = _np.array([p[2] for p in plist], dtype=float)
+        d = {}
+        for k in ("supermarket", "school", "kita", "pharmacy", "doctor"):
+            if k in trees:
+                dist, _ = trees[k].query(xy); d[k] = round(100 * float(w[dist <= 800].sum() / w.sum()), 1)
+        cx, cy = float((xy[:, 0] * w).sum() / w.sum()), float((xy[:, 1] * w).sum() / w.sum())
+        if "hospital" in trees:
+            dist, _ = trees["hospital"].query((cx, cy)); d["hospitalKm"] = round(float(dist) / 1000, 1)
+        if itree is not None:
+            dist, i = itree.query((cx, cy)); d["intlKm"] = round(float(dist) / 1000, 1); d["intlName"] = intl[int(i)][1]
+        out[b]["infra"] = d
 
 def main():
     out, pts = {}, {}
@@ -48,6 +113,10 @@ def main():
                 except (ValueError, KeyError):
                     pass
         print("GWR", c, sum(1 for b in out), "municipalities so far")
+    try:
+        infra(pts, out)
+    except Exception as e:
+        print("WARNING infra", repr(e)[:200])
     # noise
     allp = [p for v in pts.values() for p in v]
     xs = np.array([p[0] for p in allp]); ys = np.array([p[1] for p in allp])
@@ -89,6 +158,8 @@ def main():
         for k in NOISE:
             if k in a:
                 d[k] = a[k]
+        if a.get("infra"):
+            d["infra"] = a["infra"]
         res[b] = d
     for b in ["261", "230", "191", "4001"]:
         print("SAMPLE", b, res.get(b))

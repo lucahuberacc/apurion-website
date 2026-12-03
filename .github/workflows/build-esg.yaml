@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install numpy rasterio
+      - run: pip install numpy rasterio scipy
       - run: python build_esg.py zh ag
       - name: Commit
         run: |
