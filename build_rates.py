@@ -39,6 +39,11 @@ def main():
         h2 = next(i for i, r in enumerate(rr) if r[:2] == ["Date", "D0"])
         out["rentIdx"] = {r[0]: round(float(r[3]), 2) for r in rr[h2 + 1:] if len(r) >= 4 and r[1] == "MW" and r[2] == "AP" and r[3] and r[0] >= "2005"}
         out["rentSrc"] = "Swiss National Bank, cube plimoincha – rents of rental housing units (advertised rents, Wüest Partner)"
+        combos = sorted({(r[1], r[2]) for r in rr[h2 + 1:] if len(r) >= 4})
+        print("plimoincha series", combos)
+        hdr = [r for r in rr[:h2] if r]
+        print("plimoincha header", hdr[:40])
+        out["priceIdx"] = {f"{a}-{b}": {r[0]: round(float(r[3]), 2) for r in rr[h2 + 1:] if len(r) >= 4 and r[1] == a and r[2] == b and r[3] and r[0] >= "2005"} for a, b in combos}
         print("rent index", list(out["rentIdx"].items())[-3:])
     except Exception as e:
         print("rent index failed", repr(e)[:100])
