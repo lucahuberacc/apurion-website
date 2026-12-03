@@ -33,6 +33,15 @@ def main():
         if s:
             m = max(s); out[k] = {"month": m, "rate": s[m]}
     out["series"] = {"fix10": {m: v for m, v in sorted(series.get("fix10", {}).items()) if m >= "2008-01"}}
+    # Swiss rent index (advertised rents for rental housing, Wüest Partner, via SNB cube plimoincha), yearly
+    try:
+        rr = list(csv.reader(io.StringIO(get("https://data.snb.ch/api/cube/plimoincha/data/csv/en")), delimiter=";"))
+        h2 = next(i for i, r in enumerate(rr) if r[:2] == ["Date", "D0"])
+        out["rentIdx"] = {r[0]: round(float(r[3]), 2) for r in rr[h2 + 1:] if len(r) >= 4 and r[1] == "MW" and r[2] == "AP" and r[3] and r[0] >= "2005"}
+        out["rentSrc"] = "Swiss National Bank, cube plimoincha – rents of rental housing units (advertised rents, Wüest Partner)"
+        print("rent index", list(out["rentIdx"].items())[-3:])
+    except Exception as e:
+        print("rent index failed", repr(e)[:100])
     if "fix10" not in out:
         raise SystemExit("no 10-year rate found")
     print({k: out[k] for k in codes if k in out})
