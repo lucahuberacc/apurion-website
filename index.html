@@ -318,6 +318,9 @@ li.mcard .heart{justify-self:end}
 .dpill{align-self:flex-start;margin:6px 0 2px;padding:4px 10px;border-radius:12px;font-size:.85rem;font-weight:600}
 .dpill.ok{background:rgba(52,199,89,.14);color:#1f8a3a}.dpill.no{background:rgba(255,149,0,.15);color:#b45309}
 html.dark .dpill.ok{color:#4ade80}html.dark .dpill.no{color:#fbbf24}
+.dtrav{grid-column:1/-1;gap:4px}.dtrav .trr{display:flex;align-items:baseline;gap:12px;margin-top:4px}
+.dtrav .trc{flex:1;font-size:1.05rem!important;font-weight:650}.dtrav .trv{font-size:1.05rem;font-weight:700;white-space:nowrap}.dtrav .trv i{font-style:normal;font-size:.85rem;margin-right:4px}
+.dtrav .trin{font-size:.95rem;color:var(--muted)}.dtrav .trph{margin-top:-2px}.dtrav>small:last-child{margin-top:6px}
 .dtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
 .dtile{background:var(--field);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
 .dtile span{font-size:.78rem;color:var(--muted)}.dtile b .dtwo{display:block;font-size:1.1rem;color:var(--ink);line-height:1.35}.dtwo i{font-style:normal;font-size:.9rem;margin-right:6px}.dtile b{font-size:1.2rem;font-weight:700}.dtile small{font-size:.75rem;color:var(--muted)}
@@ -347,6 +350,8 @@ body[data-mode=simple] #updated{display:none}
 #hmS path{stroke:var(--card);stroke-width:.6;transition:fill .35s}
 .hmleg{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted);margin-top:4px}.hmleg i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#1a9850,#fee08b,#d73027)}
 .hmna{display:inline-block;width:12px;height:8px;border-radius:2px;background:var(--field)}
+.hmtap{margin:4px 0 0;font-size:.85rem;color:var(--accent);font-weight:600}
+#hmS.hmdone path{cursor:pointer}#hmS.hmdone path:hover,#hmS path.hmsel{stroke:var(--ink);stroke-width:1.6}
 .hmc{margin:6px 0 0;font-weight:600;min-height:1.2em}
 .mkth{display:flex;flex-direction:column;margin-bottom:4px}.mkth b{font-size:1.25rem;letter-spacing:-.02em}.mkth span{font-size:.8rem;color:var(--muted)}
 .mktl{display:flex;gap:16px;font-size:.88rem;margin:2px 0 6px}.mktl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
@@ -357,10 +362,55 @@ body[data-mode=simple] #updated{display:none}
 .hnews{background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--shadow);border-radius:16px}
 .hnews button{color:var(--accent)!important;text-decoration:none!important}
 </style>
+<script>
+/* ---- languages: the page is written in English; text is translated in place from i18n/<lang>.json ---- */
+const I18N=(()=>{
+  const LANGS={de:"Deutsch",fr:"Français",it:"Italiano",rm:"Rumantsch",en:"English"},FALL={rm:"de"};
+  const NUM=/\d[\d'’.,]*\d(?:k\b| M\b)?|\d(?:k\b| M\b)?/g,SKIP=/^(SCRIPT|STYLE|TEXTAREA|CODE)$/,ATTRS=["placeholder","aria-label","title","alt"];
+  let lang="de",dict={},fall={},nameRe=null,obs=null;const TX=new WeakMap(),AT=new WeakMap();
+  function pick(){try{const s=localStorage.getItem("apurion.lang");if(LANGS[s])return s}catch(e){}
+    for(const l of (navigator.languages||[navigator.language||""])){const c=(l||"").slice(0,2).toLowerCase();if(c==="gsw")return "de";if(LANGS[c])return c}return "de"}
+  function keys(t){const out=[],nums=[];const k=t.replace(NUM,m=>{nums.push(m);return "#"});out.push({k,nums,pl:[]});
+    if(nameRe){const pl=[];const t2=t.replace(nameRe,m=>{pl.push(m);return "@"});if(pl.length){const n2=[];const k2=t2.replace(NUM,m=>{n2.push(m);return "#"});out.unshift({k:k2,nums:n2,pl})}}
+    return out}
+  function tr(s){if(!/[A-Za-z]{2}/.test(s))return null;const t=s.replace(/\s+/g," ").trim();
+    const cs=keys(t);cs.slice().forEach(c=>{const dot=/\.$/.test(c.k);cs.push({...c,k:dot?c.k.slice(0,-1):c.k+".",fix:dot?"add":"cut"})});
+    for(const c of cs){let v=dict[c.k]!=null?dict[c.k]:fall[c.k];if(v!=null){if(c.fix==="cut")v=v.replace(/\.$/,"");else if(c.fix==="add"&&!/[.!?…]$/.test(v))v+=".";let i=0,j=0;
+      const M=lang==="de"||(lang==="rm"&&dict[c.k]==null)?" Mio.":" mio",u=n=>n.replace(/ M$/,M);
+      const r=v.replace(/[#@]/g,m=>m==="#"?(c.nums[i]!=null?u(c.nums[i++]):m):(c.pl[j++]??m));
+      return (/^\s/.test(s)?" ":"")+r+(/\s$/.test(s)?" ":"")}}
+    return null}
+  function doText(n){const p=n.parentNode;if(!p||SKIP.test(p.nodeName)||(p.closest&&p.closest("[translate=no]")))return;
+    let o=TX.get(n);if(!o||n.nodeValue!==o.cur)o={en:n.nodeValue};
+    const out=lang==="en"?o.en:(tr(o.en)??o.en);o.cur=out;TX.set(n,o);if(n.nodeValue!==out)n.nodeValue=out}
+  function doAttr(e,a){const v=e.getAttribute(a);if(v==null)return;let m=AT.get(e);if(!m){m={};AT.set(e,m)}
+    let o=m[a];if(!o||v!==o.cur)o={en:v};const out=lang==="en"?o.en:(tr(o.en)??o.en);o.cur=out;m[a]=o;if(v!==out)e.setAttribute(a,out)}
+  function walk(n){if(n.nodeType===3){doText(n);return}if(n.nodeType!==1||SKIP.test(n.nodeName))return;
+    for(const a of ATTRS)if(n.hasAttribute(a))doAttr(n,a);for(let c=n.firstChild;c;c=c.nextSibling)walk(c)}
+  function all(){walk(document.documentElement);if(obs)obs.takeRecords();if(!document.__t0)document.__t0=document.title;document.title=lang==="en"?document.__t0:(tr(document.__t0)??document.__t0)}
+  function start(){obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==="childList")m.addedNodes.forEach(walk);else if(m.type==="characterData")doText(m.target);else doAttr(m.target,m.attributeName)}obs.takeRecords()});
+    obs.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTRS})}
+  const load=l=>l==="en"?Promise.resolve({}):fetch("i18n/"+l+".json").then(r=>r.ok?r.json():{}).catch(()=>({}));
+  async function set(l,save){if(!LANGS[l])l="de";lang=l;if(save)try{localStorage.setItem("apurion.lang",l)}catch(e){}
+    document.documentElement.lang=l==="rm"?"rm":l;document.documentElement.classList.add("i18nwait");
+    const[d,f]=await Promise.all([load(l),FALL[l]?load(FALL[l]):Promise.resolve({})]);if(lang!==l)return;dict=d;fall=f;
+    all();document.documentElement.classList.remove("i18nwait");document.querySelectorAll(".langcode").forEach(e=>e.textContent=l.toUpperCase());
+    document.querySelectorAll("select.langsel").forEach(e=>e.value=l);if(window.onLangChange)window.onLangChange(l)}
+  function setNames(list){const ns=[...new Set(list.filter(x=>x&&x.length>2))].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+    nameRe=ns.length?new RegExp("(?<![\\p{L}\\p{N}])(?:"+ns.join("|")+")(?![\\p{L}\\p{N}])","gu"):null;if(lang!=="en")all()}
+  start();lang=pick();set(lang);setTimeout(()=>document.documentElement.classList.remove("i18nwait"),1500);
+  return{set,setNames,get lang(){return lang},LANGS,keys,tr}})();
+</script>
+<style>html.i18nwait body{visibility:hidden}
+.langpick{position:absolute;top:14px;right:64px;height:40px;min-width:48px;padding:0 12px;border-radius:999px;background:var(--field);color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:650;font-size:.85rem;letter-spacing:.02em}
+.langpick select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
+body.app.compact .langpick{top:6px}
+</style>
 </head>
 <body>
 <header>
   <button class="themebtn" id="themeBtn" type="button" aria-label="Colour theme"></button>
+  <label class="langpick" translate="no"><span class="langcode">DE</span><select class="langsel" aria-label="Language" onchange="I18N.set(this.value,true)"><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="rm">Rumantsch</option><option value="en">English</option></select></label>
   <h1><span>apurion</span><span class="h1s"> · Zurich municipalities</span></h1>
   <p>Where in the Canton of Zurich can you afford a home – and what does it really cost you? Prices, taxes and public transport for every municipality.</p>
 </header>
@@ -658,6 +708,9 @@ function value(bfs,m,y){
   return b?(p/b-1)*100:null;
 }
 const name=bfs=>(D.names[bfs]||bfs);
+function i18nNames(){const n=[];if(D&&D.names)n.push(...Object.values(D.names));[typeof AG!=="undefined"&&AG,typeof EXT!=="undefined"&&EXT].forEach(x=>{if(x&&x.geo)x.geo.features.forEach(f=>f.properties&&f.properties.name&&n.push(f.properties.name))});
+  n.push(...Object.keys(WCITY),"Zürich HB","Genève","Basel-Landschaft","Thurgau","Aargau","Zug");I18N.setNames(n)}
+window.onLangChange=()=>{if(typeof D!=="undefined"&&D&&typeof render==="function")render()};
 
 function render(){
   const L=lay(),P=L==="price";PR=null;
@@ -766,7 +819,7 @@ function detail(bfs){
    "<div><span>Tax rate "+(tv==null?"":ty)+"</span><b>"+(tv==null?"–":tv.toFixed(0)+" %")+(tv!=null&&tv0!=null&&ty0!==ty?" <span class='sub'>("+tv0.toFixed(0)+" % in "+ty0+")</span>":"")+"</b></div>"+
    "<div><span>To Zürich HB</span><b>"+(bfs==="261"?"–":t?t.min+" min <span class='sub'>"+(t.transfers?t.transfers+" change"+(t.transfers>1?"s":""):"direct")+"</span>":"–")+"</b></div>"+
    (carMin(bfs,"Zürich HB")!=null&&bfs!=="261"?"<div><span>By car to Zürich HB</span><b>"+carMin(bfs,"Zürich HB")+" min <span class='sub'>off-peak</span></b></div>":"")+
-   (regTxt(bfs)?"<div><span>Nearest other city</span><b>"+regTxt(bfs)+"</b></div>":"")+
+   (REG&&REG[bfs]&&REG[bfs].c?"<div><span>To "+REG[bfs].c+"</span><b>"+(REG[bfs].min===0?"in the city":"🚆 "+REG[bfs].min+" min"+(carMin(bfs,REG[bfs].c)!=null?" · 🚗 "+carMin(bfs,REG[bfs].c)+" min":""))+"</b></div>":"")+
    "<div><span>Connections 7–8 am</span><b>"+(t?(t.perHour>=16?"16+":t.perHour)+" per hour":"–")+"</b></div>"+
    "<div><span>Departure stop</span><b>"+(t?t.stop:"–")+"</b></div>"+
    (L==="value"?(()=>{const o=valObj(bfs);return"<div><span>Price vs. location ("+TYPES[vType()].split(" (")[0].toLowerCase()+")</span><b>"+(o?pc(o.pct)+" <span class='sub'>"+(o.sig?"clear deviation":"within normal noise")+"</span>":"–")+"</b></div>"})():"")+
@@ -1490,18 +1543,22 @@ function heatMap(){
   feats.forEach(g=>(g.geometry.type==="Polygon"?[g.geometry.coordinates]:g.geometry.coordinates).forEach(p=>p[0].forEach(([x,y])=>{x*=k;mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y)})));
   const W=340,S=W/(mxx-mnx),H=Math.round((mxy-mny)*S);
   const d=g=>(g.geometry.type==="Polygon"?[g.geometry.coordinates]:g.geometry.coordinates).map(p=>"M"+p[0].map(([x,y])=>((x*k-mnx)*S).toFixed(1)+","+((mxy-y)*S).toFixed(1)).join("L")+"Z").join("");
-  const paths=feats.map(g=>"<path data-b='"+g.id+"' d='"+d(g)+"'/>").join("");
+  const paths=feats.map(g=>"<path data-b='"+g.id+"' d='"+d(g)+"'><title>"+name(g.id)+"</title></path>").join("");
   return "<div class='hmap'><div class='hmaph'><span class='hmy' id='hmY'>"+ys[0]+"</span><span class='hmt'>Median apartment price<br>per municipality</span><button type='button' class='hmplay' data-h='play' aria-label='Play again'>↻</button></div>"+
     "<svg id='hmS' viewBox='0 0 "+W+" "+H+"' width='100%' role='img' aria-label='Zurich apartment prices by municipality, "+ys[0]+" to "+ys[ys.length-1]+"'>"+paths+"</svg>"+
-    "<div class='hmleg'><span>CHF 500k</span><i></i><span>CHF 2 M+</span></div><div class='hmleg'><b class='hmna'></b><span>too few sales that year</span></div><p class='hmc' id='hmC'></p></div>"}
-let HMT=null;
+    "<div class='hmleg'><span>CHF 500k</span><i></i><span>CHF 2 M+</span></div><div class='hmleg'><b class='hmna'></b><span>too few sales that year</span></div><p class='hmc' id='hmC'></p><p class='hmtap' id='hmTap' hidden>👆 Tap a municipality to see it</p></div>"}
+let HMT=null,HMIO=null;
+function heatWatch(){const svg=$("hmS");if(!svg)return;if(HMIO)HMIO.disconnect();
+  if(!("IntersectionObserver" in window)){heatPlay();return}
+  let seen=false;HMIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.55&&!seen){seen=true;heatPlay()}else if(e.intersectionRatio<.05)seen=false}),{threshold:[0,.05,.55]});
+  HMIO.observe(svg)}
 function heatPlay(){
-  const svg=$("hmS");if(!svg)return;clearInterval(HMT);const ys=[];for(let y=2008;y<=Math.max(...years);y++)ys.push(y);
+  const svg=$("hmS");if(!svg)return;clearInterval(HMT);svg.classList.remove("hmdone");$("hmTap")&&($("hmTap").hidden=true);const ys=[];for(let y=2008;y<=Math.max(...years);y++)ys.push(y);
   const lo=Math.log(5e5),hi=Math.log(2e6),dk=document.documentElement.classList.contains("dark");
   const val=(b,y)=>{const s=D.prices.etw[b];if(!s)return null;const v=[y,y-1,y+1].map(q=>s[q]).filter(Boolean);return v.length?v.reduce((a,c)=>a+c,0)/v.length:null};
   const paint=y=>{svg.querySelectorAll("path").forEach(p=>{const v=val(p.dataset.b,y);p.style.fill=v?ramp(SEQ,(Math.log(v)-lo)/(hi-lo)):(dk?"#2c2c2e":"#e5e5ea")});
     $("hmY").textContent=y;const m=cantonMed("etw",y),m0=cantonMed("etw",ys[0]);$("hmC").textContent=y===ys[0]?"":"Median +"+Math.round((m/m0-1)*100)+" % since "+ys[0]};
-  let i=0;paint(ys[0]);HMT=setInterval(()=>{i++;if(i>=ys.length){clearInterval(HMT);return}paint(ys[i])},420)}
+  let i=0;paint(ys[0]);HMT=setInterval(()=>{i++;if(i>=ys.length){clearInterval(HMT);svg.classList.add("hmdone");$("hmTap")&&($("hmTap").hidden=false);return}paint(ys[i])},420)}
 
 /* ---------------------------------------------------------------- Home / welcome */
 let WELCOME=false;
@@ -1519,7 +1576,7 @@ function homeUI(){const el=$("home");if(!el||!D)return;
     "<li><span class='hi'>🚆</span><div><b>Fits your daily life</b><small>Travel time to your work and the people you want to live close to</small></div></li>"+
     (AG?"<li><span class='hi'>🗺️</span><div><b>More cantons</b><small>Genève, Basel-Landschaft, Thurgau and Aargau on the map</small></div></li>":"")+"</ul>"+
 
-    "<p class='hpriv'>No sign-up. Your answers stay on your phone.</p>";setTimeout(heatPlay,300);return}
+    "<p class='hpriv'>No sign-up. Your answers stay on your phone.</p>";setTimeout(heatWatch,200);return}
   // returning visitor
   const li=document.querySelector("#rankUp li[data-b]"),top=li?li.dataset.b:null,n=document.querySelectorAll("#rankUp li[data-b]").length;
   const tx=top?findOne(top,findIn()):null,m=tx?Math.round(tx.total/12).toLocaleString("de-CH"):null,y=+$("year").value,tl=$("type").value==="efh"?"house":"apartment";
@@ -1537,8 +1594,11 @@ function homeUI(){const el=$("home");if(!el||!D)return;
       "<button type='button' class='htile' data-h='map'><span class='ti'>🗺️</span><b>Explore the map</b><small>Prices, tax, travel</small></button>"+
       "<button type='button' class='htile' data-h='where'><span class='ti'>📍</span><b>Where am I?</b><small>Prices where you stand</small></button>"+
       "<button type='button' class='htile' data-h='me'><span class='ti'>✏️</span><b>Change my answers</b><small>Budget, work, family</small></button>"+
-    "</div>"+"<h3>The market</h3>"+heatMap()+buyRentChart();setTimeout(heatPlay,300)}
-function homeAct(e){const b=e.target.closest("[data-h]");if(!b)return;const h=b.dataset.h;
+    "</div>"+"<h3>The market</h3>"+heatMap()+buyRentChart();setTimeout(heatWatch,200)}
+function homeAct(e){const hp=e.target.closest("#hmS.hmdone path[data-b]");
+  if(hp){hp.classList.add("hmsel");setTimeout(()=>{if(WELCOME){WELCOME=false;try{localStorage.setItem("apurion.welcomed","1")}catch(x){}}
+    TAB="map";setMode("simple");selected=hp.dataset.b;render();openSheet()},180);return}
+  const b=e.target.closest("[data-h]");if(!b)return;const h=b.dataset.h;
   if(h==="play"){heatPlay();return}
   if(h==="start"){WELCOME=false;try{localStorage.setItem("apurion.welcomed","1")}catch(x){}G.step=1;saveG();setMode("guide");return}
   if(h==="explore"){WELCOME=false;try{localStorage.setItem("apurion.welcomed","1")}catch(x){}setMode("expert");$("layer").value="price";$("metric").value="price";render();
@@ -1555,7 +1615,7 @@ function homeAct(e){const b=e.target.closest("[data-h]");if(!b)return;const h=b.
 /* ---- current 10-year fixed mortgage rate (SNB, monthly) ---- */
 let RATE=null,rateTouched=false;
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const monthTxt=m=>{const[y,mm]=m.split("-");return MONTHS[+mm-1]+" "+y};
+const monthTxt=m=>{const[y,mm]=m.split("-");return mm+"."+y};
 function rateNote(r){if(!RATE)return "";return Math.abs(r*100-RATE.rate)<0.006?" (10-year fixed, SNB average "+monthTxt(RATE.month)+")":" (your own rate)"}
 function loadRates(){
   fetch("data/rates.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
@@ -1582,10 +1642,9 @@ function simpleDetail(bfs){
       (!invOn()?"<small>Interest &amp; upkeep "+chf(x.cash/12)+(Math.abs(td)>=10?" · tax here "+(td>0?"+":"–")+chf(Math.abs(td))+" vs. a typical municipality":" · tax like a typical municipality")+"</small>":"")+
       fit+(x.rentY?"<small>Renting a similar home: about "+chf((invOn()?x.rentTot:x.rentY)/12)+" a month</small>":"")+"</div>"}
   h+="<div class='dtiles'>"+
-    tile("To Zürich HB",bfs==="261"?"in the city":two(t?t.min:null,carMin(bfs,"Zürich HB")),t&&bfs!=="261"?(t.perHour>=16?"16+":t.perHour)+" connections an hour":"")+
+    travelBox(bfs)+
     tile("Tax",sf!=null?taxWord(sf):"–",sf!=null?Math.round(sf)+" % municipal rate":"")+
-    tile("Price since "+(hp?hp.from:"2007"),hp?(hp.pct>=0?"+":"")+hp.pct.toFixed(0)+" %":"–",hp?"median price":"too few sales")+
-    tile(rg?"To "+rg.c:"Nearest other city",rg?(rg.min===0?"in the city":two(rg.min,carMin(bfs,rg.c))):"–",rg&&rg.ph?rg.ph+" connections an hour":"")+"</div>";
+    tile("Price since "+(hp?hp.from:"2007"),hp?(hp.pct>=0?"+":"")+hp.pct.toFixed(0)+" %":"–",hp?"median price":"too few sales")+"</div>";
   const pl=placeCheck(bfs);if(pl.txt.length)h+="<p class='dplaces'>"+pl.txt.join(" · ")+"</p>";
   h+="<div class='dsecs'>";
   if(x)h+=sec("Monthly cost, step by step",chf(x.total/12),costReceipt(x,f));
@@ -1593,8 +1652,20 @@ function simpleDetail(bfs){
   if(P)h+=sec("What you pay for","land "+Math.round(100*(P-Math.min(BUILD[ty],P*.85))/P)+" %",splitBar(P,ty));
   if(x)h+=sec("Can you afford it?",x.eqOk&&x.incOk?"yes":"not yet","<div class='dkv'><span>Own funds (20 % of "+k(x.P)+" needed)</span><b>"+(x.eqOk?"enough ✓":"missing "+k(x.needEq))+"</b></div><div class='dkv'><span>Income (banks count 5 % interest, 1 % upkeep and amortisation, at most 1/3 of income)</span><b>"+(x.incOk?"enough ✓":"missing "+k(x.needInc)+"/yr")+"</b></div>");
   if(x&&invOn())h+=sec("As an investment","",investCard(bfs,x.P,Math.min(f.eq,x.P),f,f.iv));
-  h+=sec("Sources","","<p class='sub'>Sale prices: Statistical Office of the Canton of Zurich (median of all sales, years with at least 15 sales). Tax rates: Canton of Zurich, 2026 tariffs. Train times: Swiss public transport timetable, fastest trip leaving 7–8 am on a Tuesday"+(t&&t.stop?" from "+esc(t.stop):"")+". Car times: OpenStreetMap routing without traffic, from the centre of the municipality – allow about 25 % more in rush hour. Mortgage rate: Swiss National Bank, average for new 10-year fixed mortgages. Rent: regional rents of the Canton of Zurich, adjusted to the local price level. All figures are estimates for orientation, not an offer.</p>");
+  h+=sec("Sources","","<p class='sub'>Sale prices: Statistical Office of the Canton of Zurich (median of all sales, years with at least 15 sales). Tax rates: Canton of Zurich, 2026 tariffs. Train times: Swiss public transport timetable, fastest trip leaving 7–8 am on a Tuesday. Car times: OpenStreetMap routing without traffic, from the centre of the municipality – allow about 25 % more in rush hour. Mortgage rate: Swiss National Bank, average for new 10-year fixed mortgages. Rent: regional rents of the Canton of Zurich, adjusted to the local price level. All figures are estimates for orientation, not an offer."+(t&&t.stop?"<br><span>Departure stop: </span><span>"+esc(t.stop)+"</span>":"")+"</p>");
   return h+"</div>"}
+
+/* ---- travel times: Zurich and the nearest other city in one box ---- */
+function travelRows(bfs){const t=trn(bfs),rg=REG&&REG[bfs],rows=[];
+  rows.push({c:"Zürich HB",inC:bfs==="261",pt:t?t.min:null,car:carMin(bfs,"Zürich HB"),ph:t?t.perHour:null});
+  if(rg)rows.push({c:rg.c,inC:rg.min===0,pt:rg.min,car:carMin(bfs,rg.c),ph:rg.ph});
+  return rows}
+function travelBox(bfs){const rows=travelRows(bfs);
+  const v=(m,ic)=>"<span class='trv'><i>"+ic+"</i>"+(m!=null?m+" min":"–")+"</span>";
+  return "<div class='dtile dtrav'><span>Travel to the nearest cities</span>"+rows.map(r=>"<div class='trr'><b class='trc'>"+r.c+"</b>"+
+    (r.inC?"<span class='trin'>you're in the city</span>":v(r.pt,"🚆")+v(r.car,"🚗"))+"</div>"+
+    (!r.inC&&r.ph?"<small class='trph'>"+(r.ph>=16?"16+":r.ph)+" connections an hour</small>":"")).join("")+
+    "<small>Train: fastest trip leaving 7–8 am · car: without traffic</small></div>"}
 
 /* ---- the monthly cost, line by line ---- */
 function ownerReceipt(x,f){
@@ -1689,7 +1760,7 @@ function extPopup(b){
     "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>"+esc(K.note)+" Source: <a href='"+K.url+"' target='_blank' rel='noopener'>"+esc(K.src)+"</a>. Not yet in the finder, costs or rankings.</div></div>"}
 function loadEXT(){
   fetch("data/ext.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-    EXT=d;$("agNote").classList.remove("hide");
+    EXT=d;i18nNames();$("agNote").classList.remove("hide");
     extLayer=L.geoJSON(EXT.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});
       l.bindPopup(()=>extPopup(f.id),{maxWidth:310,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});
       l.on("popupopen",()=>{extSel=f.id;if(l.closeTooltip)l.closeTooltip();extStyle()});l.on("popupclose",()=>{if(extSel===f.id){extSel=null;extStyle()}})}}).addTo(map);
@@ -1737,7 +1808,7 @@ function agAt(lat,lon){let hit=null;if(!agLayer)return null;agLayer.eachLayer(l=
 function inRing(x,y,r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
 function loadAG(){
   fetch("data/ag.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-    AG=d;$("agNote").classList.remove("hide");
+    AG=d;i18nNames();$("agNote").classList.remove("hide");
     agLayer=L.geoJSON(AG.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});
       l.bindPopup(()=>agPopup(f.id),{maxWidth:300,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});l.on("popupopen",()=>{agSel=f.id;if(l.closeTooltip)l.closeTooltip();agStyle()});l.on("popupclose",()=>{if(agSel===f.id){agSel=null;agStyle()}})}}).addTo(map);
     agLayer.bringToBack();$("agShow").addEventListener("change",agStyle);render();if(document.body.classList.contains("home"))homeUI();
@@ -1746,7 +1817,7 @@ function loadAG(){
 
 fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   D=d;$("status").remove();
-  D.names={};D.geo.features.forEach(f=>D.names[f.id]=f.properties.name);
+  D.names={};D.geo.features.forEach(f=>D.names[f.id]=f.properties.name);i18nNames();
   $("type").innerHTML=["etw","efh","land"].filter(k=>D.prices[k]).concat(Object.keys(D.prices).filter(k=>!TYPES[k])).map(k=>"<option value='"+k+"'>"+(TYPES[k]||k)+"</option>").join("");
   if(D.updated)$("updated").textContent="Data updated: "+D.updated+".";
   layer=L.geoJSON(D.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});l.on("click",()=>{selected=f.id;render();openSheet()})}}).addTo(map);
@@ -1771,7 +1842,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     if(h){const b=h.dataset.h;SHORT=SHORT.includes(b)?SHORT.filter(x=>x!==b):SHORT.concat(b);saveShort();if(MODE==="simple")simpleUI();render();return}
     const li=e.target.closest("li[data-b]");if(!li||lay()!=="find")return;
     selected=li.dataset.b;render();if(document.body.classList.contains("tabs"))openSheet();else $("detail").scrollIntoView({behavior:"smooth",block:"start"})}));
-  if(D.transitMeta&&D.transitMeta.date)$("updated").textContent+=" Timetable: "+D.transitMeta.date+".";
+  if(D.transitMeta&&D.transitMeta.date)$("updated").textContent="Data updated: "+D.updated+". Timetable: "+D.transitMeta.date+".";
 }).catch(()=>{$("status").textContent="The data has not been generated yet. Run the “Update data” workflow on GitHub."});
 $("y").textContent=new Date().getFullYear();
 </script>
