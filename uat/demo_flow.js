@@ -47,4 +47,11 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  ok(await p.$('#view .empty'),'empty result message');
  const p3=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,locale:'de-CH'})).newPage();await p3.goto(URL+'#liste');await p3.waitForTimeout(1200);
  ok((await p3.evaluate(()=>location.hash))==='#suche','fresh browser, link to list → inputs');
+ // language like on apple.com: banner on first visit, choice kept, globe button to change
+ const p4=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,locale:'fr-CH'})).newPage();p4.on('pageerror',e=>errs.push(e.message));await p4.goto(URL);await p4.waitForTimeout(1500);
+ ok(await p4.isVisible('#lang')&&(await p4.inputValue('#lsel'))==='fr','first visit: language banner suggests Français');
+ await p4.click('#lgo');await p4.waitForTimeout(400);ok(/Zurich/.test(await p4.textContent('h1'))&&(await p4.textContent('#go'))==='Trouver des communes','French after «Continuer»: '+await p4.textContent('#go'));
+ await p4.reload();await p4.waitForTimeout(1500);ok(!(await p4.isVisible('#lang'))&&/Trouver/.test(await p4.textContent('#go')),'choice kept after reload, banner gone');
+ await p4.click('#lb');await p4.selectOption('#lsel','en');await p4.click('#lgo');await p4.waitForTimeout(400);ok((await p4.textContent('#go'))==='Find matching municipalities','globe button → English');
+ await p4.click('#go');await p4.waitForTimeout(300);await p4.click('#show');await p4.waitForTimeout(600);ok(/municipalit/.test(await p4.textContent('.count')||''),'English list: '+await p4.textContent('.count'));
  console.log('ERRORS',JSON.stringify(errs));await b.close();process.exit(fails||errs.length?1:0)})();

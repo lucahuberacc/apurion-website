@@ -1,8 +1,8 @@
 // apurion service worker: makes the site installable and usable offline.
 // Pages and data: network first (always fresh when online), cache as fallback.
 // Map tiles and libraries: cache first. Calls to routing/timetable/search services are never cached.
-const CACHE = "apurion-v2";
-const SHELL = ["/", "/index.html", "/data/demo.json", "/app.html", "/manifest.webmanifest", "/icons/icon-192.png",
+const CACHE = "apurion-v4";
+const SHELL = ["/", "/index.html", "/data/demo.json", "/demo-i18n.js", "/app.html", "/manifest.webmanifest", "/icons/icon-192.png",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
