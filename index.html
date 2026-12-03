@@ -326,6 +326,9 @@ html.dark .dpill.ok{color:#4ade80}html.dark .dpill.no{color:#fbbf24}
 .mnote{font-size:.78rem;color:var(--muted);margin:.2rem 0 .6rem}.dhov .dsrc{display:block;font-size:.72rem;opacity:.85;margin-top:2px}
 body[data-mode="simple"]:not(.tabs) main{display:flex;flex-direction:column}
 body[data-mode="simple"]:not(.tabs) main>*{order:3}body[data-mode="simple"]:not(.tabs) #simpleBar{order:1}body[data-mode="simple"]:not(.tabs) #rankCard{order:2}
+.hresume{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:12px 16px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.hresume small{color:var(--muted);font-size:.78rem}.hresume span{flex:1;font-weight:600}.hresume b{font-size:1.3rem;color:var(--muted)}
+.hwhy{font-size:.8rem;color:var(--muted);margin:.5rem 2px .8rem}
 .hmh{margin:1.6rem 0 .6rem}
 .gskip{display:block;margin:14px auto 0;background:none;border:0;color:var(--accent);font:inherit;font-weight:650;font-size:.95rem;padding:10px 14px;cursor:pointer}
 .dbig .dvs{font-weight:650;color:var(--ink)}
@@ -1063,8 +1066,16 @@ function wirePlaces(){
 const GKEY="apurion.guide",MKEY="apurion.mode",SKEY="apurion.short",VKEY="apurion.seen";
 let MODE="guide",G={step:1,adults:2,kids:0,age:null,type:"etw",eq:250000,inc:180000,work:"hb",wq:"",wlat:null,wlon:null,wmode:"pt",wmax:30,wmust:true,
   nq:"",nlat:null,nlon:null,nlabel:"",nmode:"car",nmax:30,nmust:false,done:false,learn:""};
+const G0=JSON.parse(JSON.stringify(G));
 try{Object.assign(G,JSON.parse(localStorage.getItem(GKEY)||"{}"))}catch(e){}
 G.age=null;
+// a new visit = new tab/app start, or back after more than 30 minutes away
+let NEWSESS=true;try{const last=+localStorage.getItem("apurion.last")||0;NEWSESS=!sessionStorage.getItem("apurion.s")||Date.now()-last>30*60*1000;sessionStorage.setItem("apurion.s","1")}catch(e){}
+const touchLast=()=>{try{localStorage.setItem("apurion.last",String(Date.now()))}catch(e){}};touchLast();
+document.addEventListener("visibilitychange",()=>{if(document.hidden)touchLast();else{let away=0;try{away=Date.now()-(+localStorage.getItem("apurion.last")||0)}catch(e){}
+  if(away>30*60*1000&&typeof setMode==="function"&&D&&!WELCOME){WELCOME=true;closeSheet&&closeSheet();setMode(MODE==="expert"?"simple":MODE)}touchLast()}});
+setInterval(()=>{if(!document.hidden)touchLast()},60000);
+function resetAnswers(){Object.keys(G).forEach(k=>delete G[k]);Object.assign(G,JSON.parse(JSON.stringify(G0)));try{localStorage.removeItem(GKEY)}catch(e){}if(typeof applyG==="function")try{applyG()}catch(e){}}
 let SHORT=[];try{SHORT=JSON.parse(localStorage.getItem(SKEY)||"[]")}catch(e){}
 const saveG=()=>{try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}};
 const saveShort=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SHORT))}catch(e){}};
@@ -1305,6 +1316,7 @@ function wireGuide(){
   if(m==="guide"&&G.step===4){G.step=G.done?1:3}
   let welcomed=false;try{welcomed=!!localStorage.getItem("apurion.welcomed")||!!localStorage.getItem(GKEY)}catch(e){}
   if(m==="guide"&&!G.done&&G.step===1&&!welcomed)WELCOME=true;     // first visit: welcome screen
+  if(NEWSESS)WELCOME=true;                                          // every new visit starts on the welcome screen
   if(m==="simple"&&PHONE.matches)TAB="home";                        // returning on the phone: home screen
   setMode(m);$("home").addEventListener("click",homeAct);
   $("smap").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;SMAP=b.dataset.s;applySMAP();if(selected)closeSheet();render()})}
@@ -1592,6 +1604,7 @@ function homeUI(){const el=$("home");if(!el||!D)return;
     el.innerHTML="<h2>Where can you afford a home – and what will it really cost you?</h2>"+
     "<p class='hlead'>Find places that fit your budget and your commute. A few quick questions, then your matches.</p>"+
     "<button type='button' class='hcta' data-h='start'>Find my matches – takes 1 minute</button>"+
+    (G.done?"<button type='button' class='hresume' data-h='resume'><small>Last time</small><span>Continue with your previous answers</span><b>›</b></button>":"")+
     "<button type='button' class='hsec' data-h='explore'>Just explore the map</button>"+
     "<h3 class='hmh'>How the market developed</h3>"+heatMap()+buyRentChart()+
     "<ul class='hfeat'><li><span class='hi'>🏷️</span><div><b>Real sale prices</b><small>Official figures for all 160 Zurich municipalities</small></div></li>"+
@@ -1608,6 +1621,7 @@ function homeUI(){const el=$("home");if(!el||!D)return;
   el.innerHTML="<p class='hhi'>Welcome back</p>"+
     (top?"<button type='button' class='hhero' data-h='show' data-b='"+top+"' style='"+bg(top)+"'>"+(D.photos&&D.photos[top]?photoCredit(D.photos[top]):"")+
       "<div class='hov'><small>Your best match</small><b>"+esc(name(top))+"</b><span>"+(m?"CHF "+m+" a month to buy · ":"")+pr(top)+"</span></div></button>"+
+      "<p class='hwhy'>First on your list for your answers ("+(Math.round(G.eq/1000))+"k own funds, "+(Math.round(G.inc/1000))+"k income, "+(G.work==="none"?"no commute":"max. "+G.wmax+" min to work")+"). </p><p class='hwhy'>"+esc((G.learn||"Sorted by lowest monthly cost.").replace(" Change the order with the buttons above.",""))+"</p>"+
       "<button type='button' class='hcta' data-h='list'>See all "+n+" matches</button>"
      :"<h2>Nothing fits right now</h2><button type='button' class='hcta' data-h='me'>Change my answers</button>")+
     (sl.length?"<h3>Your shortlist</h3><div class='hrow'>"+sl.map(b=>"<button type='button' class='hcard' data-h='show' data-b='"+b+"' style='"+bg(b)+"'>"+(D.photos&&D.photos[b]?photoCredit(D.photos[b]):"")+"<div class='hov'><b>"+esc(name(b))+"</b><span>"+pr(b).replace("Typical ","")+"</span></div></button>").join("")+"</div>":"")+
@@ -1617,13 +1631,16 @@ function homeUI(){const el=$("home");if(!el||!D)return;
       "<button type='button' class='htile' data-h='map'><span class='ti'>🗺️</span><b>Explore the map</b><small>Prices, tax, travel</small></button>"+
       "<button type='button' class='htile' data-h='where'><span class='ti'>📍</span><b>Where am I?</b><small>Prices where you stand</small></button>"+
       "<button type='button' class='htile' data-h='me'><span class='ti'>✏️</span><b>Change my answers</b><small>Budget, work, family</small></button>"+
+      "<button type='button' class='htile' data-h='reset'><span class='ti'>↺</span><b>Start over</b><small>New answers, new matches</small></button>"+
     "</div>"+"<h3>The market</h3>"+heatMap()+buyRentChart();setTimeout(heatWatch,200)}
 function homeAct(e){const hp=e.target.closest("#hmS.hmdone path[data-b]");
   if(hp){hp.classList.add("hmsel");setTimeout(()=>{if(WELCOME){WELCOME=false;try{localStorage.setItem("apurion.welcomed","1")}catch(x){}}
     TAB="map";setMode("simple");selected=hp.dataset.b;render();openSheet()},180);return}
   const b=e.target.closest("[data-h]");if(!b)return;const h=b.dataset.h;
   if(h==="play"){heatPlay();return}
-  if(h==="start"){WELCOME=false;try{localStorage.setItem("apurion.welcomed","1")}catch(x){}G.step=1;saveG();setMode("guide");return}
+  if(h==="start"){WELCOME=false;try{localStorage.setItem("apurion.welcomed","1")}catch(x){}if(G.done)resetAnswers();G.step=1;saveG();setMode("guide");return}
+  if(h==="resume"){WELCOME=false;TAB=PHONE.matches?"home":"list";setMode("simple");return}
+  if(h==="reset"){resetAnswers();G.step=1;saveG();setMode("guide");return}
   if(h==="explore"){WELCOME=false;try{localStorage.setItem("apurion.welcomed","1")}catch(x){}setMode("expert");$("layer").value="price";$("metric").value="price";render();
     setTimeout(()=>$("map").scrollIntoView({behavior:"smooth",block:"start"}),150);return}
   if(h==="show"){TAB="list";setMode("simple");selected=b.dataset.b;render();openSheet();return}
