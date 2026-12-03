@@ -361,6 +361,8 @@ body[data-mode=simple] #updated{display:none}
 #hmS path{stroke:var(--card);stroke-width:.6;transition:fill .35s}
 .hmleg{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted);margin-top:4px}.hmleg i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#1a9850,#fee08b,#d73027)}
 .hmna{display:inline-block;width:12px;height:8px;border-radius:2px;background:var(--field)}
+.mktd summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:.92rem;padding:6px 0;list-style:none}.mktd summary::-webkit-details-marker{display:none}
+.mktd summary::after{content:" ▾"}.mktd[open] summary::after{content:" ▴"}
 .mktv{margin:.6rem 0 .2rem;font-size:1.05rem;font-weight:650}.mktc{font-style:normal;font-size:.72rem;font-weight:650;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--card);vertical-align:2px}
 .hmtap{margin:4px 0 0;font-size:.85rem;color:var(--accent);font-weight:600}
 #hmS.hmdone path{cursor:pointer}#hmS.hmdone path:hover,#hmS path.hmsel{stroke:var(--ink);stroke-width:1.6}
@@ -1553,11 +1555,11 @@ function buyRentChart(){
     "<svg viewBox='0 0 "+W+" "+H+"' width='100%' role='img' aria-label='Monthly cost of buying vs renting since "+x0+"'>"+ln("rent","#9ca3af",2.5)+ln("buy","var(--accent)",3)+dot("rent","#9ca3af")+dot("buy","var(--accent)")+tick+"</svg>"+
     "<div class='mktl'><span><i style='background:var(--accent)'></i>Buying <b>"+chf(Math.round(L.buy/10)*10)+"</b>"+tag(cheaper)+"</span><span><i style='background:#9ca3af'></i>Renting <b>"+chf(Math.round(L.rent/10)*10)+"</b>"+tag(!cheaper)+"</span></div>"+
     "<p class='mktv'>"+(cheaper?"In "+L.y+", buying cost "+d+" a month less than renting.":"In "+L.y+", renting cost "+d+" a month less than buying.")+"</p>"+
-    "<p class='mktt'>"+(run&&run.b>run.a&&!(cheaper&&run.b===L.y)?"Buying was cheaper from "+run.a+" to "+run.b+", when mortgage rates were low. ":"")+
+    "<details class='mktd'><summary>Details and assumptions</summary><p class='mktt'>"+(run&&run.b>run.a&&!(cheaper&&run.b===L.y)?"Buying was cheaper from "+run.a+" to "+run.b+", when mortgage rates were low. ":"")+
     "10-year mortgage rate in "+L.y+": "+L.r.toFixed(1)+" % ("+F.y+": "+F.r.toFixed(1)+" %). Buying also needs about "+kchf(Math.round(.2*L.P/10000)*10000)+" of own funds.</p>"+
     "<p class='mktt'>Assumptions: median price of the canton each year ("+kchf(Math.round(L.P/10000)*10000)+" in "+L.y+"), 20 % own funds, that year's average 10-year fixed rate, interest + 1 % upkeep. Taxes, amortisation, purchase costs and value changes are not included. Rent: "+chf(r10(L.rent))+" in "+L.y+" = typical modelled rent of a similar apartment across Zurich municipalities; earlier years follow the Swiss rent index.</p>"+
     "<p class='mktt'>Sensitivity: a mortgage rate 0.25 points higher adds about "+chf(sens)+" a month to buying – more than small gaps between the lines. Your matches use your own funds and tax, so buying can come out cheaper there.</p>"+
-    "<p class='mktf'>Sources: Statistical Office of the Canton of Zurich (sale prices), Swiss National Bank (mortgage rates, rent index by Wüest Partner). A look back, for information only – not financial advice.</p></div>"}
+    "<p class='mktf'>Sources: Statistical Office of the Canton of Zurich (sale prices), Swiss National Bank (mortgage rates, rent index by Wüest Partner). A look back, for information only – not financial advice.</p></details></div>"}
 function heatMap(){
   if(!D)return "";const feats=D.geo.features,ys=[];for(let y=2008;y<=Math.max(...years);y++)ys.push(y);
   let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;const k=Math.cos(47.4*Math.PI/180);
