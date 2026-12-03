@@ -320,7 +320,7 @@ li.mcard .heart{justify-self:end}
 html.dark .dpill.ok{color:#4ade80}html.dark .dpill.no{color:#fbbf24}
 .dtiles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
 .dtile{background:var(--field);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:2px}
-.dtile span{font-size:.78rem;color:var(--muted)}.dtile b{font-size:1.2rem;font-weight:700}.dtile small{font-size:.75rem;color:var(--muted)}
+.dtile span{font-size:.78rem;color:var(--muted)}.dtile b .dtwo{display:block;font-size:1.1rem;color:var(--ink);line-height:1.35}.dtwo i{font-style:normal;font-size:.9rem;margin-right:6px}.dtile b{font-size:1.2rem;font-weight:700}.dtile small{font-size:.75rem;color:var(--muted)}
 .dplaces{font-size:.9rem;margin:-4px 0 12px}
 .dsecs{border-radius:14px;overflow:hidden;background:var(--field)}
 .dsec{border-bottom:.5px solid var(--line)}.dsec:last-child{border-bottom:0}
@@ -753,6 +753,7 @@ function detail(bfs){
     "<div><span>Values</span><b>"+($("smooth").checked?"3-year avg.":"single year")+"</b></div>":"")+
    "<div><span>Tax rate "+(tv==null?"":ty)+"</span><b>"+(tv==null?"–":tv.toFixed(0)+" %")+(tv!=null&&tv0!=null&&ty0!==ty?" <span class='sub'>("+tv0.toFixed(0)+" % in "+ty0+")</span>":"")+"</b></div>"+
    "<div><span>To Zürich HB</span><b>"+(bfs==="261"?"–":t?t.min+" min <span class='sub'>"+(t.transfers?t.transfers+" change"+(t.transfers>1?"s":""):"direct")+"</span>":"–")+"</b></div>"+
+   (carMin(bfs,"Zürich HB")!=null&&bfs!=="261"?"<div><span>By car to Zürich HB</span><b>"+carMin(bfs,"Zürich HB")+" min <span class='sub'>off-peak</span></b></div>":"")+
    (regTxt(bfs)?"<div><span>Nearest other city</span><b>"+regTxt(bfs)+"</b></div>":"")+
    "<div><span>Connections 7–8 am</span><b>"+(t?(t.perHour>=16?"16+":t.perHour)+" per hour":"–")+"</b></div>"+
    "<div><span>Departure stop</span><b>"+(t?t.stop:"–")+"</b></div>"+
@@ -1152,8 +1153,11 @@ function openSheet(){if(document.body.classList.contains("tabs")){document.body.
 function closeSheet(){document.body.classList.remove("sheet","sheetfull")}
 function fitMap(){setTimeout(()=>{if(map.invalidateSize)map.invalidateSize();if(layer&&(!mapFitted||TAB==="map")){map.fitBounds(layer.getBounds(),{padding:[10,10]});mapFitted=true}},80)}
 const WCITY={Winterthur:[47.5003,8.7237],Baden:[47.4764,8.3077],Aarau:[47.3913,8.0513],Zug:[47.1736,8.5150]};
+let CART=null;fetch("data/car_times.json").then(r=>r.ok?r.json():null).then(d=>{CART=d}).catch(()=>{});
+const carMin=(b,c)=>CART&&CART[b]&&CART[b][c]!=null?CART[b][c]:null;
 let REG=null;fetch("data/regional_pt.json").then(r=>r.ok?r.json():null).then(d=>{REG=d}).catch(()=>{});
-const regTxt=b=>{const r=REG&&REG[b];return r?(r.min===0?"in "+r.c:r.min+" min to "+r.c+(r.ph?" · "+r.ph+"/h":"")):null};
+const regTxt=b=>{const r=REG&&REG[b];if(!r)return null;if(r.min===0)return "in "+r.c;const c=carMin(b,r.c);
+  return "🚆 "+r.min+" min"+(c!=null?" · 🚗 "+c+" min":"")+" to "+r.c};
 let SMAP="find";
 function applySMAP(){
   const useFind=SMAP==="find"||(document.body.classList.contains("tabs")&&TAB!=="map");
@@ -1503,14 +1507,16 @@ function simpleDetail(bfs){
   const P=x?x.P:pLatest(bfs,ty),hp=histPct(bfs,ty),k=v=>kchf(Math.round(v/10000)*10000);
   const sec=(title,right,body,open)=>"<details class='dsec'"+(open?" open":"")+"><summary><span>"+title+"</span><span class='dsr'>"+(right||"")+"</span></summary><div class='dsb'>"+body+"</div></details>";
   const tile=(lab,val,sub)=>"<div class='dtile'><span>"+lab+"</span><b>"+val+"</b>"+(sub?"<small>"+sub+"</small>":"")+"</div>";
+  const two=(pt,car)=>"<span class='dtwo'><i>🚆</i>"+(pt!=null?pt+" min":"–")+"</span><span class='dtwo'><i>🚗</i>"+(car!=null?car+" min":"–")+"</span>";
+  const rg=REG&&REG[bfs];
   let h="<div class='dhero' style='"+(ph?"background-image:url(\""+ph.src+"\")":"")+"'>"+(ph?photoCredit(ph):"")+"<div class='dhov'><h2>"+name(bfs)+"</h2>"+(P?"<span>Typical "+tl+" "+k(P)+"</span>":"<span>No published "+tl+" price</span>")+"</div></div>";
   if(x){const fit=x.ok?"<span class='dpill ok'>✓ Fits your budget"+(x.near?"":" · longer trip")+"</span>":"<span class='dpill no'>"+(!x.near?"Beyond your travel time":"Out of budget"+(x.needEq>0?" · "+k(x.needEq)+" more own funds":x.needInc>0?" · "+k(x.needInc)+" more income":""))+"</span>";
     h+="<div class='dbig'><b>"+chf(x.total/12)+"</b><span>a month to buy and live here</span>"+fit+(x.rentTot?"<small>Renting a similar home: about "+chf(x.rentTot/12)+" a month</small>":"")+"</div>"}
   h+="<div class='dtiles'>"+
-    tile("Train to Zürich",bfs==="261"?"in the city":t?t.min+" min":"–",t?(t.perHour>=16?"16+":t.perHour)+" per hour":"")+
+    tile("To Zürich HB",bfs==="261"?"in the city":two(t?t.min:null,carMin(bfs,"Zürich HB")),t&&bfs!=="261"?(t.perHour>=16?"16+":t.perHour)+" connections an hour":"")+
     tile("Tax",sf!=null?taxWord(sf):"–",sf!=null?Math.round(sf)+" % municipal rate":"")+
     tile("Price since "+(hp?hp.from:"2007"),hp?(hp.pct>=0?"+":"")+hp.pct.toFixed(0)+" %":"–",hp?"median price":"too few sales")+
-    tile("Nearest other city",REG&&REG[bfs]?(REG[bfs].min===0?"–":REG[bfs].min+" min"):"–",REG&&REG[bfs]?REG[bfs].c:"")+"</div>";
+    tile(rg?"To "+rg.c:"Nearest other city",rg?(rg.min===0?"in the city":two(rg.min,carMin(bfs,rg.c))):"–",rg&&rg.ph?rg.ph+" connections an hour":"")+"</div>";
   const pl=placeCheck(bfs);if(pl.txt.length)h+="<p class='dplaces'>"+pl.txt.join(" · ")+"</p>";
   h+="<div class='dsecs'>";
   if(x)h+=sec("Monthly cost, step by step",chf(x.total/12),costReceipt(x,f));
@@ -1518,7 +1524,7 @@ function simpleDetail(bfs){
   if(P)h+=sec("What you pay for","land "+Math.round(100*(P-Math.min(BUILD[ty],P*.85))/P)+" %",splitBar(P,ty));
   if(x)h+=sec("Can you afford it?",x.eqOk&&x.incOk?"yes":"not yet","<div class='dkv'><span>Own funds (20 % of "+k(x.P)+" needed)</span><b>"+(x.eqOk?"enough ✓":"missing "+k(x.needEq))+"</b></div><div class='dkv'><span>Income (banks count 5 % interest, 1 % upkeep and amortisation, at most 1/3 of income)</span><b>"+(x.incOk?"enough ✓":"missing "+k(x.needInc)+"/yr")+"</b></div>");
   if(x&&invOn())h+=sec("As an investment","",investCard(bfs,x.P,Math.min(f.eq,x.P),f,f.iv));
-  h+=sec("Sources","","<p class='sub'>Sale prices: Statistical Office of the Canton of Zurich (median of all sales, years with at least 15 sales). Tax rates: Canton of Zurich, 2026 tariffs. Train times: Swiss public transport timetable, fastest trip leaving 7–8 am on a Tuesday"+(t&&t.stop?" from "+esc(t.stop):"")+". Mortgage rate: Swiss National Bank, average for new 10-year fixed mortgages. Rent: regional rents of the Canton of Zurich, adjusted to the local price level. All figures are estimates for orientation, not an offer.</p>");
+  h+=sec("Sources","","<p class='sub'>Sale prices: Statistical Office of the Canton of Zurich (median of all sales, years with at least 15 sales). Tax rates: Canton of Zurich, 2026 tariffs. Train times: Swiss public transport timetable, fastest trip leaving 7–8 am on a Tuesday"+(t&&t.stop?" from "+esc(t.stop):"")+". Car times: OpenStreetMap routing without traffic, from the centre of the municipality – allow about 25 % more in rush hour. Mortgage rate: Swiss National Bank, average for new 10-year fixed mortgages. Rent: regional rents of the Canton of Zurich, adjusted to the local price level. All figures are estimates for orientation, not an offer.</p>");
   return h+"</div>"}
 
 /* ---- the monthly cost, line by line ---- */
@@ -1638,11 +1644,11 @@ function agPopup(bfs){
     "<div class='agm' style='margin-top:6px;font-size:12px;line-height:1.35'>Median sale price: half of all homes sold cost less, half more – any size, age or condition. Large or new homes usually cost more.</div>"+
     row("Apartment",i.etw)+row("House",i.efh)+(i[agType()]?"<div style='margin-top:8px'>"+splitBar(i[agType()][0],agType())+"</div>":"")+
     (i.land?"<div style='font-size:12px'>🟩 Building land ≈ CHF "+i.land.toLocaleString("de-CH")+"/m² (estimate)</div>":"")+
-    "<div style='margin-top:8px;font-size:12px;line-height:1.5'>"+(i.zh!=null?"🚆 "+i.zh+" min to Zürich HB"+(i.zhph?" · "+i.zhph+" connections/h":"")+"<br>":"")+
-    (regTxt(bfs)?"🚉 "+regTxt(bfs)+"<br>":"")+
+    "<div style='margin-top:8px;font-size:12px;line-height:1.5'>"+(i.zh!=null?"🚆 "+i.zh+" min"+(carMin(bfs,"Zürich HB")!=null?" · 🚗 "+carMin(bfs,"Zürich HB")+" min":"")+" to Zürich HB"+(i.zhph?" <span class='agm'>("+i.zhph+" connections/h)</span>":"")+"<br>":"")+
+    (regTxt(bfs)?regTxt(bfs)+"<br>":"")+
     (i.pt!=null&&i.centre&&i.centre!=="Zürich HB"?"🚆 "+i.pt+" min to "+i.centre+"<br>":"")+
     (i.inc?"💶 Median taxable income "+kchf(i.inc)+"<br>":"")+(i.lake!=null&&i.lake<2?"🌊 Lake within "+i.lake.toFixed(1)+" km<br>":"")+"</div>"+
-    "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>The range is for the median, not for a single home. No price history is published per Aargau municipality, so there is no change over time yet. Train times: fastest trip leaving 7–8 am on a Tuesday from the main stop. Price level provisional until the federal sales statistics (Dec 2026). Aargau is not yet in the finder, costs or rankings.</div></div>";
+    "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>The range is for the median, not for a single home. No price history is published per Aargau municipality, so there is no change over time yet. Train times: fastest trip leaving 7–8 am on a Tuesday from the main stop; car times without traffic. Price level provisional until the federal sales statistics (Dec 2026). Aargau is not yet in the finder, costs or rankings.</div></div>";
 }
 function agAt(lat,lon){let hit=null;if(!agLayer)return null;agLayer.eachLayer(l=>{if(hit)return;const g=l.feature.geometry,polys=g.type==="Polygon"?[g.coordinates]:g.coordinates;
   if(polys.some(pg=>inRing(lon,lat,pg[0])))hit=l});return hit}
