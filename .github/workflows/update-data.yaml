@@ -23,7 +23,7 @@ jobs:
       - name: Install numpy (value model)
         run: pip install numpy==2.1.3
       - name: Download and prepare open data
-        run: python update-data.py
+        run: python update-data.py && python build_demo.py
       - name: Commit if data changed
         run: |
           if [ -n "$(git status --porcelain data)" ]; then

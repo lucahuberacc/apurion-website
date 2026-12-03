@@ -17,15 +17,23 @@ jobs:
         with:
           node-version: "22"
       - run: npm i -q playwright@1.49.1 && npx playwright install --with-deps chromium
-      - run: node uat/uat.js
+      - name: Demo flow (start page)
+        run: node uat/demo_flow.js
         env:
           URL: ${{ github.event.inputs.url }}
           OUT: uat-out
+      - name: Full version (app.html)
+        if: always()
+        run: node uat/uat.js
+        env:
+          URL: ${{ github.event.inputs.url }}/app.html
+          OUT: uat-out
           PRINT: "1"
-      - name: Cost regression check
+      - name: Cost regression check (full version)
+        if: always()
         run: node uat/cost_check.js
         env:
-          URL: ${{ github.event.inputs.url }}
+          URL: ${{ github.event.inputs.url }}/app.html
       - uses: actions/upload-artifact@v4
         if: always()
         with:
