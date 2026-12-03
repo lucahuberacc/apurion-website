@@ -92,7 +92,10 @@ const DEF={type:"etw",eq:200000,inc:150000,max:45};
 const SKEY="apurion.demo";
 let S=load();
 function load(){try{return JSON.parse(sessionStorage.getItem(SKEY))||{q:null,saved:[],sort:"price",onlySaved:false,showNoPrice:false}}catch(e){return{q:null,saved:[],sort:"price",onlySaved:false,showNoPrice:false}}}
-function save(){try{sessionStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}}
+const LKEY="apurion.demo.last";       // letzte bestätigte Suche (für «Fortsetzen» in einer späteren Sitzung)
+function save(){try{sessionStorage.setItem(SKEY,JSON.stringify(S));if(S.q)localStorage.setItem(LKEY,JSON.stringify({q:S.q,saved:S.saved,sort:S.sort}))}catch(e){}}
+function lastSearch(){try{const l=JSON.parse(localStorage.getItem(LKEY));return l&&l.q?l:null}catch(e){return null}}
+const fresh=()=>({q:null,saved:[],sort:"price",onlySaved:false,showNoPrice:false});
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
 
 /* Tragbarkeit nach üblicher Bankregel (Schätzung, keine Bankzusage):
@@ -120,23 +123,25 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="gemeinde"&&DATA.m[id]){return vDetail(id)}
   return vStart()}
 function setTop(backTo,label){$("top").innerHTML=(backTo!=null?"<button class='back' id='bk'>‹ "+(label||"Zurück")+"</button>":"<a class='logo' href='#/'>apurion</a>")+"<span class='sp'></span>"+
-  (S.q||S.saved.length?"<button class='link' id='rs'>Neu starten</button>":"");
+  (S.q||S.saved.length?"<button class='link' id='rs'>Neue Suche</button>":"");
   if(backTo!=null)$("bk").onclick=()=>back(backTo);
   if($("rs"))$("rs").onclick=restart}
-function restart(){S={q:null,saved:[],sort:"price",onlySaved:false,showNoPrice:false};save();toast("Neu gestartet – alle Eingaben und die Merkliste sind gelöscht.");STACK.length=0;go("",true);route()}
+function restart(){S=fresh();save();toast("Neue Suche – Standardwerte, keine Filter, leere Merkliste.");STACK.length=0;go("suche",true);route()}
+function resume(){const l=lastSearch();if(!l)return;S=Object.assign(fresh(),l);save();toast("Letzte Suche wiederhergestellt"+(S.saved.length?" – "+S.saved.length+" gemerkt.":"."));go("liste")}
 
 /* ---------------- Startseite ---------------- */
-function vStart(){setTop(null);
+function vStart(){setTop(null);const L=lastSearch();
   $("view").innerHTML="<h1>Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?</h1>"+
   "<p class='lead'>Drei kurze Angaben – dann siehst du die Gemeinden, die zu deinem Budget und deinem Arbeitsweg nach Zürich passen.</p>"+
-  "<button class='cta' id='go'>"+(S.q?"Zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
-  (S.q?"<button class='sec' id='new'>Neue Suche</button>":"")+
+  "<button class='cta' id='go'>"+(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
+  (S.q?"<button class='sec' id='new'>Neue Suche</button>":(L?"<button class='sec' id='res'>Letzte Suche fortsetzen<br><small style='font-weight:500;color:var(--muted)'>"+TL[L.q.type]+" bis "+kchf(maxPrice(L.q.eq,L.q.inc))+" · "+(L.q.max<999?"≤ "+L.q.max+" Min.":"Reisezeit egal")+" · "+L.saved.length+" gemerkt</small></button>":""))+
   "<ul class='facts'><li><i>🏷️</i><div><b>Offizielle Verkaufspreise</b><small>Median der tatsächlichen Verkäufe je Gemeinde, Statistisches Amt Kanton Zürich</small></div></li>"+
   "<li><i>🧾</i><div><b>Steuerfuss "+DATA.meta.taxYear+"</b><small>Für alle 160 Zürcher Gemeinden</small></div></li>"+
   "<li><i>🚆</i><div><b>Reisezeit mit dem ÖV</b><small>Schnellste Verbindung nach Zürich HB, Abfahrt 7–8 Uhr</small></div></li></ul>"+
-  "<p class='note'>Keine Registrierung. Deine Angaben bleiben in diesem Browser und werden beim Schliessen gelöscht.</p>";
-  $("go").onclick=()=>go(S.q?"liste":"suche");
-  if($("new"))$("new").onclick=restart}
+  "<p class='note'>Keine Registrierung. Deine Angaben bleiben nur in diesem Browser – die letzte Suche kannst du später fortsetzen.</p>";
+  $("go").onclick=()=>{if(S.q)go("liste");else{S=fresh();save();go("suche")}};
+  if($("new"))$("new").onclick=restart;
+  if($("res"))$("res").onclick=resume}
 
 /* ---------------- Eingaben (eine Seite) ---------------- */
 function vSearch(){setTop("","Start");const q=Object.assign({},DEF,S.q||{});const editing=!!S.q;
@@ -159,7 +164,7 @@ function vSearch(){setTop("","Start");const q=Object.assign({},DEF,S.q||{});cons
   upd();
   $("show").onclick=()=>{upd();if(maxPrice(q.eq,q.inc)<50000)return;const changed=JSON.stringify(S.q)!==JSON.stringify(q);S.q=Object.assign({},q);S.onlySaved=false;save();
     const n=compute().ok.length;toast(editing?(changed?"Ergebnisse aktualisiert – "+n+" Gemeinden passen.":"Keine Änderung."):n+" Gemeinden passen.");
-    if(editing&&STACK[STACK.length-2]==="liste")history.back();else go("liste")}}
+    if(editing&&STACK[STACK.length-2]==="liste")history.back();else go("liste",editing)}}
 
 /* ---------------- Liste ---------------- */
 function compute(){const q=S.q,P=maxPrice(q.eq,q.inc),ok=[],noPrice=[];let tooFar=0,tooDear=0;
@@ -221,9 +226,10 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
       "<li>Steuerfuss: "+esc(DATA.meta.src.tax)+", "+DATA.meta.taxYear+".</li>"+
       "<li>Reisezeit: "+esc(DATA.meta.src.transit)+" (abgefragt für den "+new Date(DATA.meta.transit.date).toLocaleDateString("de-CH")+")"+(m.pt&&m.pt.stop?", ab Haltestelle "+esc(m.pt.stop):"")+".</li>"+
       "<li>Daten aktualisiert am "+new Date(DATA.meta.updated).toLocaleDateString("de-CH")+".</li></ul></div>"+
-    (S.q?"<button class='sec' id='bl'>Zurück zur Liste</button>":"<button class='cta' id='bl'>Passende Gemeinden finden</button>");
+    (S.q?"<button class='sec' id='bl'>Zurück zur Liste</button><button class='sec' id='chg2'>Angaben ändern</button>":"<button class='cta' id='bl'>Passende Gemeinden finden</button>");
   $("sv").onclick=()=>{toggleSave(b);vDetail(b)};
-  $("bl").onclick=()=>S.q?back("liste"):go("suche")}
+  $("bl").onclick=()=>S.q?back("liste"):go("suche");
+  if($("chg2"))$("chg2").onclick=()=>go("suche")}
 
 /* ---------------- Start ---------------- */
 function loadData(){$("view").innerHTML="<div class='spin'></div><p style='text-align:center;color:var(--muted)'>Daten werden geladen…</p>";
