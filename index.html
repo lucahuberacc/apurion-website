@@ -323,6 +323,7 @@ html.dark .dpill.ok{color:#4ade80}html.dark .dpill.no{color:#fbbf24}
 .envrow{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:7px 0;border-top:1px solid var(--line)}.envrow span{font-size:.9rem}.envrow b{text-align:right}
 .envrow small{grid-column:1/-1;font-size:.76rem;color:var(--muted)}.envsrc{font-size:.74rem;margin:.5rem 0 0}
 .gpriv{font-size:.74rem;color:var(--muted);margin:.35rem 0 0;width:100%}
+.mhid{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}.mhid button{border:0;background:none;color:var(--accent);font:inherit;font-weight:650;padding:2px 0;cursor:pointer}
 .mnote{font-size:.78rem;color:var(--muted);margin:.2rem 0 .6rem}.dhov .dsrc{display:block;font-size:.72rem;opacity:.85;margin-top:2px}
 body[data-mode="simple"]:not(.tabs) main{display:flex;flex-direction:column}
 body[data-mode="simple"]:not(.tabs) main>*{order:3}body[data-mode="simple"]:not(.tabs) #simpleBar{order:1}body[data-mode="simple"]:not(.tabs) #rankCard{order:2}
@@ -415,7 +416,8 @@ const I18N=(()=>{
     document.querySelectorAll("select.langsel").forEach(e=>e.value=l);if(window.onLangChange)window.onLangChange(l)}
   function setNames(list){const ns=[...new Set(list.filter(x=>x&&x.length>2))].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
     nameRe=ns.length?new RegExp("(?<![\\p{L}\\p{N}])(?:"+ns.join("|")+")(?![\\p{L}\\p{N}])","gu"):null;if(lang!=="en")all()}
-  start();lang=pick();set(lang);setTimeout(()=>document.documentElement.classList.remove("i18nwait"),1500);
+  start();lang=pick();set(lang);
+  document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".langcode").forEach(e=>e.textContent=lang.toUpperCase());document.querySelectorAll("select.langsel").forEach(e=>e.value=lang)});setTimeout(()=>document.documentElement.classList.remove("i18nwait"),1500);
   return{set,setNames,get lang(){return lang},LANGS,keys,tr}})();
 </script>
 <style>html.i18nwait body{visibility:hidden}
@@ -1065,7 +1067,7 @@ function wirePlaces(){
 // municipalities, learns from the likes how to rank, and keeps a shortlist. Expert mode = the full form.
 const GKEY="apurion.guide",MKEY="apurion.mode",SKEY="apurion.short",VKEY="apurion.seen";
 let MODE="guide",G={step:1,adults:2,kids:0,age:null,type:"etw",eq:250000,inc:180000,work:"hb",wq:"",wlat:null,wlon:null,wmode:"pt",wmax:30,wmust:true,
-  nq:"",nlat:null,nlon:null,nlabel:"",nmode:"car",nmax:30,nmust:false,done:false,learn:""};
+  nq:"",nlat:null,nlon:null,nlabel:"",nmode:"car",nmax:30,nmust:false,done:false,learn:"",hidden:[],showHidden:false};
 const G0=JSON.parse(JSON.stringify(G));
 try{Object.assign(G,JSON.parse(localStorage.getItem(GKEY)||"{}"))}catch(e){}
 G.age=null;
@@ -1075,6 +1077,7 @@ const touchLast=()=>{try{localStorage.setItem("apurion.last",String(Date.now()))
 document.addEventListener("visibilitychange",()=>{if(document.hidden)touchLast();else{let away=0;try{away=Date.now()-(+localStorage.getItem("apurion.last")||0)}catch(e){}
   if(away>30*60*1000&&typeof setMode==="function"&&D&&!WELCOME){WELCOME=true;closeSheet&&closeSheet();setMode(MODE==="expert"?"simple":MODE)}touchLast()}});
 setInterval(()=>{if(!document.hidden)touchLast()},60000);
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hid]");if(!b)return;G.showHidden=b.dataset.hid==="1";saveG();render()});
 function resetAnswers(){Object.keys(G).forEach(k=>delete G[k]);Object.assign(G,JSON.parse(JSON.stringify(G0)));try{localStorage.removeItem(GKEY)}catch(e){}if(typeof applyG==="function")try{applyG()}catch(e){}}
 let SHORT=[];try{SHORT=JSON.parse(localStorage.getItem(SKEY)||"[]")}catch(e){}
 const saveG=()=>{try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}};
@@ -1158,9 +1161,9 @@ function pickCards(){G.skipAll=false;applyG();
     clearTimeout(pickCards.t);pickCards.t=setTimeout(()=>{if(G.waitCar&&MODE==="guide"&&G.step===4){G.carGiveUp=true;pickCards();G.carGiveUp=false;guideCard()}},20000);return}
   const f=findIn(),all=[];
   D.geo.features.forEach(g=>{const x=findOne(g.id,f);if(!x||!x.eqOk||!x.incOk)return;x.pl=placeCheck(x.bfs);
-    if(!x.pl.ok||(!x.near&&f.must==="hard"&&!x.mPending))return;all.push(x)});
+    if(!x.pl.ok||(!x.near&&f.must==="hard"&&!x.mPending))return;if((G.hidden||[]).includes(x.bfs))return;all.push(x)});
   const keys=[x=>x.total,x=>x.m==null?1e9:x.m,x=>x.vpct==null?1e9:x.vpct,x=>x.sf,x=>x.bvr&&invOn()?-x.bvr.adv:0,x=>x.trains?-x.trains:0],out=[];
-  for(let r=0;out.length<Math.min(6,all.length)&&r<20;r++)for(const k of keys){const c=[...all].sort((a,b)=>k(a)-k(b)).find(x=>!out.includes(x.bfs));if(c&&out.length<6)out.push(c.bfs)}
+  const NC=10;for(let r=0;out.length<Math.min(NC,all.length)&&r<20;r++)for(const k of keys){const c=[...all].sort((a,b)=>k(a)-k(b)).find(x=>!out.includes(x.bfs));if(c&&out.length<NC)out.push(c.bfs)}
   out.forEach(b=>places.forEach(p=>{if(p.lat!=null&&p.mode!=="car")queuePT(p,b)}));
   G.cards=out;G.ci=0;G.likes=[];G.skips=[];saveG()}
 function cardData(bfs){const f=findIn(),x=findOne(bfs,f);if(!x)return null;x.pl=placeCheck(bfs);
@@ -1210,7 +1213,8 @@ function finishGuide(){
     const sc=(m(S)-m(L))/sd;if(sc>bs){bs=sc;best=k}}}
   if(bs<.3)best="cost";
   const nm=G.likes.map(b=>name(b));
-  G.learn=G.skipAll&&!G.likes.length?"Sorted by lowest monthly cost. Change the order with the buttons above.":!G.likes.length?"You didn't like any of these – here is the full list, sorted by total cost.":
+  G.hidden=[...new Set([...(G.hidden||[]),...G.skips])].filter(b=>!G.likes.includes(b));G.showHidden=false;
+  G.learn=G.skipAll&&!G.likes.length?"Sorted by lowest monthly cost. Change the order with the buttons above.":!G.likes.length?"You skipped all of them, so they are hidden. Here are your other matches, sorted by monthly cost.":
     (best==="cost"&&bs<.3?"Sorted by total cost – no clear pattern in your likes yet.":"Sorted by what your likes have in common: "+LAB[best]+".");
   $("fSort").value=best;G.likes.forEach(b=>{if(!SHORT.includes(b))SHORT.push(b)});saveShort();G.done=true;saveG();TAB="list";setMode("simple")}
 // ---- simple results view
@@ -1438,7 +1442,8 @@ function renderFind(){
     x.ok=hardOk&&!x.wait});
   const active=places.filter(p=>p.lat!=null&&p.limit).length;
   $("placeStatus").textContent=!active?"":pending?"Checking travel times for "+pending+" municipalities… (results update automatically)":"Travel times to your places are included.";
-  const ok=all.filter(x=>x.ok).sort((a,b)=>(a.miss.length-b.miss.length)||(S.f(a)-S.f(b))),full=ok.filter(x=>!x.miss.length).length;
+  const hid=MODE==="simple"&&!G.showHidden?new Set(G.hidden||[]):new Set(),nHid=all.filter(x=>x.ok&&hid.has(x.bfs)).length;
+  const ok=all.filter(x=>x.ok&&!hid.has(x.bfs)).sort((a,b)=>(a.miss.length-b.miss.length)||(S.f(a)-S.f(b))),full=ok.filter(x=>!x.miss.length).length;
   const vals=ok.map(S.f),lo=vals[0],hi=vals[Math.max(0,Math.floor((vals.length-1)*.95))];
   const col=v=>ramp(["#1a9850","#a6d96a","#fee08b"],(v-lo)/((hi-lo)||1)),byId={};ok.forEach(x=>byId[x.bfs]=x);
   const dk=document.documentElement.classList.contains("dark");
@@ -1458,7 +1463,7 @@ function renderFind(){
     rent:"Smallest gap between buying and renting a similar home first.",
     time:"Shortest travel time to "+wl+" first.",tax:"Lowest municipal tax rate first.",value:"Cheapest compared with what the location usually costs first.",
     net:"Lowest monthly cost after the expected value gain first.",gain:"Highest expected return on your own funds when selling first.",adv:"Biggest advantage of buying over renting and investing first."}[f.sort]||"";
-  $("rankWhy").innerHTML=!ok.length?"":MODE==="simple"?(G.learn?"":"<p class='mwhy'>"+why.replace(/ first\.$/,"")+" first</p>")+"<p class='mnote'>Travel times: fastest public transport trip leaving 7–8 am on a Tuesday, car without traffic. Monthly cost: interest, upkeep and the tax difference to a typical municipality.</p>":ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month. Tap a place to see the calculation line by line and its price since 2008.</span>"+"</p>":"";
+  $("rankWhy").innerHTML=!ok.length?"":MODE==="simple"?(G.learn?"":"<p class='mwhy'>"+why.replace(/ first\.$/,"")+" first</p>")+(nHid||(G.showHidden&&(G.hidden||[]).length)?"<p class='mnote mhid'>"+(G.showHidden?"<span>Places you marked “not for me” are shown again.</span> <button type='button' data-hid='0'>Hide them</button>":"<span>"+nHid+" "+(nHid===1?"place":"places")+" you marked “not for me” "+(nHid===1?"is":"are")+" hidden.</span> <button type='button' data-hid='1'>Show</button>")+"</p>":"")+"<p class='mnote'>Travel times: fastest public transport trip leaving 7–8 am on a Tuesday, car without traffic. Monthly cost: interest, upkeep and the tax difference to a typical municipality.</p>":ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month. Tap a place to see the calculation line by line and its price since 2008.</span>"+"</p>":"";
   const med=a=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);return a.length?a[Math.floor(a.length/2)]:null};
   const mM=med(top.map(x=>x.m!=null&&x.m<999?x.m:null)),mT=med(top.map(x=>x.sf)),mR=med(top.map(x=>x.trains)),mx2=Math.max(mx,...top.map(x=>x.rentTot));
   const bar=(vals,cols,lab)=>"<span class='rbar' role='img' aria-label='"+lab+"'>"+vals.map((v,i)=>"<i style='width:"+(Math.max(0,v)/mx2*100).toFixed(1)+"%;background:"+cols[i]+"'></i>").join("")+"</span>";
