@@ -1,6 +1,10 @@
 name: regional-pt
 on:
   workflow_dispatch:
+    inputs:
+      pt:
+        description: "Also recompute public transport (~22 min)"
+        default: "no"
 permissions:
   contents: write
 concurrency: data-update
@@ -13,11 +17,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: python car_times.py
       - run: python regional_pt.py
+        if: ${{ github.event.inputs.pt != 'no' }}
       - name: Commit
         run: |
           git config user.name "apurion-data-bot"
           git config user.email "apurion-data-bot@users.noreply.github.com"
-          git add data/regional_pt.json
-          git diff --cached --quiet || git commit -m "Public transport to regional centres"
+          git add data/regional_pt.json data/car_times.json
+          git diff --cached --quiet || git commit -m "Travel times to Zürich HB and regional centres"
           git pull --rebase -q && git push
