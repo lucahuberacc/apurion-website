@@ -29,7 +29,7 @@ def get(u, t=900, data=None):
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
             "https://overpass.kumi.systems/api/interpreter"]
 POI = {"supermarket": '["shop"="supermarket"]', "school": '["amenity"="school"]', "kita": '["amenity"~"^(kindergarten|childcare)$"]',
-       "pharmacy": '["amenity"="pharmacy"]', "doctor": '["amenity"="doctors"]', "hospital": '["amenity"="hospital"]'}
+       "pharmacy": '["amenity"="pharmacy"]', "doctor": '["amenity"="doctors"]', "hospital": '["amenity"="hospital"]', "hospital2": '["healthcare"="hospital"]'}
 INTL = re.compile(r"international|inter-community|\bISZL\b|\bSIS\b|british school|american school|ecole internationale", re.I)
 
 def lv95(lat, lon):   # swisstopo approximation WGS84 -> LV95
@@ -54,7 +54,7 @@ def infra(pts, out):
     # bbox in WGS from LV95 extremes (rough inverse via search on corners)
     lat0, lat1, lon0, lon1 = 47.10, 47.72, 7.70, 9.00
     els = osm(f"{lat0},{lon0},{lat1},{lon1}"); print("osm elements", len(els))
-    kinds = {k: [] for k in POI}; intl = []
+    kinds = {k: [] for k in POI if k != "hospital2"}; intl = []
     for el in els:
         c = el.get("center") or ({"lat": el.get("lat"), "lon": el.get("lon")} if "lat" in el else None)
         if not c:
@@ -71,7 +71,7 @@ def infra(pts, out):
         elif a in ("kindergarten", "childcare"): kinds["kita"].append(xy)
         elif a == "pharmacy": kinds["pharmacy"].append(xy)
         elif a == "doctors": kinds["doctor"].append(xy)
-        elif a == "hospital": kinds["hospital"].append(xy)
+        elif a == "hospital" or t.get("healthcare") == "hospital": kinds["hospital"].append(xy)
     print({k: len(v) for k, v in kinds.items()}, "international schools", len(intl), sorted({n for _, n in intl})[:40])
     trees = {k: cKDTree(_np.array(v)) for k, v in kinds.items() if v}
     itree = cKDTree(_np.array([p for p, _ in intl])) if intl else None

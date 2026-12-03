@@ -1661,6 +1661,7 @@ function simpleDetail(bfs){
   if(P)h+=sec("What you pay for","land "+Math.round(100*(P-Math.min(BUILD[ty],P*.85))/P)+" %",splitBar(P,ty));
   if(x)h+=sec("Can you afford it?",x.eqOk&&x.incOk?"yes":"not yet","<div class='dkv'><span>Own funds (20 % of "+k(x.P)+" needed)</span><b>"+(x.eqOk?"enough ✓":"missing "+k(x.needEq))+"</b></div><div class='dkv'><span>Income (banks count 5 % interest, 1 % upkeep and amortisation, at most 1/3 of income)</span><b>"+(x.incOk?"enough ✓":"missing "+k(x.needInc)+"/yr")+"</b></div>");
   {const ev=envBox(bfs),e=ESG&&ESG[bfs];if(ev)h+=sec("Living environment",e&&e.fossil!=null?Math.round(e.fossil)+" % oil/gas":"",ev)}
+  {const iv=infraBox(bfs),f=ESG&&ESG[bfs]&&ESG[bfs].infra;if(iv)h+=sec("Everyday life",f&&f.supermarket!=null?Math.round(f.supermarket)+" % near a supermarket":"",iv)}
   {const pv=popBox(bfs);if(pv)h+=sec("Population","",pv)}
   if(x&&invOn())h+=sec("As an investment","",investCard(bfs,x.P,Math.min(f.eq,x.P),f,f.iv));
   h+=sec("Sources","","<p class='sub'>Sale prices: Statistical Office of the Canton of Zurich (median of all sales, years with at least 15 sales). Tax rates: Canton of Zurich, 2026 tariffs. Train times: Swiss public transport timetable, fastest trip leaving 7–8 am on a Tuesday. Car times: OpenStreetMap routing without traffic, from the centre of the municipality – allow about 25 % more in rush hour. Mortgage rate: Swiss National Bank, average for new 10-year fixed mortgages. Rent: regional rents of the Canton of Zurich, adjusted to the local price level. All figures are estimates for orientation, not an offer."+(t&&t.stop?"<br><span>Departure stop: </span><span>"+esc(t.stop)+"</span>":"")+"</p>");
@@ -1691,6 +1692,14 @@ function popBox(bfs){const p=POP&&POP[bfs];if(!p)return "";const ct=+bfs<1000?"z
   return row("Foreign nationals",p.foreign," %",ctMed(POP,"foreign",ct))+row("Aged 65 and over",p.age65," %",ctMed(POP,"age65",ct))+
     row("Population growth in the 2010s",p.popChg," %",ctMed(POP,"popChg",ct))+row("Residents per km²",p.density,"",ctMed(POP,"density",ct))+
     "<p class='sub envsrc'>Federal Statistical Office, regional portraits 2021. Shown for information only – not used in matching or rankings.</p>"}
+
+function infraBox(bfs){const e=ESG&&ESG[bfs],f=e&&e.infra;if(!f)return "";const ct=+bfs<1000?"zh":"ag",cn=ct==="zh"?"Typical Zurich municipality":"Typical Aargau municipality";
+  const L={supermarket:"a supermarket",school:"a primary school",kita:"a kindergarten or childcare",pharmacy:"a pharmacy",doctor:"a doctor's practice"};
+  const row=k=>f[k]==null?"":"<div class='envrow'><span>"+L[k]+"</span><b>"+Math.round(f[k])+" %</b><small>"+cn+": "+Math.round(ctMed(ESG,"infra."+k,ct))+" %</small></div>";
+  return "<h4 class='envh'>Homes within 10 minutes on foot of …</h4>"+Object.keys(L).map(row).join("")+
+    (f.hospitalKm!=null?"<div class='envrow'><span>Nearest hospital</span><b>"+f.hospitalKm.toLocaleString("de-CH")+" km</b></div>":"")+
+    (f.intlKm!=null?"<div class='envrow'><span>Nearest international school</span><b>"+f.intlKm.toLocaleString("de-CH")+" km</b><small translate='no'>"+esc(f.intlName||"")+"</small></div>":"")+
+    "<p class='sub envsrc'>OpenStreetMap. 10 minutes on foot = 800 m in a straight line from each home; distances from the centre of the municipality. OpenStreetMap is very complete in Switzerland, but single places can be missing.</p>"}
 
 /* ---- travel times: Zurich and the nearest other city in one box ---- */
 function travelRows(bfs){const t=trn(bfs),rg=REG&&REG[bfs],rows=[];
