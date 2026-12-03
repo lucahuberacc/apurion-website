@@ -350,11 +350,12 @@ body[data-mode=simple] #updated{display:none}
 #hmS path{stroke:var(--card);stroke-width:.6;transition:fill .35s}
 .hmleg{display:flex;align-items:center;gap:8px;font-size:.72rem;color:var(--muted);margin-top:4px}.hmleg i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#1a9850,#fee08b,#d73027)}
 .hmna{display:inline-block;width:12px;height:8px;border-radius:2px;background:var(--field)}
+.mktv{margin:.6rem 0 .2rem;font-size:1.05rem;font-weight:650}.mktc{font-style:normal;font-size:.72rem;font-weight:650;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--accent);color:var(--card);vertical-align:2px}
 .hmtap{margin:4px 0 0;font-size:.85rem;color:var(--accent);font-weight:600}
 #hmS.hmdone path{cursor:pointer}#hmS.hmdone path:hover,#hmS path.hmsel{stroke:var(--ink);stroke-width:1.6}
 .hmc{margin:6px 0 0;font-weight:600;min-height:1.2em}
 .mkth{display:flex;flex-direction:column;margin-bottom:4px}.mkth b{font-size:1.25rem;letter-spacing:-.02em}.mkth span{font-size:.8rem;color:var(--muted)}
-.mktl{display:flex;gap:16px;font-size:.88rem;margin:2px 0 6px}.mktl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.mktl{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;margin:2px 0 6px}.mktl span{white-space:nowrap}.mktl i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
 .mktt{font-size:.92rem;line-height:1.4;margin:6px 0}.mktf{font-size:.72rem;color:var(--muted);margin:4px 0 0;line-height:1.35}
 /* links and small print calmer */
 .glink{font-weight:500}
@@ -1530,12 +1531,16 @@ function buyRentChart(){
   const tick=[x0,2015,2020,x1].map((y,i,a)=>"<text x='"+X(y).toFixed(1)+"' y='"+(H-6)+"' text-anchor='"+(i===0?"start":i===a.length-1?"end":"middle")+"' font-size='10' fill='currentColor' opacity='.55'>"+y+"</text>").join("")+
     "<text x='"+(W-r)+"' y='"+(tp-3)+"' text-anchor='end' font-size='10' fill='currentColor' opacity='.55'>"+chf(Math.round(hi/100)*100)+"</text>";
   const dot=(k,c)=>"<circle cx='"+X(L.y).toFixed(1)+"' cy='"+Y(L[k]).toFixed(1)+"' r='3.5' fill='"+c+"'/>";
-  const cheaper=L.buy<L.rent;
+  const cheaper=L.buy<L.rent,d=chf(Math.round(Math.abs(L.rent-L.buy)/10)*10);
+  let run=null,cur=null;pts.forEach(p=>{if(p.buy<p.rent){cur=cur?{a:cur.a,b:p.y}:{a:p.y,b:p.y};if(!run||cur.b-cur.a>run.b-run.a)run={...cur}}else cur=null});
+  const tag=c=>c?" <em class='mktc'>cheaper</em>":"";
   return "<div class='mkt'><div class='mkth'><b>Should you buy today?</b><span>Typical Zurich apartment, cost per month</span></div>"+
     "<svg viewBox='0 0 "+W+" "+H+"' width='100%' role='img' aria-label='Monthly cost of buying vs renting since "+x0+"'>"+ln("rent","#9ca3af",2.5)+ln("buy","var(--accent)",3)+dot("rent","#9ca3af")+dot("buy","var(--accent)")+tick+"</svg>"+
-    "<div class='mktl'><span><i style='background:var(--accent)'></i>Buying <b>"+chf(Math.round(L.buy/10)*10)+"</b></span><span><i style='background:#9ca3af'></i>Renting <b>"+chf(Math.round(L.rent/10)*10)+"</b></span></div>"+
-    "<p class='mktt'>"+(cheaper?"In "+L.y+", owning a typical apartment cost less per month than renting one – ":"In "+L.y+", renting cost less per month than owning – ")+
-    "with a 10-year mortgage at "+L.r.toFixed(1)+" % (it was "+F.r.toFixed(1)+" % in "+F.y+"). But buying needs about "+kchf(Math.round(.2*L.P/10000)*10000)+" of own funds.</p>"+
+    "<div class='mktl'><span><i style='background:var(--accent)'></i>Buying <b>"+chf(Math.round(L.buy/10)*10)+"</b>"+tag(cheaper)+"</span><span><i style='background:#9ca3af'></i>Renting <b>"+chf(Math.round(L.rent/10)*10)+"</b>"+tag(!cheaper)+"</span></div>"+
+    "<p class='mktv'>"+(cheaper?"In "+L.y+", buying cost "+d+" a month less than renting.":"In "+L.y+", renting cost "+d+" a month less than buying.")+"</p>"+
+    "<p class='mktt'>"+(run&&run.b>run.a&&!(cheaper&&run.b===L.y)?"Buying was cheaper from "+run.a+" to "+run.b+", when mortgage rates were low. ":"")+
+    "10-year mortgage rate in "+L.y+": "+L.r.toFixed(1)+" % ("+F.y+": "+F.r.toFixed(1)+" %). Buying also needs about "+kchf(Math.round(.2*L.P/10000)*10000)+" of own funds.</p>"+
+    "<p class='mktt'>This compares a typical apartment with 20 % own funds. Your matches use your own funds and your tax, so buying can come out cheaper there.</p>"+
     "<p class='mktf'>Buying: interest on 80 % of the median price + 1 % upkeep. Renting: a similar home, following the Swiss rent index. For information only – not financial advice.</p></div>"}
 function heatMap(){
   if(!D)return "";const feats=D.geo.features,ys=[];for(let y=2008;y<=Math.max(...years);y++)ys.push(y);

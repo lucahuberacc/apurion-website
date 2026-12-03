@@ -1,0 +1,26 @@
+name: build-esg
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 7 1,4,7,10 *"
+permissions:
+  contents: write
+concurrency: data-update
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy rasterio
+      - run: python build_esg.py zh ag
+      - name: Commit
+        run: |
+          git config user.name "apurion-data-bot"
+          git config user.email "apurion-data-bot@users.noreply.github.com"
+          git add data/esg.json
+          git diff --cached --quiet || git commit -m "Sustainability facts (GWR heating, sonBASE noise)"
+          git pull --rebase -q && git push
