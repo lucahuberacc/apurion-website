@@ -5,13 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?</title>
 <meta name="description" content="Finde Zürcher Gemeinden, die zu deinem Budget und deinem Arbeitsweg passen – mit offiziellen Verkaufspreisen, Steuerfüssen und ÖV-Reisezeiten.">
-<meta name="theme-color" content="#f4f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F8F6">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
 <style>
-:root{--bg:#f4f4f6;--card:#fff;--ink:#111214;--muted:#6b6f76;--line:#e6e7ea;--accent:#0f766e;--accent2:#e7f3f1;--warn:#9a3412;--field:#eeeff2;--r:18px}
-@media (prefers-color-scheme:dark){:root{--bg:#0b0b0c;--card:#1b1c1f;--ink:#f3f4f6;--muted:#a1a5ad;--line:#2b2d31;--accent:#2dd4bf;--accent2:#12302d;--warn:#fdba74;--field:#26282c}}
+:root{--bg:#F7F8F6;--card:#FFFFFF;--ink:#163A35;--muted:#52615D;--line:#D7DEDA;--accent:#176B63;--accent2:#E3EFEC;--warn:#B36B25;--field:#EEF2F0;--sage:#A8C4B5;--r:18px;color-scheme:light}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 28px)}
@@ -23,7 +21,7 @@ header.top{display:flex;align-items:center;gap:10px;min-height:44px;margin-botto
 h1{font-size:2rem;line-height:1.12;letter-spacing:-.025em;margin:.6rem 0 .6rem}
 h2{font-size:1.5rem;letter-spacing:-.02em;margin:.4rem 0 .3rem}
 .lead{color:var(--muted);font-size:1.08rem;margin:0 0 1.4rem}
-.cta{display:block;width:100%;border:0;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:1.08rem;padding:17px;cursor:pointer}
+.cta{display:block;width:100%;border:0;border-radius:16px;background:var(--accent);color:#fff;min-height:52px;font-weight:700;font-size:1.08rem;padding:17px;cursor:pointer}
 .cta:disabled{opacity:.45}
 .sec{display:block;width:100%;border:0;border-radius:16px;background:var(--field);font-weight:600;padding:14px;cursor:pointer;margin-top:10px}
 .card{background:var(--card);border-radius:var(--r);padding:18px;margin:12px 0}
@@ -61,6 +59,21 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .hist i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}.hist i.gap{background:none;border-bottom:2px dotted var(--line)}
 .hx{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
 .src{font-size:.78rem;color:var(--muted)}.src li{margin:0 0 6px}
+.hero{margin:0 -10px}.hmap{position:relative;background:var(--card);border-radius:22px;padding:14px 12px 10px;box-shadow:0 1px 0 var(--line)}
+.hmap svg{display:block;width:100%;height:auto;max-height:44vh}.hmap path{stroke:#fff;stroke-width:1.2;transition:fill .45s}.hmap path.sel{stroke:var(--ink);stroke-width:3}
+.hyr{position:absolute;left:16px;top:10px;font-size:2.2rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.hyr small{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:4px;max-width:14em;line-height:1.25}
+.hctl{display:flex;align-items:center;gap:10px;margin:2px 4px 0}
+.hplay{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer;flex:none}
+.hctl input{flex:1;accent-color:var(--accent);height:44px}
+.hax{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin:-8px 58px 0 58px}
+.hleg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);margin:6px 4px 0;flex-wrap:wrap}.hleg i{display:inline-block;height:9px;border-radius:5px}
+.hinfo{font-size:.8rem;margin:4px 4px 0;color:var(--ink)}.hinfo:empty{display:none}
+.htitle{font-size:1.35rem;line-height:1.18;letter-spacing:-.02em;margin:2px 0 10px}.hact{margin-top:12px}
+.hres{display:block;margin:12px auto 0;border:0;background:none;color:var(--accent);font-weight:600;padding:10px;cursor:pointer;font-size:.95rem}
+.about{margin-top:3rem;border-top:1px solid var(--line);padding-top:1.2rem}.about h3{font-size:1rem;margin:0 0 .6rem}.about p{font-size:.84rem;color:var(--muted);margin:0 0 .7rem}
+@media (min-width:700px){.wrap{max-width:760px}.hero{margin:0}.hmap svg{max-height:56vh}.htitle{font-size:1.9rem}.cta{max-width:420px}}
+@media (min-width:1100px){.wrap{max-width:1040px}.homegrid{display:grid;grid-template-columns:1.3fr 1fr;grid-template-areas:"map title" "map act";column-gap:44px;align-items:end}.hero{grid-area:map}.htitle{grid-area:title;font-size:2.3rem;margin:0}.hact{grid-area:act;align-self:start;margin-top:22px}.hmap svg{max-height:68vh}}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;font-size:.95rem;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;z-index:9}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite;margin:40px auto 12px}@keyframes s{to{transform:rotate(360deg)}}
@@ -131,17 +144,42 @@ function resume(){const l=lastSearch();if(!l)return;S=Object.assign(fresh(),l);s
 
 /* ---------------- Startseite ---------------- */
 function vStart(){setTop(null);const L=lastSearch();
-  $("view").innerHTML="<h1>Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?</h1>"+
-  "<p class='lead'>Drei kurze Angaben – dann siehst du die Gemeinden, die zu deinem Budget und deinem Arbeitsweg nach Zürich passen.</p>"+
-  "<button class='cta' id='go'>"+(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
-  (S.q?"<button class='sec' id='new'>Neue Suche</button>":(L?"<button class='sec' id='res'>Letzte Suche fortsetzen<br><small style='font-weight:500;color:var(--muted)'>"+TL[L.q.type]+" bis "+kchf(maxPrice(L.q.eq,L.q.inc))+" · "+(L.q.max<999?"≤ "+L.q.max+" Min.":"Reisezeit egal")+" · "+L.saved.length+" gemerkt</small></button>":""))+
-  "<ul class='facts'><li><i>🏷️</i><div><b>Offizielle Verkaufspreise</b><small>Median der tatsächlichen Verkäufe je Gemeinde, Statistisches Amt Kanton Zürich</small></div></li>"+
-  "<li><i>🧾</i><div><b>Steuerfuss "+DATA.meta.taxYear+"</b><small>Für alle 160 Zürcher Gemeinden</small></div></li>"+
-  "<li><i>🚆</i><div><b>Reisezeit mit dem ÖV</b><small>Schnellste Verbindung nach Zürich HB, Abfahrt 7–8 Uhr</small></div></li></ul>"+
-  "<p class='note'>Keine Registrierung. Deine Angaben bleiben nur in diesem Browser – die letzte Suche kannst du später fortsetzen.</p>";
+  $("view").innerHTML="<div class='homegrid'><h1 class='htitle'>Wie haben sich die Eigenheimpreise im Kanton Zürich entwickelt?</h1><div class='hero'>"+heroMap()+"</div><div class='hact'>"+
+    "<button class='cta' id='go'>"+(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
+    (!S.q&&L?"<button class='hres' id='res'>oder letzte Suche fortsetzen ("+TL[L.q.type]+" bis "+kchf(maxPrice(L.q.eq,L.q.inc))+", "+L.saved.length+" gemerkt)</button>":"")+
+    (S.q?"<button class='hres' id='new'>Neue Suche</button>":"")+"</div></div>"+
+    "<section class='about'><h3>Über die Daten</h3>"+
+    "<p><b>Karte:</b> Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, "+HY0+"–"+HY1+". Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.</p>"+
+    "<p><b>Suche:</b> zusätzlich Steuerfuss "+DATA.meta.taxYear+" (Statistisches Amt Kanton Zürich) und Reisezeit mit dem ÖV nach Zürich HB (Schweizer Fahrplan, schnellste Verbindung mit Abfahrt 7–8 Uhr).</p>"+
+    "<p><b>Datenschutz:</b> keine Registrierung. Deine Angaben bleiben nur in diesem Browser; die letzte Suche kannst du später fortsetzen.</p></section>";
   $("go").onclick=()=>{if(S.q)go("liste");else{S=fresh();save();go("suche")}};
   if($("new"))$("new").onclick=restart;
-  if($("res"))$("res").onclick=resume}
+  if($("res"))$("res").onclick=resume;
+  heroWire()}
+
+/* ---------------- Startseiten-Karte: Medianpreise Wohnungen je Gemeinde, 2008–2025 ---------------- */
+const HY0=2008,HY1=2025;let HY=HY1,HT=null;
+const HCOL=["#DCE8E1","#A8C4B5","#5E9C8C","#176B63","#163A35"],HNA="#E6E9E7";
+function hcol(v){const t=Math.max(0,Math.min(1,Math.log(v/5e5)/Math.log(4)))*(HCOL.length-1),i=Math.min(HCOL.length-2,Math.floor(t)),f=t-i;
+  const h=c=>[1,3,5].map(j=>parseInt(c.slice(j,j+2),16)),a=h(HCOL[i]),c=h(HCOL[i+1]);return "rgb("+a.map((x,j)=>Math.round(x+(c[j]-x)*f)).join(",")+")"}
+function heroMap(){const M=DATA.meta.map;
+  return "<div class='hmap'><div class='hyr'><span id='hy'>"+HY+"</span><small id='hn'></small></div>"+
+   "<svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='Karte des Kantons Zürich: Medianpreis von Wohnungen je Gemeinde'>"+
+   Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</svg>"+
+   "<div class='hctl'><button class='hplay' id='hp' aria-label='Abspielen'>▶</button><input type='range' id='hr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+HY+"' aria-label='Jahr'></div>"+
+   "<div class='hax'><span>"+HY0+"</span><span>"+HY1+"</span></div>"+
+   "<div class='hleg'><span>500k</span><i style='width:90px;background:linear-gradient(90deg,"+HCOL.join(",")+")'></i><span>2 Mio.+</span><span style='margin-left:4px'><i style='width:12px;background:"+HNA+"'></i> zu wenige Verkäufe</span></div>"+
+   "<p class='hinfo' id='hi'></p></div>"}
+function heroPaint(y){HY=y;let n=0;document.querySelectorAll(".hmap path").forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];if(v)n++;p.style.fill=v?hcol(v):HNA});
+  $("hy").textContent=y;$("hn").textContent="Median Wohnungen · "+n+" von 160 Gemeinden mit Wert";$("hr").value=y;
+  const sel=document.querySelector(".hmap path.sel");if(sel)heroInfo(sel.dataset.b)}
+function heroInfo(b){const m=DATA.m[b],v=m.etw&&m.etw[HY];$("hi").innerHTML="<b>"+esc(m.n)+"</b> "+HY+": "+(v?"Median Wohnung "+kchf(v):"keine bestätigten Daten (zu wenige Verkäufe)")+" · <a href='#gemeinde/"+b+"'>Details</a>"}
+function heroStop(){clearInterval(HT);HT=null;if($("hp")){$("hp").textContent="▶";$("hp").setAttribute("aria-label","Abspielen")}}
+function heroPlay(){heroStop();if(HY>=HY1)heroPaint(HY0);$("hp").textContent="❚❚";$("hp").setAttribute("aria-label","Pause");
+  HT=setInterval(()=>{if(!$("hr")){heroStop();return}if(HY>=HY1){heroStop();return}heroPaint(HY+1)},650)}
+function heroWire(){heroPaint(HY);$("hp").onclick=()=>HT?heroStop():heroPlay();$("hr").oninput=e=>{heroStop();heroPaint(+e.target.value)};
+  document.querySelector(".hmap svg").onclick=e=>{const p=e.target.closest("path");if(!p)return;document.querySelectorAll(".hmap path.sel").forEach(x=>x.classList.remove("sel"));p.classList.add("sel");p.parentNode.appendChild(p);heroInfo(p.dataset.b)};
+  if(!heroWire.done&&!matchMedia("(prefers-reduced-motion: reduce)").matches){heroWire.done=true;HY=HY0;heroPaint(HY0);setTimeout(()=>{if($("hr"))heroPlay()},500)}}
 
 /* ---------------- Eingaben (eine Seite) ---------------- */
 function vSearch(){setTop("","Start");const q=Object.assign({},DEF,S.q||{});const editing=!!S.q;

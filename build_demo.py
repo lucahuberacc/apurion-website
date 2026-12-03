@@ -11,7 +11,7 @@ for b, n in names.items():
     for t in ("etw", "efh"):
         s = d["prices"][t].get(b)
         if s:
-            m[t] = {y: v for y, v in s.items() if int(y) >= 2010}
+            m[t] = {y: v for y, v in s.items() if int(y) >= 2008}
     tx = d["tax"].get(b, {})
     if str(ty) in tx:
         m["tax"] = tx[str(ty)]
@@ -31,5 +31,25 @@ meta = {
             "tax": "Statistisches Amt des Kantons Zürich: Steuerfuss natürliche Personen ohne Kirchensteuer",
             "transit": "Schweizer ÖV-Fahrplan (transport.opendata.ch): schnellste Verbindung mit Abfahrt 07:00–08:00 an einem Dienstag",
             "photos": "Wikimedia Commons (Urheber und Lizenz beim Foto)"}}
-json.dump({"meta": meta, "m": out}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
+# simplified outlines for the start-page map (SVG coordinates, width 1000)
+import math
+feats = d["geo"]["features"]
+lons = [c[0] for f in feats for poly in (f["geometry"]["coordinates"] if f["geometry"]["type"] == "MultiPolygon" else [f["geometry"]["coordinates"]]) for ring in poly for c in ring]
+lats = [c[1] for f in feats for poly in (f["geometry"]["coordinates"] if f["geometry"]["type"] == "MultiPolygon" else [f["geometry"]["coordinates"]]) for ring in poly for c in ring]
+k = math.cos(math.radians(sum(lats) / len(lats)))
+W = 1000; sx = W / ((max(lons) - min(lons)) * k); H = round((max(lats) - min(lats)) * sx)
+def pt(c): return (round((c[0] - min(lons)) * k * sx, 1), round((max(lats) - c[1]) * sx, 1))
+shapes = {}
+for f in feats:
+    polys = f["geometry"]["coordinates"] if f["geometry"]["type"] == "MultiPolygon" else [f["geometry"]["coordinates"]]
+    parts = []
+    for poly in polys:
+        ring = [pt(c) for c in poly[0]]
+        keep = [ring[0]]
+        for q in ring[1:]:
+            if abs(q[0] - keep[-1][0]) + abs(q[1] - keep[-1][1]) >= 2.2: keep.append(q)
+        if len(keep) >= 4: parts.append("M" + "L".join(f"{x:g},{y:g}" for x, y in keep) + "Z")
+    shapes[f["id"]] = "".join(parts)
+meta["map"] = {"w": W, "h": H}
+json.dump({"meta": meta, "m": out, "shapes": shapes}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "municipalities")
