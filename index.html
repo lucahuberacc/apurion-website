@@ -322,6 +322,13 @@ html.dark .dpill.ok{color:#4ade80}html.dark .dpill.no{color:#fbbf24}
 .envleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--muted);margin-bottom:6px}.envleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
 .envrow{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:7px 0;border-top:1px solid var(--line)}.envrow span{font-size:.9rem}.envrow b{text-align:right}
 .envrow small{grid-column:1/-1;font-size:.76rem;color:var(--muted)}.envsrc{font-size:.74rem;margin:.5rem 0 0}
+.gpriv{font-size:.74rem;color:var(--muted);margin:.35rem 0 0;width:100%}
+.mnote{font-size:.78rem;color:var(--muted);margin:.2rem 0 .6rem}.dhov .dsrc{display:block;font-size:.72rem;opacity:.85;margin-top:2px}
+body[data-mode="simple"]:not(.tabs) main{display:flex;flex-direction:column}
+body[data-mode="simple"]:not(.tabs) main>*{order:3}body[data-mode="simple"]:not(.tabs) #simpleBar{order:1}body[data-mode="simple"]:not(.tabs) #rankCard{order:2}
+.hmh{margin:1.6rem 0 .6rem}
+.gskip{display:block;margin:14px auto 0;background:none;border:0;color:var(--accent);font:inherit;font-weight:650;font-size:.95rem;padding:10px 14px;cursor:pointer}
+.dbig .dvs{font-weight:650;color:var(--ink)}
 .dtrav{grid-column:1/-1;gap:4px}.dtrav .trr{display:flex;align-items:baseline;gap:12px;margin-top:4px}
 .dtrav .trc{flex:1;font-size:1.05rem!important;font-weight:650}.dtrav .trv{font-size:1.05rem;font-weight:700;white-space:nowrap}.dtrav .trv i{font-style:normal;font-size:.85rem;margin-right:4px}
 .dtrav .trin{font-size:.95rem;color:var(--muted)}.dtrav .trph{margin-top:-2px}.dtrav>small:last-child{margin-top:6px}
@@ -1101,7 +1108,7 @@ function guideUI(){const s=G.step,el=$("guide");if(typeof updateApp==="function"
       "<button type='button' class='gnext' data-act='next'>Continue</button>"}
   if(s===2){const m=moneyTxt();
     h="<h2>Your money</h2><p class='gsub'>Slide – the answer updates as you go.</p>"+
-      "<div class='gdark'><span>The bank would likely finance up to</span><b id='gMax'>"+m.max+"</b><span id='gLim'>"+m.lim+"</span><span id='gN'>"+m.n+"</span></div>"+
+      "<div class='gdark'><span>Estimated purchase budget under these assumptions</span><b id='gMax'>"+m.max+"</b><span id='gLim'>"+m.lim+"</span><span id='gN'>"+m.n+"</span></div>"+
       "<label class='gl' for='gEq'>Own funds <b id='gEqV'>"+kchf(G.eq)+"</b></label><input type='range' id='gEq' min='0' max='2000000' step='25000' value='"+G.eq+"'>"+
       "<label class='gl' for='gInc'>Household income per year (gross) <b id='gIncV'>"+kchf(G.inc)+"</b></label><input type='range' id='gInc' min='50000' max='800000' step='10000' value='"+G.inc+"'>"+
       "<p class='gq'>What is the home for?</p><div class='g2'>"+
@@ -1113,7 +1120,7 @@ function guideUI(){const s=G.step,el=$("guide");if(typeof updateApp==="function"
     h="<h2>Where is your life?</h2><p class='gsub'>We only show places within reach.</p>"+
       "<p class='gq'>Where do you work?</p><div class='gchips'>"+chip("work","hb","Zürich city",G.work==="hb")+chip("work","addr","Somewhere else",G.work==="addr")+chip("work","none","I don't commute",G.work==="none")+"</div>"+
       "<div class='gcity'><span>or in</span>"+Object.keys(WCITY).map(c=>"<button type='button' class='gcityb"+(G.work==="addr"&&G.wq===c+" (station)"?" on":"")+"' data-act='wcity' data-v='"+c+"'>"+c+"</button>").join("")+"</div>"+
-      (G.work==="addr"?"<div class='gaddr'><input id='gWq' autocomplete='off' placeholder='Address or town of your workplace' value='"+(G.wq||"").replace(/'/g,"&#39;")+"'><button type='button' class='glink' data-act='hereW'>Use my current location</button>"+(G.wlat!=null?"<span class='pl-ok'>✓ found</span>":"")+"<div class='pl-sug hide' id='gWs'></div></div>":"")+
+      (G.work==="addr"?"<div class='gaddr'><input id='gWq' autocomplete='off' placeholder='Address or town of your workplace' value='"+(G.wq||"").replace(/'/g,"&#39;")+"'><button type='button' class='glink' data-act='hereW'>Use my current location</button>"+(G.wlat!=null?"<span class='pl-ok'>✓ found</span>":"")+"<div class='pl-sug hide' id='gWs'></div><p class='gpriv'>The search text and the coordinates are sent to swisstopo, OpenStreetMap routing and the Swiss timetable service (transport.opendata.ch) to find the place and the travel times. They are not sent to apurion.</p></div>":"")+
       (G.work!=="none"?"<div class='gchips'>"+mode("wmode",G.wmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+"</div><div class='gslide'><input type='range' id='gWmax' min='10' max='60' step='5' value='"+G.wmax+"' aria-label='Maximum travel time to work'><b id='gWmaxV'>"+G.wmax+" min</b>"+"</div><div class='gchips'>"+must("wmust",G.wmust)+"</div>":"")+
       "<p class='gq'>Anyone you want to live close to? <span class='sub'>optional</span></p>"+
       "<div class='gaddr'><input id='gNq' autocomplete='off' placeholder='e.g. your parents’ address' value='"+(G.nq||"").replace(/'/g,"&#39;")+"'><button type='button' class='glink' data-act='hereN'>Use my current location</button>"+(G.nlat!=null?"<span class='pl-ok'>✓ "+G.nlabel+"</span> <button type='button' class='glink' data-act='nclear'>remove</button>":"")+"<div class='pl-sug hide' id='gNs'></div></div>"+
@@ -1131,7 +1138,7 @@ function gSearch(inp,box,act){let t=null;inp.addEventListener("input",()=>{const
     box.classList.remove("hide")}catch(e){}},300)})}
 // ---- step 4: a few different municipalities that fit, one card at a time
 const SCENES=["#2f6b4f","#4a5a78","#7a4e2d","#3d6e86","#6b4f7a","#5c6b2f","#865a3d","#2f5f6b"];
-function pickCards(){applyG();
+function pickCards(){G.skipAll=false;applyG();
   // car times must be known before we can say a place "fits your musts"
   G.waitCar=!G.carGiveUp&&places.some(p=>p.lat!=null&&(p.mode==="car"||p.mode==="any")&&!CARDONE[pkey(p)]);
   if(G.waitCar){G.cards=[];G.ci=0;G.likes=[];G.skips=[];
@@ -1170,9 +1177,10 @@ function guideCard(){const box=$("gCard");if(!box)return;
   box.innerHTML="<div class='gcard' id='gSw'><div class='gscene"+(ph?" photo":"")+"' style='background-color:"+col+(ph?";background-image:url(\""+ph.src+"\")":"")+"'>"+(ph?photoCredit(ph):"")+"<span class='gbadge"+(c.miss.length||(x.pl&&x.pl.pending)?" part":"")+"'>"+(c.miss.length?"Misses: "+c.miss.join(", "):x.pl&&x.pl.pending?"Travel time not checked yet":"Fits your musts")+"</span>"+
     "<div><b>"+name(x.bfs)+"</b><span>"+c.tag+"</span></div></div>"+
     "<div class='ggrid'><div><span>Typical "+(G.type==="efh"?"house":"apartment")+"</span><b>"+kchf(x.P)+"</b></div><div><span>To work</span><b>"+(c.work==="…"?"<small style='font-weight:500;color:var(--muted)'>calculating…</small>":c.work)+"</b></div>"+
-    "<div><span>"+(invOn()?"All-in per month":"Per month")+"</span><b>"+chf(x.total/12)+"</b></div><div><span>Tax rate</span><b>"+x.sf.toFixed(0)+" % <small style='font-weight:500;color:var(--muted)'>"+taxWord(x.sf)+"</small></b></div></div>"+
+    "<div><span>"+(invOn()?"All-in per month":"Per month")+"</span><b>"+chf(invOn()?x.total/12:r10(x.total/12))+"</b></div><div><span>Tax rate</span><b>"+x.sf.toFixed(0)+" % <small style='font-weight:500;color:var(--muted)'>"+taxWord(x.sf)+"</small></b></div></div>"+
     (c.note?"<p class='gnote'>"+c.note+"</p>":"")+"</div>"+
-    "<div class='gbtns'><button type='button' class='gno' data-act='skip' aria-label='Not for me'>✕</button><span class='sub'>"+(G.ci+1)+" of "+G.cards.length+"</span><button type='button' class='gyes' data-act='like' aria-label='I like it'>♥</button></div>";
+    "<div class='gbtns'><button type='button' class='gno' data-act='skip' aria-label='Not for me'>✕</button><span class='sub'>"+(G.ci+1)+" of "+G.cards.length+"</span><button type='button' class='gyes' data-act='like' aria-label='I like it'>♥</button></div>"+
+    "<button type='button' class='gskip' data-act='skipall'>Skip – show all my matches</button>";
   const sw=$("gSw");let x0=null,dx=0;
   sw.addEventListener("pointerdown",e=>{x0=e.clientX;dx=0;sw.setPointerCapture(e.pointerId);sw.style.transition="none"});
   sw.addEventListener("pointermove",e=>{if(x0==null)return;dx=e.clientX-x0;sw.style.transform="translateX("+dx+"px) rotate("+dx/20+"deg)"});
@@ -1189,7 +1197,7 @@ function finishGuide(){
     const sc=(m(S)-m(L))/sd;if(sc>bs){bs=sc;best=k}}}
   if(bs<.3)best="cost";
   const nm=G.likes.map(b=>name(b));
-  G.learn=!G.likes.length?"You didn't like any of these – here is the full list, sorted by total cost.":
+  G.learn=G.skipAll&&!G.likes.length?"Sorted by lowest monthly cost. Change the order with the buttons above.":!G.likes.length?"You didn't like any of these – here is the full list, sorted by total cost.":
     (best==="cost"&&bs<.3?"Sorted by total cost – no clear pattern in your likes yet.":"Sorted by what your likes have in common: "+LAB[best]+".");
   $("fSort").value=best;G.likes.forEach(b=>{if(!SHORT.includes(b))SHORT.push(b)});saveShort();G.done=true;saveG();TAB="list";setMode("simple")}
 // ---- simple results view
@@ -1266,6 +1274,7 @@ function wireGuide(){
     if(a==="install"&&installEvt){installEvt.prompt();installEvt=null;simpleUI();return}
     if(a==="unsave"){SHORT=SHORT.filter(x=>x!==v);saveShort();simpleUI();render();return}
     if(a==="expert"){if(MODE==="guide")applyG();setMode("expert");return}
+    if(a==="skipall"){G.skipAll=true;G.ci=G.cards?G.cards.length:0;saveG();finishGuide();return}
     if(a==="like"||a==="skip"){const sw=$("gSw");if(sw){sw.style.transition="transform .2s";sw.style.transform="translateX("+(a==="like"?600:-600)+"px) rotate("+(a==="like"?20:-20)+"deg)"}setTimeout(()=>swipe(a==="like"),180);return}
     const set={addA:()=>G.adults=Math.min(2,G.adults+1),addK:()=>G.kids=Math.min(5,G.kids+1),rmA:()=>G.adults=Math.max(1,G.adults-1),rmK:()=>G.kids=Math.max(0,G.kids-1),
       type:()=>G.type=v,goal:()=>G.goal=v,age:()=>G.age=+v,work:()=>{G.work=v;if(v==="addr")G.wmode=G.wmode||"car"},wmode:()=>G.wmode=v,wmax:()=>G.wmax=+v,wmust:()=>G.wmust=v==="1",
@@ -1353,7 +1362,8 @@ function findOne(bfs,f){
   // (own funds' foregone return, value of time and price growth belong to the investor view)
   const cash=(P-E)*f.rate+.01*P,taxD=tax-hhSimple(f.inc*f.taxShare,f.eq,f.hh,f.kids)*(STATE+taxMedSf())/100;
   const parts=INV?[(P-E)*f.rate+.01*P,E*f.ret,tax,time]:[cash,0,Math.max(0,taxD),0];
-  return{parts,rentY,rentTot:INV?rentY+tax+time:rentY+taxD,cash,taxD,bfs,P,m,mPending,work:f.work==="hb"||f.work==="none"?f.work:"place",sf,housing,tax,time,inv,bvr,total:INV?housing+tax+time:cash+taxD,vpct:v?v.pct:null,vsig:v?v.sig:false,
+  const am=P-E>2/3*P?(P-E-2/3*P)/15:0;
+  return{parts,rentY,rentTot:INV?rentY+tax+time:rentY+taxD,cash,taxD,am,bfs,P,m,mPending,work:f.work==="hb"||f.work==="none"?f.work:"place",sf,housing,tax,time,inv,bvr,total:INV?housing+tax+time:cash+taxD,vpct:v?v.pct:null,vsig:v?v.sig:false,
     trains:t?t.trainsPerHour:null,eqOk,incOk,near,ok:eqOk&&incOk&&near,
     needEq:Math.max(0,.2*P-f.eq),needInc:Math.max(0,incomeNeeded(P,Math.min(Math.max(f.eq,.2*P),P),f)-f.inc)}}
 const RENTCOL="#9ca3af";
@@ -1434,7 +1444,7 @@ function renderFind(){
     rent:"Smallest gap between buying and renting a similar home first.",
     time:"Shortest travel time to "+wl+" first.",tax:"Lowest municipal tax rate first.",value:"Cheapest compared with what the location usually costs first.",
     net:"Lowest monthly cost after the expected value gain first.",gain:"Highest expected return on your own funds when selling first.",adv:"Biggest advantage of buying over renting and investing first."}[f.sort]||"";
-  $("rankWhy").innerHTML=!ok.length?"":MODE==="simple"?(G.learn?"":"<p class='mwhy'>"+why.replace(/ first\.$/,"")+" first</p>"):ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month. Tap a place to see the calculation line by line and its price since 2008.</span>"+"</p>":"";
+  $("rankWhy").innerHTML=!ok.length?"":MODE==="simple"?(G.learn?"":"<p class='mwhy'>"+why.replace(/ first\.$/,"")+" first</p>")+"<p class='mnote'>Travel times: fastest public transport trip leaving 7–8 am on a Tuesday, car without traffic. Monthly cost: interest, upkeep and the tax difference to a typical municipality.</p>":ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month. Tap a place to see the calculation line by line and its price since 2008.</span>"+"</p>":"";
   const med=a=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);return a.length?a[Math.floor(a.length/2)]:null};
   const mM=med(top.map(x=>x.m!=null&&x.m<999?x.m:null)),mT=med(top.map(x=>x.sf)),mR=med(top.map(x=>x.trains)),mx2=Math.max(mx,...top.map(x=>x.rentTot));
   const bar=(vals,cols,lab)=>"<span class='rbar' role='img' aria-label='"+lab+"'>"+vals.map((v,i)=>"<i style='width:"+(Math.max(0,v)/mx2*100).toFixed(1)+"%;background:"+cols[i]+"'></i>").join("")+"</span>";
@@ -1445,7 +1455,7 @@ function renderFind(){
     if(x.parts[1]>0)c.push(seg(1,"Own funds' lost return "+mo(x.parts[1])));
     c.push(seg(2,"Tax "+mo(x.parts[2])+" · "+(x.sf<=mT?"low":"higher")+" rate "+x.sf.toFixed(0)+" %","tax","pct"));
     if(x.m!=null&&x.m<999&&f.work!=="none")c.push(seg(3,"Commute "+mo(x.parts[3])+" · "+x.m+" min"+(x.m<=mM?" (short)":" (longer)"),"time","clock"));
-    c.push(seg(-1,"Rent "+mo(x.rentY),"rent"));
+    c.push(seg(-1,"Rent "+mo(x.rentY)+(invOn()?"":" + same tax"),"rent"));
     (x.pl&&x.pl.txt||[]).forEach(t=>{if(f.work!=="hb"&&f.work!=="none"&&t.indexOf(f.work.label||"\u0000")>=0)return;c.push(chipH("pin",t))});
     if(x.trains)c.push(chipH("train",x.trains+" trains/h, "+(x.trains>=mR?"frequent":"fewer")));
     if(x.vpct!=null&&x.vsig)c.push(chipH("tag",Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"below":"above")+" its location's price",null,"value"));
@@ -1454,19 +1464,19 @@ function renderFind(){
     if(MODE==="simple"){
       const ph=D.photos&&D.photos[x.bfs],facts=[];
       if(f.sort==="value"&&x.vpct!=null)facts.push(Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"below":"above")+" its usual price");
-      if(f.sort==="rent")facts.push("rent instead ≈ "+chf((invOn()?x.rentTot:x.rentY)/12));
+      if(f.sort==="rent")facts.push("rent instead ≈ "+chf(r10(x.rentTot/12)));
       if(x.m!=null&&x.m<999&&f.work!=="none")facts.push(x.m+" min "+(f.work==="hb"?"to Zürich":"to work"));
       facts.push("tax "+(x.sf<=mT?"low":"higher"));
-      if(f.sort!=="rent")facts.push("rent ≈ "+chf((invOn()?x.rentTot:x.rentY)/12));
+      if(f.sort!=="rent")facts.push("rent ≈ "+chf(r10(x.rentTot/12)));
       return"<li data-b='"+x.bfs+"' class='mcard'><span class='mthumb' style='"+(ph?"background-image:url(\""+ph.src+"\")":"")+"'></span>"+
-        "<span class='mbody'><span class='mname'>"+name(x.bfs)+"</span><span class='mprice'><b>"+chf(x.total/12)+"</b> a month</span>"+
+        "<span class='mbody'><span class='mname'>"+name(x.bfs)+"</span><span class='mprice'><b>"+chf(invOn()?x.total/12:r10(x.total/12))+"</b> a month</span>"+
         "<span class='mfacts'>"+facts.slice(0,3).join(" · ")+"</span>"+(x.miss.length?"<span class='mmiss'>Misses: "+x.miss.join(", ")+"</span>":"")+"</span>"+
         "<button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button></li>"}
     const main=f.sort==="cost"?chf(x.total/12)+"/month":S.fmt(S.f(x));
     return"<li data-b='"+x.bfs+"'><button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button>"+
       "<span class='rname'>"+name(x.bfs)+"</span> <b>"+main+"</b>"+
       "<span class='rbars'><span class='rl'>Buy</span>"+bar(x.parts,PARTS.map(p=>p[1]),"Buying: "+PARTS.map((p,i)=>p[0]+" "+chf(x.parts[i]/12)).join(", ")+" per month")+"<span class='rt'>"+chf(x.total/12)+"</span>"+
-      "<span class='rl'>Rent</span>"+bar([x.rentY,x.tax,x.time],[RENTCOL,PARTS[2][1],PARTS[3][1]],"Renting a similar home: rent "+chf(x.rentY/12)+", tax "+chf(x.tax/12)+", commuting "+chf(x.time/12)+" per month")+"<span class='rt'>"+chf(x.rentTot/12)+"</span></span>"+
+      "<span class='rl'>Rent</span>"+(invOn()?bar([x.rentY,x.tax,x.time],[RENTCOL,PARTS[2][1],PARTS[3][1]],"Renting a similar home: rent "+chf(x.rentY/12)+", tax "+chf(x.tax/12)+", commuting "+chf(x.time/12)+" per month"):bar([x.rentY,Math.max(0,x.taxD)],[RENTCOL,PARTS[2][1]],"Renting a similar home: rent "+chf(x.rentY/12)+", same tax difference "+chf(x.taxD/12)+" per month"))+"<span class='rt'>"+chf(x.rentTot/12)+"</span></span>"+
       "<span class='rchips'>"+c.join("")+"</span>"+(x.miss.length?"<span class='why part'>misses: "+x.miss.join(", ")+"</span>":"")+"</li>"};
   $("rankUp").innerHTML=top.map(item).join("")||
     "<li style='list-style:none;margin-left:-20px;color:var(--muted)'>Try a longer travel time, more own funds or a different property type.</li>";
@@ -1538,14 +1548,16 @@ function buyRentChart(){
   const cheaper=L.buy<L.rent,d=chf(Math.round(Math.abs(L.rent-L.buy)/10)*10);
   let run=null,cur=null;pts.forEach(p=>{if(p.buy<p.rent){cur=cur?{a:cur.a,b:p.y}:{a:p.y,b:p.y};if(!run||cur.b-cur.a>run.b-run.a)run={...cur}}else cur=null});
   const tag=c=>c?" <em class='mktc'>cheaper</em>":"";
-  return "<div class='mkt'><div class='mkth'><b>Should you buy today?</b><span>Typical Zurich apartment, cost per month</span></div>"+
+  const sens=r10(.8*L.P*.0025/12);
+  return "<div class='mkt'><div class='mkth'><b>Buying vs. renting a typical Zurich apartment, "+x0+"–"+x1+"</b><span>Historical comparison, cost per month</span></div>"+
     "<svg viewBox='0 0 "+W+" "+H+"' width='100%' role='img' aria-label='Monthly cost of buying vs renting since "+x0+"'>"+ln("rent","#9ca3af",2.5)+ln("buy","var(--accent)",3)+dot("rent","#9ca3af")+dot("buy","var(--accent)")+tick+"</svg>"+
     "<div class='mktl'><span><i style='background:var(--accent)'></i>Buying <b>"+chf(Math.round(L.buy/10)*10)+"</b>"+tag(cheaper)+"</span><span><i style='background:#9ca3af'></i>Renting <b>"+chf(Math.round(L.rent/10)*10)+"</b>"+tag(!cheaper)+"</span></div>"+
     "<p class='mktv'>"+(cheaper?"In "+L.y+", buying cost "+d+" a month less than renting.":"In "+L.y+", renting cost "+d+" a month less than buying.")+"</p>"+
     "<p class='mktt'>"+(run&&run.b>run.a&&!(cheaper&&run.b===L.y)?"Buying was cheaper from "+run.a+" to "+run.b+", when mortgage rates were low. ":"")+
     "10-year mortgage rate in "+L.y+": "+L.r.toFixed(1)+" % ("+F.y+": "+F.r.toFixed(1)+" %). Buying also needs about "+kchf(Math.round(.2*L.P/10000)*10000)+" of own funds.</p>"+
-    "<p class='mktt'>This compares a typical apartment with 20 % own funds. Your matches use your own funds and your tax, so buying can come out cheaper there.</p>"+
-    "<p class='mktf'>Buying: interest on 80 % of the median price + 1 % upkeep. Renting: a similar home, following the Swiss rent index. For information only – not financial advice.</p></div>"}
+    "<p class='mktt'>Assumptions: median price of the canton each year ("+kchf(Math.round(L.P/10000)*10000)+" in "+L.y+"), 20 % own funds, that year's average 10-year fixed rate, interest + 1 % upkeep. Taxes, amortisation, purchase costs and value changes are not included. Rent: "+chf(r10(L.rent))+" in "+L.y+" = typical modelled rent of a similar apartment across Zurich municipalities; earlier years follow the Swiss rent index.</p>"+
+    "<p class='mktt'>Sensitivity: a mortgage rate 0.25 points higher adds about "+chf(sens)+" a month to buying – more than small gaps between the lines. Your matches use your own funds and tax, so buying can come out cheaper there.</p>"+
+    "<p class='mktf'>Sources: Statistical Office of the Canton of Zurich (sale prices), Swiss National Bank (mortgage rates, rent index by Wüest Partner). A look back, for information only – not financial advice.</p></div>"}
 function heatMap(){
   if(!D)return "";const feats=D.geo.features,ys=[];for(let y=2008;y<=Math.max(...years);y++)ys.push(y);
   let mnx=1e9,mny=1e9,mxx=-1e9,mxy=-1e9;const k=Math.cos(47.4*Math.PI/180);
@@ -1575,20 +1587,20 @@ const HPHOTOS=["154","230","158","55","193","151","131"];
 function bg(b){const ph=D.photos&&D.photos[b];return ph?"background-image:url(\""+ph.src+"\")":""}
 function homeUI(){const el=$("home");if(!el||!D)return;
   if(WELCOME){const ps=HPHOTOS.filter(b=>D.photos&&D.photos[b]).slice(0,3);
-    el.innerHTML=heatMap()+buyRentChart()+
-    "<h2>Where can you afford a home – and what will it really cost you?</h2>"+
-    "<p class='hlead'>Answer a few quick questions and see the places that fit your budget and your daily life.</p>"+
-    "<button type='button' class='hcta' data-h='start'>Start – takes 1 minute</button>"+
+    el.innerHTML="<h2>Where can you afford a home – and what will it really cost you?</h2>"+
+    "<p class='hlead'>Find places that fit your budget and your commute. A few quick questions, then your matches.</p>"+
+    "<button type='button' class='hcta' data-h='start'>Find my matches – takes 1 minute</button>"+
     "<button type='button' class='hsec' data-h='explore'>Just explore the map</button>"+
+    "<h3 class='hmh'>How the market developed</h3>"+heatMap()+buyRentChart()+
     "<ul class='hfeat'><li><span class='hi'>🏷️</span><div><b>Real sale prices</b><small>Official figures for all 160 Zurich municipalities</small></div></li>"+
     "<li><span class='hi'>🧾</span><div><b>The true monthly cost</b><small>Mortgage interest, upkeep and tax where you live – and what renting would cost instead</small></div></li>"+
     "<li><span class='hi'>🚆</span><div><b>Fits your daily life</b><small>Travel time to your work and the people you want to live close to</small></div></li>"+
     (AG?"<li><span class='hi'>🗺️</span><div><b>More cantons</b><small>Genève, Basel-Landschaft, Thurgau and Aargau on the map</small></div></li>":"")+"</ul>"+
 
-    "<p class='hpriv'>No sign-up. Your answers stay on your phone.</p>";setTimeout(heatWatch,200);return}
+    "<p class='hpriv'>No sign-up. Your answers are stored only on this phone. Addresses you type for travel times are sent to public map and timetable services (swisstopo, OpenStreetMap routing, Swiss timetable).</p>";setTimeout(heatWatch,200);return}
   // returning visitor
   const li=document.querySelector("#rankUp li[data-b]"),top=li?li.dataset.b:null,n=document.querySelectorAll("#rankUp li[data-b]").length;
-  const tx=top?findOne(top,findIn()):null,m=tx?Math.round(tx.total/12).toLocaleString("de-CH"):null,y=+$("year").value,tl=$("type").value==="efh"?"house":"apartment";
+  const tx=top?findOne(top,findIn()):null,m=tx?(invOn()?Math.round(tx.total/12):r10(tx.total/12)).toLocaleString("de-CH"):null,y=+$("year").value,tl=$("type").value==="efh"?"house":"apartment";
   const pr=b=>{const v=price(b,y);return v==null?"":"Typical "+tl+" "+kchf(Math.round(v/10000)*10000)};
   const sl=SHORT.filter(b=>D.names[b]);
   el.innerHTML="<p class='hhi'>Welcome back</p>"+
@@ -1644,19 +1656,21 @@ function simpleDetail(bfs){
   const tile=(lab,val,sub)=>"<div class='dtile'><span>"+lab+"</span><b>"+val+"</b>"+(sub?"<small>"+sub+"</small>":"")+"</div>";
   const two=(pt,car)=>"<span class='dtwo'><i>🚆</i>"+(pt!=null?pt+" min":"–")+"</span><span class='dtwo'><i>🚗</i>"+(car!=null?car+" min":"–")+"</span>";
   const rg=REG&&REG[bfs];
-  let h="<div class='dhero' style='"+(ph?"background-image:url(\""+ph.src+"\")":"")+"'>"+(ph?photoCredit(ph):"")+"<div class='dhov'><h2>"+name(bfs)+"</h2>"+(P?"<span>Typical "+tl+" "+k(P)+"</span>":"<span>No published "+tl+" price</span>")+"</div></div>";
-  if(x){const fit=x.ok?"<span class='dpill ok'>✓ Fits your budget"+(x.near?"":" · longer trip")+"</span>":"<span class='dpill no'>"+(!x.near?"Beyond your travel time":"Out of budget"+(x.needEq>0?" · "+k(x.needEq)+" more own funds":x.needInc>0?" · "+k(x.needInc)+" more income":""))+"</span>";
-    const td=Math.round(x.taxD/12/10)*10;
-    h+="<div class='dbig'><b>"+chf(x.total/12)+"</b><span>a month"+(invOn()?" incl. tax, time and the return on your own funds":"")+"</span>"+
-      (!invOn()?"<small>Interest &amp; upkeep "+chf(x.cash/12)+(Math.abs(td)>=10?" · tax here "+(td>0?"+":"–")+chf(Math.abs(td))+" vs. a typical municipality":" · tax like a typical municipality")+"</small>":"")+
-      fit+(x.rentY?"<small>Renting a similar home: about "+chf((invOn()?x.rentTot:x.rentY)/12)+" a month</small>":"")+"</div>"}
+  let h="<div class='dhero' style='"+(ph?"background-image:url(\""+ph.src+"\")":"")+"'>"+(ph?photoCredit(ph):"")+"<div class='dhov'><h2>"+name(bfs)+"</h2>"+(P?"<span>Typical "+tl+" "+k(P)+"</span><small class='dsrc'>Median of actual sales, "+(Math.max(...years)-2)+"–"+Math.max(...years)+" average · Statistical Office, Canton of Zurich</small>":"<span>No published "+tl+" price</span>")+"</div></div>";
+  if(x){const fit=x.ok?"<span class='dpill ok'>✓ Within your estimated budget"+(x.near?"":" · longer trip")+"</span>":"<span class='dpill no'>"+(!x.near?"Beyond your travel time":"Out of budget"+(x.needEq>0?" · "+k(x.needEq)+" more own funds":x.needInc>0?" · "+k(x.needInc)+" more income":""))+"</span>";
+    const td=r10(x.taxD/12),own=r10(x.total/12),rent=r10(x.rentTot/12),ca=r10(x.am/12);
+    h+="<div class='dbig'><b>"+(invOn()?chf(x.total/12):chf(own))+"</b><span>a month"+(invOn()?" incl. tax, time and the return on your own funds":"")+"</span>"+
+      (!invOn()?"<small>Interest &amp; upkeep "+chf(r10(x.cash/12))+(Math.abs(td)>=10?" · tax here "+(td>0?"+":"–")+chf(Math.abs(td))+" vs. a typical municipality":" · tax like a typical municipality")+"</small>"+
+        (ca>0?"<small>Cash out of pocket incl. amortisation: "+chf(own+ca)+" a month</small>":""):"")+
+      fit+(x.rentY?"<small>Renting a similar home here: about "+chf(invOn()?x.rentTot/12:rent)+" a month"+(!invOn()?" (incl. the same tax difference)":"")+"</small>":"")+
+      (x.rentY&&!invOn()?"<small class='dvs'>"+vsTxt(own,rent)+"</small>":"")+"</div>"}
   h+="<div class='dtiles'>"+
     travelBox(bfs)+
     tile("Tax",sf!=null?taxWord(sf):"–",sf!=null?Math.round(sf)+" % municipal rate":"")+
     tile("Price since "+(hp?hp.from:"2007"),hp?(hp.pct>=0?"+":"")+hp.pct.toFixed(0)+" %":"–",hp?"median price":"too few sales")+"</div>";
   const pl=placeCheck(bfs);if(pl.txt.length)h+="<p class='dplaces'>"+pl.txt.join(" · ")+"</p>";
   h+="<div class='dsecs'>";
-  if(x)h+=sec("Monthly cost, step by step",chf(x.total/12),costReceipt(x,f));
+  if(x)h+=sec("Monthly cost, step by step",chf(invOn()?x.total/12:r10(x.total/12)),costReceipt(x,f));
   h+=sec("Price over time",hp?(hp.pct>=0?"+":"")+hp.pct.toFixed(0)+" %":"",priceHist(bfs,ty));
   if(P)h+=sec("What you pay for","land "+Math.round(100*(P-Math.min(BUILD[ty],P*.85))/P)+" %",splitBar(P,ty));
   if(x)h+=sec("Can you afford it?",x.eqOk&&x.incOk?"yes":"not yet","<div class='dkv'><span>Own funds (20 % of "+k(x.P)+" needed)</span><b>"+(x.eqOk?"enough ✓":"missing "+k(x.needEq))+"</b></div><div class='dkv'><span>Income (banks count 5 % interest, 1 % upkeep and amortisation, at most 1/3 of income)</span><b>"+(x.incOk?"enough ✓":"missing "+k(x.needInc)+"/yr")+"</b></div>");
@@ -1714,17 +1728,31 @@ function travelBox(bfs){const rows=travelRows(bfs);
     "<small>Train: fastest trip leaving 7–8 am · car: without traffic</small></div>"}
 
 /* ---- the monthly cost, line by line ---- */
+/* monthly amounts are shown rounded to CHF 10; rows are rounded so that they add up to the rounded total */
+const r10=v=>Math.round(v/10)*10;
+function splitRound(vals,total){const t=r10(total),fl=vals.map(v=>Math.floor(v/10)*10),rest=vals.map((v,i)=>v-fl[i]);let d=t-fl.reduce((a,c)=>a+c,0);
+  const ord=rest.map((r,i)=>[r,i]).sort((a,b)=>b[0]-a[0]);const out=fl.slice();for(let k=0;d>0&&k<ord.length*3;k++,d-=10)out[ord[k%ord.length][1]]+=10;
+  for(let k=0;d<0&&k<ord.length*3;k++,d+=10)out[ord[ord.length-1-k%ord.length][1]]-=10;return out}
+const rentBasis=bfs=>{const r=REGION[bfs];return "<span>estimate: official move-in rents for 4-room flats, region </span><span>"+(r?RENT_LAB[r]:"–")+"</span><span> (Canton of Zurich, 2022–24), scaled to this municipality's price level</span>"};
+const vsTxt=(own,rent)=>Math.abs(own-rent)<10?"Owning costs about the same as renting here":own<rent?"Owning costs "+chf(rent-own)+" a month less than renting here":"Owning costs "+chf(own-rent)+" a month more than renting here";
 function ownerReceipt(x,f){
-  const P=x.P,E=Math.min(f.eq,P),M=P-E,mo=v=>chf(Math.round(v/12/10)*10),k=v=>kchf(Math.round(v/10000)*10000),pct=v=>(v*100).toFixed(2).replace(/\.?0+$/,"")+" %";
-  const am=P-E>2/3*P?(P-E-2/3*P)/15:0,td=x.taxD;
-  const L=[[PARTS[0][1],"Mortgage interest",k(M)+" mortgage × "+pct(f.rate)+rateNote(f.rate),M*f.rate],
-    [PARTS[0][1],"Upkeep &amp; repairs","1 % of the price ("+k(P)+") a year",.01*P],
-    [PARTS[2][1],"Tax difference here","your income and wealth tax here compared with a typical Zurich municipality ("+Math.round(x.sf)+" % vs "+Math.round(taxMedSf())+" % municipal rate)",td]];
-  return "<p class='sub' style='margin:0 0 .5rem'>What a usual owner pays for the median "+(f.type==="etw"?"apartment":"house")+" here ("+k(P)+"), with your own funds and income.</p>"+
-    "<div class='rcpt'>"+L.map(l=>"<div class='rcptl'><i style='background:"+l[0]+"'></i><div><b>"+l[1]+"</b><span>"+l[2]+"</span></div><b class='rcptv'>"+(l[3]<0?"–":"")+mo(Math.abs(l[3]))+"</b></div>").join("")+
-    "<div class='rcptl rcptt'><i></i><div><b>Your monthly cost</b><span>what you actually pay, compared with other places</span></div><b class='rcptv'>"+mo(x.total)+"</b></div>"+
-    (x.rentY?"<div class='rcptl'><i style='background:"+RENTCOL+"'></i><div><b>Renting a similar home here</b><span>estimated rent; tax and commute are the same either way</span></div><b class='rcptv'>"+mo(x.rentY)+"</b></div>":"")+
-    "</div><p class='sub' style='margin:.5rem 0 0'>Not included: "+(am?"paying off the mortgage ("+mo(am)+", which is saving, not a cost), ":"")+"the "+k(E)+" own funds tied up in the home, the value of the home rising or falling, and your commute ("+(x.m!=null&&x.m<999?x.m+" min each way":"none")+"). Choose “Also as an investment” to include them.</p>"}
+  const P=x.P,E=Math.min(f.eq,P),M=P-E,k=v=>kchf(Math.round(v/10000)*10000),pct=v=>(v*100).toFixed(2).replace(/\.?0+$/,"")+" %";
+  const mI=M*f.rate/12,mU=.01*P/12,mT=x.taxD/12,mA=x.am/12,tot=mI+mU+mT,[rI,rU,rT]=splitRound([mI,mU,mT],tot),sg=v=>(v<0?"–":"")+chf(Math.abs(v));
+  const row=(col,t,sub,v,cls)=>"<div class='rcptl"+(cls?" "+cls:"")+"'><i style='background:"+col+"'></i><div><b>"+t+"</b><span>"+sub+"</span></div><b class='rcptv'>"+v+"</b></div>";
+  const rentY=x.rentY/12,[rR,rT2]=splitRound([rentY,mT],rentY+mT);
+  return "<p class='sub' style='margin:0 0 .5rem'>What a usual owner pays for the median "+(f.type==="etw"?"apartment":"house")+" here ("+k(P)+"), with your own funds and income. Amounts per month, rounded to CHF 10.</p>"+
+    "<div class='rcpt'>"+
+    row(PARTS[0][1],"Mortgage interest",k(M)+" mortgage × "+pct(f.rate)+rateNote(f.rate),chf(rI))+
+    row(PARTS[0][1],"Upkeep &amp; repairs","1 % of the price ("+k(P)+") a year",chf(rU))+
+    row(PARTS[2][1],"Tax difference here","income and wealth tax here compared with a typical Zurich municipality ("+Math.round(x.sf)+" % vs "+Math.round(taxMedSf())+" % municipal rate) – renters pay it too",sg(rT))+
+    row("transparent","Your monthly cost","what owning costs you here, comparable between places",chf(r10(tot)),"rcptt")+
+    row("transparent","Amortisation",mA>0?"the bank wants the part above 2/3 of the price repaid within 15 years – this is saving, not a cost":"none required – your mortgage is at most 2/3 of the price",chf(r10(mA)))+
+    row("transparent","Cash out of pocket","monthly cost + amortisation",chf(r10(tot)+r10(mA)),"rcptt")+
+    (x.rentY?row(RENTCOL,"Rent of a similar home",rentBasis(x.bfs),chf(rR))+
+      row(PARTS[2][1],"Same tax difference","renters pay the same tax here",sg(rT2))+
+      row("transparent","Renting here","comparable with “Your monthly cost”",chf(r10(rentY+mT)),"rcptt"):"")+
+    "</div><p class='sub' style='margin:.5rem 0 0'>"+(x.rentY?"<span>"+vsTxt(r10(tot),r10(rentY+mT))+" – the tax difference is the same either way.</span> ":"")+
+    "<span>Not included: one-off purchase costs (notary, land registry, mortgage set-up), the "+k(E)+" own funds tied up in the home, the value of the home rising or falling, and your commute ("+(x.m!=null&&x.m<999?x.m+" min each way":"none")+"). Choose “Also as an investment” to include the last three.</span></p>"}
 
 function costReceipt(x,f){
   if(!invOn())return ownerReceipt(x,f);
