@@ -32,7 +32,7 @@ async function newPhone(b,opts={}){const ctx=await b.newContext({viewport:{width
   return {ctx,p,errs}}
 const txt=(p,sel)=>p.evaluate(s=>{const e=document.querySelector(s);return e?e.innerText.replace(/\s+/g,' ').trim():null},sel);
 const T=ms=>new Promise(r=>setTimeout(r,ms));
-async function swipeAll(p,pattern){for(let i=0;i<8;i++){if(!await p.$('[data-act=like]'))break;await p.click(pattern(i)?'[data-act=like]':'[data-act=skip]');await T(350)}}
+async function swipeAll(p,pattern){for(let i=0;i<12;i++){if(!await p.$('[data-act=like]'))break;await p.click(pattern(i)?'[data-act=like]':'[data-act=skip]');await T(350)}}
 
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  // ---------- J1: young couple, first apartment, works in Zürich, train ----------
