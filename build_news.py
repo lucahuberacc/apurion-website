@@ -61,6 +61,9 @@ for r in rows:
         continue
     seen.add(key)
     desc = re.sub(r"\s+", " ", (r.get("projectDescription") or "")).strip()
+    # interne Gebäude- und Versicherungsnummern weglassen
+    desc = re.sub(r",?\s*((beim|bei|am)\s+)?(Gebäude\s+)?(Assek\.?|Vers\.?|Inv\.?|Versicherungs|Gebäudeversicherungs)[\s.-]*(Nrn?|nummer)\.?\s*[\d\s/,.a-z-]*(n\.\s?v\.)?", "", desc, flags=re.I).strip(" ,;")
+    desc = re.sub(r"\s+,", ",", re.sub(r"\(\s*\)", "", desc)).strip(" ,;")
     k = kind(desc)
     o = out.setdefault(b, {"n90": 0, "n365": 0, "w90": 0, "w365": 0, "items": []})
     o["n365"] += 1; o["w365"] += k == "wohnbau"
@@ -73,12 +76,15 @@ for r in rows:
     if k == "wohnbau" and BIG.search(desc) and HOUSE.search(head) and re.search(r"neubau|ersatzneubau|überbauung|erstellung", head, re.I) and age <= 60:
         canton.append(dict(it, b=b))
 
-def rank(it):  # Wohnbau zuerst, dann neueste
-    return (it["k"] != "wohnbau", it["k"] in ("energie", "andere"), -dt.date.fromisoformat(it["d"]).toordinal())
-for o in out.values():
-    o["items"] = sorted(o["items"], key=lambda i: i["d"], reverse=True)
-    top = sorted(o["items"], key=rank)[:6]
-    o["items"] = sorted(top, key=lambda i: i["d"], reverse=True)
+for o in out.values():  # neueste zuerst; dieselbe Publikation mehrfach (Projektänderung) nur einmal; kleine Energie-/Sonstige zuletzt
+    items, keys = [], set()
+    for i in sorted(o["items"], key=lambda i: i["d"], reverse=True):
+        k2 = (i["t"][:60].lower(), i["s"])
+        if k2 in keys: continue
+        keys.add(k2); items.append(i)
+    main = [i for i in items if i["k"] not in ("energie", "andere")]
+    o["items"] = (main + [i for i in items if i["k"] in ("energie", "andere")])[:6]
+    o["items"].sort(key=lambda i: i["d"], reverse=True)
 canton.sort(key=lambda i: i["d"], reverse=True)
 res = {"updated": TODAY.isoformat(), "src": "Statistisches Amt des Kantons Zürich: Baugesuche im Kanton Zürich (aus dem Amtsblatt), täglich aktualisiert",
        "srcUrl": "https://opendata.swiss/de/dataset/baugesuche-im-kanton-zurich",

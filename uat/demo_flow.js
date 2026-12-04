@@ -14,7 +14,7 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  const tst=()=>p.evaluate(()=>document.getElementById('toast').textContent);const rows=()=>p.$$eval('#view .list .row',r=>r.length);const steps=()=>p.evaluate(()=>[...document.querySelectorAll('.st')].map(s=>s.className.replace('st','').trim()||'-').join(','));
  const cnt=()=>p.evaluate(()=>(document.querySelector('.count')||{}).textContent||'');const merk=()=>p.evaluate(()=>'('+(((document.querySelector('#st3 b')||{}).textContent)||'0')+')');
  // 1 fresh session: start → detail
- await p.goto(URL);await T(1500);await shot('01_start');ok(await p.$('#go'),'start page with one main action');ok(/Eigentumswohnungen \+\d+ %/.test(await p.textContent('.idx')),'buy vs rent index on start page');ok(!(await p.$('#res')),'fresh visit: nothing to continue');
+ await p.goto(URL);await T(1500);await shot('01_start');ok(await p.$('#go'),'start page with one main action');ok(/Eigentumswohnungen \+\d+ %/.test(await p.textContent('.idx')),'buy vs rent index on start page');ok((await p.$$('#cnews .ni')).length>=3,'start page: new housing projects from the official gazette ('+(await p.$$('#cnews .ni')).length+')');ok(!(await p.$('#res')),'fresh visit: nothing to continue');
  await T(12500);await p.click('.hmap path[data-b="118"]');await T(600);ok((await h())==='#gemeinde/118','tap on start map opens the municipality');ok(await p.$('.loc path.me')&&/km .* Zürich HB/.test(await p.textContent('#ldist')),'detail shows location in the canton: '+await p.textContent('#ldist'));await p.goBack();await T(600);
  await p.click('#go');await T(400);ok((await h())==='#suche','→ inputs');await shot('02_inputs');
  await p.fill('#eq','250000');await p.fill('#inc','180000');await p.click('#show');await T(600);
@@ -32,7 +32,7 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  await p.click('#view .heart');await T(300);ok(/gemerkt/.test(await tst()),'favourite: '+await tst());ok(/\(1\)/.test(await merk()),'Merkliste '+await merk());await p.click('#st3');await T(500);ok((await h())==='#favoriten'&&(await p.$$('.cmp tbody tr')).length===1,'step 3: favourites with comparison');await p.click('.cmp tbody tr th');await T(500);ok((await h()).startsWith('#gemeinde/')&&/Favoriten/.test(await p.textContent('#bk')),'favourite → detail, back to Favoriten');await p.click('#st2');await T(600);ok((await h())==='#liste','step 2 → back to exploring');
  await p.click('#view .row .rn');await T(500);ok((await h()).startsWith('#gemeinde/'),'detail '+name1);ok((await p.$$('.kv .t1,.kv .t2,.kv .t3')).length>=3,'detail: metrics colour-coded vs canton');await shot('04_detail');
  const dtxt=await p.evaluate(()=>document.getElementById('view').innerText);ok(!/Miete|Monatskosten|pro Monat/.test(dtxt),'no rents or modelled monthly costs on detail');ok(/Auto nach Zürich HB/.test(dtxt),'car time on detail');
- ok(await p.$('.pchart .ax'),'price chart has a scale');
+ ok(await p.$('.pchart .ax'),'price chart has a scale');await p.waitForSelector('#mnews .nsum, #mnews .rm',{timeout:8000}).catch(()=>{});ok(await p.$('#mnews .nsum, #mnews .rm'),'municipality page: building projects '+((await p.textContent('#mnews .nsum').catch(()=>''))||'').replace(/\s+/g,' '));
  ok(/Statistisches Amt/.test(dtxt)&&/20\d\d/.test(dtxt),'source and period on detail');
  await p.goBack();await T(400);ok((await h())==='#liste'&&(await cnt())===c1,'browser back → same list');await p.goForward();await T(400);
  // 2 change an input from the open detail

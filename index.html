@@ -137,7 +137,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .nl{list-style:none;margin:0;padding:0}.ni{border-top:1px solid var(--line);padding:10px 0}.ni:first-child{border-top:0}
 .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem}.nd{color:var(--muted)}.nm{font-weight:650;color:var(--accent);text-decoration:none;margin-left:auto}
 .nk{font-weight:650;border-radius:999px;padding:2px 8px;font-size:.72rem}.k-wohnbau{background:var(--accent2);color:var(--accent)}.k-umbau{background:var(--field)}.k-abbruch{background:var(--t3);color:var(--t3i)}.k-energie{background:var(--t1);color:var(--t1i)}.k-andere{background:var(--field);color:var(--muted)}
-.nt{margin:4px 0 2px;font-size:.92rem;line-height:1.35}.ns{margin:0;font-size:.76rem;color:var(--muted)}
+.nt{margin:4px 0 2px;font-size:.92rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nt.open{-webkit-line-clamp:unset}
+.nsh{margin:-2px 0 6px;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.ns{margin:0;font-size:.76rem;color:var(--muted)}
 .idx{margin-top:2.2rem}.idx h3{margin:0 0 .4rem;font-size:1.05rem}.idx svg{display:block;width:100%;height:auto}.idx .gl{stroke:var(--line)}.idx .ax{font-size:10px;fill:var(--muted)}
 .ileg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;margin:6px 0 2px}.ileg i{display:inline-block;width:12px;height:4px;border-radius:2px;margin:0 6px 3px 0;vertical-align:middle}
 .pchart{display:block;width:100%;height:auto;margin:10px 0 2px}.pchart rect{fill:var(--accent);cursor:pointer}.pchart rect.miss{fill:var(--na)}.pchart rect.on{fill:var(--ink)}
@@ -494,10 +495,11 @@ function nItem(it,withName){return "<li class='ni'><div class='nh'><span class='
   "<p class='ns'>"+[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ")+"</p></li>"}
 function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.src)),new Date(N.updated).toLocaleDateString(LOC()))+(LANG!=="de"?" "+T("Projekttexte im Original (Deutsch)."):"")+
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+" <a href='"+N.mapUrl+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a></p>"}
+document.addEventListener("click",e=>{const t=e.target.closest(".nt");if(t)t.classList.toggle("open")});
 function newsMuni(b){const el=$("mnews");if(!el)return;news().then(N=>{if(!$("mnews"))return;const box=$("mnews");
   if(!N){box.querySelector(".spin").outerHTML="<p class='hint'>"+T("Bauprojekte konnten nicht geladen werden.")+"</p>";return}
   const o=N.m[b];if(!o||!o.items.length){box.querySelector(".spin").outerHTML="<p class='rm'>"+T("Keine Baugesuche in den letzten 12 Monaten.")+"</p>"+nFoot(N);return}
-  box.querySelector(".spin").outerHTML="<div class='nsum'><div><b>"+o.n90+"</b><small>"+T("Baugesuche, 90 Tage")+"</small></div><div><b>"+o.w365+"</b><small>"+T("davon Wohnbau, 12 Monate")+"</small></div><div><b>"+o.n365+"</b><small>"+T("Baugesuche, 12 Monate")+"</small></div></div>"+
+  box.querySelector(".spin").outerHTML="<p class='nsh'>"+T("Baugesuche")+"</p><div class='nsum'><div><b>"+o.n90+"</b><small>"+T("90 Tage")+"</small></div><div><b>"+o.n365+"</b><small>"+T("12 Monate")+"</small></div><div><b>"+o.w365+"</b><small>"+T("Wohnbau, 12 Mt.")+"</small></div></div>"+
     "<ul class='nl'>"+o.items.map(i=>nItem(i)).join("")+"</ul>"+nFoot(N)})}
 function newsStart(){if(!$("cnews"))return;news().then(N=>{const box=$("cnews");if(!box)return;
   if(!N||!N.canton||!N.canton.length){box.remove();return}
