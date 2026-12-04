@@ -17,7 +17,35 @@ html.dark{--accenth:#4AA8FF;--sky:#1F4E7A;--bg:#000000;--card:#1C1C1E;--ink:#F5F
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 28px)}
-header.top{display:flex;align-items:center;gap:10px;min-height:44px;margin-bottom:6px}
+header.top{position:sticky;top:0;z-index:6;margin:0 -18px 6px;padding:0 18px;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}
+.trow0{display:flex;align-items:center;gap:10px;min-height:44px}
+header.top.withsteps{border-bottom:1px solid var(--line)}
+.steps{display:flex;gap:4px;padding:2px 0 10px;position:relative}
+.st{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--muted);font-size:.78rem;font-weight:500;cursor:pointer;padding:2px 0;min-height:44px;position:relative}
+.st:not(:last-child)::after{content:"";position:absolute;top:13px;left:calc(50% + 17px);right:calc(-50% + 17px);height:2px;background:var(--line);border-radius:1px}
+.st.done:not(:last-child)::after{background:var(--accent)}
+.st i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-weight:600;font-size:.82rem;background:var(--card)}
+.st.on{color:var(--ink);font-weight:650}.st.on i{background:var(--accent);border-color:var(--accent);color:#fff}
+.st.done i{border-color:var(--accent);color:var(--accent)}.st:disabled{opacity:.45;cursor:default}
+.st b{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e11d48;color:#fff;font-size:.7rem;margin-left:2px}
+html.snap .lhead{scroll-snap-align:start}html.snap #lres>.card,html.snap #lres>.note,html.snap footer{scroll-snap-align:end}
+html.snap{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,100px) + 8px)}
+.feed{list-style:none;margin:0;padding:0}.feed li{scroll-snap-align:start;scroll-snap-stop:always;margin:0 0 12px}
+.row.fcard{display:flex;flex-direction:column;height:calc(100svh - var(--hh,100px) - 24px);min-height:460px;max-height:760px;background:var(--card);border-radius:24px;overflow:hidden;cursor:pointer;padding:0;margin:0;gap:0;align-items:stretch}
+.fph{flex:1;min-height:150px;background:linear-gradient(160deg,var(--accent2),var(--field)) center/cover;position:relative}
+.fnum{position:absolute;left:12px;top:12px;background:rgba(0,0,0,.55);color:#fff;font-size:.78rem;font-weight:600;padding:4px 10px;border-radius:999px}
+.fph .credit{left:12px;bottom:10px;max-width:55%}
+.mini{position:absolute;right:10px;bottom:10px;width:92px;height:auto;background:color-mix(in srgb,var(--card) 88%,transparent);border-radius:14px;padding:4px}
+.mini .zuse,.fmap .zuse{fill:var(--na);stroke:var(--card);stroke-width:5}.mini .me,.fmap .me{fill:var(--accent);stroke:var(--accent);stroke-width:18}.mini circle,.fmap circle{fill:var(--ink);stroke:var(--card);stroke-width:6}
+.fbody{padding:14px 16px 10px}.fbody .rn{font-size:1.45rem;letter-spacing:-.02em}.fbody .rp{font-size:1.05rem;margin:2px 0 10px}
+.fkv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fkv div{background:var(--field);border-radius:12px;padding:8px 10px}.fkv small{display:block;color:var(--muted);font-size:.72rem}.fkv b{font-size:1rem;color:var(--ink)}
+.fbtns{margin:12px 0 4px}.fbtns button{flex:1;max-width:220px}
+.heart.fheart{border:1px solid var(--accent);border-radius:980px;color:var(--accent);font-size:1.0625rem;padding:11px 18px}.heart.fheart[aria-pressed=true]{background:var(--accent);color:#fff}
+.fhint{text-align:center;color:var(--muted);font-size:.82rem;margin:4px 0 10px}
+.vseg{flex:none}.vseg button{min-width:70px;padding:8px 10px;min-height:40px}
+.favmap{padding:10px;display:flex;justify-content:center}.fmap{width:70%;max-width:300px;height:auto}
+.cmp{padding:10px 8px;overflow-x:auto}.cmp table{width:100%;border-collapse:collapse;font-size:.86rem}.cmp th,.cmp td{padding:9px 5px;text-align:right;white-space:nowrap}
+.cmp thead th{color:var(--muted);font-weight:500;font-size:.75rem}.cmp tbody th{text-align:left;font-weight:650;white-space:normal}.cmp tbody tr{border-top:1px solid var(--line);cursor:pointer}.cmp .heart{padding:4px;font-size:1.1rem}
 .logo{font-weight:750;font-size:1.25rem;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
 .back{border:0;background:none;color:var(--accent);font-weight:600;padding:10px 8px 10px 0;cursor:pointer;font-size:1rem}
 .sp{flex:1}
@@ -166,16 +194,25 @@ function back(parent){if(STACK.length>1)history.back();else go(parent,true)}
 window.addEventListener("hashchange",route);
 function route(){const h=location.hash.replace(/^#\/?/,"");
   if(STACK[STACK.length-2]===h)STACK.pop();else if(STACK[STACK.length-1]!==h)STACK.push(h);
-  if(!DATA)return;window.scrollTo(0,0);
+  if(!DATA)return;document.documentElement.classList.remove("snap");window.scrollTo(0,0);
   const [p,id]=h.split("/");
   if(p==="suche")return vSearch();
   if(p==="liste"){if(!S.q)return go("suche",true);return vList()}
+  if(p==="favoriten")return vFav();
   if(p==="gemeinde"&&DATA.m[id]){return vDetail(id)}
   return vStart()}
-function setTop(backTo,label){$("top").innerHTML=(backTo!=null?"<button class='back' id='bk'>‹ "+T(label||"Zurück")+"</button>":"<a class='logo' href='#/'>apurion</a>")+"<span class='sp'></span>"+
+/* Schrittleiste: 1 Angaben → 2 Entdecken → 3 Favoriten; jeder Schritt antippbar */
+function stepsBar(step){const n=S.saved.length,it=(i,h,l,dis)=>"<button class='st"+(i===step?" on":i<step?" done":"")+"' id='st"+i+"' data-h='"+h+"'"+(dis?" disabled":"")+(i===step?" aria-current='step'":"")+">"+
+    "<i>"+(i<step?"✓":i)+"</i><span>"+T(l)+(i===3&&n?" <b>"+n+"</b>":"")+"</span></button>";
+  return "<nav class='steps' aria-label='"+T("Schritte")+"'>"+it(1,"suche","Angaben")+it(2,"liste","Entdecken",!S.q)+it(3,"favoriten","Favoriten")+"</nav>"}
+function wireSteps(){$("top").querySelectorAll(".st").forEach(b=>b.onclick=()=>{const h=b.dataset.h;if(location.hash.replace(/^#\/?/,"")!==h)go(h)})}
+function refreshSteps(step){const n=document.querySelector(".steps");if(!n)return;n.outerHTML=stepsBar(step);wireSteps()}
+function setHH(){const t=$("top");document.documentElement.style.setProperty("--hh",(t?t.offsetHeight:56)+"px")}
+function setTop(backTo,label,step){$("top").classList.toggle("withsteps",!!step);$("top").innerHTML="<div class='trow0'>"+(backTo!=null?"<button class='back' id='bk'>‹ "+T(label||"Zurück")+"</button>":"<a class='logo' href='#/'>apurion</a>")+"<span class='sp'></span>"+
   (S.q||S.saved.length?"<button class='link' id='rs'>"+T("Neue Suche")+"</button>":"")+
-  "<button class='lbtn' id='lb' aria-label='"+T("Sprache")+"'><svg viewBox='0 0 20 20' width='17' height='17' aria-hidden='true'><circle cx='10' cy='10' r='8.2' fill='none' stroke='currentColor' stroke-width='1.4'/><path d='M1.8 10h16.4M10 1.8c2.6 2.4 2.6 14 0 16.4M10 1.8c-2.6 2.4-2.6 14 0 16.4' fill='none' stroke='currentColor' stroke-width='1.4'/></svg>"+LANG.toUpperCase()+"</button>";
+  "<button class='lbtn' id='lb' aria-label='"+T("Sprache")+"'><svg viewBox='0 0 20 20' width='17' height='17' aria-hidden='true'><circle cx='10' cy='10' r='8.2' fill='none' stroke='currentColor' stroke-width='1.4'/><path d='M1.8 10h16.4M10 1.8c2.6 2.4 2.6 14 0 16.4M10 1.8c-2.6 2.4-2.6 14 0 16.4' fill='none' stroke='currentColor' stroke-width='1.4'/></svg>"+LANG.toUpperCase()+"</button></div>"+(step?stepsBar(step):"");
   $("lb").onclick=()=>langBar(true);
+  wireSteps();setHH();
   if(backTo!=null)$("bk").onclick=()=>back(backTo);
   if($("rs"))$("rs").onclick=restart}
 function restart(){S=fresh();save();toast(T("Neue Suche – Standardwerte, keine Filter, leere Merkliste."));STACK.length=0;go("suche",true);route()}
@@ -237,7 +274,7 @@ function heroWire(){heroPaint(HY);$("hp").onclick=()=>HT?heroStop():heroPlay();$
   if(!heroWire.done&&!matchMedia("(prefers-reduced-motion: reduce)").matches){heroWire.done=true;HY=HY0;heroPaint(HY0);setTimeout(()=>{if($("hr"))heroPlay()},500)}}
 
 /* ---------------- Eingaben (eine Seite) ---------------- */
-function vSearch(){setTop("","Start");const q=Object.assign({},DEF,S.q||{});const editing=!!S.q;
+function vSearch(){setTop("","Start",1);const q=Object.assign({},DEF,S.q||{});const editing=!!S.q;
   const seg=(k,opts)=>"<div class='seg' data-k='"+k+"'>"+opts.map(([v,l])=>"<button type='button' data-v='"+v+"' aria-pressed='"+(String(q[k])===String(v))+"'>"+T(l)+"</button>").join("")+"</div>";
   $("view").innerHTML="<h2>"+T(editing?"Angaben ändern":"Deine Angaben")+"</h2><p class='lead' style='margin-bottom:1rem'>"+T(editing?"Ändere, was du willst – die Liste wird danach neu berechnet.":"Die Reisezeit nach Zürich wählst du gleich danach direkt auf der Karte.")+"</p>"+
    "<div class='card'><label class='q'>"+T("Was suchst du?")+"</label>"+seg("type",[["etw","Wohnung"],["efh","Haus"]])+"</div>"+
@@ -272,8 +309,8 @@ function compute(){const q=Object.assign({},DEF,S.q),P=maxPrice(q.eq,q.inc),ok=[
   const key={price:x=>x.pr.v,time:x=>x.t??999,tax:x=>x.m.tax??999,growth:x=>gr(x)!=null?-gr(x):999,name:x=>0}[S.sort]||(x=>x.pr.v);
   ok.sort((a,c)=>key(a)-key(c)||a.m.n.localeCompare(c.m.n,"de"));
   return{P,ok,noPrice,tooFar,tooDear,within}}
-function vList(){setTop("suche","Angaben");const q=Object.assign({},DEF,S.q);S.q=q;const P=maxPrice(q.eq,q.inc),M=DATA.meta.map;
-  $("view").innerHTML="<h2>"+T("Passende Gemeinden")+"</h2>"+
+function vList(){setTop("suche","Angaben",2);const q=Object.assign({},DEF,S.q);S.q=q;const P=maxPrice(q.eq,q.inc),M=DATA.meta.map;
+  $("view").innerHTML="<div class='lhead'><h2>"+T("Passende Gemeinden")+"</h2>"+
     "<div class='qsum'><span>"+TL[q.type]+"</span><span>"+T("bis {0}",kchf(P))+"</span><button class='link' id='chg' style='padding:5px 4px'>"+T("Angaben ändern")+"</button></div>"+
     "<div class='card tpanel'><div class='trow'><span class='tlab'>"+T("Reisezeit nach Zürich HB")+"</span><b class='tval' id='tv'></b></div>"+
     "<div class='seg' id='tm'><button type='button' data-v='pt' aria-pressed='"+(q.mode==="pt")+"'>🚆 "+T("ÖV")+"</button><button type='button' data-v='car' aria-pressed='"+(q.mode==="car")+"'>🚗 "+T("Auto")+"</button></div>"+
@@ -281,7 +318,7 @@ function vList(){setTop("suche","Angaben");const q=Object.assign({},DEF,S.q);S.q
     "<div class='hax' style='margin:-10px 2px 0'><span>"+T("{0} Min.",10)+"</span><span>"+T("{0} Min.",90)+"</span></div>"+
     "<div class='lmap'><svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte: passende Gemeinden")+"'>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+
       "<circle id='hb' r='14'></circle></svg></div>"+
-    "<div class='hleg'><span><i style='width:12px;background:var(--accent)'></i> "+T("passt")+"</span><span><i style='width:12px;background:var(--sky)'></i> "+T("in Reichweite, aber teurer")+"</span><span><i style='width:12px;background:var(--na)'></i> "+T("weiter weg")+"</span></div></div>"+
+    "<div class='hleg'><span><i style='width:12px;background:var(--accent)'></i> "+T("passt")+"</span><span><i style='width:12px;background:var(--sky)'></i> "+T("in Reichweite, aber teurer")+"</span><span><i style='width:12px;background:var(--na)'></i> "+T("weiter weg")+"</span></div></div></div>"+
     "<div id='lres'></div>";
   // Zürich HB marker: centre of the city of Zurich outline
   {const c=$("hb"),hb=DATA.meta.map.hb;if(hb){c.setAttribute("cx",hb[0]);c.setAttribute("cy",hb[1])}else{const z=document.querySelector(".lmap path[data-b='261']");if(z){const bb=z.getBBox();c.setAttribute("cx",bb.x+bb.width*.52);c.setAttribute("cy",bb.y+bb.height*.55)}}}
@@ -293,28 +330,61 @@ function vList(){setTop("suche","Angaben");const q=Object.assign({},DEF,S.q);S.q
 function listResults(){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b));
   $("tv").textContent=T(q.mode==="car"?"{0} Min. mit dem Auto":"{0} Min. mit dem ÖV",q.max);
   document.querySelectorAll(".lmap path").forEach(p=>{const b=p.dataset.b;p.style.fill=okS.has(b)?"var(--accent)":R.within.has(b)?"var(--sky)":"var(--na)"});
-  let rows=S.onlySaved?R.ok.filter(x=>S.saved.includes(x.b)):R.ok;
+  const rows=R.ok,feed=(S.view||"feed")==="feed";
+  document.documentElement.classList.toggle("snap",feed&&rows.length>0);
   const ph=m=>m.ph?"style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"":"";
   const tx=x=>isCity(x.b)?T("in der Stadt Zürich"):x.t!=null?T(q.mode==="car"?"{0} Min. mit dem Auto":"{0} Min. mit dem ÖV",x.t):T("Reisezeit: keine Daten");
   const row=x=>"<li><div class='row' data-b='"+x.b+"' role='button' tabindex='0'><div class='ph' "+ph(x.m)+"></div><div class='rb'><div class='rn'>"+esc(x.m.n)+"</div>"+
     "<div class='rp'>"+TL[q.type]+" "+(x.pr?kchf(x.pr.v)+" <span class='rm'>("+T("Median {0}",x.pr.y)+")</span>":"– <span class='rm'>"+T("Keine bestätigten Daten verfügbar")+"</span>")+"</div>"+
     "<div class='rm'>"+tx(x)+" · "+T("Steuerfuss")+" "+(x.m.tax!=null?x.m.tax+" %":"–")+(x.m.g&&x.m.g[q.type]?" · <span style='white-space:nowrap'>"+(x.m.g[q.type].pa>=0?"↗ +":"↘ ")+x.m.g[q.type].pa.toLocaleString(LOC())+"&nbsp;"+T("%/Jahr")+"</span>":"")+"</div></div>"+
     "<button class='heart' data-h='"+x.b+"' aria-label='"+T(S.saved.includes(x.b)?"Von der Merkliste entfernen":"Merken")+"'>"+(S.saved.includes(x.b)?"♥":"♡")+"</button></div></li>";
+  const card=(x,i)=>{const g=x.m.g&&x.m.g[q.type],sv=S.saved.includes(x.b);
+    return "<li><article class='row fcard' data-b='"+x.b+"'><div class='fph' "+ph(x.m)+"><span class='fnum'>"+(i+1)+" / "+rows.length+"</span>"+mini([x.b])+
+      (x.m.ph?"<span class='credit'>"+T("Foto:")+" "+esc(x.m.ph.by||"Wikimedia Commons")+", "+esc(x.m.ph.lic||"")+"</span>":"")+"</div>"+
+      "<div class='fbody'><div class='rn'>"+esc(x.m.n)+"</div><div class='rp'>"+TL[q.type]+" "+kchf(x.pr.v)+" <span class='rm'>("+T("Median {0}",x.pr.y)+")</span></div>"+
+      "<div class='fkv'><div><small>"+(q.mode==="car"?"🚗 "+T("Auto"):"🚆 "+T("ÖV"))+"</small><b>"+(isCity(x.b)?T("in der Stadt"):x.t!=null?T("{0} Min.",x.t):"–")+"</b></div>"+
+      "<div><small>"+T("Steuerfuss")+"</small><b>"+(x.m.tax!=null?x.m.tax+" %":"–")+"</b></div>"+
+      "<div><small>"+T("Preis 10 J.")+"</small><b class='rm'>"+(g?(g.pa>=0?"+":"")+g.pa.toLocaleString(LOC())+"&nbsp;"+T("%/Jahr"):"–")+"</b></div></div>"+
+      "<div class='btns fbtns'><button class='sec heart fheart' data-h='"+x.b+"' aria-pressed='"+sv+"'>"+(sv?"♥ "+T("Gemerkt"):"♡ "+T("Merken"))+"</button><button class='cta fdet'>"+T("Details")+"</button></div></div></article></li>"};
   const np=R.noPrice.map(b=>({b,m:DATA.m[b],pr:null,t:tmin(b,DATA.m[b],q.mode)}));
   $("lres").innerHTML=(R.ok.length?"<p class='count'>"+T(R.ok.length===1?"{0} Gemeinde passt":"{0} Gemeinden passen",R.ok.length)+"</p>"+
       "<div class='bar'><label for='sort' class='vh'>"+T("Sortieren nach")+"</label><select id='sort'><option value='price'>"+T("Sortiert: tiefster Preis")+"</option><option value='time'>"+T("Sortiert: kürzeste Reisezeit")+"</option><option value='tax'>"+T("Sortiert: tiefster Steuerfuss")+"</option><option value='growth'>"+T("Sortiert: Preisanstieg 10 J.")+"</option></select>"+
-      "<button class='chip' id='only' aria-pressed='"+S.onlySaved+"'>♥ "+T("Merkliste")+" ("+S.saved.filter(b=>okS.has(b)).length+")</button></div>"+
-      (rows.length?"<ul class='list'>"+rows.map(row).join("")+"</ul>":"<div class='empty'><p>"+T("Noch keine Gemeinde auf der Merkliste. Tippe auf ♡, um eine zu merken.")+"</p></div>")
+      "<div class='seg vseg' id='vw' aria-label='"+T("Ansicht")+"'><button type='button' data-v='feed' aria-pressed='"+feed+"'>"+T("Karten")+"</button><button type='button' data-v='list' aria-pressed='"+!feed+"'>"+T("Liste")+"</button></div></div>"+
+      (feed?"<p class='fhint'>"+T("Wische nach oben für die nächste Gemeinde")+" ↑</p><ul class='list feed'>"+rows.map(card).join("")+"</ul>":"<ul class='list'>"+rows.map(row).join("")+"</ul>")
      :"<div class='empty card'><b>"+T("Keine Gemeinde passt.")+"</b><p>"+(R.tooDear?T("{0} Gemeinden in Reichweite sind teurer als {1}.",R.tooDear,kchf(R.P))+" ":"")+T("Ziehe die Reisezeit nach rechts oder ändere Budget oder Objektart.")+"</p></div>")+
     (R.noPrice.length?"<div class='card'><p class='rm' style='margin:0'>"+T("{0} Gemeinden in Reichweite haben keinen aktuellen bestätigten Medianpreis (seit {1} zu wenige Verkäufe).",R.noPrice.length,RECENT)+"</p>"+
       "<button class='link' id='np'>"+T(S.showNoPrice?"Ausblenden":"Trotzdem anzeigen")+"</button>"+(S.showNoPrice?"<ul class='list'>"+np.map(row).join("")+"</ul>":"")+"</div>":"")+
     "<p class='note'>"+T("Preise: Median der tatsächlichen Verkäufe ({0}, jede Grösse), Statistisches Amt Kanton Zürich. ÖV: schnellste Verbindung nach Zürich HB mit Abfahrt 7–8 Uhr an einem Dienstag. Auto: Fahrzeit ohne Verkehr (OpenStreetMap-Routing), zu Stosszeiten länger. Preisanstieg: durchschnittliche Veränderung pro Jahr zwischen dem Durchschnitt 2013–2015 und 2023–2025 der veröffentlichten Mediane (nur wo je mindestens zwei Jahre vorliegen). Sortierung nach veröffentlichten Werten – keine Bewertung.",TLP[q.type])+"</p>";
   if($("sort")){$("sort").value=S.sort;$("sort").onchange=e=>{S.sort=e.target.value;save();listResults();toast(e.target.selectedOptions[0].text+".")}}
-  if($("only"))$("only").onclick=()=>{S.onlySaved=!S.onlySaved;save();listResults()};
+  if($("vw"))$("vw").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.view=b.dataset.v;save();listResults();const f=document.querySelector(".count");if(f)f.scrollIntoView({block:"start"})};
   if($("np"))$("np").onclick=()=>{S.showNoPrice=!S.showNoPrice;save();listResults()};
   $("lres").querySelectorAll(".row").forEach(r=>{r.onclick=e=>{if(e.target.closest(".heart"))return;go("gemeinde/"+r.dataset.b)};r.onkeydown=e=>{if(e.key==="Enter")go("gemeinde/"+r.dataset.b)}});
-  $("lres").querySelectorAll(".heart").forEach(h=>h.onclick=e=>{e.stopPropagation();toggleSave(h.dataset.h);listResults()})}
+  $("lres").querySelectorAll(".heart").forEach(h=>h.onclick=e=>{e.stopPropagation();toggleSave(h.dataset.h);const sv=S.saved.includes(h.dataset.h);
+    if(h.classList.contains("fheart")){h.textContent=sv?"♥ "+T("Gemerkt"):"♡ "+T("Merken");h.setAttribute("aria-pressed",sv)}else{h.textContent=sv?"♥":"♡";h.setAttribute("aria-label",T(sv?"Von der Merkliste entfernen":"Merken"))}
+    refreshSteps(2)})}
 function toggleSave(b){const i=S.saved.indexOf(b);if(i<0){S.saved.push(b);toast(T("{0} gemerkt.",DATA.m[b].n))}else{S.saved.splice(i,1);toast(T("{0} von der Merkliste entfernt.",DATA.m[b].n))}save()}
+
+/* Mini-Karte: Kanton einmal als <defs>, je Karte nur die hervorgehobenen Gemeinden */
+function zhDefs(){if($("zhdefs"))return;const d=document.createElement("div");d.innerHTML="<svg id='zhdefs' width='0' height='0' style='position:absolute' aria-hidden='true'><defs><g id='zh'>"+
+  Object.values(DATA.shapes).map(p=>"<path d='"+p+"'/>").join("")+"</g></defs></svg>";document.body.appendChild(d.firstChild)}
+function mini(bs,cls){zhDefs();const M=DATA.meta.map;return "<svg class='"+(cls||"mini")+"' viewBox='-40 -40 "+(M.w+80)+" "+(M.h+80)+"' aria-hidden='true'><use href='#zh' class='zuse'/>"+
+  bs.map(b=>"<path class='me' d='"+DATA.shapes[b]+"'/>").join("")+(M.hb?"<circle cx='"+M.hb[0]+"' cy='"+M.hb[1]+"' r='22'/>":"")+"</svg>"}
+
+/* ---------------- Schritt 3: Favoriten ---------------- */
+function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",3);const q=Object.assign({},DEF,S.q||{}),P=S.q?maxPrice(q.eq,q.inc):null;
+  const items=S.saved.filter(b=>DATA.m[b]).map(b=>({b,m:DATA.m[b],pr:latest(DATA.m[b],q.type),t:tmin(b,DATA.m[b],q.mode)}));
+  if(!items.length){$("view").innerHTML="<h2>"+T("Deine Favoriten")+"</h2><div class='empty card'><p>"+T("Noch keine Favoriten. Tippe beim Entdecken auf ♡, um Gemeinden zu sammeln.")+"</p>"+
+    "<div class='btns'><button class='cta' id='fgo'>"+T(S.q?"Zum Entdecken":"Passende Gemeinden finden")+"</button></div></div>";$("fgo").onclick=()=>go(S.q?"liste":"suche");return}
+  const cell=(v)=>"<td>"+v+"</td>";
+  $("view").innerHTML="<h2>"+T("Deine Favoriten")+"</h2><p class='lead' style='margin-bottom:.6rem'>"+T("Vergleiche deine Favoriten und öffne eine Gemeinde, um sie zu erkunden.")+"</p>"+
+    "<div class='card favmap'>"+mini(items.map(x=>x.b),"fmap")+"</div>"+
+    "<div class='card cmp'><table><thead><tr><th></th><th>"+T("Median")+"</th><th>"+(q.mode==="car"?"🚗":"🚆")+"</th><th>"+T("Steuern")+"</th><th>"+T("10 J.")+"</th><th></th></tr></thead><tbody>"+
+    items.map(x=>{const g=x.m.g&&x.m.g[q.type];return "<tr data-b='"+x.b+"'><th>"+esc(x.m.n)+"</th>"+cell(x.pr?kchf(x.pr.v).replace("CHF ",""):"–")+cell(isCity(x.b)?"–":x.t!=null?T("{0} Min.",x.t):"–")+
+      cell(x.m.tax!=null?x.m.tax+" %":"–")+cell(g?(g.pa>=0?"+":"")+g.pa.toLocaleString(LOC())+" %":"–")+"<td><button class='heart' data-h='"+x.b+"' aria-label='"+T("Von der Merkliste entfernen")+"'>♥</button></td></tr>"}).join("")+
+    "</tbody></table><p class='hint'>"+T("Median: {0}, CHF. 10 J.: Preisanstieg pro Jahr.",TL[q.type])+(P?" "+T("Dein geschätzter Maximalpreis: {0}",kchf(P)):"")+"</p></div>"+
+    "<div class='btns'><button class='sec' id='fmore'>"+T(S.q?"Weiter entdecken":"Passende Gemeinden finden")+"</button></div>";
+  $("view").querySelectorAll(".cmp tbody tr").forEach(r=>r.onclick=e=>{if(e.target.closest(".heart")){toggleSave(r.dataset.b);vFav();return}go("gemeinde/"+r.dataset.b)});
+  $("fmore").onclick=()=>go(S.q?"liste":"suche")}
 
 /* ---------------- Gemeindedetail ---------------- */
 /* Balken mit Skala: y-Achse ab 0 in CHF, ein Balken pro Jahr 2008–2025, fehlende Jahre markiert */
@@ -345,7 +415,8 @@ function locWire(b){const M=DATA.meta.map,me=document.querySelector(".loc .me");
   const d=dirs[(Math.round(a/(Math.PI/4))+8)%8];
   $("ldist").textContent=T("≈ {0} km {1} von Zürich HB (Luftlinie)",Math.max(1,Math.round(km)),T(d))}
 function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=lastAny(m,t),P=S.q?maxPrice(S.q.eq,S.q.inc):null;
-  setTop(S.q?"liste":"",S.q?"Liste":"Start");
+  const fromFav=STACK[STACK.length-2]==="favoriten";
+  setTop(fromFav?"favoriten":S.q?"liste":"",fromFav?"Favoriten":S.q?"Liste":"Start",S.q||S.saved.length?(fromFav?3:2):0);
   const hist=priceChart(m[t]||{});
   const sv=S.saved.includes(b);
   $("view").innerHTML=(m.ph?"<div class='dimg' style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"><span class='credit'>"+T("Foto:")+" <a href='"+esc(m.ph.page)+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>, "+esc(m.ph.lic||"")+"</span></div>":"")+
