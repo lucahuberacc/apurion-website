@@ -137,6 +137,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .nl{list-style:none;margin:0;padding:0}.ni{border-top:1px solid var(--line);padding:10px 0}.ni:first-child{border-top:0}
 .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem}.nd{color:var(--muted)}.nm{font-weight:650;color:var(--accent);text-decoration:none;margin-left:auto}
 .nk{font-weight:650;border-radius:999px;padding:2px 8px;font-size:.72rem}.k-wohnbau{background:var(--accent2);color:var(--accent)}.k-umbau{background:var(--field)}.k-abbruch{background:var(--t3);color:var(--t3i)}.k-energie{background:var(--t1);color:var(--t1i)}.k-andere{background:var(--field);color:var(--muted)}
+.nlink{display:inline-block;margin-top:4px;font-size:.82rem;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0}
 .nt{margin:4px 0 2px;font-size:.92rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nt.open{-webkit-line-clamp:unset}
 .nsh{margin:-2px 0 6px;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.ns{margin:0;font-size:.76rem;color:var(--muted)}
 .idx{margin-top:2.2rem}.idx h3{margin:0 0 .4rem;font-size:1.05rem}.idx svg{display:block;width:100%;height:auto}.idx .gl{stroke:var(--line)}.idx .ax{font-size:10px;fill:var(--muted)}
@@ -151,7 +152,11 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .hmap svg{display:block;width:100%;height:auto;max-height:44vh}.hmap path,.lmap path{stroke:var(--card);stroke-width:1.2;transition:fill .45s;cursor:pointer}.hmap path.sel{stroke:var(--ink);stroke-width:3}
 .hyr{position:absolute;left:10px;top:8px;padding:4px 8px 6px;border-radius:12px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:1;font-size:2.2rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .hyr small{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:4px;max-width:14em;line-height:1.25}
-.hctl{display:flex;align-items:center;gap:10px;margin:2px 4px 0}
+.hctl{display:flex;align-items:center;gap:10px;margin:6px 4px 0}.htl{flex:1;min-width:0;position:relative}
+.tl{display:block;width:100%;height:auto;touch-action:none;cursor:ew-resize}.tl .gl{stroke:var(--line)}.tl .ax{font-size:9px;fill:var(--muted)}
+.tcur{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}.tdb{fill:var(--accent);stroke:var(--card);stroke-width:2}.tdr{fill:var(--muted);stroke:var(--card);stroke-width:2}
+#hil{margin:2px 4px 0;font-size:.8rem;gap:4px 12px}#hil .rm{font-size:.76rem}
+@media (max-width:699px){.hmap svg{max-height:36vh}.htitle{font-size:1.25rem}}
 .hplay{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer;flex:none}
 .hctl input{flex:1;accent-color:var(--accent);height:44px}
 .hax{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin:-8px 58px 0 58px}
@@ -262,10 +267,10 @@ function vStart(){setTop(null);const L=lastSearch();
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>"+
     (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div></div>"+
-    "<section class='card nws' id='cnews'><h3>"+T("Neue Wohnbauprojekte im Kanton")+"</h3><div class='spin sm'></div></section>"+
-    idxChart()+
+    "<section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
     "<section class='about'><h3>"+T("Über die Daten")+"</h3>"+
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
+    "<p><b>"+T("Zeitachse:")+"</b> "+T("Angebotspreise Eigentumswohnungen und Angebotsmieten, ganze Schweiz, {0} = 100. Wüest Partner, via Schweizerische Nationalbank (Datenwürfel plimoincha). Rückblick, keine Prognose und keine Finanzberatung.",HY0)+"</p>"+
     "<p><b>"+T("Suche:")+"</b> "+T("zusätzlich Steuerfuss {0} (Statistisches Amt Kanton Zürich), Reisezeit mit dem ÖV nach Zürich HB (Schweizer Fahrplan, schnellste Verbindung mit Abfahrt 7–8 Uhr) und mit dem Auto (OpenStreetMap-Routing, ohne Verkehr).",DATA.meta.taxYear)+"</p>"+
     "<p><b>"+T("Datenschutz:")+"</b> "+T("keine Registrierung. Deine Angaben bleiben nur in diesem Browser; die letzte Suche kannst du später fortsetzen.")+"</p></section>";
   $("go").onclick=()=>{if(S.q)go("liste");else{S=fresh();save();go("suche")}};
@@ -298,18 +303,38 @@ function heroMap(){const M=DATA.meta.map;
   return "<div class='hmap'><div class='hyr'><span id='hy'>"+HY+"</span><small id='hn'></small></div>"+
    "<svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte des Kantons Zürich: Medianpreis von Wohnungen je Gemeinde")+"'>"+
    Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</svg>"+
-   "<div class='hctl'><button class='hplay' id='hp' aria-label='"+T("Abspielen")+"'>▶</button><input type='range' id='hr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+HY+"' aria-label='"+T("Jahr")+"'></div>"+
-   "<div class='hax'><span>"+HY0+"</span><span>"+HY1+"</span></div>"+
    "<div class='hleg'>"+hlegend()+"<span style='margin-left:4px'><i style='width:12px;background:var(--na)'></i> "+T("zu wenige Verkäufe")+"</span></div>"+
-   "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+"</p></div>"}
+   "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+" "+T("Ziehe auf der Zeitachse, um das Jahr zu wählen.")+"</p>"+
+   "<div class='hctl'><button class='hplay' id='hp' aria-label='"+T("Abspielen")+"'>▶</button><div class='htl'>"+tlSvg()+
+     "<input type='range' class='vh' id='hr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+HY+"' aria-label='"+T("Jahr")+"'></div></div>"+
+   "<div class='ileg idx' id='hil'></div>"+
+   "</div>"}
+/* Zeitachse = Kaufen-vs-Mieten-Index; Cursor zeigt das Jahr der Karte, Ziehen wählt das Jahr */
+const TLW=320,TLH=86,TLL=30,TLR=8,TLT=8,TLB=18;
+function tlScale(){const I=DATA.meta.idx,y0=HY0,y1=HY1,ys=[];for(let y=y0;y<=y1;y++)if(I&&I.buy[y]&&I.rent[y])ys.push(y);
+  const b=y=>100*I.buy[y]/I.buy[ys[0]],r=y=>100*I.rent[y]/I.rent[ys[0]],vals=ys.flatMap(y=>[b(y),r(y)]),lo=Math.floor(Math.min(...vals)/10)*10,hi=Math.ceil(Math.max(...vals)/10)*10;
+  return{ys,b,r,lo,hi,X:y=>TLL+(y-y0)*(TLW-TLL-TLR)/(y1-y0),Y:v=>TLT+(TLH-TLT-TLB)*(1-(v-lo)/(hi-lo))}}
+function tlSvg(){if(!DATA.meta.idx)return "";const S_=tlScale(),{ys,b,r,lo,hi,X,Y}=S_;
+  const line=(f,c)=>"<polyline fill='none' stroke='"+c+"' stroke-width='2.5' stroke-linejoin='round' points='"+ys.map(y=>X(y).toFixed(1)+","+Y(f(y)).toFixed(1)).join(" ")+"'/>";
+  let g="";for(let v=lo;v<=hi;v+=20)g+="<line x1='"+TLL+"' x2='"+(TLW-TLR)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' class='gl'/><text x='"+(TLL-4)+"' y='"+(Y(v)+3)+"' text-anchor='end' class='ax'>"+v+"</text>";
+  const xl=[HY0,2015,2020,HY1].map((y,i,a)=>"<text x='"+X(y)+"' y='"+(TLH-4)+"' text-anchor='"+(i===0?"start":i===a.length-1?"end":"middle")+"' class='ax'>"+y+"</text>").join("");
+  return "<svg class='tl' id='tl' viewBox='0 0 "+TLW+" "+TLH+"' role='img' aria-label='"+T("Index der Wohnungspreise und Mieten")+"'>"+g+line(r,"var(--muted)")+line(b,"var(--accent)")+xl+
+    "<line id='tcur' y1='"+TLT+"' y2='"+(TLH-TLB)+"' class='tcur'/><circle id='tcb' r='4.5' class='tdb'/><circle id='tcr' r='4.5' class='tdr'/></svg>"}
+function tlPaint(y){const c=$("tcur");if(!c)return;const S_=tlScale();if(!S_.ys.includes(y))return;const x=S_.X(y);
+  c.setAttribute("x1",x);c.setAttribute("x2",x);$("tcb").setAttribute("cx",x);$("tcb").setAttribute("cy",S_.Y(S_.b(y)));$("tcr").setAttribute("cx",x);$("tcr").setAttribute("cy",S_.Y(S_.r(y)));
+  const pb=Math.round(S_.b(y)-100),pr=Math.round(S_.r(y)-100),sg=v=>(v>=0?"+":"")+v;
+  $("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T("Eigentumswohnungen")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T("Mieten")+" <b>"+sg(pr)+" %</b></span><span class='rm'>"+T("{0} gegenüber {1}",y,HY0)+"</span>"}
+function tlWire(){const sv=$("tl");if(!sv)return;let down=false;
+  const pick=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*TLW/r.width,y=Math.round(HY0+(x-TLL)*(HY1-HY0)/(TLW-TLL-TLR));heroStop();heroPaint(Math.max(HY0,Math.min(HY1,y)))};
+  sv.onpointerdown=e=>{down=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}pick(e)};sv.onpointermove=e=>{if(down)pick(e)};sv.onpointerup=sv.onpointercancel=()=>{down=false}}
 function heroPaint(y){HY=y;let n=0;document.querySelectorAll(".hmap path").forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];if(v)n++;p.style.fill=v?hcol(v):HNA()});
-  $("hy").textContent=y;$("hn").textContent=T("Median Wohnungen · {0} von 160 Gemeinden mit Wert",n);$("hr").value=y;
+  $("hy").textContent=y;$("hn").textContent=T("Median Wohnungen · {0} von 160 Gemeinden mit Wert",n);$("hr").value=y;tlPaint(y);
   const sel=document.querySelector(".hmap path.sel");if(sel)heroInfo(sel.dataset.b)}
 function heroInfo(b){const m=DATA.m[b],v=m.etw&&m.etw[HY];$("hi").innerHTML="<b>"+esc(m.n)+"</b> "+HY+": "+(v?T("Median Wohnung {0}",kchf(v)):T("keine bestätigten Daten (zu wenige Verkäufe)"))+" · <a href='#gemeinde/"+b+"'>"+T("Details")+"</a>"}
 function heroStop(){clearInterval(HT);HT=null;if($("hp")){$("hp").textContent="▶";$("hp").setAttribute("aria-label",T("Abspielen"))}}
 function heroPlay(){heroStop();if(HY>=HY1)heroPaint(HY0);$("hp").textContent="❚❚";$("hp").setAttribute("aria-label",T("Pause"));
   HT=setInterval(()=>{if(!$("hr")){heroStop();return}if(HY>=HY1){heroStop();return}heroPaint(HY+1)},650)}
-function heroWire(){heroPaint(HY);$("hp").onclick=()=>HT?heroStop():heroPlay();$("hr").oninput=e=>{heroStop();heroPaint(+e.target.value)};
+function heroWire(){tlWire();heroPaint(HY);$("hp").onclick=()=>HT?heroStop():heroPlay();$("hr").oninput=e=>{heroStop();heroPaint(+e.target.value)};
   document.querySelector(".hmap svg").onclick=e=>{const p=e.target.closest("path");if(!p)return;heroStop();p.classList.add("sel");p.parentNode.appendChild(p);setTimeout(()=>go("gemeinde/"+p.dataset.b),150)};
   if(!heroWire.done&&!matchMedia("(prefers-reduced-motion: reduce)").matches){heroWire.done=true;HY=HY0;heroPaint(HY0);setTimeout(()=>{if($("hr"))heroPlay()},500)}}
 
@@ -492,7 +517,8 @@ const KL={wohnbau:"Wohnbau",umbau:"Umbau",abbruch:"Abbruch",energie:"Energie",an
 const fdate=d=>new Date(d+"T12:00:00").toLocaleDateString(LOC(),{day:"numeric",month:"short"});
 function nItem(it,withName){return "<li class='ni'><div class='nh'><span class='nk k-"+it.k+"'>"+T(KL[it.k])+"</span><span class='nd'>"+fdate(it.d)+"</span>"+
   (withName?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(DATA.m[it.b].n)+"</a>":"")+"</div><p class='nt' lang='de'>"+esc(it.t)+"</p>"+
-  "<p class='ns'>"+[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ")+"</p></li>"}
+  "<p class='ns'>"+[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ")+"</p>"+
+  (it.id?"<a class='nlink' href='https://amtsblatt.zh.ch/api/v1/publications/"+encodeURIComponent(it.id)+"/pdf' target='_blank' rel='noopener'>"+T("Publikation im Amtsblatt (PDF)")+" ↗</a>":"")+"</li>"}
 function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.src)),new Date(N.updated).toLocaleDateString(LOC()))+(LANG!=="de"?" "+T("Projekttexte im Original (Deutsch)."):"")+
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+" <a href='"+N.mapUrl+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a></p>"}
 document.addEventListener("click",e=>{const t=e.target.closest(".nt");if(t)t.classList.toggle("open")});
@@ -503,7 +529,7 @@ function newsMuni(b){const el=$("mnews");if(!el)return;news().then(N=>{if(!$("mn
     "<ul class='nl'>"+o.items.map(i=>nItem(i)).join("")+"</ul>"+nFoot(N)})}
 function newsStart(){if(!$("cnews"))return;news().then(N=>{const box=$("cnews");if(!box)return;
   if(!N||!N.canton||!N.canton.length){box.remove();return}
-  box.querySelector(".spin").outerHTML="<p class='rm' style='margin:-4px 0 6px'>"+T("Grössere Wohnbauprojekte aus dem Amtsblatt, letzte 60 Tage. {0} Baugesuche im ganzen Kanton in den letzten 30 Tagen.",N.total30.toLocaleString(LOC()))+"</p>"+
+  box.querySelector(".spin").outerHTML="<p class='rm' style='margin:-4px 0 6px'>"+T("Neue Wohnbauprojekte: grössere Vorhaben aus dem Amtsblatt, letzte 60 Tage. {0} Baugesuche im ganzen Kanton in den letzten 30 Tagen.",N.total30.toLocaleString(LOC()))+"</p>"+
     "<ul class='nl'>"+N.canton.slice(0,5).map(i=>nItem(i,true)).join("")+"</ul>"+nFoot(N)})}
 
 /* ---------------- Gemeindedetail ---------------- */
