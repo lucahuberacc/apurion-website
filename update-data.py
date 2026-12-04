@@ -387,7 +387,11 @@ def parse_connection(c):
 
 def load_transit(feats, names):
     """Fastest trip and number of departures to Zurich HB, weekday 07:00-07:59, from each municipality."""
-    day = next_tuesday().isoformat()
+    # Two Tuesdays two weeks apart; per municipality the faster one counts. This keeps temporary
+    # closures out of the data (e.g. Zürich HB SZU, closed until the Dec 2026 timetable change: S4/S10
+    # ended at Selnau, which made Adliswil and Langnau look ~13 min further from HB than normal).
+    days = [next_tuesday().isoformat(), (next_tuesday() + timedelta(days=14)).isoformat()]
+    day = days[0]
     out, failed, cats = {}, [], set()
     for bfs in sorted(feats, key=int):
         if bfs == HB_BFS:
@@ -400,16 +404,18 @@ def load_transit(feats, names):
         if not st:
             failed.append(base[0] if base else bfs)
             continue
-        d = fetch_json(TRANSPORT + "?" + urllib.parse.urlencode({"from": st["id"], "to": HB, "date": day, "time": "07:00", "limit": 16}))
-        if not d or not d.get("connections"):
+        runs = []
+        for dd in days:
+            d = fetch_json(TRANSPORT + "?" + urllib.parse.urlencode({"from": st["id"], "to": HB, "date": dd, "time": "07:00", "limit": 16}))
+            cons = [parse_connection(c) for c in (d or {}).get("connections") or [] if c.get("duration") and (c.get("from") or {}).get("departure")]
+            if cons:
+                peak = [c for c in cons if "07:00" <= c["dep"] < "08:00"]
+                runs.append((min(peak or cons, key=lambda c: (c["min"], c["transfers"])), cons, peak, dd))
+            time.sleep(0.2)
+        if not runs:
             failed.append(st["name"])
             continue
-        cons = [parse_connection(c) for c in d["connections"] if c.get("duration") and (c.get("from") or {}).get("departure")]
-        peak = [c for c in cons if "07:00" <= c["dep"] < "08:00"]
-        if not cons:
-            failed.append(st["name"])
-            continue
-        best = min(peak or cons, key=lambda c: (c["min"], c["transfers"]))
+        best, cons, peak, day_used = min(runs, key=lambda r: (r[0]["min"], r[0]["transfers"]))
         rail = [c for c in peak if c["rail"]]
         c = st.get("coordinate") or {}
         x, y = c.get("x"), c.get("y")
@@ -427,7 +433,7 @@ def load_transit(feats, names):
     print(f"  vehicle categories seen: {sorted(cats)}; not classified as rail: {sorted(cats - RAIL)}")
     if len(out) < 140:
         raise RuntimeError("too few municipalities with transit data")
-    return out, {"date": day, "window": "07:00-08:00", "to": HB}
+    return out, {"date": day, "dates": days, "window": "07:00-08:00", "to": HB}
 
 
 def load_photos(bfs_list):
