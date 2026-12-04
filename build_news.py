@@ -1,0 +1,83 @@
+"""Bauprojekte je Gemeinde aus dem offenen Datensatz «Baugesuche im Kanton Zürich» (Statistisches Amt, täglich aktualisiert).
+Schreibt data/news.json: je Gemeinde Zählwerte (90 Tage, 12 Monate, davon Wohnbau) und die neuesten Gesuche;
+dazu für die Startseite die neuesten grösseren Wohnbauprojekte im Kanton.
+Datenschutz: keine Namen (sind im Datensatz nicht enthalten), Hausnummern werden entfernt."""
+import csv, io, json, re, urllib.request, datetime as dt
+
+UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"}
+CSV_URL = "https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00002982_00006183.csv"
+TODAY = dt.date.today()
+
+def get(u):
+    return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180).read()
+
+raw = get(CSV_URL).decode("utf-8-sig", errors="replace")
+rows = list(csv.DictReader(io.StringIO(raw), delimiter=";" if raw[:3000].count(";") > raw[:3000].count(",") else ","))
+demo = json.load(open("data/demo.json"))
+names = {m["n"]: b for b, m in demo["m"].items()}
+norm = lambda s: re.sub(r"\s*\((zh|ZH)\)$", "", (s or "").strip())
+
+HOUSE = re.compile(r"mehrfamilien|einfamilien|doppeleinfamilien|reihen(einfamilien)?h|wohnh(aus|äuser)|wohnungen|wohnüberbauung|arealüberbauung|überbauung|wohnsiedlung|terrassenh|zweifamilien|wohn- und gesch", re.I)
+NEW = re.compile(r"neubau|ersatzneubau|erstellung|überbauung|neue?s?\s|errichtung|aufstockung", re.I)
+BIG = re.compile(r"arealüberbauung|überbauung|siedlung|mehrfamilienh(äuser|ausüberbauung)|(\d{2,})\s*(wohnungen|whg)", re.I)
+def kind(d):
+    if HOUSE.search(d) and NEW.search(d): return "wohnbau"
+    if re.search(r"abbruch|rückbau", d, re.I): return "abbruch"
+    if re.search(r"wärmepumpe|photovoltaik|solar|pv-anlage|erdsonde|fernwärme|heizung", d, re.I): return "energie"
+    if re.search(r"umbau|anbau|sanierung|renovation|erweiterung|umnutzung|ausbau", d, re.I): return "umbau"
+    return "andere"
+def street(s):
+    s = re.sub(r"\s*\d+\s*[a-zA-Z]?(\s*[,/+-]\s*\d+\s*[a-zA-Z]?)*", "", s or "").strip(" ,;")
+    return re.sub(r"\s{2,}", " ", s)[:60]
+
+out, canton = {}, []
+seen = set()
+for r in rows:
+    try:
+        d = dt.date.fromisoformat((r.get("publicationDate") or "")[:10])
+    except ValueError:
+        continue
+    age = (TODAY - d).days
+    if age < 0 or age > 365:
+        continue
+    b = (r.get("bfs_nr") or "").strip()
+    if not b or b not in demo["m"]:
+        b = names.get(norm(r.get("municipality_name")) or norm(r.get("projectLocation_address_town")))
+    if not b:
+        continue
+    key = r.get("publicationNumber") or r.get("id")
+    if key in seen:
+        continue
+    seen.add(key)
+    desc = re.sub(r"\s+", " ", (r.get("projectDescription") or "")).strip()
+    k = kind(desc)
+    o = out.setdefault(b, {"n90": 0, "n365": 0, "w90": 0, "w365": 0, "items": []})
+    o["n365"] += 1; o["w365"] += k == "wohnbau"
+    if age <= 90:
+        o["n90"] += 1; o["w90"] += k == "wohnbau"
+    it = {"d": d.isoformat(), "k": k, "t": desc[:220], "s": street(r.get("projectLocation_address_street")),
+          "z": (r.get("districtCadastre_relation_buildingZone") or "").strip()[:40], "f": (r.get("entryDeadline") or "")[:10]}
+    o["items"].append(it)
+    if k == "wohnbau" and BIG.search(desc) and age <= 60:
+        canton.append(dict(it, b=b))
+
+def rank(it):  # Wohnbau zuerst, dann neueste
+    return (it["k"] != "wohnbau", it["k"] in ("energie", "andere"), -dt.date.fromisoformat(it["d"]).toordinal())
+for o in out.values():
+    o["items"] = sorted(o["items"], key=lambda i: i["d"], reverse=True)
+    top = sorted(o["items"], key=rank)[:6]
+    o["items"] = sorted(top, key=lambda i: i["d"], reverse=True)
+canton.sort(key=lambda i: i["d"], reverse=True)
+res = {"updated": TODAY.isoformat(), "src": "Statistisches Amt des Kantons Zürich: Baugesuche im Kanton Zürich (aus dem Amtsblatt), täglich aktualisiert",
+       "srcUrl": "https://opendata.swiss/de/dataset/baugesuche-im-kanton-zurich",
+       "mapUrl": "https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00002982_00006543.html",
+       "m": out, "canton": canton[:8],
+       "total30": sum(1 for r in rows if (r.get("publicationDate") or "")[:10] >= (TODAY - dt.timedelta(days=30)).isoformat())}
+json.dump(res, open("data/news.json", "w"), ensure_ascii=False, separators=(",", ":"))
+ks = {}
+for o in out.values():
+    for i in o["items"]: ks[i["k"]] = ks.get(i["k"], 0) + 1
+print("municipalities", len(out), "rows used", len(seen), "kinds shown", ks, "canton items", len(canton), "size", len(json.dumps(res)))
+for i in canton[:8]: print("CANTON", i["d"], demo["m"][i["b"]]["n"], "|", i["t"][:120])
+for b in ("118", "135", "261"):
+    o = out.get(b);  print("M", b, o and {k: o[k] for k in ("n90", "n365", "w90", "w365")}, o and [x["k"] + ": " + x["t"][:80] + " | " + x["s"] for x in o["items"][:4]])
