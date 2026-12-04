@@ -1,0 +1,23 @@
+name: probe
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "tools/probe_*.py to run"
+        required: true
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run probe
+        env:
+          SCRIPT: ${{ github.event.inputs.script }}
+        run: |
+          case "$SCRIPT" in tools/probe_*.py) python "$SCRIPT" ;; *) echo "only tools/probe_*.py"; exit 1 ;; esac
