@@ -75,9 +75,6 @@ for r in rows:
     rel = relevant(desc, k)
     o = out.setdefault(b, {"n90": 0, "n365": 0, "w90": 0, "w365": 0, "r365": 0, "items": []})
     o["r365"] += rel
-    # Ortsname laut Postadresse (z. B. «Kilchberg ZH»): so benennen auch die Immobilienportale ihre Orte
-    tw = (r.get("projectLocation_address_town") or "").strip()
-    if tw: towns.setdefault(b, {}); towns[b][tw] = towns[b].get(tw, 0) + 1
     o["n365"] += 1; o["w365"] += k == "wohnbau"
     if age <= 90:
         o["n90"] += 1; o["w90"] += k == "wohnbau"
@@ -97,14 +94,25 @@ for o in out.values():  # neueste zuerst; dieselbe Publikation mehrfach (Projekt
     o["items"] = ([i for i in items if i["r"]][:8] + [i for i in items if not i["r"]][:4])
     o["items"].sort(key=lambda i: i["d"], reverse=True)
 canton.sort(key=lambda i: i["d"], reverse=True)
-def postal(b):
-    t = towns.get(b) or {}
-    base = re.sub(r"\s*\(ZH\)$", "", demo["m"][b]["n"]).split(" ")[0].lower()[:5]
-    cand = sorted(t.items(), key=lambda x: -x[1])
-    for name, _ in cand:  # bevorzugt einen Ortsnamen, der wie die Gemeinde beginnt
-        if name.lower().startswith(base): return name
-    return cand[0][0] if cand else demo["m"][b]["n"]
-names = {b: postal(b) for b in out}
+# Ortsname laut amtlichem Ortschaftenverzeichnis (swisstopo), z. B. «Kilchberg ZH» – so benennen auch die Immobilienportale ihre Orte
+import zipfile
+names = {}
+try:
+    zb = get("https://data.geo.admin.ch/ch.swisstopo-vd.ortschaftenverzeichnis_plz/ortschaftenverzeichnis_plz/ortschaftenverzeichnis_plz_2056.csv.zip")
+    zf = zipfile.ZipFile(io.BytesIO(zb)); fn = [x for x in zf.namelist() if x.endswith(".csv")][0]
+    loc = {}
+    for row in csv.DictReader(io.StringIO(zf.read(fn).decode("utf-8-sig", "replace")), delimiter=";"):
+        if row.get("Kantonskürzel") != "ZH": continue
+        share = float((row.get("Adressenanteil") or "0").replace("%", "").strip() or 0)
+        loc.setdefault(row["BFS-Nr"], {}); n_ = row["Ortschaftsname"]; loc[row["BFS-Nr"]][n_] = loc[row["BFS-Nr"]].get(n_, 0) + share
+    for b in demo["m"]:
+        cand = sorted((loc.get(b) or {}).items(), key=lambda x: -x[1])
+        if not cand: continue
+        base = re.sub(r"[^a-zäöü]", "", demo["m"][b]["n"].split()[0].split("-")[0].lower())[:5]
+        pick = next((n_ for n_, _ in cand if re.sub(r"[^a-zäöü]", "", n_.lower()).startswith(base)), cand[0][0])
+        names[b] = pick
+except Exception as e:
+    print("no locality directory", e)
 res = {"updated": TODAY.isoformat(), "src": "Statistisches Amt des Kantons Zürich: Baugesuche im Kanton Zürich (aus dem Amtsblatt), täglich aktualisiert",
        "srcUrl": "https://opendata.swiss/de/dataset/baugesuche-im-kanton-zurich",
        "mapUrl": "https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00002982_00006543.html",
