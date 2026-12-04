@@ -1,0 +1,28 @@
+"""Durchschnittliche monatliche Nettomiete (3 und 4 Zimmer) je Stadt aus der BFS-Publikation
+«Statistik der Schweizer Städte» (Strukturerhebung; alle bestehenden Mietverhältnisse).
+Offene Daten (opendata.swiss, Nutzung mit Quellenangabe). Schreibt data/rents.json für die Zürcher Gemeinden."""
+import urllib.request, csv, io, json, time
+UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)", "Accept": "application/vnd.sdmx.data+csv;version=1.0.0"}
+URL = "https://disseminate.stats.swiss/rest/data/CH1.SSV,DF_SSV_BUILD_HOUSING_OC,/all?format=csvfilewithlabels"
+for i in range(4):
+    try:
+        t = urllib.request.urlopen(urllib.request.Request(URL, headers=UA), timeout=180).read().decode("utf-8", "replace"); break
+    except Exception as e:
+        if i == 3: raise
+        print("retry", e); time.sleep(20 * (i + 1))
+demo = json.load(open("data/demo.json"))["m"]
+out, period = {}, set()
+for r in csv.DictReader(io.StringIO(t)):
+    b, code = r["SSV_SWISS_CITY"], r["SSV_BUILD_HOUSING_OC"]
+    if b not in demo or code not in ("bew_woh_loy_chf_3z", "bew_woh_loy_chf_4z") or not r["OBS_VALUE"]:
+        continue
+    k = "r3" if code.endswith("3z") else "r4"
+    o = out.setdefault(b, {})
+    if r["STATISTICAL_OPERATION"] == "OBS": o[k] = round(float(r["OBS_VALUE"])); period.add(r["PERIOD"])
+    elif r["STATISTICAL_OPERATION"] == "CI": o[k + "ci"] = round(float(r["OBS_VALUE"]))
+out = {b: o for b, o in out.items() if "r4" in o or "r3" in o}
+res = {"source": "Bundesamt für Statistik, Statistik der Schweizer Städte: durchschnittlicher monatlicher Nettomietpreis (Strukturerhebung)",
+       "url": "https://opendata.swiss/de/dataset/bewohnte-wohnungen-nach-bewohnertyp-und-durchschnittlicher-monatlicher-nettomiete1",
+       "period": sorted(period)[-1] if period else None, "m": out}
+json.dump(res, open("data/rents.json", "w"), ensure_ascii=False, separators=(",", ":"))
+print("rents for", len(out), "municipalities, period", res["period"], "Adliswil", out.get("131"))

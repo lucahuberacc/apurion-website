@@ -78,5 +78,21 @@ try:
                        "src": "Schweizerische Nationalbank, Datenwürfel plimoincha: Angebotspreise Eigentumswohnungen und Angebotsmieten Mietwohnungen, Schweiz (Wüest Partner)"}
 except Exception as e:
     print("no index", e)
+# Preis im Vergleich zu Lage und Steuern (Modell aus value_model.py, gerechnet in update-data.py)
+for t, vals in (d.get("value") or {}).items():
+    for b, v in vals.items():
+        if b in out:
+            out[b].setdefault("v", {})[t] = {"p": v["pct"], "s": 1 if v["sig"] else 0}
+if d.get("valueModel"):
+    meta["vm"] = {t: {k: m[k] for k in ("n", "years", "r2_ols", "coef")} for t, m in d["valueModel"].items()}
+# Durchschnittsmieten (BFS, Statistik der Schweizer Städte) für die grösseren Gemeinden
+try:
+    rj = json.load(open("data/rents.json"))
+    for b, r in rj["m"].items():
+        if b in out:
+            out[b]["rent"] = {k: v for k, v in r.items() if k in ("r3", "r4")}
+    meta["rent"] = {"src": rj["source"], "url": rj["url"], "period": rj["period"]}
+except FileNotFoundError:
+    print("no rents.json yet")
 json.dump({"meta": meta, "m": out, "shapes": shapes}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "municipalities")

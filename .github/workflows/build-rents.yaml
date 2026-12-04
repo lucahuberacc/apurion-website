@@ -1,0 +1,38 @@
+name: Build rents (BFS city statistics)
+
+on:
+  schedule:
+    - cron: "17 4 3 * *"   # monthly, 3rd day 04:17 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: build-rents
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  rents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch rents and rebuild demo data
+        run: |
+          python tools/fetch_rents.py
+          python build_demo.py
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain data)" ]; then
+            git config user.name "apurion-data-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data
+            git commit -m "Update rents"
+            git pull --rebase -q
+            git push
+          else
+            echo "No changes"
+          fi
