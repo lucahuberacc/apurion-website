@@ -127,6 +127,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .kv div{background:var(--card);border-radius:16px;padding:14px}
 .kv small{display:block;color:var(--muted);font-size:.78rem}.kv b{display:block;font-size:1.2rem;margin:2px 0}.kv span{font-size:.78rem;color:var(--muted)}
 .kv .wide{grid-column:1/-1}
+.ratios{margin-top:10px}.ratios>div>span{display:block;margin-top:2px}.frm{margin-top:8px;font-size:.84rem}.frm summary{cursor:pointer;color:var(--accent);font-weight:600;padding:6px 0;list-style:none}.frm summary::-webkit-details-marker{display:none}.frm summary::before{content:"ⓘ ";}
+.frm p,.frm ul{margin:6px 0;color:var(--ink);line-height:1.4}.frm ul{padding-left:18px}.frm .fx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;background:color-mix(in srgb,var(--card) 70%,transparent);padding:8px;border-radius:8px}
 .kv .psc,.kv .psl{background:none;padding:0;border-radius:0}.kv .psc{margin-top:12px}
 .kv .psb{position:relative;height:8px;padding:0;border-radius:4px;background:linear-gradient(90deg,var(--t1i),#E0A100,var(--t3i))}
 .psb i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--ink);transform:translate(-50%,-50%)}
@@ -403,6 +405,36 @@ function pscale(b,t){const x=tier("price",b,t,"pt");if(!x)return "";const a=vals
   return "<div class='psc'><div class='psb'><i style='left:"+pos+"%'></i></div><div class='psl'><span>"+T("günstigste")+"<br>"+kchf(a[0])+"</span><span>"+T("teuerste")+"<br>"+kchf(a[a.length-1])+"</span></div>"+
     "<p class='psx'>"+T("Von {0} Gemeinden mit Wert sind {1} günstiger und {2} teurer.",x.n,x.lo,x.n-x.lo-1)+"</p></div>"}
 
+/* Zwei Verhältniszahlen mit offengelegter Formel:
+   1) Preis im Vergleich zu Lage und Steuern (räumliches Regressionsmodell, value_model.py)
+   2) Kaufpreis in Jahresmieten (Medianpreis ÷ 12 × Durchschnittsmiete 4 Zimmer, BFS) */
+function rentYears(m,t){if(t!=="etw"||!m.rent||!m.rent.r4)return null;const p=latest(m,"etw");return p?Math.round(10*p.v/(12*m.rent.r4))/10:null}
+function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.meta.vm[t],ry=rentYears(m,t),f1=x=>x.toLocaleString(LOC(),{maximumFractionDigits:1});
+  let h="<div class='kv ratios'>";
+  /* 1: Lage und Steuern */
+  const vc=v&&v.s?(v.p>0?" t3":" t1"):"";
+  h+="<div class='wide"+vc+"'><small>"+T("Preis im Vergleich zu Lage und Steuern")+"</small>";
+  if(v){h+="<b>"+(v.p>0?"+":"")+f1(v.p)+" %</b><span>"+(v.s?T(v.p>0?"teurer, als Steuerfuss und Lage erwarten lassen":"günstiger, als Steuerfuss und Lage erwarten lassen"):T("im erwarteten Rahmen – Abweichung nicht deutlich"))+"</span>"}
+  else h+="<b style='font-size:1rem'>"+NA_()+"</b><span>"+T(b==="261"?"Die Stadt Zürich ist nicht im Modell (Referenzpunkt).":"zu wenige Verkäufe für das Modell")+"</span>";
+  if(M){const c=M.coef,pc=x=>(x>=0?"+":"")+f1(100*(Math.exp(x)-1))+" %";
+    h+="<details class='frm'><summary>"+T("So wird gerechnet")+"</summary><p>"+T("Ein Modell schätzt den typischen Preis aus vier Grössen, die man kennt, bevor man kauft:")+"</p>"+
+      "<p class='fx'>ln(Preis) = a + b₁·"+T("Steuerfuss")+" + b₂·"+T("Reisezeit")+" + b₃·"+T("Züge pro Stunde")+" + b₄·ln("+T("Distanz zu Zürich HB")+") + "+T("räumlicher Fehlerterm")+"</p>"+
+      "<ul><li>"+T("+1 Steuerprozent")+": "+pc(c.tax[0])+"</li><li>"+T("+1 Minute Reisezeit (ÖV)")+": "+pc(c.travel_min[0])+"</li><li>"+T("+1 Zug pro Stunde")+": "+pc(c.trains_h[0])+"</li><li>"+T("doppelte Distanz")+": "+pc(c.ln_dist[0]*Math.LN2)+"</li></ul>"+
+      "<p>"+T("Abweichung = tatsächlicher Preis ÷ Modellpreis − 1. Preis = Mittel der Medianpreise {0}; {1} Gemeinden mit genügend Verkäufen. Das Modell erklärt {2} % der Preisunterschiede. «Deutlich» heisst: grösser als die zufällige Schwankung der Jahreswerte (95 %).",M.years,M.n,Math.round(100*M.r2_ols))+"</p>"+
+      "<p>"+T("Was das Modell nicht kennt – Seesicht, Wohnungsgrösse, Bauqualität, Schulen – steckt in der Abweichung. Sie heisst also «teurer als Lage und Steuern erklären», nicht automatisch «überteuert». Keine Prognose, keine Finanzberatung.")+"</p></details>"}
+  h+="</div>";
+  /* 2: Jahresmieten */
+  if(t==="etw"){const R_=DATA.meta.rent,all=Object.values(DATA.m).map(x=>rentYears(x,"etw")).filter(x=>x!=null).sort((a,b2)=>a-b2);
+    let rc="";if(ry!=null&&all.length>5){const p=all.filter(x=>x<ry).length/all.length;rc=p<1/3?" t1":p<2/3?" t2":" t3"}
+    h+="<div class='wide"+rc+"'><small>"+T("Kaufpreis in Jahresmieten")+"</small>";
+    if(ry!=null)h+="<b>"+T("{0} Jahre",f1(ry))+"</b><span>"+T("Medianpreis {0} ÷ (12 × {1} Monatsmiete einer 4-Zimmer-Wohnung)",kchf(pr?pr.v:latest(m,"etw").v),"CHF "+num0(m.rent.r4))+"</span>"+(all.length?"<span>"+T("Spanne der {0} Gemeinden mit Mietangabe: {1}–{2} Jahre",all.length,f1(all[0]),f1(all[all.length-1]))+"</span>":"");
+    else h+="<b style='font-size:1rem'>"+T("keine offizielle Mietangabe")+"</b><span>"+T("Das BFS weist Mieten nur für die {0} grösseren Zürcher Gemeinden aus.",Object.values(DATA.m).filter(x=>x.rent).length)+"</span>";
+    if(R_)h+="<details class='frm'><summary>"+T("So wird gerechnet")+"</summary><p class='fx'>"+T("Jahre = Medianpreis Wohnungen ÷ (12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung)")+"</p>"+
+      "<p>"+T("Miete: {0}, Stand {1}. Netto, ohne Nebenkosten; alle bestehenden Mietverhältnisse inklusive Genossenschaften.",esc(T(R_.src)),R_.period)+"</p>"+
+      "<p>"+T("Bestehende Mieten sind tiefer als Mieten bei Neuvermietung, und der Kaufpreis gilt für Wohnungen jeder Grösse. Darum sind die Jahre absolut zu hoch – aussagekräftig ist der Vergleich zwischen Gemeinden: Je mehr Jahresmieten, desto teurer ist Kaufen im Verhältnis zum Mieten.")+"</p></details>";
+    h+="</div>"}
+  return h+"</div>"}
+
 /* ---------------- Liste ---------------- */
 const tmin=(b,m,mode)=>isCity(b)?0:mode==="car"?(m.car??null):(m.pt?m.pt.min:null);
 function compute(){const q=Object.assign({},DEF,S.q),P=maxPrice(q.eq,q.inc),ok=[],noPrice=[],within=new Set();let tooFar=0,tooDear=0,filtered=0;
@@ -415,7 +447,8 @@ function compute(){const q=Object.assign({},DEF,S.q),P=maxPrice(q.eq,q.inc),ok=[
     if(pr.v>P){tooDear++;continue}
     ok.push({b,m,pr,t})}
   const gr=x=>x.m.g&&x.m.g[q.type]?x.m.g[q.type].pa:null;
-  const key={price:x=>x.pr.v,time:x=>x.t??999,tax:x=>x.m.tax??999,growth:x=>gr(x)!=null?-gr(x):999,name:x=>0}[S.sort]||(x=>x.pr.v);
+  const vg=x=>x.m.v&&x.m.v[q.type]?x.m.v[q.type].p:null,ryv=x=>rentYears(x.m,q.type);
+  const key={price:x=>x.pr.v,time:x=>x.t??999,tax:x=>x.m.tax??999,growth:x=>gr(x)!=null?-gr(x):999,value:x=>vg(x)??999,rent:x=>ryv(x)??9999,name:x=>0}[S.sort]||(x=>x.pr.v);
   ok.sort((a,c)=>key(a)-key(c)||a.m.n.localeCompare(c.m.n,"de"));
   return{P,ok,noPrice,tooFar,tooDear,filtered,within}}
 function vList(){setTop("suche","Angaben",2);const q=Object.assign({},DEF,S.q);S.q=q;const P=maxPrice(q.eq,q.inc),M=DATA.meta.map;
@@ -476,7 +509,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
       "<div class='btns fbtns'><button class='sec heart fheart' data-h='"+x.b+"' aria-pressed='"+sv+"'>"+(sv?"♥ "+T("Gemerkt"):"♡ "+T("Merken"))+"</button><button class='cta fdet'>"+T("Details")+"</button></div></div></article></li>"};
   const np=R.noPrice.map(b=>({b,m:DATA.m[b],pr:null,t:tmin(b,DATA.m[b],q.mode)}));
   $("lbar").innerHTML="<p class='count'>"+T(R.ok.length===1?"{0} Gemeinde passt":"{0} Gemeinden passen",R.ok.length)+"</p>"+(R.ok.length?
-      "<div class='bar'><label for='sort' class='vh'>"+T("Sortieren nach")+"</label><select id='sort'><option value='price'>"+T("Sortiert: tiefster Preis")+"</option><option value='time'>"+T("Sortiert: kürzeste Reisezeit")+"</option><option value='tax'>"+T("Sortiert: tiefster Steuerfuss")+"</option><option value='growth'>"+T("Sortiert: Preisanstieg 10 J.")+"</option></select>"+
+      "<div class='bar'><label for='sort' class='vh'>"+T("Sortieren nach")+"</label><select id='sort'><option value='price'>"+T("Sortiert: tiefster Preis")+"</option><option value='time'>"+T("Sortiert: kürzeste Reisezeit")+"</option><option value='tax'>"+T("Sortiert: tiefster Steuerfuss")+"</option><option value='growth'>"+T("Sortiert: Preisanstieg 10 J.")+"</option><option value='value'>"+T("Sortiert: günstig für Lage und Steuern")+"</option>"+(q.type==="etw"?"<option value='rent'>"+T("Sortiert: wenigste Jahresmieten")+"</option>":"")+"</select>"+
       "<div class='seg vseg' id='vw' aria-label='"+T("Ansicht")+"'><button type='button' data-v='feed' aria-pressed='"+feed+"'>"+T("Karten")+"</button><button type='button' data-v='list' aria-pressed='"+!feed+"'>"+T("Liste")+"</button></div></div>":"");
   $("lres").innerHTML=(R.ok.length?(feed?"<p class='fhint'>"+T("Wische nach oben für die nächste Gemeinde")+" ↑ · "+T("Doppeltippen aufs Foto zum Merken")+"</p><ul class='list feed'>"+rows.map(card).join("")+"</ul>":"<ul class='list'>"+rows.map(row).join("")+"</ul>")
      :"<div class='empty card'><b>"+T("Keine Gemeinde passt.")+"</b><p>"+(R.tooDear?T("{0} Gemeinden in Reichweite sind teurer als {1}.",R.tooDear,kchf(R.P))+" ":"")+T(R.filtered?"Lockere die Filter oben (Reisezeit, Steuerfuss, Preisanstieg) oder ändere Budget oder Objektart.":"Ziehe die Reisezeit nach rechts oder ändere Budget oder Objektart.")+"</p></div>")+
@@ -630,6 +663,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
       "<div class='wide"+tcl(tier("growth",b,t,"pt"))+"'><small>"+T("Preisentwicklung {0}, 10 Jahre",TL[t])+" "+tbg(tier("growth",b,t,"pt"))+"</small>"+(m.g&&m.g[t]?"<b>"+T("{0} % pro Jahr",(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString(LOC()))+"</b><span>"+T("insgesamt {0} % · Ø 2013–2015 → Ø 2023–2025 der veröffentlichten Mediane",(m.g[t].tot>=0?"+":"")+m.g[t].tot)+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b><span>"+T("zu wenige Jahre mit veröffentlichtem Median")+"</span>")+"</div>"+
       "<div class='wide"+tcl(tier("tax",b,t,"pt"))+"'><small>"+T("Steuerfuss {0}",DATA.meta.taxYear)+" "+tbg(tier("tax",b,t,"pt"))+"</small>"+(m.tax!=null?"<b>"+m.tax+" %</b><span>"+T("Gemeinde, ohne Kirche")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
     "</div><p class='hint'>"+T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel).")+"</p>"+
+    ratios(b,t,pr)+
     portals(b,t)+
     "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
     "<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+hist+"</div>"+
