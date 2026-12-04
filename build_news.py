@@ -69,7 +69,8 @@ for r in rows:
     it = {"d": d.isoformat(), "k": k, "t": desc[:220], "s": street(r.get("projectLocation_address_street")),
           "z": (r.get("districtCadastre_relation_buildingZone") or "").strip()[:40], "f": (r.get("entryDeadline") or "")[:10]}
     o["items"].append(it)
-    if k == "wohnbau" and BIG.search(desc) and age <= 60:
+    head = desc[:110]
+    if k == "wohnbau" and BIG.search(desc) and HOUSE.search(head) and re.search(r"neubau|ersatzneubau|überbauung|erstellung", head, re.I) and age <= 60:
         canton.append(dict(it, b=b))
 
 def rank(it):  # Wohnbau zuerst, dann neueste
