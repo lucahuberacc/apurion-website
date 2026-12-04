@@ -142,6 +142,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .hplay{width:44px;height:44px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:1rem;cursor:pointer;flex:none}
 .hctl input{flex:1;accent-color:var(--accent);height:44px}
 .hax{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin:-8px 58px 0 58px}
+.hsteps{width:min(230px,62%)}.hsw{display:flex;height:10px;border-radius:5px;overflow:hidden}.hsw i{flex:1;height:10px!important;border-radius:0!important}
+.hlb{position:relative;height:14px}.hlb span{position:absolute;transform:translateX(-50%);top:1px;font-size:.66rem;white-space:nowrap}
 .hleg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);margin:6px 4px 0;flex-wrap:wrap}.hleg i{display:inline-block;height:9px;border-radius:5px}
 .hinfo{font-size:.8rem;margin:4px 4px 0;color:var(--ink)}.hinfo:empty{display:none}
 .htitle{font-size:1.35rem;line-height:1.18;letter-spacing:-.02em;margin:2px 0 10px}.hact{margin-top:12px}
@@ -273,16 +275,18 @@ function idxChart(){const I=DATA.meta.idx;if(!I)return "";const ys=Object.keys(I
 
 /* ---------------- Startseiten-Karte: Medianpreise Wohnungen je Gemeinde, 2008–2025 ---------------- */
 const HY0=2008,HY1=2025;let HY=HY1,HT=null;
-const HCOL=["#D6E8FB","#8FC0F0","#3D8DE0","#0066CC","#0A3D7A"];const HNA=()=>getComputedStyle(document.documentElement).getPropertyValue("--na").trim()||"#E4E4E9";
-function hcol(v){const t=Math.max(0,Math.min(1,Math.log(v/5e5)/Math.log(4)))*(HCOL.length-1),i=Math.min(HCOL.length-2,Math.floor(t)),f=t-i;
-  const h=c=>[1,3,5].map(j=>parseInt(c.slice(j,j+2),16)),a=h(HCOL[i]),c=h(HCOL[i+1]);return "rgb("+a.map((x,j)=>Math.round(x+(c[j]-x)*f)).join(",")+")"}
+/* Feste Preisklassen statt stufenloser Skala: Grenzen nach der Verteilung 2025, über alle Jahre gleich, damit die Animation den Anstieg zeigt */
+const HBRK=[8e5,1e6,1.2e6,1.5e6,2e6],HCOL=["#DCEBFB","#A9CCF3","#6FA8E8","#2F84DB","#0060C0","#0A3470"];const HNA=()=>getComputedStyle(document.documentElement).getPropertyValue("--na").trim()||"#E4E4E9";
+function hcol(v){let i=0;while(i<HBRK.length&&v>=HBRK[i])i++;return HCOL[i]}
+function hlegend(){const lab=v=>v>=1e6?(v/1e6).toLocaleString(LOC())+(v===2e6?" "+T("Mio."):""):Math.round(v/1000)+"k";
+  return "<div class='hsteps'><div class='hsw'>"+HCOL.map(c=>"<i style='background:"+c+"'></i>").join("")+"</div><div class='hlb'>"+HBRK.map((v,i)=>"<span style='left:"+((i+1)*100/HCOL.length)+"%'>"+lab(v)+"</span>").join("")+"</div></div>"}
 function heroMap(){const M=DATA.meta.map;
   return "<div class='hmap'><div class='hyr'><span id='hy'>"+HY+"</span><small id='hn'></small></div>"+
    "<svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte des Kantons Zürich: Medianpreis von Wohnungen je Gemeinde")+"'>"+
    Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</svg>"+
    "<div class='hctl'><button class='hplay' id='hp' aria-label='"+T("Abspielen")+"'>▶</button><input type='range' id='hr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+HY+"' aria-label='"+T("Jahr")+"'></div>"+
    "<div class='hax'><span>"+HY0+"</span><span>"+HY1+"</span></div>"+
-   "<div class='hleg'><span>500k</span><i style='width:90px;background:linear-gradient(90deg,"+HCOL.join(",")+")'></i><span>2 "+T("Mio.")+"+</span><span style='margin-left:4px'><i style='width:12px;background:var(--na)'></i> "+T("zu wenige Verkäufe")+"</span></div>"+
+   "<div class='hleg'>"+hlegend()+"<span style='margin-left:4px'><i style='width:12px;background:var(--na)'></i> "+T("zu wenige Verkäufe")+"</span></div>"+
    "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+"</p></div>"}
 function heroPaint(y){HY=y;let n=0;document.querySelectorAll(".hmap path").forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];if(v)n++;p.style.fill=v?hcol(v):HNA()});
   $("hy").textContent=y;$("hn").textContent=T("Median Wohnungen · {0} von 160 Gemeinden mit Wert",n);$("hr").value=y;
@@ -329,6 +333,8 @@ function mval(kind,b,m,type,mode){if(kind==="price"){const p=latest(m,type);retu
 const TLAB={price:["günstig","mittel","teuer"],time:["kurz","mittel","lang"],tax:["tief","mittel","hoch"],growth:["schwach","mittel","stark"]};
 function tier(kind,b,type,mode){const m=DATA.m[b],v=mval(kind,b,m,type,mode);if(v==null)return null;const a=vals(kind,type,mode);if(a.length<6)return null;
   let lo=0,eq=0;for(const x of a){if(x<v)lo++;else if(x===v)eq++}const p=(lo+eq/2)/a.length,i=p<1/3?0:p<2/3?1:2;
+  if(kind==="price"){let hi=0;for(const x of a)if(x>v)hi++;const cheaper=Math.round(100*hi/a.length),dearer=Math.round(100*lo/a.length),q=Math.min(4,Math.floor(p*5));
+    return{c:["t1","t1","t2","t3","t3"][q],l:p<.5?T("günstiger als {0} %",cheaper):T("teurer als {0} %",dearer),p}}
   return{c:(kind==="growth"?"u":"t")+(i+1),l:T(TLAB[kind][i])}}
 const tcl=t=>t?" "+t.c:"";
 const tbg=t=>t?"<em class='tb "+t.c+"'>"+t.l+"</em>":"";
@@ -508,7 +514,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
       "<div class='"+tcl(tier("time",b,t,"car"))+"'><small>🚗 "+T("Auto nach Zürich HB")+"</small>"+tbg(tier("time",b,t,"car"))+(isCity(b)?"<b>–</b><span>"+T("in der Stadt")+"</span>":m.car!=null?"<b>"+T("{0} Min.",m.car)+"</b><span>"+T("ohne Verkehr")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
       "<div class='wide"+tcl(tier("growth",b,t,"pt"))+"'><small>"+T("Preisentwicklung {0}, 10 Jahre",TL[t])+" "+tbg(tier("growth",b,t,"pt"))+"</small>"+(m.g&&m.g[t]?"<b>"+T("{0} % pro Jahr",(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString(LOC()))+"</b><span>"+T("insgesamt {0} % · Ø 2013–2015 → Ø 2023–2025 der veröffentlichten Mediane",(m.g[t].tot>=0?"+":"")+m.g[t].tot)+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b><span>"+T("zu wenige Jahre mit veröffentlichtem Median")+"</span>")+"</div>"+
       "<div class='wide"+tcl(tier("tax",b,t,"pt"))+"'><small>"+T("Steuerfuss {0}",DATA.meta.taxYear)+" "+tbg(tier("tax",b,t,"pt"))+"</small>"+(m.tax!=null?"<b>"+m.tax+" %</b><span>"+T("Gemeinde, ohne Kirche")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
-    "</div><p class='hint'>"+T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel).")+"</p>"+
+    "</div><p class='hint'>"+T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel). Preis: Anteil der Gemeinden mit höherem bzw. tieferem Median.")+"</p>"+
     "<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+hist+"</div>"+
     "<div class='card'><b>"+T("Quellen")+"</b><ul class='src'>"+
       "<li>"+T("Preise: {0}, {1}–{2}. Der Median ist der mittlere Verkaufspreis: Die Hälfte der Objekte war günstiger, die Hälfte teurer.",esc(T(DATA.meta.src.prices)),DATA.meta.priceYears[0],DATA.meta.priceYears[1])+"</li>"+
