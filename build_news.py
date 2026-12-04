@@ -69,7 +69,7 @@ for r in rows:
     o["n365"] += 1; o["w365"] += k == "wohnbau"
     if age <= 90:
         o["n90"] += 1; o["w90"] += k == "wohnbau"
-    it = {"d": d.isoformat(), "k": k, "t": desc[:220], "s": street(r.get("projectLocation_address_street")),
+    it = {"id": (r.get("id") or "").strip(), "d": d.isoformat(), "k": k, "t": desc[:220], "s": street(r.get("projectLocation_address_street")),
           "z": (r.get("districtCadastre_relation_buildingZone") or "").strip()[:40], "f": (r.get("entryDeadline") or "")[:10]}
     o["items"].append(it)
     head = desc[:110]
