@@ -48,7 +48,7 @@ def street(s):
     s = re.sub(r"\s*\d+\s*[a-zA-Z]?(\s*[,/+-]\s*\d+\s*[a-zA-Z]?)*", "", s or "").strip(" ,;")
     return re.sub(r"\s{2,}", " ", s)[:60]
 
-out, canton, names = {}, [], {}
+out, canton, towns = {}, [], {}
 seen = set()
 for r in rows:
     try:
@@ -75,8 +75,9 @@ for r in rows:
     rel = relevant(desc, k)
     o = out.setdefault(b, {"n90": 0, "n365": 0, "w90": 0, "w365": 0, "r365": 0, "items": []})
     o["r365"] += rel
-    nm = (r.get("municipality_name") or "").strip()
-    if nm and (r.get("bfs_nr") or "").strip() == b: names[b] = nm
+    # Ortsname laut Postadresse (z. B. «Kilchberg ZH»): so benennen auch die Immobilienportale ihre Orte
+    tw = (r.get("projectLocation_address_town") or "").strip()
+    if tw: towns.setdefault(b, {}); towns[b][tw] = towns[b].get(tw, 0) + 1
     o["n365"] += 1; o["w365"] += k == "wohnbau"
     if age <= 90:
         o["n90"] += 1; o["w90"] += k == "wohnbau"
@@ -96,6 +97,14 @@ for o in out.values():  # neueste zuerst; dieselbe Publikation mehrfach (Projekt
     o["items"] = ([i for i in items if i["r"]][:8] + [i for i in items if not i["r"]][:4])
     o["items"].sort(key=lambda i: i["d"], reverse=True)
 canton.sort(key=lambda i: i["d"], reverse=True)
+def postal(b):
+    t = towns.get(b) or {}
+    base = re.sub(r"\s*\(ZH\)$", "", demo["m"][b]["n"]).split(" ")[0].lower()[:5]
+    cand = sorted(t.items(), key=lambda x: -x[1])
+    for name, _ in cand:  # bevorzugt einen Ortsnamen, der wie die Gemeinde beginnt
+        if name.lower().startswith(base): return name
+    return cand[0][0] if cand else demo["m"][b]["n"]
+names = {b: postal(b) for b in out}
 res = {"updated": TODAY.isoformat(), "src": "Statistisches Amt des Kantons Zürich: Baugesuche im Kanton Zürich (aus dem Amtsblatt), täglich aktualisiert",
        "srcUrl": "https://opendata.swiss/de/dataset/baugesuche-im-kanton-zurich",
        "mapUrl": "https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00002982_00006543.html",
