@@ -145,6 +145,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .nseg{margin:8px 0 2px}.nseg button{min-height:38px;padding:6px 8px;font-size:.88rem}
 .portals .btns a{flex:1;max-width:200px}
 .nlink{display:inline-block;margin-top:4px;font-size:.82rem;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0}
+.nhl{font-weight:600}.norig{font-size:.8rem!important;color:var(--muted);-webkit-line-clamp:2!important}
 .nt{margin:4px 0 2px;font-size:.92rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nt.open{-webkit-line-clamp:unset}
 .nsh{margin:-2px 0 6px;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.ns{margin:0;font-size:.76rem;color:var(--muted)}
 .idx{margin-top:2.2rem}.idx h3{margin:0 0 .4rem;font-size:1.05rem}.idx svg{display:block;width:100%;height:auto}.idx .gl{stroke:var(--line)}.idx .ax{font-size:10px;fill:var(--muted)}
@@ -549,8 +550,18 @@ let NEWS=null;
 function news(){return NEWS||(NEWS=fetch("data/news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(N=>{NEWS_NAMES=N.names||null;return N}).catch(()=>{NEWS=null;return null}))}
 const KL={wohnbau:"Wohnbau",umbau:"Umbau",abbruch:"Abbruch",energie:"Energie",andere:"Andere"};
 const fdate=d=>new Date(d+"T12:00:00").toLocaleDateString(LOC(),{day:"numeric",month:"short"});
+/* Schlagzeile je Sprache aus den erkannten Bausteinen; Deutsch zeigt den Originaltext */
+const HA={new:"Neubau",replace:"Ersatzneubau",demolish:"Abbruch",renovate:"Umbau",extend:"Erweiterung",raise:"Aufstockung",convert:"Umnutzung"};
+const HB={mfh:["Mehrfamilienhaus","Mehrfamilienhäuser"],efh:["Einfamilienhaus","Einfamilienhäuser"],defh:["Doppeleinfamilienhaus","Doppeleinfamilienhäuser"],rh:["Reihenhaus","Reihenhäuser"],wh:["Wohngebäude","Wohngebäude "]};
+const HO={mobile:"Mobilfunkanlage",school:"Schule oder Kindergarten",commercial:"Gewerbebau",road:"Strassenprojekt"};
+function headline(it){const h=it.h||{},p=[];
+  (h.b||[]).forEach(([n,c])=>p.push(n>1?n+" "+T(HB[c][1]).trim():T(HB[c][0])));
+  if(h.w)p.push(T("{0} Wohnungen",h.w));if(!p.length&&h.o)p.push(T(HO[h.o]));if(h.g)p.push(T("Tiefgarage"));if(h.d&&h.a!=="replace")p.push(T("nach Abbruch"));
+  const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);if(!h.a&&!(h.b||[]).length&&!h.w&&h.o)return cap(T(HO[h.o]));
+  const a=h.a?T(HA[h.a]):T(KL[it.k]);if(!p.length)return a+(it.s?" – "+esc(it.s):"");const sep=LANG==="fr"?" : ":": ";
+  return (h.n?"«"+esc(h.n)+"» – ":"")+a+sep+p.join(", ")}
 function nItem(it,withName){return "<li class='ni'><div class='nh'><span class='nk k-"+it.k+"'>"+T(KL[it.k])+"</span><span class='nd'>"+fdate(it.d)+"</span>"+
-  (withName?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(DATA.m[it.b].n)+"</a>":"")+"</div><p class='nt' lang='de'>"+esc(it.t)+"</p>"+
+  (withName?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(DATA.m[it.b].n)+"</a>":"")+"</div>"+(()=>{const hl=LANG!=="de"&&headline(it);return hl?"<p class='nt nhl'>"+hl+"</p><p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"<p class='nt' lang='de'>"+esc(it.t)+"</p>"})()+
   "<p class='ns'>"+[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ")+"</p>"+
   (it.id?"<a class='nlink' href='https://amtsblatt.zh.ch/api/v1/publications/"+encodeURIComponent(it.id)+"/pdf' target='_blank' rel='noopener'>"+T("Publikation im Amtsblatt (PDF)")+" ↗</a>":"")+"</li>"}
 function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.src)),new Date(N.updated).toLocaleDateString(LOC()))+(LANG!=="de"?" "+T("Projekttexte im Original (Deutsch)."):"")+
