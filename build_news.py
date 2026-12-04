@@ -44,6 +44,38 @@ IMPORTANT = re.compile(r"mehrfamilien|\bmfh\b|wohnungen|aufstockung|umnutzung|ü
                        r"park\b|sportanlage|turnhalle|schwimm|kirche|gemeindehaus|feuerwehr|werkhof|parkhaus|tiefgarage für \d{2,}", re.I)
 def relevant(d, k):
     return 1 if k in ("wohnbau", "abbruch") or IMPORTANT.search(d) else 0
+# Bausteine für übersetzbare Schlagzeilen (die Seite setzt sie je Sprache zusammen; Originaltext bleibt deutsch)
+NUM = {"ein": 1, "eine": 1, "einem": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12}
+BTYPES = [("defh", r"doppel-?einfamilienh\w*|doppelh\w*"), ("rh", r"reihen(einfamilien)?h\w*"), ("mfh", r"mehrfamilienh\w*|\bmfh\b"),
+          ("efh", r"einfamilienh\w*|\befh\b"), ("wh", r"wohnh(aus|äuser)\w*|wohngebäude\w*|wohnbauten")]
+def facts(d):
+    dl = d.lower(); h = {}
+    if re.search(r"ersatzneubau", dl): h["a"] = "replace"
+    elif re.search(r"neubau|erstellung|errichtung", dl): h["a"] = "new"
+    elif re.search(r"aufstockung", dl): h["a"] = "raise"
+    elif re.search(r"umnutzung|zweckänderung", dl): h["a"] = "convert"
+    elif re.search(r"abbruch|rückbau", dl): h["a"] = "demolish"
+    elif re.search(r"umbau|sanierung|erneuerung|renovation", dl): h["a"] = "renovate"
+    elif re.search(r"anbau|erweiterung", dl): h["a"] = "extend"
+    if h.get("a") in ("new", "replace") and re.search(r"abbruch|rückbau", dl): h["d"] = 1
+    seg = re.split(r"abbruch[^,;]*?(sowie|und)\s+neubau|neubau|ersatzneubau", dl)[-1] if h.get("a") in ("new", "replace") else dl
+    bl = []
+    for code, rx in BTYPES:
+        m = re.search(r"(\d+|" + "|".join(NUM) + r")?\s*(neue[nr]?\s+)?(" + rx + r")", seg)
+        if m:
+            n = m.group(1); n = int(n) if n and n.isdigit() else NUM.get(n or "", 1)
+            bl.append([n, code]); seg = seg.replace(m.group(0), " ")
+    if bl: h["b"] = bl[:2]
+    m = re.search(r"(\d+)\s*(neue\s+)?(wohnungen|whg\.?|wohneinheiten)", dl)
+    if m: h["w"] = int(m.group(1))
+    if re.search(r"tiefgarage|einstellhalle|unterniveaugarage", dl): h["g"] = 1
+    m = re.search(r"(?i:(?:areal)?überbauung)\s+[«\"]?([A-ZÄÖÜ][\w'’ -]{2,30}?)[»\"]?(?=[,:;(]|\s+(?:mit|und|–|-)\b|$)", d)
+    if m: h["n"] = m.group(1).strip()
+    if re.search(r"mobilfunk|antenne", dl): h["o"] = "mobile"
+    elif re.search(r"schul|kindergarten", dl): h["o"] = "school"
+    elif re.search(r"gewerbe|büro|industrie|laden|verkauf", dl) and not bl: h["o"] = "commercial"
+    elif re.search(r"strassen", dl): h["o"] = "road"
+    return h
 def street(s):
     s = re.sub(r"\s*\d+\s*[a-zA-Z]?(\s*[,/+-]\s*\d+\s*[a-zA-Z]?)*", "", s or "").strip(" ,;")
     return re.sub(r"\s{2,}", " ", s)[:60]
@@ -78,7 +110,7 @@ for r in rows:
     o["n365"] += 1; o["w365"] += k == "wohnbau"
     if age <= 90:
         o["n90"] += 1; o["w90"] += k == "wohnbau"
-    it = {"id": (r.get("id") or "").strip(), "r": rel, "d": d.isoformat(), "k": k, "t": desc[:220], "s": street(r.get("projectLocation_address_street")),
+    it = {"id": (r.get("id") or "").strip(), "r": rel, "h": facts(desc), "d": d.isoformat(), "k": k, "t": desc[:220], "s": street(r.get("projectLocation_address_street")),
           "z": (r.get("districtCadastre_relation_buildingZone") or "").strip()[:40], "f": (r.get("entryDeadline") or "")[:10]}
     o["items"].append(it)
     head = desc[:110]
