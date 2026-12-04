@@ -2,9 +2,13 @@
 
 Spatial error model (SEM), estimated by maximum likelihood:
     ln(price) = X b + u,   u = lambda * W u + e
-X = constant, municipal tax rate, travel time to Zürich HB, more than 2 trains per hour (0/1), ln(distance to HB).
-Train frequency as a threshold (Luca, 4 Dec 2026): a dense timetable (> 2 trains/h, i.e. better than half-hourly)
-fits slightly better than a linear count (AIC −53.7 vs −53.7, R² 0.769 vs 0.754) and is easier to read.
+X = constant, municipal tax rate, ln(distance to Zürich HB), ln(0.2 + distance to Lake Zurich in km).
+Model selection (4 Dec 2026, flats n=70, spatial-model AIC / leave-one-out R²):
+  tax + travel + ln_dist + trains>2           AIC -53.7  CV 0.731
+  + ln distance to Lake Zurich                AIC -67.4  CV 0.812  (lake t -4.9)
+  tax + ln_dist + ln lake (chosen)            AIC -69.9  CV 0.818  (all |t| > 2.4; houses: best too)
+Once Lake Zurich is in, public-transport travel time and every train-frequency form tested (linear, ln, caps,
+>0, >2, >=4, >=6, 0/1-3/4-5/6+ classes) add nothing (|t| <= 1.3, worse AIC/CV): they are captured by distance.
 W = 5 nearest neighbours (by centroid), row-standardised.
 
 The "premium" of a municipality is ln(actual) - X b: the part of its price level that taxes and
@@ -14,7 +18,7 @@ not a causal statement. Income is deliberately NOT a predictor: it is partly a r
 import math
 import numpy as np
 
-FEATURES = ["tax", "travel_min", "trains_gt2", "ln_dist"]
+FEATURES = ["tax", "ln_dist", "ln_lake"]
 HB = (8.5403, 47.3779)    # Zürich HB lon/lat
 K = 5
 
@@ -101,6 +105,11 @@ def noise_se(prices, ids, last, k=3):
 def build(data):
     """Return {"etw"|"efh": {bfs: premium %}} and model summaries."""
     cent = {f["id"]: centroid(f["geometry"]) for f in data["geo"]["features"]}
+    feats = data.get("features")
+    if feats is None:
+        import json, os
+        fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "features.json")
+        feats = json.load(open(fp))["byBfs"]
     out, models = {}, {}
     for kind in ("etw", "efh"):
         prices = data["prices"].get(kind) or {}
@@ -115,16 +124,17 @@ def build(data):
             t = data.get("transit", {}).get(bfs)
             tx = data.get("tax", {}).get(bfs, {})
             sf = tx.get(str(last)) or (tx[max(tx)] if tx else None)
-            if p is None or not t or sf is None or t.get("trainsPerHour") is None:
+            zs = (feats.get(bfs) or {}).get("zsKm")
+            if p is None or sf is None or zs is None:
                 continue
             lon, lat = cent[bfs]
-            rows.append((bfs, math.log(p), sf, t["min"], 1.0 if t["trainsPerHour"] > 2 else 0.0, math.log(km(lon, lat, *HB)), lon, lat))
+            rows.append((bfs, math.log(p), sf, math.log(km(lon, lat, *HB)), math.log(0.2 + zs), lon, lat))
         if len(rows) < 30:
             continue
         ids = [r[0] for r in rows]
         y = np.array([r[1] for r in rows])
-        X = np.column_stack([np.ones(len(rows))] + [np.array([r[i] for r in rows]) for i in range(2, 6)])
-        W = knn_weights(np.array([[r[6], r[7]] for r in rows]))
+        X = np.column_stack([np.ones(len(rows))] + [np.array([r[i] for r in rows]) for i in range(2, 5)])
+        W = knn_weights(np.array([[r[5], r[6]] for r in rows]))
         m = fit_sem(y, X, W)
         prem = y - X @ m["b"]
         prem = prem - prem.mean()                     # centre: 0 = typical for its location factors

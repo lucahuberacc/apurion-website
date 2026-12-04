@@ -421,9 +421,10 @@ function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.met
   else if(v){h+="<b>"+(v.p>0?"+":"")+f1(v.p)+" %</b>"}
   else h+="<b style='font-size:1rem'>"+NA_()+"</b><span>"+T(b==="261"?"Die Stadt Zürich ist nicht im Modell (Referenzpunkt).":"zu wenige Verkäufe für das Modell")+"</span>";
   if(M){const c=M.coef,pc=x=>(x>=0?"+":"")+f1(100*(Math.exp(x)-1))+" %";
-    h+="<details class='frm'><summary>"+T("So wird gerechnet")+"</summary><p>"+T("Ein Modell schätzt den typischen Preis aus vier Grössen, die man kennt, bevor man kauft:")+"</p>"+
-      "<p class='fx'>ln(Preis) = a + b₁·"+T("Steuerfuss")+" + b₂·"+T("Reisezeit")+" + b₃·("+T("mehr als 2 Züge pro Stunde")+": 1/0) + b₄·ln("+T("Distanz zu Zürich HB")+") + "+T("räumlicher Fehlerterm")+"</p>"+
-      "<ul><li>"+T("+1 Steuerprozent")+": "+pc(c.tax[0])+"</li><li>"+T("+1 Minute Reisezeit (ÖV)")+": "+pc(c.travel_min[0])+"</li><li>"+T("mehr als 2 Züge pro Stunde")+": "+pc((c.trains_gt2||c.trains_h)[0])+"</li><li>"+T("doppelte Distanz")+": "+pc(c.ln_dist[0]*Math.LN2)+"</li></ul>"+
+    h+="<details class='frm'><summary>"+T("So wird gerechnet")+"</summary><p>"+T("Ein Modell schätzt den typischen Preis aus drei Grössen, die man kennt, bevor man kauft:")+"</p>"+
+      "<p class='fx'>ln(Preis) = a + b₁·"+T("Steuerfuss")+" + b₂·ln("+T("Distanz zu Zürich HB")+") + b₃·ln(0.2 + "+T("Distanz zum Zürichsee in km")+") + "+T("räumlicher Fehlerterm")+"</p>"+
+      "<ul><li>"+T("+1 Steuerprozent")+": "+pc(c.tax[0])+"</li><li>"+T("doppelte Distanz zu Zürich HB")+": "+pc(c.ln_dist[0]*Math.LN2)+"</li><li>"+T("halbe Distanz zum Zürichsee")+": "+pc(-c.ln_lake[0]*Math.LN2)+"</li></ul>"+
+      "<p>"+T("Reisezeit und Zugtakt wurden getestet (auch fein abgestuft), erklären aber nichts zusätzlich, sobald die Distanzen drin sind – sie werden deshalb nicht verwendet.")+"</p>"+
       "<p class='fx'>"+T("Index = 100 × erwarteter Preis ÷ tatsächlicher Preis")+"</p>"+
       "<p>"+T("Tatsächlicher Preis = Mittel der Medianpreise {0}; {1} Gemeinden mit genügend Verkäufen. Das Modell erklärt {2} % der Preisunterschiede. «Deutlich» heisst: grösser als die zufällige Schwankung der Jahreswerte (95 %).",M.years,M.n,Math.round(100*M.r2_ols))+"</p>"+
       "<p>"+T("Was das Modell nicht kennt – Seesicht, Wohnungsgrösse, Bauqualität, Schulen – steckt in der Abweichung. Sie heisst also «teurer als Lage und Steuern erklären», nicht automatisch «überteuert». Keine Prognose, keine Finanzberatung.")+"</p></details>"}
