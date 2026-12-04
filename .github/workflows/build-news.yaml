@@ -27,7 +27,7 @@ jobs:
           python-version: "3.12"
       - name: Probe
         if: ${{ github.event.inputs.probe == 'yes' }}
-        run: python tools/probe_plz.py
+        run: python tools/probe_rents.py
       - name: Build feed
         if: ${{ github.event.inputs.probe != 'yes' }}
         run: python build_news.py
