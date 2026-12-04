@@ -541,7 +541,7 @@ function portals(b,t){const off=(NEWS_NAMES&&NEWS_NAMES[b])||DATA.m[b].n,sl=slug
   const hg=en?"https://www.homegate.ch/buy/"+(t==="efh"?"house":"apartment")+"/city-"+sl+"/matching-list":"https://www.homegate.ch/kaufen/"+hw+"/ort-"+sl+"/trefferliste";
   const is="https://www.immoscout24.ch/en/"+(t==="efh"?"house":"flat")+"/buy/city-"+sl;
   /* Comparis sammelt Inserate vieler Portale an einem Ort – darum als Hauptlink */
-  const cp="https://"+(en?"en":"www")+".comparis.ch/immobilien/marktplatz/"+sl+"/"+(t==="efh"?"haus":"wohnung")+"/kaufen";
+  const cp="https://"+(LANG==="de"?"www":LANG)+".comparis.ch/immobilien/marktplatz/"+sl+"/"+(t==="efh"?"haus":"wohnung")+"/kaufen";
   return "<div class='card portals'><b>"+T("Aktuelle Inserate: {0} in {1}",TL[t],esc(DATA.m[b].n))+"</b><div class='btns' style='margin:10px 0 4px'>"+
     "<a class='cta' id='cmp' href='"+cp+"' target='_blank' rel='noopener'>"+T("Alle Inserate auf Comparis")+" ↗</a></div>"+
     "<p class='plinks'>"+T("Direkt bei:")+" <a href='"+hg+"' target='_blank' rel='noopener'>Homegate ↗</a> · <a href='"+is+"' target='_blank' rel='noopener'>ImmoScout24 ↗</a></p>"+
