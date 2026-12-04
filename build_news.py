@@ -17,13 +17,18 @@ demo = json.load(open("data/demo.json"))
 names = {m["n"]: b for b, m in demo["m"].items()}
 norm = lambda s: re.sub(r"\s*\((zh|ZH)\)$", "", (s or "").strip())
 
-HOUSE = re.compile(r"mehrfamilien|einfamilien|doppeleinfamilien|reihen(einfamilien)?h|wohnh(aus|äuser)|wohnungen|wohnüberbauung|arealüberbauung|überbauung|wohnsiedlung|terrassenh|zweifamilien|wohn- und gesch", re.I)
-NEW = re.compile(r"neubau|ersatzneubau|erstellung|überbauung|neue?s?\s|errichtung|aufstockung", re.I)
+HOUSE = re.compile(r"\bmfh\b|\befh\b|mehrfamilien|einfamilien|doppeleinfamilien|reihen(einfamilien)?h|wohnh(aus|äuser)|wohnungen|wohnüberbauung|arealüberbauung|überbauung|wohnsiedlung|terrassenh|zweifamilien|wohn- und gesch", re.I)
+NEW = re.compile(r"neubau|ersatzneubau|erstellung|arealüberbauung|errichtung|aufstockung", re.I)
 BIG = re.compile(r"arealüberbauung|überbauung|siedlung|mehrfamilienh(äuser|ausüberbauung)|(\d{2,})\s*(wohnungen|whg)", re.I)
+ENERGY = re.compile(r"wärmepumpe|photovoltaik|solar|pv-anlage|erdsonde|fernwärme|heizung|ladestation", re.I)
 def kind(d):
-    if HOUSE.search(d) and NEW.search(d): return "wohnbau"
-    if re.search(r"abbruch|rückbau", d, re.I): return "abbruch"
-    if re.search(r"wärmepumpe|photovoltaik|solar|pv-anlage|erdsonde|fernwärme|heizung", d, re.I): return "energie"
+    newbuild = re.search(r"neubau|ersatzneubau|erstellung|errichtung|aufstockung", d, re.I)
+    if ENERGY.search(d[:60]) and not newbuild: return "energie"
+    if re.search(r"projektänderung|änderung", d[:40], re.I) and not newbuild: return "umbau"
+    if re.search(r"abbruch|rückbau", d, re.I) and not newbuild: return "abbruch"
+    if re.search(r"erneuerung|sanierung|umbau|renovation", d, re.I) and not newbuild: return "umbau"
+    if HOUSE.search(d) and (newbuild or NEW.search(d)): return "wohnbau"
+    if ENERGY.search(d): return "energie"
     if re.search(r"umbau|anbau|sanierung|renovation|erweiterung|umnutzung|ausbau", d, re.I): return "umbau"
     return "andere"
 def street(s):
