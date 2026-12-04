@@ -82,7 +82,14 @@ except Exception as e:
 for t, vals in (d.get("value") or {}).items():
     for b, v in vals.items():
         if b in out:
-            out[b].setdefault("v", {})[t] = {"p": v["pct"], "s": 1 if v["sig"] else 0}
+            ser = d["prices"][t].get(b) or {}
+            last = max(int(y) for x in d["prices"][t].values() for y in x)
+            lv = [ser.get(str(y)) for y in (last, last - 1, last - 2) if ser.get(str(y))]
+            a = sum(lv) / len(lv) if len(lv) >= 2 else None          # gleiche Preisbasis wie im Modell
+            o = {"p": v["pct"], "s": 1 if v["sig"] else 0}
+            if a:  # a = tatsächliches Preisniveau, e = vom Modell erwarteter Preis, i = Preis-Leistungs-Index (100 = typisch)
+                o.update(a=round(a, -3), e=round(a / (1 + v["pct"] / 100), -3), i=round(100 / (1 + v["pct"] / 100)))
+            out[b].setdefault("v", {})[t] = o
 if d.get("valueModel"):
     meta["vm"] = {t: {k: m[k] for k in ("n", "years", "r2_ols", "coef")} for t, m in d["valueModel"].items()}
 # Durchschnittsmieten (BFS, Statistik der Schweizer Städte) für die grösseren Gemeinden
