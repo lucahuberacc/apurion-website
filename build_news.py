@@ -48,7 +48,7 @@ def street(s):
     s = re.sub(r"\s*\d+\s*[a-zA-Z]?(\s*[,/+-]\s*\d+\s*[a-zA-Z]?)*", "", s or "").strip(" ,;")
     return re.sub(r"\s{2,}", " ", s)[:60]
 
-out, canton, towns = {}, [], {}
+out, canton = {}, []
 seen = set()
 for r in rows:
     try:
@@ -108,8 +108,9 @@ try:
     for b in demo["m"]:
         cand = sorted((loc.get(b) or {}).items(), key=lambda x: -x[1])
         if not cand: continue
-        base = re.sub(r"[^a-zäöü]", "", demo["m"][b]["n"].split()[0].split("-")[0].lower())[:5]
-        pick = next((n_ for n_, _ in cand if re.sub(r"[^a-zäöü]", "", n_.lower()).startswith(base)), cand[0][0])
+        parts = [re.sub(r"[^a-zäöü]", "", x.lower())[:5] for x in demo["m"][b]["n"].split()[0].split("-")]
+        # Ortschaft, deren Name einen Teil des Gemeindenamens enthält; bei mehreren die mit dem grössten Adressanteil
+        pick = next((n_ for n_, _ in cand if any(p_ and p_ in re.sub(r"[^a-zäöü]", "", n_.lower()) for p_ in parts)), cand[0][0])
         names[b] = pick
 except Exception as e:
     print("no locality directory", e)
