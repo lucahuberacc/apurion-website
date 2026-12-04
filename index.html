@@ -557,6 +557,7 @@ function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+" <a href='"+N.mapUrl+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a></p>"}
 document.addEventListener("click",e=>{const t=e.target.closest(".nt");if(t)t.classList.toggle("open")});
 function newsMuni(b){const el=$("mnews");if(!el)return;if(!el.querySelector(".spin"))el.innerHTML="<h3>🏗 "+T("Bauprojekte in {0}",esc(DATA.m[b].n))+"</h3><div class='spin sm'></div>";news().then(N=>{if(!$("mnews"))return;const box=$("mnews");
+  const pc=document.querySelector(".portals");if(pc&&N&&N.names&&N.names[b])pc.outerHTML=portals(b,(S.q||DEF).type);
   if(!N){box.querySelector(".spin").outerHTML="<p class='hint'>"+T("Bauprojekte konnten nicht geladen werden.")+"</p>";return}
   const o=N.m[b];if(!o||!o.items.length){box.querySelector(".spin").outerHTML="<p class='rm'>"+T("Keine Baugesuche in den letzten 12 Monaten.")+"</p>"+nFoot(N);return}
   const rel=o.items.filter(i=>i.r!==0),all=S.newsAll;
