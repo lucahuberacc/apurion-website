@@ -103,6 +103,9 @@ def main():
                 if d < best[0]:
                     best = (d, l)
             out[b]["lakeKm"] = round(best[0], 2)
+            # distance to Lake Zurich specifically (the value model prices it separately from small lakes)
+            zs = [l for l in lakes if "Zürichsee" in l["name"]] or [max(lakes, key=lambda l: l["area"] if l["area"] < 200 else 0)]
+            out[b]["zsKm"] = round(min(km(o, p) for l in zs for p in l["pts"]), 2)
             out[b]["lakeArea"] = round(best[1]["area"], 1) if best[1] else None
             # does the municipality's own area reach a lake (≥ 1 km²)?
             big = [l for l in lakes if l["area"] >= 1]
@@ -218,7 +221,7 @@ def main():
                "sources": "OpenStreetMap contributors (ODbL) via Overpass and FOSSGIS OSRM; swisstopo; BFS GWR; BFS typology",
                "byBfs": out}, open("data/features.json", "w"), ensure_ascii=False, separators=(",", ":"))
     filled = {k: sum(1 for v in out.values() if v.get(k) is not None) for k in
-              ["lakeKm", "lakeShore", "elev", "aboveLake", "newShare", "medYear", "sfhShare", "carZurich", "carCentre", "type9"]}
+              ["lakeKm", "zsKm", "lakeShore", "elev", "aboveLake", "newShare", "medYear", "sfhShare", "carZurich", "carCentre", "type9"]}
     print("filled:", filled)
 
 
