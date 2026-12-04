@@ -86,6 +86,12 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:.4rem 0 .3rem}
 .lang p{margin:0 36px 12px 0;font-size:.95rem;line-height:1.35}
 .lx{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 6px);border:0;background:none;font-size:1.15rem;width:44px;height:44px;cursor:pointer;color:var(--ink)}
 .lrow{display:flex;gap:12px}.lrow select{flex:1;min-width:0;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;font-size:1.05rem;-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.lback{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:30;opacity:0;transition:opacity .25s}.lback.on{opacity:1}
+.lsheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-width:560px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:8px 18px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -8px 40px rgba(0,0,0,.25);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.lsheet.on{transform:none}.lgrab{width:36px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.lsh{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}.lsh b{font-size:1.05rem}.lx2{border:0;background:none;width:44px;height:44px;font-size:1.1rem;color:var(--muted);cursor:pointer}
+.lopt{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;border:0;border-top:1px solid var(--line);background:none;font-size:1.06rem;padding:0 4px;cursor:pointer;color:var(--ink)}
+.lopt[aria-pressed=true]{color:var(--accent);font-weight:600}.lopt i{font-style:normal;font-weight:700}
 .lgo{border:0;border-radius:12px;background:var(--ink);color:var(--bg);padding:0 20px;min-height:44px;font-size:1.05rem;cursor:pointer}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .lbtn{display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:var(--ink);font-weight:500;font-size:.9rem;padding:10px 0 10px 8px;cursor:pointer;min-height:44px}
@@ -531,22 +537,38 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
 
 /* ---------------- Sprache wählen (wie der Länderhinweis auf apple.com) ---------------- */
 function browserLang(){const l=(navigator.languages||[navigator.language||"de"]).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return l||"de"}
+/* Sprachwahl später (Globus, Fuss): Blatt von unten, immer sichtbar – egal wie weit gescrollt; ein Tipp wechselt */
+function langSheet(){closeSheet();const bk=document.createElement("div");bk.className="lback";bk.id="lback";
+  const sh=document.createElement("div");sh.className="lsheet";sh.id="lsheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");sh.setAttribute("aria-label",T("Sprache"));
+  sh.innerHTML="<div class='lgrab'></div><div class='lsh'><b>"+T("Sprache")+"</b><button class='lx2' id='lx2' aria-label='"+T("Schliessen")+"'>✕</button></div>"+
+    Object.entries(LANGS).map(([k,v])=>"<button class='lopt' data-l='"+k+"' aria-pressed='"+(k===LANG)+"'><span>"+v+"</span>"+(k===LANG?"<i>✓</i>":"")+"</button>").join("");
+  document.body.appendChild(bk);document.body.appendChild(sh);requestAnimationFrame(()=>{bk.classList.add("on");sh.classList.add("on")});
+  bk.onclick=closeSheet;$("lx2").onclick=closeSheet;
+  sh.querySelectorAll(".lopt").forEach(o=>o.onclick=()=>{const l=o.dataset.l;try{localStorage.setItem("apurion.lang",l)}catch(e){}closeSheet();if(l!==LANG)setLang(l,true)});
+  const first=sh.querySelector(".lopt[aria-pressed=true]");if(first)first.focus({preventScroll:true})}
+function closeSheet(){["lsheet","lback"].forEach(id=>{const e=$(id);if(e)e.remove()})}
 function langBar(force){const el=$("lang");let asked=false;try{asked=!!localStorage.getItem("apurion.lang")}catch(e){}
-  if(!force&&asked){el.hidden=true;return}
+  if(force){el.hidden=true;return langSheet()}
+  if(asked){el.hidden=true;return}
   const sug=force?LANG:browserLang();
   const say=(k)=>{const d=sug!=="de"&&window.I18N&&I18N[sug];return (d&&d[k])||k};
   el.innerHTML="<p>"+say("Wähle eine Sprache, um apurion in deiner Sprache zu sehen.")+"</p><button class='lx' id='lx' aria-label='"+say("Schliessen")+"'>✕</button>"+
-    "<div class='lrow'><label class='vh' for='lsel'>"+say("Sprache")+"</label><select id='lsel'>"+Object.entries(LANGS).map(([k,v])=>"<option value='"+k+"'"+(k===sug?" selected":"")+">"+(k===sug?"✓ ":"")+v+"</option>").join("")+"</select>"+
+    "<div class='lrow'><label class='vh' for='lsel'>"+say("Sprache")+"</label><select id='lsel'>"+Object.entries(LANGS).map(([k,v])=>"<option value='"+k+"'"+(k===sug?" selected":"")+">"+v+"</option>").join("")+"</select>"+
     "<button class='lgo' id='lgo'>"+say("Weiter")+"</button></div>";
   el.hidden=false;
   const keep=l=>{try{localStorage.setItem("apurion.lang",l)}catch(e){}};
   $("lx").onclick=()=>{keep(LANG);el.hidden=true};
-  $("lgo").onclick=()=>{const l=$("lsel").value;keep(l);el.hidden=true;setLang(l)};
-  if(force)$("lsel").focus()}
-function setLang(l){LANG=l;document.documentElement.lang=l;document.title=T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?");
+  $("lgo").onclick=()=>{const l=$("lsel").value;keep(l);el.hidden=true;setLang(l,true)}}
+function setLang(l,keepPos){
+  /* beim Wechsel an derselben Stelle bleiben: sichtbare Karte bzw. Scrollposition merken */
+  let anchor=null,y=window.scrollY;if(keepPos){const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh"))||100;
+    let best=1e9;document.querySelectorAll(".fcard").forEach(c=>{const d=Math.abs(c.getBoundingClientRect().top-hh);if(d<best&&d<innerHeight/2){best=d;anchor=c.dataset.b}})}
+  LANG=l;document.documentElement.lang=l;document.title=T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?");
   $("foot").innerHTML="© 2026 apurion · <a href='mailto:info@apurion.com'>info@apurion.com</a> · <button class='flang' id='fl'>"+LANGS[LANG]+"</button> · <a href='/app.html'>"+T("Vollversion (in Entwicklung)")+"</a>";
-  $("fl").onclick=()=>{window.scrollTo(0,0);langBar(true)};
-  if(DATA)route()}
+  $("fl").onclick=()=>langBar(true);
+  if(!DATA)return;route();
+  if(keepPos){const c=anchor&&document.querySelector(".fcard[data-b='"+anchor+"']");
+    requestAnimationFrame(()=>{if(c)c.scrollIntoView({block:"start"});else window.scrollTo(0,y)});toast("✓ "+LANGS[l])}}
 
 /* ---------------- Start ---------------- */
 function loadData(){$("view").innerHTML="<div class='spin'></div><p style='text-align:center;color:var(--muted)'>"+T("Daten werden geladen…")+"</p>";
