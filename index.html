@@ -149,7 +149,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .hx{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
 .src{font-size:.78rem;color:var(--muted)}.src li{margin:0 0 6px}
 .hero{margin:0 -10px}.hmap{position:relative;background:var(--card);border-radius:22px;padding:14px 12px 10px;box-shadow:0 1px 0 var(--line)}
-.hmap svg{display:block;width:100%;height:auto;max-height:44vh}.hmap path,.lmap path{stroke:var(--card);stroke-width:1.2;transition:fill .45s;cursor:pointer}.hmap path.sel{stroke:var(--ink);stroke-width:3}
+.hmap svg{display:block;width:100%;height:auto;max-height:44vh}.hmap path,.lmap path{stroke:var(--card);stroke-width:1.2;transition:fill .28s linear;cursor:pointer}.hmap path.sel{stroke:var(--ink);stroke-width:3}
 .hyr{position:absolute;left:10px;top:8px;padding:4px 8px 6px;border-radius:12px;background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:1;font-size:2.2rem;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
 .hyr small{display:block;font-size:.72rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:4px;max-width:14em;line-height:1.25}
 .hctl{display:flex;align-items:center;gap:10px;margin:6px 4px 0}.htl{flex:1;min-width:0;position:relative}
@@ -305,7 +305,7 @@ function heroMap(){const M=DATA.meta.map;
    Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</svg>"+
    "<div class='hleg'>"+hlegend()+"<span style='margin-left:4px'><i style='width:12px;background:var(--na)'></i> "+T("zu wenige Verkäufe")+"</span></div>"+
    "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+" "+T("Ziehe auf der Zeitachse, um das Jahr zu wählen.")+"</p>"+
-   "<div class='hctl'><button class='hplay' id='hp' aria-label='"+T("Abspielen")+"'>▶</button><div class='htl'>"+tlSvg()+
+   "<div class='hctl'><div class='htl'>"+tlSvg()+
      "<input type='range' class='vh' id='hr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+HY+"' aria-label='"+T("Jahr")+"'></div></div>"+
    "<div class='ileg idx' id='hil'></div>"+
    "</div>"}
@@ -320,23 +320,35 @@ function tlSvg(){if(!DATA.meta.idx)return "";const S_=tlScale(),{ys,b,r,lo,hi,X,
   const xl=[HY0,2015,2020,HY1].map((y,i,a)=>"<text x='"+X(y)+"' y='"+(TLH-4)+"' text-anchor='"+(i===0?"start":i===a.length-1?"end":"middle")+"' class='ax'>"+y+"</text>").join("");
   return "<svg class='tl' id='tl' viewBox='0 0 "+TLW+" "+TLH+"' role='img' aria-label='"+T("Index der Wohnungspreise und Mieten")+"'>"+g+line(r,"var(--muted)")+line(b,"var(--accent)")+xl+
     "<line id='tcur' y1='"+TLT+"' y2='"+(TLH-TLB)+"' class='tcur'/><circle id='tcb' r='4.5' class='tdb'/><circle id='tcr' r='4.5' class='tdr'/></svg>"}
-function tlPaint(y){const c=$("tcur");if(!c)return;const S_=tlScale();if(!S_.ys.includes(y))return;const x=S_.X(y);
-  c.setAttribute("x1",x);c.setAttribute("x2",x);$("tcb").setAttribute("cx",x);$("tcb").setAttribute("cy",S_.Y(S_.b(y)));$("tcr").setAttribute("cx",x);$("tcr").setAttribute("cy",S_.Y(S_.r(y)));
-  const pb=Math.round(S_.b(y)-100),pr=Math.round(S_.r(y)-100),sg=v=>(v>=0?"+":"")+v;
+/* yf darf ein Bruchteil eines Jahres sein: Cursor und Werte gleiten stufenlos zwischen den Jahren */
+let TLS=null;
+function tlPaint(yf){const c=$("tcur");if(!c)return;const S_=TLS||(TLS=tlScale());yf=Math.max(HY0,Math.min(HY1,yf));
+  const a=Math.floor(yf),b2=Math.min(HY1,a+1),f=yf-a,ip=g=>g(a)+(g(b2)-g(a))*f,x=S_.X(yf),vb=ip(S_.b),vr=ip(S_.r);
+  c.setAttribute("x1",x);c.setAttribute("x2",x);$("tcb").setAttribute("cx",x);$("tcb").setAttribute("cy",S_.Y(vb));$("tcr").setAttribute("cx",x);$("tcr").setAttribute("cy",S_.Y(vr));
+  const pb=Math.round(vb-100),pr=Math.round(vr-100),sg=v=>(v>=0?"+":"")+v,y=Math.round(yf);
+  if(tlPaint.k===pb+"|"+pr+"|"+y)return;tlPaint.k=pb+"|"+pr+"|"+y;
   $("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T("Eigentumswohnungen")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T("Mieten")+" <b>"+sg(pr)+" %</b></span><span class='rm'>"+T("{0} gegenüber {1}",y,HY0)+"</span>"}
 function tlWire(){const sv=$("tl");if(!sv)return;let down=false;
-  const pick=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*TLW/r.width,y=Math.round(HY0+(x-TLL)*(HY1-HY0)/(TLW-TLL-TLR));heroStop();heroPaint(Math.max(HY0,Math.min(HY1,y)))};
-  sv.onpointerdown=e=>{down=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}pick(e)};sv.onpointermove=e=>{if(down)pick(e)};sv.onpointerup=sv.onpointercancel=()=>{down=false}}
-function heroPaint(y){HY=y;let n=0;document.querySelectorAll(".hmap path").forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];if(v)n++;p.style.fill=v?hcol(v):HNA()});
-  $("hy").textContent=y;$("hn").textContent=T("Median Wohnungen · {0} von 160 Gemeinden mit Wert",n);$("hr").value=y;tlPaint(y);
+  const pick=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*TLW/r.width,yf=Math.max(HY0,Math.min(HY1,HY0+(x-TLL)*(HY1-HY0)/(TLW-TLL-TLR)));heroStop();heroWire.user=true;
+    const y=Math.round(yf);if(y!==HY)heroPaint(y,true);tlPaint(yf)};
+  sv.onpointerdown=e=>{down=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}pick(e)};sv.onpointermove=e=>{if(down)pick(e)};sv.onpointerup=sv.onpointercancel=()=>{if(down)tlPaint(HY);down=false}}
+function heroPaint(y,keepTl){HY=y;let n=0;document.querySelectorAll(".hmap path").forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];if(v)n++;p.style.fill=v?hcol(v):HNA()});
+  $("hy").textContent=y;$("hn").textContent=T("Median Wohnungen · {0} von 160 Gemeinden mit Wert",n);$("hr").value=y;if(!keepTl)tlPaint(y);
   const sel=document.querySelector(".hmap path.sel");if(sel)heroInfo(sel.dataset.b)}
 function heroInfo(b){const m=DATA.m[b],v=m.etw&&m.etw[HY];$("hi").innerHTML="<b>"+esc(m.n)+"</b> "+HY+": "+(v?T("Median Wohnung {0}",kchf(v)):T("keine bestätigten Daten (zu wenige Verkäufe)"))+" · <a href='#gemeinde/"+b+"'>"+T("Details")+"</a>"}
-function heroStop(){clearInterval(HT);HT=null;if($("hp")){$("hp").textContent="▶";$("hp").setAttribute("aria-label",T("Abspielen"))}}
-function heroPlay(){heroStop();if(HY>=HY1)heroPaint(HY0);$("hp").textContent="❚❚";$("hp").setAttribute("aria-label",T("Pause"));
-  HT=setInterval(()=>{if(!$("hr")){heroStop();return}if(HY>=HY1){heroStop();return}heroPaint(HY+1)},650)}
-function heroWire(){tlWire();heroPaint(HY);$("hp").onclick=()=>HT?heroStop():heroPlay();$("hr").oninput=e=>{heroStop();heroPaint(+e.target.value)};
+/* Abspielen ohne Knopf: sobald die Karte im Bild ist, einmal 2008 → 2025 (ca. 5 s), dann stehen bleiben */
+const HSTEP=290;
+function heroStop(){if(HT)cancelAnimationFrame(HT);HT=null}
+function heroPlay(){heroStop();const t0=performance.now();heroPaint(HY0,true);tlPaint(HY0);
+  const tick=now=>{if(!$("tl")){HT=null;return}const yf=Math.min(HY1,HY0+(now-t0)/HSTEP),y=Math.floor(yf);
+    if(y!==HY)heroPaint(y,true);tlPaint(yf);if(yf>=HY1){heroPaint(HY1);HT=null;return}HT=requestAnimationFrame(tick)};
+  HT=requestAnimationFrame(tick)}
+function heroWire(){TLS=null;tlPaint.k=null;tlWire();heroPaint(HY);$("hr").oninput=e=>{heroStop();heroWire.user=true;heroPaint(+e.target.value)};
   document.querySelector(".hmap svg").onclick=e=>{const p=e.target.closest("path");if(!p)return;heroStop();p.classList.add("sel");p.parentNode.appendChild(p);setTimeout(()=>go("gemeinde/"+p.dataset.b),150)};
-  if(!heroWire.done&&!matchMedia("(prefers-reduced-motion: reduce)").matches){heroWire.done=true;HY=HY0;heroPaint(HY0);setTimeout(()=>{if($("hr"))heroPlay()},500)}}
+  if(heroWire.played||heroWire.user||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const card=document.querySelector(".hmap");heroPaint(HY0);
+  const go_=()=>{if(heroWire.played||heroWire.user||!$("tl"))return;heroWire.played=true;heroPlay()};
+  if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(es.some(e=>e.intersectionRatio>=.5)){io.disconnect();setTimeout(go_,250)}},{threshold:[0,.5]});io.observe(card)}else setTimeout(go_,400)}
 
 /* ---------------- Eingaben (eine Seite) ---------------- */
 function vSearch(){setTop("","Start",1);const q=Object.assign({},DEF,S.q||{});const editing=!!S.q;
