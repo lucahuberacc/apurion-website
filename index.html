@@ -143,7 +143,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem}.nd{color:var(--muted)}.nm{font-weight:650;color:var(--accent);text-decoration:none;margin-left:auto}
 .nk{font-weight:650;border-radius:999px;padding:2px 8px;font-size:.72rem}.k-wohnbau{background:var(--accent2);color:var(--accent)}.k-umbau{background:var(--field)}.k-abbruch{background:var(--t3);color:var(--t3i)}.k-energie{background:var(--t1);color:var(--t1i)}.k-andere{background:var(--field);color:var(--muted)}
 .nseg{margin:8px 0 2px}.nseg button{min-height:38px;padding:6px 8px;font-size:.88rem}
-.portals .btns a{flex:1;max-width:200px}
+.portals .btns a{flex:1;max-width:320px}.plinks{text-align:center;font-size:.88rem;margin:6px 0 4px}.plinks a{color:var(--accent);text-decoration:none;font-weight:600;padding:6px 2px;display:inline-block}
 .nlink{display:inline-block;margin-top:4px;font-size:.82rem;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0}
 .nhl{font-weight:600}.norig{font-size:.8rem!important;color:var(--muted);-webkit-line-clamp:2!important}
 .nt{margin:4px 0 2px;font-size:.92rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nt.open{-webkit-line-clamp:unset}
@@ -540,9 +540,12 @@ function slug(n){return n.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").
 function portals(b,t){const off=(NEWS_NAMES&&NEWS_NAMES[b])||DATA.m[b].n,sl=slug(off),en=LANG==="en",hw=t==="efh"?(en?"house":"haus"):(en?"flat":"wohnung");
   const hg=en?"https://www.homegate.ch/buy/"+(t==="efh"?"house":"apartment")+"/city-"+sl+"/matching-list":"https://www.homegate.ch/kaufen/"+hw+"/ort-"+sl+"/trefferliste";
   const is="https://www.immoscout24.ch/en/"+(t==="efh"?"house":"flat")+"/buy/city-"+sl;
+  /* Comparis sammelt Inserate vieler Portale an einem Ort – darum als Hauptlink */
+  const cp="https://"+(en?"en":"www")+".comparis.ch/immobilien/marktplatz/"+sl+"/"+(t==="efh"?"haus":"wohnung")+"/kaufen";
   return "<div class='card portals'><b>"+T("Aktuelle Inserate: {0} in {1}",TL[t],esc(DATA.m[b].n))+"</b><div class='btns' style='margin:10px 0 4px'>"+
-    "<a class='sec' href='"+hg+"' target='_blank' rel='noopener'>Homegate ↗</a><a class='sec' href='"+is+"' target='_blank' rel='noopener'>ImmoScout24 ↗</a></div>"+
-    "<p class='hint'>"+T("Externe Seiten. apurion hat keine Partnerschaft mit den Portalen und übernimmt keine Daten von dort.")+"</p></div>"}
+    "<a class='cta' id='cmp' href='"+cp+"' target='_blank' rel='noopener'>"+T("Alle Inserate auf Comparis")+" ↗</a></div>"+
+    "<p class='plinks'>"+T("Direkt bei:")+" <a href='"+hg+"' target='_blank' rel='noopener'>Homegate ↗</a> · <a href='"+is+"' target='_blank' rel='noopener'>ImmoScout24 ↗</a></p>"+
+    "<p class='hint'>"+T("Comparis zeigt Inserate aus vielen Quellen an einem Ort. Externe Seiten: apurion hat keine Partnerschaft mit den Portalen und übernimmt keine Daten von dort.")+"</p></div>"}
 let NEWS_NAMES=null;
 
 /* ---------------- Bauprojekte aus dem Amtsblatt (Baugesuche, täglich aktualisiert) ---------------- */
