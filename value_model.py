@@ -2,7 +2,9 @@
 
 Spatial error model (SEM), estimated by maximum likelihood:
     ln(price) = X b + u,   u = lambda * W u + e
-X = constant, municipal tax rate, travel time to Zürich HB, trains per hour, ln(distance to HB).
+X = constant, municipal tax rate, travel time to Zürich HB, more than 2 trains per hour (0/1), ln(distance to HB).
+Train frequency as a threshold (Luca, 4 Dec 2026): a dense timetable (> 2 trains/h, i.e. better than half-hourly)
+fits slightly better than a linear count (AIC −53.7 vs −53.7, R² 0.769 vs 0.754) and is easier to read.
 W = 5 nearest neighbours (by centroid), row-standardised.
 
 The "premium" of a municipality is ln(actual) - X b: the part of its price level that taxes and
@@ -12,7 +14,7 @@ not a causal statement. Income is deliberately NOT a predictor: it is partly a r
 import math
 import numpy as np
 
-FEATURES = ["tax", "travel_min", "trains_h", "ln_dist"]
+FEATURES = ["tax", "travel_min", "trains_gt2", "ln_dist"]
 HB = (8.5403, 47.3779)    # Zürich HB lon/lat
 K = 5
 
@@ -116,7 +118,7 @@ def build(data):
             if p is None or not t or sf is None or t.get("trainsPerHour") is None:
                 continue
             lon, lat = cent[bfs]
-            rows.append((bfs, math.log(p), sf, t["min"], t["trainsPerHour"], math.log(km(lon, lat, *HB)), lon, lat))
+            rows.append((bfs, math.log(p), sf, t["min"], 1.0 if t["trainsPerHour"] > 2 else 0.0, math.log(km(lon, lat, *HB)), lon, lat))
         if len(rows) < 30:
             continue
         ids = [r[0] for r in rows]
