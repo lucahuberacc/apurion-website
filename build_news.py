@@ -37,11 +37,18 @@ def kind(d):
     if ENERGY.search(d): return "energie"
     if re.search(r"umbau|anbau|sanierung|renovation|erweiterung|umnutzung|ausbau", d, re.I): return "umbau"
     return "andere"
+# Was Käufer interessiert: neue Wohnungen, Abbrüche, grössere Umbauten, öffentliche Bauten, Mobilfunk, Gewerbe.
+# Kleine private Vorhaben (Bad, Küche, Fenster, Pergola, Wärmepumpe …) gelten als «weniger wichtig».
+IMPORTANT = re.compile(r"mehrfamilien|\bmfh\b|wohnungen|aufstockung|umnutzung|überbauung|siedlung|areal|gestaltungsplan|schul|kindergarten|hort\b|alters|pflege|spital|"
+                       r"strassen|bahnhof|haltestelle|zentrum|gewerbe|industrie|büro|verkauf|laden|hotel|restaurant|mobilfunk|antenne|sendeanlage|"
+                       r"park\b|sportanlage|turnhalle|schwimm|kirche|gemeindehaus|feuerwehr|werkhof|parkhaus|tiefgarage für \d{2,}", re.I)
+def relevant(d, k):
+    return 1 if k in ("wohnbau", "abbruch") or IMPORTANT.search(d) else 0
 def street(s):
     s = re.sub(r"\s*\d+\s*[a-zA-Z]?(\s*[,/+-]\s*\d+\s*[a-zA-Z]?)*", "", s or "").strip(" ,;")
     return re.sub(r"\s{2,}", " ", s)[:60]
 
-out, canton = {}, []
+out, canton, names = {}, [], {}
 seen = set()
 for r in rows:
     try:
@@ -65,11 +72,15 @@ for r in rows:
     desc = re.sub(r",?\s*((beim|bei|am)\s+)?(Gebäude\s+)?(Assek\.?|Vers\.?|Inv\.?|Versicherungs|Gebäudeversicherungs)[\s.-]*(Nrn?|nummer)\.?\s*[\d\s/,.a-z-]*(n\.\s?v\.)?", "", desc, flags=re.I).strip(" ,;")
     desc = re.sub(r"\s+,", ",", re.sub(r"\(\s*\)", "", desc)).strip(" ,;")
     k = kind(desc)
-    o = out.setdefault(b, {"n90": 0, "n365": 0, "w90": 0, "w365": 0, "items": []})
+    rel = relevant(desc, k)
+    o = out.setdefault(b, {"n90": 0, "n365": 0, "w90": 0, "w365": 0, "r365": 0, "items": []})
+    o["r365"] += rel
+    nm = (r.get("municipality_name") or "").strip()
+    if nm and (r.get("bfs_nr") or "").strip() == b: names[b] = nm
     o["n365"] += 1; o["w365"] += k == "wohnbau"
     if age <= 90:
         o["n90"] += 1; o["w90"] += k == "wohnbau"
-    it = {"id": (r.get("id") or "").strip(), "d": d.isoformat(), "k": k, "t": desc[:220], "s": street(r.get("projectLocation_address_street")),
+    it = {"id": (r.get("id") or "").strip(), "r": rel, "d": d.isoformat(), "k": k, "t": desc[:220], "s": street(r.get("projectLocation_address_street")),
           "z": (r.get("districtCadastre_relation_buildingZone") or "").strip()[:40], "f": (r.get("entryDeadline") or "")[:10]}
     o["items"].append(it)
     head = desc[:110]
@@ -82,14 +93,13 @@ for o in out.values():  # neueste zuerst; dieselbe Publikation mehrfach (Projekt
         k2 = (i["t"][:60].lower(), i["s"])
         if k2 in keys: continue
         keys.add(k2); items.append(i)
-    main = [i for i in items if i["k"] not in ("energie", "andere")]
-    o["items"] = (main + [i for i in items if i["k"] in ("energie", "andere")])[:6]
+    o["items"] = ([i for i in items if i["r"]][:8] + [i for i in items if not i["r"]][:4])
     o["items"].sort(key=lambda i: i["d"], reverse=True)
 canton.sort(key=lambda i: i["d"], reverse=True)
 res = {"updated": TODAY.isoformat(), "src": "Statistisches Amt des Kantons Zürich: Baugesuche im Kanton Zürich (aus dem Amtsblatt), täglich aktualisiert",
        "srcUrl": "https://opendata.swiss/de/dataset/baugesuche-im-kanton-zurich",
        "mapUrl": "https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00002982_00006543.html",
-       "m": out, "canton": canton[:8],
+       "m": out, "canton": canton[:8], "names": names,
        "total30": sum(1 for r in rows if (r.get("publicationDate") or "")[:10] >= (TODAY - dt.timedelta(days=30)).isoformat())}
 json.dump(res, open("data/news.json", "w"), ensure_ascii=False, separators=(",", ":"))
 ks = {}
