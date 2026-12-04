@@ -142,6 +142,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .nl{list-style:none;margin:0;padding:0}.ni{border-top:1px solid var(--line);padding:10px 0}.ni:first-child{border-top:0}
 .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem}.nd{color:var(--muted)}.nm{font-weight:650;color:var(--accent);text-decoration:none;margin-left:auto}
 .nk{font-weight:650;border-radius:999px;padding:2px 8px;font-size:.72rem}.k-wohnbau{background:var(--accent2);color:var(--accent)}.k-umbau{background:var(--field)}.k-abbruch{background:var(--t3);color:var(--t3i)}.k-energie{background:var(--t1);color:var(--t1i)}.k-andere{background:var(--field);color:var(--muted)}
+.nseg{margin:8px 0 2px}.nseg button{min-height:38px;padding:6px 8px;font-size:.88rem}
+.portals .btns a{flex:1;max-width:200px}
 .nlink{display:inline-block;margin-top:4px;font-size:.82rem;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0}
 .nt{margin:4px 0 2px;font-size:.92rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nt.open{-webkit-line-clamp:unset}
 .nsh{margin:-2px 0 6px;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.ns{margin:0;font-size:.76rem;color:var(--muted)}
@@ -532,9 +534,19 @@ function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",3);const q=Object.assi
   $("view").querySelectorAll(".cmp tbody tr").forEach(r=>r.onclick=e=>{if(e.target.closest(".heart")){toggleSave(r.dataset.b);vFav();return}go("gemeinde/"+r.dataset.b)});
   $("fmore").onclick=()=>go(S.q?"liste":"suche")}
 
+/* Inserate auf Homegate und ImmoScout24: nur Links auf die Suche der Portale (keine Daten von dort) */
+function slug(n){return n.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/é|è/g,"e").replace(/\((zh)\)/,"$1").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+function portals(b,t){const off=(NEWS_NAMES&&NEWS_NAMES[b])||DATA.m[b].n,sl=slug(off),en=LANG==="en",hw=t==="efh"?(en?"house":"haus"):(en?"flat":"wohnung");
+  const hg=en?"https://www.homegate.ch/buy/"+(t==="efh"?"house":"apartment")+"/city-"+sl+"/matching-list":"https://www.homegate.ch/kaufen/"+hw+"/ort-"+sl+"/trefferliste";
+  const is="https://www.immoscout24.ch/en/"+(t==="efh"?"house":"flat")+"/buy/city-"+sl;
+  return "<div class='card portals'><b>"+T("Aktuelle Inserate: {0} in {1}",TL[t],esc(DATA.m[b].n))+"</b><div class='btns' style='margin:10px 0 4px'>"+
+    "<a class='sec' href='"+hg+"' target='_blank' rel='noopener'>Homegate ↗</a><a class='sec' href='"+is+"' target='_blank' rel='noopener'>ImmoScout24 ↗</a></div>"+
+    "<p class='hint'>"+T("Externe Seiten. apurion hat keine Partnerschaft mit den Portalen und übernimmt keine Daten von dort.")+"</p></div>"}
+let NEWS_NAMES=null;
+
 /* ---------------- Bauprojekte aus dem Amtsblatt (Baugesuche, täglich aktualisiert) ---------------- */
 let NEWS=null;
-function news(){return NEWS||(NEWS=fetch("data/news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{NEWS=null;return null}))}
+function news(){return NEWS||(NEWS=fetch("data/news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(N=>{NEWS_NAMES=N.names||null;return N}).catch(()=>{NEWS=null;return null}))}
 const KL={wohnbau:"Wohnbau",umbau:"Umbau",abbruch:"Abbruch",energie:"Energie",andere:"Andere"};
 const fdate=d=>new Date(d+"T12:00:00").toLocaleDateString(LOC(),{day:"numeric",month:"short"});
 function nItem(it,withName){return "<li class='ni'><div class='nh'><span class='nk k-"+it.k+"'>"+T(KL[it.k])+"</span><span class='nd'>"+fdate(it.d)+"</span>"+
@@ -544,11 +556,16 @@ function nItem(it,withName){return "<li class='ni'><div class='nh'><span class='
 function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.src)),new Date(N.updated).toLocaleDateString(LOC()))+(LANG!=="de"?" "+T("Projekttexte im Original (Deutsch)."):"")+
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+" <a href='"+N.mapUrl+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a></p>"}
 document.addEventListener("click",e=>{const t=e.target.closest(".nt");if(t)t.classList.toggle("open")});
-function newsMuni(b){const el=$("mnews");if(!el)return;news().then(N=>{if(!$("mnews"))return;const box=$("mnews");
+function newsMuni(b){const el=$("mnews");if(!el)return;if(!el.querySelector(".spin"))el.innerHTML="<h3>🏗 "+T("Bauprojekte in {0}",esc(DATA.m[b].n))+"</h3><div class='spin sm'></div>";news().then(N=>{if(!$("mnews"))return;const box=$("mnews");
   if(!N){box.querySelector(".spin").outerHTML="<p class='hint'>"+T("Bauprojekte konnten nicht geladen werden.")+"</p>";return}
   const o=N.m[b];if(!o||!o.items.length){box.querySelector(".spin").outerHTML="<p class='rm'>"+T("Keine Baugesuche in den letzten 12 Monaten.")+"</p>"+nFoot(N);return}
+  const rel=o.items.filter(i=>i.r!==0),all=S.newsAll;
   box.querySelector(".spin").outerHTML="<p class='nsh'>"+T("Baugesuche")+"</p><div class='nsum'><div><b>"+o.n90+"</b><small>"+T("90 Tage")+"</small></div><div><b>"+o.n365+"</b><small>"+T("12 Monate")+"</small></div><div><b>"+o.w365+"</b><small>"+T("Wohnbau, 12 Mt.")+"</small></div></div>"+
-    "<ul class='nl'>"+o.items.map(i=>nItem(i)).join("")+"</ul>"+nFoot(N)})}
+    "<div class='seg nseg' id='nf'><button type='button' data-v='rel' aria-pressed='"+!all+"'>"+T("Wichtige")+" ("+rel.length+")</button><button type='button' data-v='all' aria-pressed='"+!!all+"'>"+T("Alle")+" ("+o.items.length+")</button></div>"+
+    "<ul class='nl' id='nlist'>"+(all?o.items:rel).map(i=>nItem(i)).join("")+"</ul>"+
+    (!all&&!rel.length?"<p class='rm'>"+T("Keine wichtigen Vorhaben – nur kleinere Umbauten (z. B. Bad, Küche, Wärmepumpe).")+"</p>":"")+
+    "<p class='hint'>"+T("«Wichtige»: neue Wohnungen, Abbrüche, grössere Umbauten, Schulen, Strassen, Mobilfunk, Gewerbe. Kleinere private Umbauten wie Bad oder Küche sind ausgeblendet.")+"</p>"+nFoot(N);
+    $("nf").onclick=e=>{const bt=e.target.closest("button");if(!bt)return;S.newsAll=bt.dataset.v==="all";save();newsMuni(b)}})}
 function newsStart(){if(!$("cnews"))return;news().then(N=>{const box=$("cnews");if(!box)return;
   if(!N||!N.canton||!N.canton.length){box.remove();return}
   box.querySelector(".spin").outerHTML="<p class='rm' style='margin:-4px 0 6px'>"+T("Neue Wohnbauprojekte: grössere Vorhaben aus dem Amtsblatt, letzte 60 Tage. {0} Baugesuche im ganzen Kanton in den letzten 30 Tagen.",N.total30.toLocaleString(LOC()))+"</p>"+
@@ -598,6 +615,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
       "<div class='wide"+tcl(tier("growth",b,t,"pt"))+"'><small>"+T("Preisentwicklung {0}, 10 Jahre",TL[t])+" "+tbg(tier("growth",b,t,"pt"))+"</small>"+(m.g&&m.g[t]?"<b>"+T("{0} % pro Jahr",(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString(LOC()))+"</b><span>"+T("insgesamt {0} % · Ø 2013–2015 → Ø 2023–2025 der veröffentlichten Mediane",(m.g[t].tot>=0?"+":"")+m.g[t].tot)+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b><span>"+T("zu wenige Jahre mit veröffentlichtem Median")+"</span>")+"</div>"+
       "<div class='wide"+tcl(tier("tax",b,t,"pt"))+"'><small>"+T("Steuerfuss {0}",DATA.meta.taxYear)+" "+tbg(tier("tax",b,t,"pt"))+"</small>"+(m.tax!=null?"<b>"+m.tax+" %</b><span>"+T("Gemeinde, ohne Kirche")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
     "</div><p class='hint'>"+T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel).")+"</p>"+
+    portals(b,t)+
     "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
     "<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+hist+"</div>"+
     "<div class='card'><b>"+T("Quellen")+"</b><ul class='src'>"+
