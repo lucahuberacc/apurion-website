@@ -8,8 +8,14 @@ UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"}
 CSV_URL = "https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00002982_00006183.csv"
 TODAY = dt.date.today()
 
-def get(u):
-    return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180).read()
+def get(u, tries=4):
+    import time
+    for i in range(tries):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=180).read()
+        except Exception as e:  # Server des Kantons antwortet gelegentlich langsam
+            if i == tries - 1: raise
+            print("retry", i + 1, e); time.sleep(20 * (i + 1))
 
 raw = get(CSV_URL).decode("utf-8-sig", errors="replace")
 rows = list(csv.DictReader(io.StringIO(raw), delimiter=";" if raw[:3000].count(";") > raw[:3000].count(",") else ","))
