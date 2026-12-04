@@ -71,6 +71,11 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .kv div{background:var(--card);border-radius:16px;padding:14px}
 .kv small{display:block;color:var(--muted);font-size:.78rem}.kv b{display:block;font-size:1.2rem;margin:2px 0}.kv span{font-size:.78rem;color:var(--muted)}
 .kv .wide{grid-column:1/-1}
+.loc{display:flex;gap:14px;align-items:center;padding:12px 16px 12px 12px}.loc svg{width:50%;max-width:220px;height:auto;flex:none}
+.loc path{fill:var(--na);stroke:var(--card);stroke-width:2}.loc path.city{fill:color-mix(in srgb,var(--na) 70%,var(--muted))}.loc path.me{fill:var(--accent);stroke:var(--ink);stroke-width:5}
+.loc circle{fill:var(--ink);stroke:var(--card);stroke-width:5}.loc circle.ring{fill:none;stroke:var(--accent);stroke-width:9;opacity:.9;animation:pulse 1.6s ease-out 2}
+@keyframes pulse{0%{opacity:0;stroke-width:30}100%{opacity:.9;stroke-width:9}}@media (prefers-reduced-motion:reduce){.loc circle.ring{animation:none}}.loc small{display:block;color:var(--muted);font-size:.78rem}.loc b{display:block;font-size:1.1rem;margin:2px 0}.loc span{display:block;font-size:.9rem}
+.loc .lkey{font-size:.75rem;color:var(--muted);margin-top:8px}.loc .lkey span{display:inline-block;white-space:nowrap;font-size:inherit;margin-right:10px}.lkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px -1px 0}.lkey .k1{background:var(--accent)}.lkey .k2{background:var(--ink);border-radius:50%}
 .idx{margin-top:2.2rem}.idx h3{margin:0 0 .4rem;font-size:1.05rem}.idx svg{display:block;width:100%;height:auto}.idx .gl{stroke:var(--line)}.idx .ax{font-size:10px;fill:var(--muted)}
 .ileg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;margin:6px 0 2px}.ileg i{display:inline-block;width:12px;height:4px;border-radius:2px;margin:0 6px 3px 0;vertical-align:middle}
 .pchart{display:block;width:100%;height:auto;margin:10px 0 2px}.pchart rect{fill:var(--accent);cursor:pointer}.pchart rect.miss{fill:var(--na)}.pchart rect.on{fill:var(--ink)}
@@ -279,7 +284,7 @@ function vList(){setTop("suche","Angaben");const q=Object.assign({},DEF,S.q);S.q
     "<div class='hleg'><span><i style='width:12px;background:var(--accent)'></i> "+T("passt")+"</span><span><i style='width:12px;background:var(--sky)'></i> "+T("in Reichweite, aber teurer")+"</span><span><i style='width:12px;background:var(--na)'></i> "+T("weiter weg")+"</span></div></div>"+
     "<div id='lres'></div>";
   // Zürich HB marker: centre of the city of Zurich outline
-  const z=document.querySelector(".lmap path[data-b='261']");if(z){const bb=z.getBBox();const c=$("hb");c.setAttribute("cx",bb.x+bb.width*.52);c.setAttribute("cy",bb.y+bb.height*.55)}
+  {const c=$("hb"),hb=DATA.meta.map.hb;if(hb){c.setAttribute("cx",hb[0]);c.setAttribute("cy",hb[1])}else{const z=document.querySelector(".lmap path[data-b='261']");if(z){const bb=z.getBBox();c.setAttribute("cx",bb.x+bb.width*.52);c.setAttribute("cy",bb.y+bb.height*.55)}}}
   $("chg").onclick=()=>go("suche");
   let tt=null;$("tr").oninput=e=>{S.q.max=+e.target.value;listResults();clearTimeout(tt);tt=setTimeout(save,300)};
   $("tm").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.q.mode=b.dataset.v;$("tm").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));save();listResults()};
@@ -325,6 +330,20 @@ function priceChart(s){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);const v
   return "<svg class='pchart' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+T("Medianpreis pro Jahr in CHF")+"'>"+g+bars+xl+"</svg>"+
     "<p class='hint' id='pv'>"+T("Tippe auf einen Balken für den Wert. Zuletzt {0}: Median {1}.",last,kchf(s[last]))+"</p>"+
     "<p class='hint'>"+T("Kleine graue Markierung: Jahr mit zu wenigen Verkäufen, kein veröffentlichter Wert. Jeder Balken ist der Median aller Verkäufe dieses Jahres – die Mischung der verkauften Objekte ändert sich, darum schwanken einzelne Jahre.")+"</p>"}
+/* Lage im Kanton: kleine Karte mit der Gemeinde hervorgehoben, Zürich HB als Punkt, Luftlinie und Himmelsrichtung */
+function locator(b){const M=DATA.meta.map,n=esc(DATA.m[b].n);
+  return "<div class='card loc'><svg viewBox='-70 -70 "+(M.w+140)+" "+(M.h+140)+"' role='img' aria-label='"+T("Karte: Lage von {0} im Kanton Zürich",n)+"'>"+
+    Object.entries(DATA.shapes).filter(([k])=>k!==b).map(([k,d])=>"<path d='"+d+"'"+(k==="261"?" class='city'":"")+"></path>").join("")+
+    "<path class='me' d='"+DATA.shapes[b]+"'></path>"+(M.hb?"<circle cx='"+M.hb[0]+"' cy='"+M.hb[1]+"' r='16'></circle>":"")+"</svg>"+
+    "<div><small>"+T("Lage im Kanton")+"</small><b id='lpos'>"+n+"</b><span id='ldist'></span><span class='lkey'><span><i class='k1'></i>"+n+"</span> <span><i class='k2'></i>"+T("Zürich HB")+"</span></span></div></div>"}
+function locWire(b){const M=DATA.meta.map,me=document.querySelector(".loc .me");if(!me||!M.hb||!M.km)return;
+  if(isCity(b)){$("ldist").textContent=T("Zürich HB liegt in dieser Gemeinde.");return}
+  const bb=me.getBBox(),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,ring=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  ring.setAttribute("class","ring");ring.setAttribute("cx",cx);ring.setAttribute("cy",cy);ring.setAttribute("r",Math.max(bb.width,bb.height)/2+55);me.parentNode.appendChild(ring);
+  const dx=bb.x+bb.width/2-M.hb[0],dy=bb.y+bb.height/2-M.hb[1],km=Math.hypot(dx,dy)*M.km;
+  const dirs=["östlich","nordöstlich","nördlich","nordwestlich","westlich","südwestlich","südlich","südöstlich"],a=Math.atan2(-dy,dx);
+  const d=dirs[(Math.round(a/(Math.PI/4))+8)%8];
+  $("ldist").textContent=T("≈ {0} km {1} von Zürich HB (Luftlinie)",Math.max(1,Math.round(km)),T(d))}
 function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=lastAny(m,t),P=S.q?maxPrice(S.q.eq,S.q.inc):null;
   setTop(S.q?"liste":"",S.q?"Liste":"Start");
   const hist=priceChart(m[t]||{});
@@ -332,6 +351,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
   $("view").innerHTML=(m.ph?"<div class='dimg' style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"><span class='credit'>"+T("Foto:")+" <a href='"+esc(m.ph.page)+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>, "+esc(m.ph.lic||"")+"</span></div>":"")+
     "<div style='display:flex;align-items:center;gap:8px'><h2 style='flex:1'>"+esc(m.n)+"</h2><button class='heart' id='sv' aria-label='"+T(sv?"Von der Merkliste entfernen":"Merken")+"'>"+(sv?"♥":"♡")+"</button></div>"+
     (P&&pr?"<p class='rm' style='margin:0 0 6px'>"+(pr.v<=P?"✓ "+T("Median unter deinem geschätzten Maximalpreis von {0}",kchf(P)):T("Median über deinem geschätzten Maximalpreis von {0}",kchf(P)))+"</p>":"")+
+    locator(b)+
     "<div class='kv'>"+
       "<div class='wide'><small>"+T("Medianpreis {0}",TL[t])+"</small>"+(pr?"<b>"+kchf(pr.v)+"</b><span>"+T("Verkäufe {0}, jede Grösse und jedes Alter",pr.y)+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>"+(la?"<span>"+T("Letzter veröffentlichter Wert: {0} ({1})",kchf(la.v),la.y)+"</span>":""))+"</div>"+
       "<div><small>🚆 "+T("ÖV nach Zürich HB")+"</small>"+(isCity(b)?"<b>–</b><span>"+T("in der Stadt")+"</span>":m.pt?"<b>"+T("{0} Min.",m.pt.min)+"</b><span>"+(m.pt.ph?T("{0} Verbindungen pro Stunde",m.pt.ph):"")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
@@ -346,6 +366,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
       "<li>"+T("Auto: {0}. Zu Stosszeiten länger.",esc(T(DATA.meta.src.car)))+"</li><li>"+T("ÖV: {0} (abgefragt für den {1})",esc(T(DATA.meta.src.transit)),new Date(DATA.meta.transit.date).toLocaleDateString(LOC()))+(m.pt&&m.pt.stop?T(", ab Haltestelle {0}",esc(m.pt.stop)):"")+".</li>"+
       "<li>"+T("Daten aktualisiert am {0}.",new Date(DATA.meta.updated).toLocaleDateString(LOC()))+"</li></ul></div>"+
     "<div class='btns'>"+(S.q?"<button class='cta' id='bl'>"+T("Zurück zur Liste")+"</button><button class='sec' id='chg2'>"+T("Angaben ändern")+"</button>":"<button class='cta' id='bl'>"+T("Passende Gemeinden finden")+"</button>")+"</div>";
+  locWire(b);
   $("sv").onclick=()=>{toggleSave(b);vDetail(b)};
   const pc=document.querySelector(".pchart");if(pc)pc.onclick=e=>{const r=e.target.closest("[data-y]");if(!r)return;pc.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));r.classList.add("on");
     $("pv").textContent=r.dataset.v?T("{0}: Median {1}",r.dataset.y,kchf(+r.dataset.v)):T("{0}: keine bestätigten Daten (zu wenige Verkäufe)",r.dataset.y)};

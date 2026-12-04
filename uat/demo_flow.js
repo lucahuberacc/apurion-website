@@ -15,7 +15,7 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  const cnt=()=>p.evaluate(()=>(document.querySelector('.count')||{}).textContent||'');const merk=()=>p.evaluate(()=>(document.getElementById('only')||{}).textContent||'');
  // 1 fresh session: start → detail
  await p.goto(URL);await T(1500);await shot('01_start');ok(await p.$('#go'),'start page with one main action');ok(/Eigentumswohnungen \+\d+ %/.test(await p.textContent('.idx')),'buy vs rent index on start page');ok(!(await p.$('#res')),'fresh visit: nothing to continue');
- await T(12500);await p.click('.hmap path[data-b="118"]');await T(600);ok((await h())==='#gemeinde/118','tap on start map opens the municipality');await p.goBack();await T(600);
+ await T(12500);await p.click('.hmap path[data-b="118"]');await T(600);ok((await h())==='#gemeinde/118','tap on start map opens the municipality');ok(await p.$('.loc path.me')&&/km .* Zürich HB/.test(await p.textContent('#ldist')),'detail shows location in the canton: '+await p.textContent('#ldist'));await p.goBack();await T(600);
  await p.click('#go');await T(400);ok((await h())==='#suche','→ inputs');await shot('02_inputs');
  await p.fill('#eq','250000');await p.fill('#inc','180000');await p.click('#show');await T(600);
  const setT=async v=>{await p.evaluate(v=>{const r=document.getElementById('tr');r.value=v;r.dispatchEvent(new Event('input'))},v);await T(250)};

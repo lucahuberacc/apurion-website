@@ -69,7 +69,7 @@ for f in feats:
             if abs(q[0] - keep[-1][0]) + abs(q[1] - keep[-1][1]) >= 2.2: keep.append(q)
         if len(keep) >= 4: parts.append("M" + "L".join(f"{x:g},{y:g}" for x, y in keep) + "Z")
     shapes[f["id"]] = "".join(parts)
-meta["map"] = {"w": W, "h": H}
+meta["map"] = {"w": W, "h": H, "km": round(111.2 / sx, 5), "hb": list(pt((8.5402, 47.3782)))}  # km je Karteneinheit; Zürich HB
 try:
     r = json.load(open("data/rates.json"))
     pi = r.get("priceIdx", {})
