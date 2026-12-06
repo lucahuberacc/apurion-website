@@ -1850,7 +1850,7 @@ function extPopup(b){
       (g?"<div class='agm' style='font-size:11.5px'>Published together for: "+esc(g)+"</div>":"")+extSpark(o,fmt)+"</div>"};
   const chfk=v=>kchf(Math.round(v/10000)*10000),m2=v=>"CHF "+Math.round(v).toLocaleString("de-CH")+"/m²";
   return "<div style='min-width:230px;max-width:290px'><div style='font-size:15px'><b>"+esc(f.properties.name)+"</b> <span class='agm'>· "+K.name+"</span></div>"+
-    "<div style='display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;background:#dcfce7;color:#14532d;font-size:11.5px'>Measured – official statistics</div>"+
+    "<div style='display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;background:#dcfce7;color:#14532d;font-size:11.5px'>"+(kt==="tg"?"Official assessed land values – not sale prices":"Official statistics – method differs by canton")+"</div>"+
     blk("House (median)","efh",chfk)+
     blk("Apartment (median)","etw",chfk,y=>s.m2&&s.m2[y]?"<div class='agm' style='font-size:11.5px'>"+m2(s.m2[y])+" × "+EXT.size+" m² typical size</div>":"")+
     blk(kt==="tg"?"Building land, assessed":"Building land","land",m2)+

@@ -416,8 +416,8 @@ function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.met
   h+="<div class='wide"+vc+"'><small>"+T("Preis-Leistung: Lage und Steuern")+"</small>";
   if(v&&v.i){h+="<b>"+T("Index {0}",v.i)+"</b>"+
       "<span>"+T("Erwarteter Preis für diesen Steuerfuss und diese Lage: {0}. Bezahlt wird im Mittel {1}.",kchf(v.e),kchf(v.a))+"</span>"+
-      "<span>"+(v.s?T(v.i>100?"Du bekommst {0} % mehr Lage und Steuervorteil pro Franken als typisch.":"Du bekommst {0} % weniger Lage und Steuervorteil pro Franken als typisch.",Math.abs(v.i-100)):T("Im typischen Bereich – Unterschied nicht deutlich."))+"</span>"+
-      "<span class='rm'>"+T("100 = typisch. Höher = mehr für dein Geld.")+"</span>"}
+      "<span>"+(v.s?T(v.i>100?"Der Preis liegt {0} % unter dem, was Lage und Steuern erwarten lassen.":"Der Preis liegt {0} % über dem, was Lage und Steuern erwarten lassen.",Math.round(100*Math.abs(1-v.a/v.e))):T("Im typischen Bereich – Unterschied nicht deutlich."))+"</span>"+
+      "<span class='rm'>"+T("100 = typisch. Höher = günstiger als das Modell erwartet. Keine Aussage über Bauqualität, keine Kaufempfehlung.")+"</span>"}
   else if(v){h+="<b>"+(v.p>0?"+":"")+f1(v.p)+" %</b>"}
   else h+="<b style='font-size:1rem'>"+NA_()+"</b><span>"+T(b==="261"?"Die Stadt Zürich ist nicht im Modell (Referenzpunkt).":"zu wenige Verkäufe für das Modell")+"</span>";
   if(M){const c=M.coef,pc=x=>(x>=0?"+":"")+f1(100*(Math.exp(x)-1))+" %";
@@ -426,7 +426,7 @@ function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.met
       "<ul><li>"+T("+1 Steuerprozent")+": "+pc(c.tax[0])+"</li><li>"+T("doppelte Distanz zu Zürich HB")+": "+pc(c.ln_dist[0]*Math.LN2)+"</li><li>"+T("halbe Distanz zum Zürichsee")+": "+pc(-c.ln_lake[0]*Math.LN2)+"</li></ul>"+
       "<p>"+T("Reisezeit und Zugtakt wurden getestet (auch fein abgestuft), erklären aber nichts zusätzlich, sobald die Distanzen drin sind – sie werden deshalb nicht verwendet.")+"</p>"+
       "<p class='fx'>"+T("Index = 100 × erwarteter Preis ÷ tatsächlicher Preis")+"</p>"+
-      "<p>"+T("Tatsächlicher Preis = Mittel der Medianpreise {0}; {1} Gemeinden mit genügend Verkäufen. Das Modell erklärt {2} % der Preisunterschiede. «Deutlich» heisst: grösser als die zufällige Schwankung der Jahreswerte (95 %).",M.years,M.n,Math.round(100*M.r2_ols))+"</p>"+
+      "<p>"+T("Tatsächlicher Preis = Mittel der Medianpreise {0}; {1} Gemeinden mit genügend Verkäufen. Eine einfache lineare Regression mit denselben drei Grössen erklärt {2} % der Preisunterschiede in diesen Daten (R² innerhalb der Stichprobe – kein Mass für die Treffsicherheit bei einzelnen Gemeinden). «Deutlich» heisst: grösser als die zufällige Schwankung der Jahreswerte (95 %).",M.years,M.n,Math.round(100*M.r2_ols))+"</p>"+
       "<p>"+T("Was das Modell nicht kennt – Seesicht, Wohnungsgrösse, Bauqualität, Schulen – steckt in der Abweichung. Sie heisst also «teurer als Lage und Steuern erklären», nicht automatisch «überteuert». Keine Prognose, keine Finanzberatung.")+"</p></details>"}
   h+="</div>";
   /* 2: Jahresmieten */
@@ -437,7 +437,7 @@ function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.met
     else h+="<b style='font-size:1rem'>"+T("keine offizielle Mietangabe")+"</b><span>"+T("Das BFS weist Mieten nur für die {0} grösseren Zürcher Gemeinden aus.",Object.values(DATA.m).filter(x=>x.rent).length)+"</span>";
     if(R_)h+="<details class='frm'><summary>"+T("So wird gerechnet")+"</summary><p class='fx'>"+T("Jahre = Medianpreis Wohnungen ÷ (12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung)")+"</p>"+
       "<p>"+T("Miete: {0}, Stand {1}. Netto, ohne Nebenkosten; alle bestehenden Mietverhältnisse inklusive Genossenschaften.",esc(T(R_.src)),R_.period)+"</p>"+
-      "<p>"+T("Bestehende Mieten sind tiefer als Mieten bei Neuvermietung, und der Kaufpreis gilt für Wohnungen jeder Grösse. Darum sind die Jahre absolut zu hoch – aussagekräftig ist der Vergleich zwischen Gemeinden: Je mehr Jahresmieten, desto teurer ist Kaufen im Verhältnis zum Mieten.")+"</p></details>";
+      "<p>"+T("Bestehende Mieten sind tiefer als Mieten bei Neuvermietung, und der Kaufpreis gilt für Wohnungen jeder Grösse. Darum sind die Jahre absolut zu hoch – aussagekräftig ist der Vergleich zwischen Gemeinden: Je mehr Jahresmieten, desto teurer ist Kaufen im Verhältnis zum Mieten. Die Zahl ist keine Amortisationszeit und keine Rendite.")+"</p></details>";
     h+="</div>"}
   return h+"</div>"}
 
@@ -521,7 +521,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
      :"<div class='empty card'><b>"+T("Keine Gemeinde passt.")+"</b><p>"+(R.tooDear?T("{0} Gemeinden in Reichweite sind teurer als {1}.",R.tooDear,kchf(R.P))+" ":"")+T(R.filtered?"Lockere die Filter oben (Reisezeit, Steuerfuss, Preisanstieg) oder ändere Budget oder Objektart.":"Ziehe die Reisezeit nach rechts oder ändere Budget oder Objektart.")+"</p></div>")+
     (R.noPrice.length?"<div class='card'><p class='rm' style='margin:0'>"+T("{0} Gemeinden in Reichweite haben keinen aktuellen bestätigten Medianpreis (seit {1} zu wenige Verkäufe).",R.noPrice.length,RECENT)+"</p>"+
       "<button class='link' id='np'>"+T(S.showNoPrice?"Ausblenden":"Trotzdem anzeigen")+"</button>"+(S.showNoPrice?"<ul class='list'>"+np.map(row).join("")+"</ul>":"")+"</div>":"")+
-    "<p class='note'>"+T("Preise: Median der tatsächlichen Verkäufe ({0}, jede Grösse), Statistisches Amt Kanton Zürich. ÖV: schnellste Verbindung nach Zürich HB mit Abfahrt 7–8 Uhr an einem Dienstag. Auto: Fahrzeit ohne Verkehr (OpenStreetMap-Routing), zu Stosszeiten länger. Preisanstieg: durchschnittliche Veränderung pro Jahr zwischen dem Durchschnitt 2013–2015 und 2023–2025 der veröffentlichten Mediane (nur wo je mindestens zwei Jahre vorliegen). Sortierung nach veröffentlichten Werten – keine Bewertung.",TLP[q.type])+"</p>";
+    "<p class='note'>"+T("Preise: Median der tatsächlichen Verkäufe ({0}, jede Grösse), Statistisches Amt Kanton Zürich. ÖV: schnellste Verbindung nach Zürich HB mit Abfahrt 7–8 Uhr, abgefragt an zwei Dienstagen im Abstand von zwei Wochen; der kürzere Wert zählt, damit Baustellen nicht verzerren – also ein günstiger Fall, nicht die typische Reisezeit. Auto: Fahrzeit ohne Verkehr (OpenStreetMap-Routing), zu Stosszeiten länger. Preisanstieg: durchschnittliche Veränderung pro Jahr zwischen dem Durchschnitt 2013–2015 und 2023–2025 der veröffentlichten Mediane (nur wo je mindestens zwei Jahre vorliegen). Sortierung nach veröffentlichten Werten – keine Bewertung.",TLP[q.type])+"</p>";
   if($("sort")){$("sort").value=S.sort;$("sort").onchange=e=>{S.sort=e.target.value;save();listResults();toast(e.target.selectedOptions[0].text+".")}}
   if($("vw"))$("vw").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.view=b.dataset.v;save();listResults();const f=document.querySelector(".feed .fcard,#lres .list");if(f)f.scrollIntoView({block:"start"})};
   if($("np"))$("np").onclick=()=>{S.showNoPrice=!S.showNoPrice;save();listResults()};
