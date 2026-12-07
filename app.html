@@ -537,7 +537,7 @@ body.app.compact .langpick{top:6px}
   <div class="locrow"><button type="button" id="locBtn" class="locbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Where am I?</span></button><span id="locMsg" class="sub" role="status"></span></div>
   <div class="legend"><span id="legMin"></span><div class="bar" id="legBar"></div><span id="legMax"></span></div>
   <p class="note"><span class="swatch"></span><span id="greyNote">Grey: no published value (too few sales).</span> <span id="updated"></span></p>
-  <p class="note hide" id="agNote"><span class="swatch" style="background:transparent;border:1.5px dashed #777"></span>Other cantons: solid outline = official figures, dashed = Aargau estimates. <label style="white-space:nowrap"><input type="checkbox" id="agShow" checked> show</label></p>
+  <p class="note hide" id="agNote"><span class="swatch" style="background:transparent;border:1.5px dashed #777"></span>Other cantons: solid outline = official figures, dashed = Aargau estimates. <label style="white-space:nowrap"><input type="checkbox" id="agShow" checked> show</label> <span id="geNote" class="hide">Genève apartments stay grey here: the canton publishes a price per m², not a total price. The m² price is in the popup.</span></p>
 
   <div id="sheet"><div class="sheet-h"><button type="button" class="gripb" id="sheetGrip" aria-label="Expand or shrink"><span class="grip"></span></button><button type="button" id="sheetX" aria-label="Close">×</button></div>
   <section class="card" id="detail">
@@ -764,7 +764,7 @@ function render(){
     if(P&&m==="price"&&othersOn){
       const t=$("type").value,yy=+$("year").value;let all=list.slice();
       if(AG&&(t==="etw"||t==="efh"))all=all.concat(Object.values(AG.info).map(i=>i[t]&&i[t][0]).filter(Boolean));
-      if(EXT)all=all.concat(Object.keys(EXT.s).map(b=>extPrice(b,yy)).filter(v=>v!=null));
+      if(EXT)all=all.concat(Object.keys(EXT.s).filter(b=>!extM2(b)).map(b=>extPrice(b,yy)).filter(v=>v!=null));
       all.sort((a,b)=>a-b);
       lo=all[Math.floor(all.length*.05)];hi=all[Math.min(all.length-1,Math.floor(all.length*.95))];
       const a=Math.log(lo),bb=Math.log(hi);col=v=>ramp(C.scale,(Math.log(v)-a)/(bb-a||1));PR={lo,hi,scale:C.scale,log:true}}
@@ -1825,7 +1825,10 @@ let EXT=null,extLayer=null,extSel=null;
 function extRaw(b,y){const s=EXT&&EXT.s[b],t=$("type").value;return s&&s[t]&&s[t][y]!=null?s[t][y]:null}
 function extPrice(b,y){if(!$("smooth").checked)return extRaw(b,y);
   const v=[y,y-1,y-2].map(k=>extRaw(b,k)).filter(x=>x!=null);return extRaw(b,y)==null||v.length<2?null:v.reduce((a,c)=>a+c,0)/v.length}
-function extVal(b,m,y){const p=extPrice(b,y);if(p==null)return null;if(m==="price")return p;const q=extPrice(b,m==="chg"?+$("base").value:y-1);return q?(p/q-1)*100:null}
+/* GE apartments: the canton publishes a price per m²; the total for a typical size is our estimate, so it is not coloured on the total-price scale.
+   Changes (%) stay coloured: the estimate is the m² price times a fixed size, so its % change equals the published m² change. */
+function extM2(b){return $("type").value==="etw"&&EXT&&EXT.s[b]&&EXT.s[b].m2?EXT.s[b].m2:null}
+function extVal(b,m,y){const p=extPrice(b,y);if(p==null)return null;if(m==="price")return extM2(b)?null:p;const q=extPrice(b,m==="chg"?+$("base").value:y-1);return q?(p/q-1)*100:null}
 function extStyle(){
   if(!extLayer)return;
   const on=$("agShow").checked,dk=document.documentElement.classList.contains("dark");
@@ -1834,8 +1837,13 @@ function extStyle(){
   const P=lay()==="price",m=$("metric").value,y=+$("year").value,t=$("type").value;
   extLayer.setStyle(f=>{const v=P&&PR?extVal(f.id,m,y):null,s=f.id===extSel;
     return{fillColor:v!=null?prCol(v):(dk?"#3a3e44":NA),fillOpacity:v!=null?.85:.25,color:s?(dk?"#fff":"#000"):(dk?"#9aa0a6":"#555"),weight:s?2.5:.7}});
-  extLayer.eachLayer(l=>{const b=l.feature.id,v=P?extVal(b,m,y):extPrice(b,Math.max(...extYears(b)));const kt=EXT.cantons[l.feature.properties.kt];
-    l.setTooltipContent("<b>"+l.feature.properties.name+"</b> ("+l.feature.properties.kt.toUpperCase()+")<br>"+(v==null?"no data for "+TYPES[t].toLowerCase()+(P?" in "+y:""):(m==="price"||!P?(t==="land"?"CHF "+Math.round(v).toLocaleString("de-CH")+"/m²":kchf(v)):pc(v))))});
+  let ge=false;
+  extLayer.eachLayer(l=>{const b=l.feature.id,m2=extM2(b),v=P?extVal(b,m,y):extPrice(b,Math.max(...extYears(b)));const kt=EXT.cantons[l.feature.properties.kt];
+    const head="<b>"+l.feature.properties.name+"</b> ("+l.feature.properties.kt.toUpperCase()+")<br>";
+    if(m2&&(m==="price"||!P)){ge=true;const ys=Object.keys(m2).map(Number),yy=P&&m2[y]!=null?y:Math.max(...ys);
+      l.setTooltipContent(head+"<span translate='no'>CHF "+Math.round(m2[yy]).toLocaleString("de-CH")+"/m² ("+yy+")</span> <span>published median per m²</span><br><span class='agm'>Grey: a price per m² is not comparable with total prices.</span>");return}
+    l.setTooltipContent(head+(v==null?"no data for "+TYPES[t].toLowerCase()+(P?" in "+y:""):(m==="price"||!P?(t==="land"?"CHF "+Math.round(v).toLocaleString("de-CH")+"/m²":kchf(v)):pc(v))))});
+  $("geNote").classList.toggle("hide",!(ge&&P&&m==="price"));
 }
 function extYears(b){const s=EXT.s[b]||{},t=$("type").value;return Object.keys(s[t]||{}).map(Number).concat([0])}
 function extSpark(ser,fmt){const ys=Object.keys(ser).map(Number).sort((a,b)=>a-b).filter(y=>y>=2005);if(ys.length<2)return "";
