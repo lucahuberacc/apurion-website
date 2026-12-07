@@ -153,7 +153,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .idx{margin-top:2.2rem}.idx h3{margin:0 0 .4rem;font-size:1.05rem}.idx svg{display:block;width:100%;height:auto}.idx .gl{stroke:var(--line)}.idx .ax{font-size:10px;fill:var(--muted)}
 .ileg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;margin:6px 0 2px}.ileg i{display:inline-block;width:12px;height:4px;border-radius:2px;margin:0 6px 3px 0;vertical-align:middle}
 .pchart{display:block;width:100%;height:auto;margin:10px 0 2px}.pchart rect{fill:var(--accent);cursor:pointer}.pchart rect.miss{fill:var(--na)}.pchart rect.on{fill:var(--ink)}
-.pchart .gl{stroke:var(--line);stroke-width:1}.pchart .band{fill:var(--ink);opacity:.08;cursor:default}.pchart .avg{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}.pchart .avh{stroke:var(--bg);stroke-width:5;opacity:.7}.pchart .avt{font-size:10px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}.pchart .ax{font-size:10px;fill:var(--muted)}
+.pchart .gl{stroke:var(--line);stroke-width:1}.pchart .band{fill:var(--ink);opacity:.08;cursor:default}.pchart .avg{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}.pchart .avh{stroke:var(--bg);stroke-width:5;opacity:.7}.pchart .avt{font-size:12px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}.pchart .ax{font-size:12px;fill:var(--muted)}
 .hist{display:flex;align-items:flex-end;gap:3px;height:110px;margin:10px 0 4px}
 .hist i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}.hist i.gap{background:none;border-bottom:2px dotted var(--line)}
 .hx{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
@@ -516,7 +516,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
   const np=R.noPrice.map(b=>({b,m:DATA.m[b],pr:null,t:tmin(b,DATA.m[b],q.mode)}));
   $("lbar").innerHTML="<p class='count'>"+T(R.ok.length===1?"{0} Gemeinde passt":"{0} Gemeinden passen",R.ok.length)+"</p>"+(R.ok.length?
       "<div class='bar'><label for='sort' class='vh'>"+T("Sortieren nach")+"</label><select id='sort'><option value='price'>"+T("Sortiert: tiefster Preis")+"</option><option value='time'>"+T("Sortiert: kürzeste Reisezeit")+"</option><option value='tax'>"+T("Sortiert: tiefster Steuerfuss")+"</option><option value='growth'>"+T("Sortiert: Preisanstieg 10 J.")+"</option><option value='value'>"+T("Sortiert: beste Preis-Leistung")+"</option>"+(q.type==="etw"?"<option value='rent'>"+T("Sortiert: wenigste Jahresmieten")+"</option>":"")+"</select>"+
-      "<div class='seg vseg' id='vw' aria-label='"+T("Ansicht")+"'><button type='button' data-v='feed' aria-pressed='"+feed+"'>"+T("Karten")+"</button><button type='button' data-v='list' aria-pressed='"+!feed+"'>"+T("Liste")+"</button></div></div>":"");
+      "<div class='seg vseg' id='vw' aria-label='"+T("Ansicht")+"'><button type='button' data-v='feed' aria-pressed='"+feed+"'>"+T("Karten")+"</button><button type='button' data-v='list' aria-pressed='"+!feed+"'>"+T("Liste")+"</button></div></div>"+(S.sort==="value"?"<p class='hint' id='sorthint'>"+T("Preis relativ zum Modellwert; keine Qualitätsbewertung oder Kaufempfehlung.")+"</p>":""):"");
   $("lres").innerHTML=(R.ok.length?(feed?"<p class='fhint'>"+T("Wische nach oben für die nächste Gemeinde")+" ↑ · "+T("Doppeltippen aufs Foto zum Merken")+"</p><ul class='list feed'>"+rows.map(card).join("")+"</ul>":"<ul class='list'>"+rows.map(row).join("")+"</ul>")
      :"<div class='empty card'><b>"+T("Keine Gemeinde passt.")+"</b><p>"+(R.tooDear?T("{0} Gemeinden in Reichweite sind teurer als {1}.",R.tooDear,kchf(R.P))+" ":"")+T(R.filtered?"Lockere die Filter oben (Reisezeit, Steuerfuss, Preisanstieg) oder ändere Budget oder Objektart.":"Ziehe die Reisezeit nach rechts oder ändere Budget oder Objektart.")+"</p></div>")+
     (R.noPrice.length?"<div class='card'><p class='rm' style='margin:0'>"+T("{0} Gemeinden in Reichweite haben keinen aktuellen bestätigten Medianpreis (seit {1} zu wenige Verkäufe).",R.noPrice.length,RECENT)+"</p>"+
@@ -629,22 +629,31 @@ function newsStart(){if(!$("cnews"))return;news().then(N=>{const box=$("cnews");
 /* Balken mit Skala: y-Achse ab 0 in CHF, ein Balken pro Jahr 2008–2025, fehlende Jahre markiert */
 function priceChart(s){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);const vals=ys.map(y=>s[y]||null).filter(Boolean);
   if(!vals.length)return "<p>"+NA_()+"</p>";
-  const W=340,H=190,L=46,R=6,TM=10,B=24,mx=Math.max(...vals);const step=[250e3,500e3,1e6,2e6].find(st=>mx/st<=4)||1e6,top=Math.ceil(mx/step)*step;
+  /* viewBox = tatsächliche Breite (Seitenrand 2×36 px), damit 12 px Schrift auch auf schmalen Handys 12 px bleibt */
+  const FS=12,W=Math.max(240,Math.min(340,(window.innerWidth||340)-72)),H=206,L=58,R=6,B=24,mx=Math.max(...vals);
+  const win=w=>{const v=w.map(y=>s[y]).filter(Boolean);return v.length>=2?v.reduce((a,b2)=>a+b2,0)/v.length:null},
+    a0=win([2013,2014,2015]),a1=win([2023,2024,2025]),TM=a0&&a1?2*FS+14:10;const step=[250e3,500e3,1e6,2e6].find(st=>mx/st<=4)||1e6,top=Math.ceil(mx/step)*step;
   const X=i=>L+i*(W-L-R)/ys.length,bw=(W-L-R)/ys.length-3,Y=v=>TM+(H-TM-B)*(1-v/top);
   const fmt=v=>v>=1e6?(v/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+" "+T("Mio."):Math.round(v/1000)+"k";
   let g="";for(let v=0;v<=top+1;v+=step)g+="<line x1='"+L+"' x2='"+(W-R)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' class='gl'/><text x='"+(L-6)+"' y='"+(Y(v)+4)+"' text-anchor='end' class='ax'>"+fmt(v)+"</text>";
   const bars=ys.map((y,i)=>s[y]?"<rect data-y='"+y+"' data-v='"+s[y]+"' x='"+X(i)+"' y='"+Y(s[y])+"' width='"+bw+"' height='"+(Y(0)-Y(s[y]))+"' rx='2'/>":"<rect data-y='"+y+"' class='miss' x='"+X(i)+"' y='"+(Y(0)-6)+"' width='"+bw+"' height='6' rx='1'/>").join("");
   /* Die zwei 3-Jahres-Fenster der Preisentwicklung (wie in build_demo.py): Ø 2013–2015 und Ø 2023–2025 */
-  const win=w=>{const v=w.map(y=>s[y]).filter(Boolean);return v.length>=2?v.reduce((a,b2)=>a+b2,0)/v.length:null},
-    a0=win([2013,2014,2015]),a1=win([2023,2024,2025]);let av="",gl="";
-  if(a0&&a1){const seg=(y0,a,lab,anc)=>{const i0=ys.indexOf(y0),x0=X(i0)-1.5,x1=X(i0+2)+bw+1.5;
+  let av="",gl="";
+  if(a0&&a1){
+    /* Beschriftung über den Balken statt auf ihnen: Höhe = höchster Balken unter dem Text (oder Mittelwertlinie) */
+    const lw=t=>t.length*FS*.58,topAt=(lx0,lx1,a)=>Math.min(Y(a),...ys.map((y,i)=>s[y]&&X(i)+bw>=lx0&&X(i)<=lx1?Y(s[y]):H))-5;
+    const seg=(y0,a,lab,anc,ly)=>{const i0=ys.indexOf(y0),x0=X(i0)-1.5,x1=X(i0+2)+bw+1.5;
       return {band:"<rect class='band' x='"+x0+"' y='"+TM+"' width='"+(x1-x0)+"' height='"+(Y(0)-TM)+"' rx='3'/>",
         line:"<line class='avh' x1='"+x0+"' x2='"+x1+"' y1='"+Y(a)+"' y2='"+Y(a)+"'/><line class='avg' x1='"+x0+"' x2='"+x1+"' y1='"+Y(a)+"' y2='"+Y(a)+"'/>"+
-          "<text class='avt' x='"+(anc==="end"?x1:x0)+"' y='"+(Y(a)-5)+"' text-anchor='"+anc+"'>"+lab+"</text>"}},
+          "<text class='avt' x='"+(anc==="end"?x1:x0)+"' y='"+ly.toFixed(1)+"' text-anchor='"+anc+"'>"+lab+"</text>"}},
       f2=v=>v>=1e6?(v/1e6).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+" "+T("Mio."):Math.round(v/1000)+"k",
-      g1=(a1/a0-1)*100,A=seg(2013,a0,"Ø "+f2(a0),"start"),Z=seg(2023,a1,"Ø "+f2(a1)+" ("+(g1>=0?"+":"")+Math.round(g1)+" %)","end");
+      g1=(a1/a0-1)*100,tA="Ø "+f2(a0),tZ="Ø "+f2(a1)+" ("+(g1>=0?"+":"")+Math.round(g1)+" %)";
+    const ax0=X(ys.indexOf(2013))-1.5,ax1=ax0+lw(tA),zx1=X(ys.indexOf(2023)+2)+bw+1.5,zx0=zx1-lw(tZ);
+    let yZ=Math.max(FS,topAt(zx0,zx1,a1)),yA=Math.max(FS,topAt(ax0,ax1,a0));
+    if(ax1>zx0-4&&Math.abs(yA-yZ)<FS+3){if(yA<=yZ)yA=Math.max(FS,yZ-FS-3);else yZ=Math.max(FS,yA-FS-3);if(Math.abs(yA-yZ)<FS+3)(yA<=yZ?yZ=yA+FS+3:yA=yZ+FS+3)}
+    const A=seg(2013,a0,tA,"start",yA),Z=seg(2023,a1,tZ,"end",yZ);
     av=A.band+Z.band;gl=A.line+Z.line}
-  const xl=[2008,2012,2016,2020,2025].map(y=>"<text x='"+(X(ys.indexOf(y))+bw/2)+"' y='"+(H-6)+"' text-anchor='middle' class='ax'>"+y+"</text>").join("");
+  const xl=[2008,2012,2016,2020,2025].map(y=>{const e=y===2025;return "<text x='"+(X(ys.indexOf(y))+(e?bw+1:bw/2))+"' y='"+(H-6)+"' text-anchor='"+(e?"end":"middle")+"' class='ax'>"+y+"</text>"}).join("");
   const last=Math.max(...Object.keys(s).map(Number).filter(y=>y<=2025));
   return "<svg class='pchart' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+T("Medianpreis pro Jahr in CHF")+"'>"+g+av+bars+gl+xl+"</svg>"+(a0&&a1?"<p class='hint'>"+T("Gestrichelt: Durchschnitt 2013–2015 und 2023–2025 – daraus wird die Preisentwicklung über 10 Jahre berechnet.")+"</p>":"")+
     "<p class='hint' id='pv'>"+T("Tippe auf einen Balken für den Wert. Zuletzt {0}: Median {1}.",last,kchf(s[last]))+"</p>"+

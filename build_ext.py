@@ -170,7 +170,7 @@ def main():
         if b in names:
             series.setdefault(b, {})["land"] = s
     meta = {"ge": {"name": "Genève", "src": "OCSTAT – Statistique des transactions immobilières", "url": "https://statistique.ge.ch/domaines/05/05_05/tableaux.asp",
-                   "note": f"Houses: median sale price. Apartments: median price per m2 on the free market x typical size of a sold apartment ({size:.0f} m2). Small municipalities are reported in groups."},
+                   "note": f"Houses: median sale price. Apartments: published median price per m2 on the free market; the total for a typical sold apartment ({size:.0f} m2) is our estimate, not a published figure. Small municipalities are reported in groups."},
             "bl": {"name": "Basel-Landschaft", "src": "Statistisches Amt BL – Bodenpreisstatistik", "url": "https://data.bl.ch/explore/dataset/10200/",
                    "note": "Average price of residential building land per m2 (sales between private parties)."},
             "tg": {"name": "Thurgau", "src": "Kanton Thurgau – Bodenpreis-Basisdaten", "url": "https://data.tg.ch/explore/dataset/dfs-sv-1/",

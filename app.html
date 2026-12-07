@@ -1847,15 +1847,16 @@ function extPopup(b){
   const last=o=>{const ys=Object.keys(o||{}).map(Number);return ys.length?Math.max(...ys):null};
   const blk=(lab,key,fmt,extra)=>{const o=s[key];if(!o)return "";const y=last(o),g=s["grp_"+key]&&s["grp_"+key][y];
     return "<div style='margin-top:9px'><b>"+lab+"</b> "+fmt(o[y])+" <span class='agm'>("+y+")</span>"+(extra?extra(y):"")+
-      (g?"<div class='agm' style='font-size:11.5px'>Published together for: "+esc(g)+"</div>":"")+extSpark(o,fmt)+"</div>"};
+      (g?"<div class='agm' style='font-size:11.5px'><span>Published together for:</span> <span translate='no'>"+esc(g)+"</span></div>":"")+extSpark(o,fmt)+"</div>"};
   const chfk=v=>kchf(Math.round(v/10000)*10000),m2=v=>"CHF "+Math.round(v).toLocaleString("de-CH")+"/m²";
   return "<div style='min-width:230px;max-width:290px'><div style='font-size:15px'><b>"+esc(f.properties.name)+"</b> <span class='agm'>· "+K.name+"</span></div>"+
     "<div style='display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;background:#dcfce7;color:#14532d;font-size:11.5px'>"+(kt==="tg"?"Official assessed land values – not sale prices":"Official statistics – method differs by canton")+"</div>"+
     blk("House (median)","efh",chfk)+
-    blk(s.m2?"Apartment (estimate: median CHF/m² × typical size)":"Apartment (median)","etw",chfk,y=>s.m2&&s.m2[y]?"<div class='agm' style='font-size:11.5px'>"+m2(s.m2[y])+" × "+EXT.size+" m² typical size</div>":"")+
+    /* GE: published value is the median price per m²; the total for a typical size is our derived estimate (secondary) */
+    (s.m2?blk("Apartment (published median per m²)","m2",m2,y=>s.etw&&s.etw[y]?"<div class='agm' style='font-size:11.5px'><span>Estimate for a typical apartment</span> ("+EXT.size+" m²): ≈ "+chfk(s.etw[y])+" – <span>derived, not a measured sale price</span></div>":""):blk("Apartment (median)","etw",chfk))+
     blk(kt==="tg"?"Building land, assessed":"Building land","land",m2)+
     (!s.efh&&!s.etw&&!s.land?"<p class='agm'>No published value for this municipality.</p>":"")+
-    "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>"+esc(K.note)+" Source: <a href='"+K.url+"' target='_blank' rel='noopener'>"+esc(K.src)+"</a>. Not yet in the finder, costs or rankings.</div></div>"}
+    "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'><span>"+esc(K.note)+"</span> <span>Source:</span> <a href='"+K.url+"' target='_blank' rel='noopener' translate='no'>"+esc(K.src)+"</a>. <span>Not yet in the finder, costs or rankings.</span></div></div>"}
 function loadEXT(){
   fetch("data/ext.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     EXT=d;i18nNames();$("agNote").classList.remove("hide");
