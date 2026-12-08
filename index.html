@@ -127,7 +127,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .kv div{background:var(--card);border-radius:16px;padding:14px}
 .kv small{display:block;color:var(--muted);font-size:.78rem}.kv b{display:block;font-size:1.2rem;margin:2px 0}.kv span{font-size:.78rem;color:var(--muted)}
 .kv .wide{grid-column:1/-1}
-.hyld{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.hyld{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0 10px;padding:14px 0 10px}.hyh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hyy{font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums}
 .fsec{border-top:1px solid var(--line);padding:16px 0 6px;margin-top:8px}.fhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.fhd h3{margin:0;font-size:1.02rem}.fhd .rm{font-size:.78rem}
 .crs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0 -4px;padding-left:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.crs::-webkit-scrollbar{display:none}
 .fc{flex:0 0 148px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
@@ -362,16 +362,16 @@ function yieldData(){if(YD)return YD;YD=[];
     YD.push({b,n:m.n,y,g,t:y-1+g})}
   return YD.sort((a,c)=>c.t-a.t)}
 const pct1=v=>(v>=0?"":"−")+Math.abs(v).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
-function yieldChart(hb){const D=yieldData();if(D.length<6)return "";
+function yieldChart(hb,D,RG,ylab){D=D||yieldData();if(D.length<6)return "";
   const W=Math.max(280,Math.min(560,(window.innerWidth||340)-60)),H=Math.round(W*.72),L=40,R=10,Tp=10,B=34;
-  const xs=D.map(d=>d.y),gs=D.map(d=>d.g),x0=Math.floor(Math.min(...xs)*2)/2,x1=Math.ceil(Math.max(...xs)*2)/2,y0=Math.floor(Math.min(...gs)),y1=Math.ceil(Math.max(...gs));
-  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R),Y=v=>Tp+(1-(v-y0)/(y1-y0))*(H-Tp-B);
+  const xs=D.map(d=>d.y),gs=D.map(d=>d.g),x0=RG?RG.x0:Math.floor(Math.min(...xs)*2)/2,x1=RG?RG.x1:Math.ceil(Math.max(...xs)*2)/2,y0=RG?RG.y0:Math.floor(Math.min(...gs)),y1=RG?RG.y1:Math.ceil(Math.max(...gs));
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),X=v=>L+(cl(v,x0,x1)-x0)/(x1-x0)*(W-L-R),Y=v=>Tp+(1-(cl(v,y0,y1)-y0)/(y1-y0))*(H-Tp-B);
   const mx=D.map(d=>d.y).sort((a,c)=>a-c)[D.length>>1],my=D.map(d=>d.g).sort((a,c)=>a-c)[D.length>>1];
   let g="<rect x='"+X(mx)+"' y='"+Tp+"' width='"+(W-R-X(mx))+"' height='"+(Y(my)-Tp)+"' class='yq'/>";
   for(let v=x0;v<=x1+1e-9;v+=.5)g+="<line x1='"+X(v)+"' x2='"+X(v)+"' y1='"+Tp+"' y2='"+(H-B)+"' class='gl'/><text x='"+X(v)+"' y='"+(H-B+14)+"' text-anchor='middle' class='ax'>"+v.toLocaleString(LOC(),{minimumFractionDigits:1})+"</text>";
   for(let v=y0;v<=y1;v++)g+="<line x1='"+L+"' x2='"+(W-R)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' class='gl'/><text x='"+(L-6)+"' y='"+(Y(v)+4)+"' text-anchor='end' class='ax'>"+v+"</text>";
   g+="<text x='"+((L+W-R)/2)+"' y='"+(H-4)+"' text-anchor='middle' class='axl'>"+T("Ersparte Miete pro Jahr, % des Kaufpreises")+" →</text>";
-  g+="<text transform='translate(11,"+((Tp+H-B)/2)+") rotate(-90)' text-anchor='middle' class='axl'>"+T("Preisanstieg % pro Jahr")+" →</text>";
+  g+="<text transform='translate(11,"+((Tp+H-B)/2)+") rotate(-90)' text-anchor='middle' class='axl'>"+T(ylab||"Preisanstieg % pro Jahr")+" →</text>";
   const qt=T("beides über dem Mittel"),qw=qt.length*5.6+4;g+="<text x='"+(W-R-4)+"' y='"+(Tp+12)+"' text-anchor='end' class='yqt'>"+qt+"</text>";
   /* Farbe = Drittel nach «zusammen pro Jahr» (D ist absteigend sortiert); Beschriftung so viele wie ohne Überlappung passen, die besten zuerst */
   const tier=i=>i<D.length/3?"hi":i<2*D.length/3?"mid":"lo";
@@ -386,7 +386,7 @@ function yieldChart(hb){const D=yieldData();if(D.length<6)return "";
   return "<svg class='ych' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+esc(T("Ersparte Miete gegen Preisanstieg"))+"'>"+g+"</svg>"+
     "<div class='ylg'><span><i class='hi'></i>"+T("oberes Drittel")+"</span><span><i class='mid'></i>"+T("mittleres Drittel")+"</span><span><i class='lo'></i>"+T("unteres Drittel")+"</span></div>"+
     "<div class='yinfo rm'>"+T("Tippe auf einen Punkt für Details.")+"</div>"}
-function yieldWire(){document.querySelectorAll(".ych").forEach(s=>s.onclick=e=>{const g=e.target.closest(".yd");if(!g)return;const d=yieldData().find(x=>x.b===g.dataset.b),box=s.parentNode.querySelector(".yinfo");if(!d||!box)return;
+function yieldWire(){document.querySelectorAll(".ych").forEach(s=>s.onclick=e=>{const g=e.target.closest(".yd");if(!g)return;const d=(s._D||yieldData()).find(x=>x.b===g.dataset.b),box=s.parentNode.querySelector(".yinfo");if(!d||!box)return;
   s.querySelectorAll(".yd.sel").forEach(x=>x.classList.remove("sel"));g.classList.add("sel");
   box.innerHTML="<b>"+esc(d.n)+"</b>: "+T("ersparte Miete {0}, Preisanstieg {1}, zusammen {2} pro Jahr.",pct1(d.y),pct1(d.g),pct1(d.t))+" <button class='link' type='button' data-go='"+d.b+"'>"+T("Gemeinde öffnen")+" ›</button>";
   box.querySelector("[data-go]").onclick=()=>go("gemeinde/"+d.b)})}
@@ -440,9 +440,25 @@ function houseArt(){let w="";for(let r=0;r<4;r++)for(let c=0;c<5;c++)w+="<rect x
     "<rect x='40' y='70' width='56' height='80' rx='5' class='hb2'/><rect x='226' y='56' width='60' height='94' rx='5' class='hb2'/><circle cx='252' cy='34' r='12' class='pin'/><path d='M252 58 L242 40 L262 40 Z' class='pin'/></svg>"}
 function featureBlock(label,art,title,meta,to){return "<section class='fsec'><div class='fhd'><h3>"+T(label)+"</h3></div><button type='button' class='fb' data-go='"+to+"'><span class='fba'>"+art+"</span><span class='fbt'>"+T(title)+"</span><span class='rm'>"+meta+"</span></button></section>"}
 /* Direkt unter Karte und Kaufen-/Mieten-Verlauf: wo hat sich Kaufen gelohnt (ersparte Miete + Preisanstieg) */
-function heroYield(){const c=yieldChart(null);if(!c)return "";
-  return "<div class='hyld'><b>"+T("Wo arbeitet das Geld am besten?")+"</b><p class='rm' style='margin:2px 0 0'>"+T("Kaufen statt mieten: ersparte Miete und Preisanstieg je Gemeinde. Rechts oben: beides hoch.")+"</p>"+c+
-    "<button class='link' type='button' data-go='rendite'>"+T("Alle vergleichen")+" ›</button></div>"}
+/* Punktdiagramm unter der Karte, mit dem Jahr der Karte verbunden:
+   Preisanstieg = Ø pro Jahr von Ø 2008–2010 bis Ø der drei Jahre bis zum gewählten Jahr; ersparte Miete = 12 × Miete 4 Zimmer (BFS, Stand 2023) ÷ dieses Preisniveau.
+   Ab 2015 (vorher ist der Vergleichszeitraum zu kurz); einzelne Ausreisser im ersten Jahr stehen am Rand. Achsen bleiben fest, damit die Punkte sich sichtbar bewegen. */
+const HYY0=2015;let HYD={},HYR=null;
+function yieldAt(y){y=Math.max(HYY0,Math.min(HY1,y));if(HYD[y])return HYD[y];const out=[];
+  for(const[b,m]of Object.entries(DATA.m)){if(!m.rent||!m.rent.r4||!m.etw)continue;
+    const av=ys=>{const v=ys.map(z=>m.etw[z]).filter(Boolean);return v.length>=2?v.reduce((a,c)=>a+c,0)/v.length:null},a=av([2008,2009,2010]),z=av([y-2,y-1,y]);if(!a||!z)continue;
+    const g=100*(Math.pow(z/a,1/(y-1-2009))-1),yl=1200*m.rent.r4/z;out.push({b,n:m.n,y:yl,g,t:yl-1+g})}
+  return HYD[y]=out.sort((p,q)=>q.t-p.t)}
+function yieldRange(){if(HYR)return HYR;let xs=[],gs=[];for(let y=HYY0+1;y<=HY1;y++)yieldAt(y).forEach(d=>{xs.push(d.y);gs.push(d.g)});
+  return HYR={x0:Math.floor(Math.min(...xs)*2)/2,x1:Math.ceil(Math.max(...xs)*2)/2,y0:Math.floor(Math.min(...gs)),y1:Math.ceil(Math.max(...gs))}}
+function heroYield(){if(yieldAt(HY1).length<6)return "";
+  return "<div class='hyld'><div class='hyh'><b>"+T("Wo arbeitet das Geld am besten?")+"</b><span class='hyy' id='hyy'></span></div><p class='rm' style='margin:2px 0 0'>"+T("Kaufen statt mieten: ersparte Miete und Preisanstieg seit 2008 je Gemeinde. Rechts oben: beides hoch.")+"</p>"+
+    "<div id='hyc'></div><button class='link' type='button' data-go='rendite'>"+T("Alle vergleichen")+" ›</button></div>"}
+function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYY0,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
+  const D=yieldAt(yy),sel=c.querySelector(".yd.sel"),sb=sel&&sel.dataset.b;
+  c.innerHTML=yieldChart(null,D,yieldRange(),"Preisanstieg seit 2008, % pro Jahr");const s=c.querySelector(".ych");if(s)s._D=D;
+  $("hyy").textContent=y<HYY0?T("ab {0}",HYY0):String(yy);yieldWire();
+  if(sb){const g=c.querySelector(".yd[data-b='"+sb+"']");if(g)g.dispatchEvent(new MouseEvent("click",{bubbles:true}))}}
 function homeFeed(){const ent=Object.entries(DATA.m);
   const cheap=ent.map(([b,m])=>[b,m2Now(m)]).filter(x=>x[1]).sort((a,c)=>a[1].v-c[1].v).slice(0,10).map(([b,z])=>feedCard(b,"CHF "+num0(z.v)+"/m²",z.o.k==="city"?T("gemessen"):T("Schätzung")));
   const grow=ent.filter(([b,m])=>m.g&&m.g.etw).sort((a,c)=>c[1].g.etw.pa-a[1].g.etw.pa).slice(0,10).map(([b,m])=>feedCard(b,"+"+m.g.etw.pa.toLocaleString(LOC())+" %",T("pro Jahr, 10 Jahre")));
@@ -478,10 +494,10 @@ function heroMap(){const M=DATA.meta.map;
    "<svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte des Kantons Zürich: Medianpreis von Wohnungen je Gemeinde")+"'>"+
    Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</svg>"+
    "<div class='hleg'>"+hlegend()+"<span style='margin-left:4px'><i style='width:12px;background:var(--na)'></i> "+T("zu wenige Verkäufe")+"</span></div>"+
-   "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+" "+T("Ziehe auf der Zeitachse, um das Jahr zu wählen.")+"</p>"+
+   "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+" "+T("Ziehe auf der Zeitachse, um das Jahr zu wählen.")+"</p>"+heroYield()+
    "<div class='hctl'><div class='htl'>"+tlSvg()+
      "<input type='range' class='vh' id='hr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+HY+"' aria-label='"+T("Jahr")+"'></div></div>"+
-   "<div class='ileg idx' id='hil'></div>"+heroYield()+
+   "<div class='ileg idx' id='hil'></div>"+
    "</div>"}
 /* Zeitachse = Kaufen-vs-Mieten-Index; Cursor zeigt das Jahr der Karte, Ziehen wählt das Jahr */
 const TLW=320,TLH=86,TLL=30,TLR=8,TLT=8,TLB=18;
@@ -507,7 +523,7 @@ function tlWire(){const sv=$("tl");if(!sv)return;let down=false;
     const y=Math.round(yf);if(y!==HY)heroPaint(y,true);tlPaint(yf)};
   sv.onpointerdown=e=>{down=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}pick(e)};sv.onpointermove=e=>{if(down)pick(e)};sv.onpointerup=sv.onpointercancel=()=>{if(down)tlPaint(HY);down=false}}
 function heroPaint(y,keepTl){HY=y;let n=0;document.querySelectorAll(".hmap path").forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];if(v)n++;p.style.fill=v?hcol(v):HNA()});
-  $("hy").textContent=y;$("hn").textContent=T("Median Wohnungen · {0} von 160 Gemeinden mit Wert",n);$("hr").value=y;if(!keepTl)tlPaint(y);
+  heroYieldPaint(y);$("hy").textContent=y;$("hn").textContent=T("Median Wohnungen · {0} von 160 Gemeinden mit Wert",n);$("hr").value=y;if(!keepTl)tlPaint(y);
   const sel=document.querySelector(".hmap path.sel");if(sel)heroInfo(sel.dataset.b)}
 function heroInfo(b){const m=DATA.m[b],v=m.etw&&m.etw[HY];$("hi").innerHTML="<b>"+esc(m.n)+"</b> "+HY+": "+(v?T("Median Wohnung {0}",kchf(v)):T("keine bestätigten Daten (zu wenige Verkäufe)"))+" · <a href='#gemeinde/"+b+"'>"+T("Details")+"</a>"}
 /* Abspielen ohne Knopf: sobald die Karte im Bild ist, einmal 2008 → 2025 (ca. 5 s), dann stehen bleiben */
@@ -517,7 +533,7 @@ function heroPlay(){heroStop();const t0=performance.now();heroPaint(HY0,true);tl
   const tick=now=>{if(!$("tl")){HT=null;return}const yf=Math.min(HY1,HY0+(now-t0)/HSTEP),y=Math.floor(yf);
     if(y!==HY)heroPaint(y,true);tlPaint(yf);if(yf>=HY1){heroPaint(HY1);HT=null;return}HT=requestAnimationFrame(tick)};
   HT=requestAnimationFrame(tick)}
-function heroWire(){TLS=null;tlPaint.k=null;tlWire();heroPaint(HY);$("hr").oninput=e=>{heroStop();heroWire.user=true;heroPaint(+e.target.value)};
+function heroWire(){TLS=null;tlPaint.k=null;heroYieldPaint.y=null;tlWire();heroPaint(HY);$("hr").oninput=e=>{heroStop();heroWire.user=true;heroPaint(+e.target.value)};
   document.querySelector(".hmap svg").onclick=e=>{const p=e.target.closest("path");if(!p)return;heroStop();p.classList.add("sel");p.parentNode.appendChild(p);setTimeout(()=>go("gemeinde/"+p.dataset.b),150)};
   if(heroWire.played||heroWire.user||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const card=document.querySelector(".hmap");heroPaint(HY0);
