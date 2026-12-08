@@ -24,7 +24,7 @@ for c in ("zh", "ge"):
     bld = {}
     with z.open(gn) as fh:
         for r in csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8"), delimiter="\t"):
-            bld[r.get("EGID")] = (r.get("GBAUJ") or "", r.get("GANZWHG") or "0", r.get("GKAT") or "")
+            bld[r.get("EGID")] = (r.get("GBAUJ") or "", r.get("GANZWHG") or "0", r.get("GGDENR") or "")
     with z.open(wn) as fh:
         rd = csv.DictReader(io.TextIOWrapper(fh, encoding="utf-8"), delimiter="\t")
         print("DWELLING FIELDS", c, rd.fieldnames)
@@ -41,9 +41,8 @@ for c in ("zh", "ge"):
             if not 15 <= a <= 400:
                 continue
             with_area += 1
-            b = r.get("GGDENR") or ""
+            gbauj, ganz, b = bld.get(r.get("EGID"), ("", "0", ""))
             allv.setdefault(b, []).append(a)
-            gbauj, ganz, _ = bld.get(r.get("EGID"), ("", "0", ""))
             if gbauj.isdigit() and int(gbauj) >= 2000 and ganz.isdigit() and int(ganz) >= 3:
                 newv.setdefault(b, []).append(a)
     print(f"DWELLINGS {c}: {n} rows, {with_area} with plausible WAREA ({with_area / max(n, 1):.0%})")
