@@ -80,7 +80,7 @@ def spreads():
             k = {c.lower(): c for c in r}
             b = num(r.get(k.get("geolevelnumber") or k.get("bfs") or "", None))
             q25, med, q75 = (num(r.get(k.get(c, ""), None)) for c in ("q25", "median", "q75"))
-            yr = str(r.get(k.get("jahr") or k.get("year") or "", ""))[:4]
+            yr = str(r.get(k.get("ref_jahr") or k.get("jahr") or k.get("year") or "", ""))[:4]
             if "pooling" in k and num(r[k["pooling"]]) not in (None, 1):
                 continue
             if b and q25 and med and q75 and yr.isdigit() and 1 <= b <= 298:
@@ -119,7 +119,7 @@ def main(out_path="data/m2.json"):
             base = med(new[b]) if n >= MIN_N else canton_new
             size = base * factor
             e = {"k": "mun" if n >= MIN_N else "canton", "n": n, "s": round(size),
-                 "m2": {y: round(v / size, -1) for y, v in series.items() if v}}
+                 "m2": {y: int(round(v / size, -1)) for y, v in series.items() if v}}
         q = per_q.get(b)
         if q:
             ys = sorted(q)[-CAL_YEARS:]
