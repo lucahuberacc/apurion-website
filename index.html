@@ -127,6 +127,9 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .kv div{background:var(--card);border-radius:16px;padding:14px}
 .kv small{display:block;color:var(--muted);font-size:.78rem}.kv b{display:block;font-size:1.2rem;margin:2px 0}.kv span{font-size:.78rem;color:var(--muted)}
 .kv .wide{grid-column:1/-1}
+.sug{display:flex;flex-direction:column;gap:4px;margin-top:6px}.sug button{text-align:left;background:var(--field);border:0;border-radius:10px;padding:10px 12px;font-size:.95rem;color:inherit;cursor:pointer}.sug button:hover,.sug button:focus{outline:2px solid var(--accent)}
+.scroll{overflow-x:auto}.wtab{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}.wtab th{text-align:left;font-weight:600;color:var(--muted);font-size:.78rem;padding:6px 6px 6px 0;border-bottom:1px solid var(--line,#ddd)}.wtab td{padding:8px 6px 8px 0;border-bottom:1px solid var(--line,#eee);vertical-align:top;white-space:nowrap}
+.bld h3{margin:0}.bld{scroll-margin-top:calc(var(--hh,56px) + 8px)}
 .ratios{margin-top:10px}.ratios>div>span{display:block;margin-top:2px}.frm{margin-top:8px;font-size:.84rem}.frm summary{cursor:pointer;color:var(--accent);font-weight:600;padding:6px 0;list-style:none}.frm summary::-webkit-details-marker{display:none}.frm summary::before{content:"ⓘ ";}
 .frm p,.frm ul{margin:6px 0;color:var(--ink);line-height:1.4}.frm ul{padding-left:18px}.frm .fx{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.78rem;background:color-mix(in srgb,var(--card) 70%,transparent);padding:8px;border-radius:8px}
 .kv .psc,.kv .psl{background:none;padding:0;border-radius:0}.kv .psc{margin-top:12px}
@@ -251,6 +254,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="suche")return vSearch();
   if(p==="liste"){if(!S.q)return go("suche",true);return vList()}
   if(p==="favoriten")return vFav();
+  if(p==="wert")return vValue();
   if(p==="gemeinde"&&DATA.m[id]){return vDetail(id)}
   return vStart()}
 /* Schrittleiste: 1 Angaben → 2 Entdecken → 3 Favoriten; jeder Schritt antippbar */
@@ -270,6 +274,60 @@ function setTop(backTo,label,step){$("top").classList.toggle("withsteps",!!step)
 function restart(){S=fresh();save();toast(T("Neue Suche – Standardwerte, keine Filter, leere Merkliste."));STACK.length=0;go("suche",true);route()}
 function resume(){const l=lastSearch();if(!l)return;S=Object.assign(fresh(),l);save();toast(S.saved.length?T("Letzte Suche wiederhergestellt – {0} gemerkt.",S.saved.length):T("Letzte Suche wiederhergestellt."));go("liste")}
 
+/* ---------------- Was ist eine Wohnung hier wert? ----------------
+   Gebäude und Wohnungen live aus dem eidg. Gebäude- und Wohnungsregister (api3.geo.admin.ch, öffentliche Daten).
+   Wert je Wohnung = Fläche × Preis pro m² der Gemeinde; Spanne = mittlere Hälfte der Verkäufe (Q25/Q75 ÷ Median). */
+const GEOAPI="https://api3.geo.admin.ch/rest/services/api/",GWRL="ch.bfs.gebaeude_wohnungs_register";
+function gj(u){return fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()})}
+function vValue(){setTop("","Start");
+  $("view").innerHTML="<h2>"+T("Was ist eine Wohnung hier wert?")+"</h2><p class='lead' style='margin-bottom:1rem'>"+T("Adresse eingeben oder deinen Standort verwenden. Wir suchen das Gebäude im eidgenössischen Gebäude- und Wohnungsregister und schätzen den Wert jeder Wohnung darin.")+"</p>"+
+    "<div class='card'><label class='q' for='adr'>"+T("Adresse")+"</label><div class='field'><input id='adr' autocomplete='off' placeholder='"+esc(T("Strasse Nr., Ort"))+"'></div><div id='sug' class='sug' role='listbox'></div>"+
+    "<div class='btns' style='margin-top:12px'><button class='sec' id='loc' type='button'>📍 "+T("Meinen Standort verwenden")+"</button></div>"+
+    "<p class='hint'>"+T("Dein Standort wird nur für diese Abfrage an den Kartendienst des Bundes geschickt und nicht gespeichert.")+"</p></div><div id='bres'></div>";
+  let tm=null;const inp=$("adr"),sug=$("sug");
+  inp.addEventListener("input",()=>{clearTimeout(tm);const q=inp.value.trim();if(q.length<3){sug.innerHTML="";return}
+    tm=setTimeout(()=>gj(GEOAPI+"SearchServer?"+new URLSearchParams({searchText:q,type:"locations",origins:"address",sr:"4326",limit:"6"})).then(d=>{
+      const rs=(d.results||[]).filter(r=>r.attrs&&r.attrs.featureId);
+      sug.innerHTML=rs.length?rs.map(r=>"<button type='button' data-f='"+esc(r.attrs.featureId)+"'>"+esc(String(r.attrs.label).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim())+"</button>").join(""):"<p class='hint'>"+T("Keine Adresse gefunden.")+"</p>"}).catch(()=>{sug.innerHTML="<p class='hint'>"+T("Suche gerade nicht möglich – bitte später nochmals versuchen.")+"</p>"}),300)});
+  sug.onclick=e=>{const b=e.target.closest("button[data-f]");if(!b)return;sug.innerHTML="";inp.value=b.textContent;building(b.dataset.f)};
+  $("loc").onclick=()=>{const box=$("bres");if(!navigator.geolocation){box.innerHTML="<p class='hint'>"+T("Dein Browser gibt keinen Standort frei.")+"</p>";return}
+    box.innerHTML="<div class='spin sm'></div>";
+    navigator.geolocation.getCurrentPosition(p=>{const x=p.coords.longitude,y=p.coords.latitude,d=.0012;
+      gj(GEOAPI+"MapServer/identify?"+new URLSearchParams({geometry:x+","+y,geometryType:"esriGeometryPoint",sr:"4326",layers:"all:"+GWRL,tolerance:"12",
+        mapExtent:[x-d,y-d,x+d,y+d].join(","),imageDisplay:"400,400,96",returnGeometry:"false",lang:"de"})).then(r=>{
+        const rs=(r.results||[]).filter(f=>f.attributes&&f.attributes.ganzwhg>0).slice(0,6);
+        if(!rs.length){box.innerHTML="<p class='hint'>"+T("Hier ist kein Wohngebäude registriert. Gib die Adresse ein.")+"</p>";return}
+        if(rs.length===1)return showBuilding(rs[0].attributes);
+        box.innerHTML="<div class='card'><label class='q'>"+T("Welches Gebäude?")+"</label><div class='sug'>"+rs.map((f,i)=>"<button type='button' data-i='"+i+"'>"+esc(f.attributes.strname_deinr||"")+", "+esc(f.attributes.dplzname||"")+" · "+T("{0} Wohnungen",f.attributes.ganzwhg)+"</button>").join("")+"</div></div>";
+        box.querySelector(".sug").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)showBuilding(rs[+b.dataset.i].attributes)}
+      }).catch(()=>{box.innerHTML="<p class='hint'>"+T("Abfrage gerade nicht möglich – bitte später nochmals versuchen.")+"</p>"})},
+      ()=>{box.innerHTML="<p class='hint'>"+T("Standort nicht freigegeben. Gib die Adresse ein.")+"</p>"},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}}
+function building(fid){const box=$("bres");box.innerHTML="<div class='spin sm'></div>";
+  gj(GEOAPI+"MapServer/"+GWRL+"/"+encodeURIComponent(fid)+"?"+new URLSearchParams({returnGeometry:"false",lang:"de"})).then(d=>showBuilding(d.feature.attributes))
+    .catch(()=>{box.innerHTML="<p class='hint'>"+T("Für diese Adresse ist kein Gebäude im Register zu finden.")+"</p>"})}
+const floorL=c=>c===3100?T("Erdgeschoss"):c>3100&&c<3200?T("{0}. Stock",c-3100):c>3400&&c<3420?T("{0}. Untergeschoss",c-3400):"–";
+function showBuilding(a){const box=$("bres"),b=String(a.ggdenr),m=DATA.m[b],z=a.gdekt==="ZH"?m2Now(m):null,arr=k=>Array.isArray(a[k])?a[k]:[];
+  const fl=arr("warea").map((x,i)=>({a:x,r:arr("wazim")[i],f:arr("wstwk")[i],s:arr("wstat")[i],n:arr("whgnr")[i]||arr("wbez")[i]||""})).filter(w=>w.a>0&&(w.s==null||w.s===3004)).sort((p,q)=>(p.f||0)-(q.f||0));
+  const one=a.gklas===1110||a.ganzwhg===1,yr=a.gbauj||"",q=z&&z.o.q;
+  let h="<div class='card bld'><h3>"+esc(a.strname_deinr||"")+"</h3><p class='rm'>"+esc((a.dplz4||"")+" "+(a.dplzname||""))+" · "+esc(a.ggdename||"")+"</p>"+
+    "<div class='kv' style='margin-top:10px'><div><small>"+T("Baujahr")+"</small><b>"+(yr?esc(yr):"–")+"</b></div><div><small>"+T("Wohnungen")+"</small><b>"+(a.ganzwhg||0)+"</b></div>"+
+    (a.gbez?"<div class='wide'><small>"+T("Bezeichnung im Register")+"</small><b style='font-size:1rem'>"+esc(a.gbez)+"</b></div>":"")+"</div>";
+  if(!fl.length)h+="<p class='hint'>"+T("Für dieses Gebäude sind keine Wohnungen mit Fläche registriert.")+"</p>";
+  else if(one)h+="<p class='hint'>"+T("Einfamilienhaus: Der Preis pro m² von Wohnungen passt hier nicht, darum keine Schätzung. Wohnfläche laut Register: {0} m².",fl[0].a)+"</p>";
+  else if(!z)h+="<p class='hint'>"+(a.gdekt!=="ZH"?T("Schätzungen gibt es bisher nur für den Kanton Zürich."):T("Für {0} gibt es zu wenige Verkäufe für einen Preis pro m².",esc(a.ggdename||"")))+"</p>";
+  else{const r5=v=>Math.round(v/5000)*5000;
+    h+="<p class='rm' style='margin-top:12px'>"+T("Preis pro m² in {0}: CHF {1} ({2}, {3}).",esc(m.n),num0(z.v),z.o.k==="city"?T("gemessen"):T("Schätzung"),yrs(z.ys))+"</p>"+
+      "<div class='scroll'><table class='wtab'><thead><tr><th>"+T("Wohnungen")+"</th><th>"+T("Zimmer")+"</th><th>m²</th><th>"+T("Schätzwert")+(q?"<br><span class='rm'>"+T("Spanne")+"</span>":"")+"</th></tr></thead><tbody>"+
+      /* gleiche Zimmerzahl und Fläche = gleicher Schätzwert: als eine Zeile mit Anzahl und Stockwerken */
+      Object.values(fl.reduce((g,w)=>{const k=(w.r||0)+"|"+w.a;(g[k]=g[k]||{r:w.r,a:w.a,f:[]}).f.push(w.f);return g},{})).sort((x,y)=>(x.r||0)-(y.r||0)||x.a-y.a).map(w=>{const e=w.a*z.v,fs=[...new Set(w.f.map(floorL))];
+        return "<tr><td>"+(w.f.length>1?"<b>"+w.f.length+"×</b> ":"")+fs.join(", ")+"</td><td>"+(w.r||"–")+"</td><td>"+w.a+"</td><td><b>"+kchf(r5(e))+"</b>"+(q?"<br><span class='rm'>"+kchf(r5(e*q[0])).replace("CHF ","")+"–"+kchf(r5(e*q[1])).replace("CHF ","")+"</span>":"")+"</td></tr>"}).join("")+"</tbody></table></div>"+
+      "<p class='hint'>"+T("Wohnungen mit gleicher Zimmerzahl und Fläche haben denselben Schätzwert, weil Stockwerk und Ausrichtung nicht in die Rechnung eingehen.")+"</p>"+
+      "<p class='hint'>"+T("Schätzwert = Wohnfläche × Preis pro m² der Gemeinde. Zustand, Stockwerk, Aussicht, Ausbau und Lage im Ort sind nicht berücksichtigt – eine Orientierung, keine Bewertung und kein Angebot.")+
+      (q?" "+(z.o.qk==="mun"?T("Spanne: So weit wich die mittlere Hälfte der Verkäufe in {0} vom Median ab ({1} % darunter bis {2} % darüber).",esc(m.n),Math.round(100*(1-q[0])),Math.round(100*(q[1]-1))):T("Spanne: So weit wich die mittlere Hälfte der Verkäufe im Kanton vom Median ab ({0} % darunter bis {1} % darüber).",Math.round(100*(1-q[0])),Math.round(100*(q[1]-1)))):"")+"</p>";
+    h+="<div class='btns'><button class='sec' type='button' onclick=\"go('gemeinde/"+b+"')\">"+T("Mehr über {0}",esc(m.n))+"</button></div>"}
+  h+="<p class='hint'>"+T("Quelle: Bundesamt für Statistik, Gebäude- und Wohnungsregister (GWR), via geo.admin.ch; Stand {0}.",esc(a.gexpdat||""))+"</p></div>";
+  box.innerHTML=h;box.scrollIntoView({behavior:"smooth",block:"start"})}
+
 /* ---------------- Startseite ---------------- */
 function vStart(){setTop(null);const L=lastSearch();
   $("view").innerHTML="<div class='homegrid'><h1 class='htitle'>"+T("Wie haben sich die Eigenheimpreise im Kanton Zürich entwickelt?")+"</h1><div class='hero'>"+heroMap()+"</div><div class='hact'>"+
@@ -277,6 +335,7 @@ function vStart(){setTop(null);const L=lastSearch();
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>"+
     (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div></div>"+
+    "<section class='card wv'><h3>🏠 "+T("Was ist eine Wohnung hier wert?")+"</h3><p class='rm'>"+T("Adresse eingeben oder Standort verwenden – Schätzung für jede Wohnung im Gebäude, aus offiziellen Daten.")+"</p><div class='btns'><button class='sec' id='wv' type='button'>"+T("Gebäude suchen")+"</button></div></section>"+
     "<section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
     "<section class='about'><h3>"+T("Über die Daten")+"</h3>"+
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
@@ -286,6 +345,7 @@ function vStart(){setTop(null);const L=lastSearch();
   $("go").onclick=()=>{if(S.q)go("liste");else{S=fresh();save();go("suche")}};
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
+  $("wv").onclick=()=>go("wert");
   heroWire();newsStart()}
 
 /* Kaufen vs. Mieten: Angebotspreise Eigentumswohnungen und Angebotsmieten, Schweiz (Wüest Partner via SNB), 2008 = 100 */
@@ -439,7 +499,25 @@ function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.met
       "<p>"+T("Miete: {0}, Stand {1}. Netto, ohne Nebenkosten; alle bestehenden Mietverhältnisse inklusive Genossenschaften.",esc(T(R_.src)),R_.period)+"</p>"+
       "<p>"+T("Bestehende Mieten sind tiefer als Mieten bei Neuvermietung, und der Kaufpreis gilt für Wohnungen jeder Grösse. Darum sind die Jahre absolut zu hoch – aussagekräftig ist der Vergleich zwischen Gemeinden: Je mehr Jahresmieten, desto teurer ist Kaufen im Verhältnis zum Mieten. Die Zahl ist keine Amortisationszeit und keine Rendite.")+"</p></details>";
     h+="</div>"}
+  /* 3: Preis pro m² Wohnfläche (build_m2.py) */
+  if(t==="etw"){const z=m2Now(m),M2=DATA.meta.m2;
+    h+="<div class='wide'><small>"+T("Preis pro m² Wohnfläche")+"</small>";
+    if(z){h+="<b>CHF "+num0(z.v)+"</b><span>"+(z.o.k==="city"?T("Gemessen: Median der verkauften Wohnungen {0}, Statistik Stadt Zürich.",z.ys[0]):T("Schätzung: Medianpreis ÷ typische Grösse einer neueren Wohnung hier ({0} m²), Mittel {1}.",z.o.s,yrs(z.ys)))+"</span>";
+      if(M2)h+="<details class='frm'><summary>"+T("So wird gerechnet")+"</summary>"+(z.o.k==="city"?
+        "<p>"+T("Die Stadt Zürich verknüpft jeden Verkauf mit der Wohnungsfläche und veröffentlicht den Median pro m² selbst. Das ist ein gemessener Wert.")+"</p>":
+        "<p>"+T("Der Kanton veröffentlicht für Wohnungen nur den Gesamtpreis, keine Fläche. Darum schätzen wir die Fläche:")+"</p>"+
+        "<p class='fx'>"+T("Preis pro m² = Medianpreis ÷ typische Grösse")+"</p>"+
+        "<p>"+T("Typische Grösse = Median der Wohnungsfläche in Häusern mit mindestens 3 Wohnungen, gebaut ab {0}, in dieser Gemeinde (eidg. Gebäude- und Wohnungsregister).",M2.newFrom)+"</p>"+
+        (M2.valid?"<p>"+T("Geprüft in der Stadt Zürich: In {0} Quartieren, für die die Stadt den Preis pro m² misst, lag diese Schätzung typischerweise {1} % daneben – in {2} Quartieren innerhalb ±10 %, in {3} innerhalb ±20 %, in einzelnen bis über 50 %. Ausserhalb der Stadt Zürich ist die Methode nicht geprüft.",M2.valid.n,f1(M2.valid.medianAbsErr),M2.valid.in10,M2.valid.in20)+"</p>":"")+
+        "<p>"+T("Bei wenigen Verkäufen schwanken die Jahreswerte stark, darum das Mittel der letzten drei Jahre. Schätzung, keine Bewertung einer einzelnen Wohnung.")+"</p>")+"</details>"}
+    else h+="<b style='font-size:1rem'>"+NA_()+"</b>";
+    h+="</div>"}
   return h+"</div>"}
+const yrs=a=>a.length>1?a[0]+"–"+a[a.length-1]:String(a[0]);
+const num2=v=>v.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2});
+/* Preis pro m²: Stadt Zürich = letzter gemessener Jahreswert; sonst Mittel der letzten (bis zu) drei aktuellen Jahre */
+function m2Now(m){const o=m&&m.m2;if(!o)return null;const ys=Object.keys(o.v).map(Number).filter(y=>y>=RECENT).sort((a,b2)=>b2-a);if(!ys.length)return null;
+  if(o.k==="city")return{v:o.v[ys[0]],ys:[ys[0]],o};const u=ys.slice(0,3).sort();return{v:Math.round(u.reduce((s,y)=>s+o.v[y],0)/u.length/10)*10,ys:u,o}}
 
 /* ---------------- Liste ---------------- */
 const tmin=(b,m,mode)=>isCity(b)?0:mode==="car"?(m.car??null):(m.pt?m.pt.min:null);

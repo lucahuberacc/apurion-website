@@ -101,5 +101,17 @@ try:
     meta["rent"] = {"src": rj["source"], "url": rj["url"], "period": rj["period"]}
 except FileNotFoundError:
     print("no rents.json yet")
+# Preis pro m² Wohnfläche (build_m2.py): Stadt Zürich gemessen, übrige Gemeinden geschätzt (Preis ÷ typische Grösse)
+try:
+    mj = json.load(open("data/m2.json"))
+    for b, e in mj["m"].items():
+        if b in out:
+            o = {"v": {y: v for y, v in e["m2"].items() if int(y) >= 2008}, "k": e["k"], "s": e["s"]}
+            if e.get("q"):
+                o["q"], o["qk"] = e["q"], e.get("qk")
+            out[b]["m2"] = o
+    meta["m2"] = dict(mj["calib"], updated=mj["updated"], src=mj["source"])
+except FileNotFoundError:
+    print("no m2.json yet")
 json.dump({"meta": meta, "m": out, "shapes": shapes}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "municipalities")
