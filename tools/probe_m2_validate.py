@@ -47,10 +47,17 @@ for pkg in json.loads(get("https://ckan.opendata.swiss/api/3/action/package_sear
         u = r.get("download_url") or r.get("url") or ""
         if "json" in (r.get("format") or "").lower() or u.lower().endswith("json"):
             try:
-                g = json.loads(get(u))
+                raw = get(u)
+                if not raw.lstrip().startswith(("{", "[")):
+                    print("NOTJSON", u, raw[:400].replace("\n", " ")); 
+                    import re
+                    m = re.search(r'https?://[^"\'\s<>]+', raw)
+                    if m and m.group(0) != u:
+                        raw = get(m.group(0)); print("FOLLOWED", m.group(0))
+                g = json.loads(raw)
             except Exception as e:
                 print("skip", u, repr(e)[:80]); continue
-            feats = g.get("features") or []
+            feats = (g.get("features") if isinstance(g, dict) else None) or []
             if 20 <= len(feats) <= 40:
                 print("POLYGONS", pkg.get("name"), u, len(feats), "props", list(feats[0]["properties"].keys()))
                 for f in feats:
