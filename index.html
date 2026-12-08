@@ -127,6 +127,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .kv div{background:var(--card);border-radius:16px;padding:14px}
 .kv small{display:block;color:var(--muted);font-size:.78rem}.kv b{display:block;font-size:1.2rem;margin:2px 0}.kv span{font-size:.78rem;color:var(--muted)}
 .kv .wide{grid-column:1/-1}
+.hyld{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
 .fsec{border-top:1px solid var(--line);padding:16px 0 6px;margin-top:8px}.fhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.fhd h3{margin:0;font-size:1.02rem}.fhd .rm{font-size:.78rem}
 .crs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0 -4px;padding-left:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.crs::-webkit-scrollbar{display:none}
 .fc{flex:0 0 148px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
@@ -424,7 +425,7 @@ function vStart(){setTop(null);const L=lastSearch();
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
   $("view").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
-  heroWire();newsStart()}
+  heroWire();yieldWire();newsStart()}
 
 /* ---------------- Startseite als Feed (Bildkarten und Karussells, wenig Text) ---------------- */
 function feedCard(b,big,small){const m=DATA.m[b];
@@ -438,12 +439,15 @@ function houseArt(){let w="";for(let r=0;r<4;r++)for(let c=0;c<5;c++)w+="<rect x
   return "<svg viewBox='0 0 320 150' preserveAspectRatio='xMidYMid slice' aria-hidden='true'><rect width='320' height='150' class='msb'/><rect x='104' y='24' width='112' height='126' rx='6' class='hb'/>"+w+
     "<rect x='40' y='70' width='56' height='80' rx='5' class='hb2'/><rect x='226' y='56' width='60' height='94' rx='5' class='hb2'/><circle cx='252' cy='34' r='12' class='pin'/><path d='M252 58 L242 40 L262 40 Z' class='pin'/></svg>"}
 function featureBlock(label,art,title,meta,to){return "<section class='fsec'><div class='fhd'><h3>"+T(label)+"</h3></div><button type='button' class='fb' data-go='"+to+"'><span class='fba'>"+art+"</span><span class='fbt'>"+T(title)+"</span><span class='rm'>"+meta+"</span></button></section>"}
+/* Direkt unter Karte und Kaufen-/Mieten-Verlauf: wo hat sich Kaufen gelohnt (ersparte Miete + Preisanstieg) */
+function heroYield(){const c=yieldChart(null);if(!c)return "";
+  return "<div class='hyld'><b>"+T("Wo arbeitet das Geld am besten?")+"</b><p class='rm' style='margin:2px 0 0'>"+T("Kaufen statt mieten: ersparte Miete und Preisanstieg je Gemeinde. Rechts oben: beides hoch.")+"</p>"+c+
+    "<button class='link' type='button' data-go='rendite'>"+T("Alle vergleichen")+" ›</button></div>"}
 function homeFeed(){const ent=Object.entries(DATA.m);
   const cheap=ent.map(([b,m])=>[b,m2Now(m)]).filter(x=>x[1]).sort((a,c)=>a[1].v-c[1].v).slice(0,10).map(([b,z])=>feedCard(b,"CHF "+num0(z.v)+"/m²",z.o.k==="city"?T("gemessen"):T("Schätzung")));
   const grow=ent.filter(([b,m])=>m.g&&m.g.etw).sort((a,c)=>c[1].g.etw.pa-a[1].g.etw.pa).slice(0,10).map(([b,m])=>feedCard(b,"+"+m.g.etw.pa.toLocaleString(LOC())+" %",T("pro Jahr, 10 Jahre")));
   const yd=yieldData().slice(0,10).map(d=>feedCard(d.b,pct1(d.t),T("Ertrag pro Jahr")));
-  return featureBlock("Neu",miniScatter(),"Wo arbeitet das Geld am besten?",T("{0} Gemeinden · ersparte Miete und Preisanstieg",yieldData().length),"rendite")+
-    carousel("Günstigste pro m²",T("Wohnungen"),cheap)+
+  return carousel("Günstigste pro m²",T("Wohnungen"),cheap)+
     featureBlock("Werkzeug",houseArt(),"Was ist eine Wohnung hier wert?",T("Adresse oder Standort – Schätzung für jede Wohnung"),"wert")+
     carousel("Stärkster Preisanstieg",T("Wohnungen"),grow)+
     carousel("Bester Ertrag",T("ersparte Miete + Preisanstieg"),yd)}
@@ -477,7 +481,7 @@ function heroMap(){const M=DATA.meta.map;
    "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+" "+T("Ziehe auf der Zeitachse, um das Jahr zu wählen.")+"</p>"+
    "<div class='hctl'><div class='htl'>"+tlSvg()+
      "<input type='range' class='vh' id='hr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+HY+"' aria-label='"+T("Jahr")+"'></div></div>"+
-   "<div class='ileg idx' id='hil'></div>"+
+   "<div class='ileg idx' id='hil'></div>"+heroYield()+
    "</div>"}
 /* Zeitachse = Kaufen-vs-Mieten-Index; Cursor zeigt das Jahr der Karte, Ziehen wählt das Jahr */
 const TLW=320,TLH=86,TLL=30,TLR=8,TLT=8,TLB=18;
