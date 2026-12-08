@@ -39,37 +39,17 @@ def inside(pt, ring):
     return c
 
 
-# 1) neighbourhood polygons (Stadt Zürich open data, found via opendata.swiss)
+# 1) neighbourhood polygons (Stadt Zürich open data WFS, WGS84)
+WFS = ("https://www.ogd.stadt-zuerich.ch/wfs/geoportal/Statistische_Quartiere?service=WFS&version=1.1.0"
+       "&request=GetFeature&outputFormat=GeoJSON&typename=adm_statistische_quartiere_map")
 polys = []
-q = urllib.parse.urlencode({"q": "Statistische Quartiere Stadt Zürich", "rows": 10})
-for pkg in json.loads(get("https://ckan.opendata.swiss/api/3/action/package_search?" + q))["result"]["results"]:
-    for r in pkg.get("resources", []):
-        u = r.get("download_url") or r.get("url") or ""
-        if "json" in (r.get("format") or "").lower() or u.lower().endswith("json"):
-            try:
-                raw = get(u)
-                if not raw.lstrip().startswith(("{", "[")):
-                    print("NOTJSON", u, raw[:400].replace("\n", " ")); 
-                    import re
-                    m = re.search(r'https?://[^"\'\s<>]+', raw)
-                    if m and m.group(0) != u:
-                        raw = get(m.group(0)); print("FOLLOWED", m.group(0))
-                g = json.loads(raw)
-            except Exception as e:
-                print("skip", u, repr(e)[:80]); continue
-            feats = (g.get("features") if isinstance(g, dict) else None) or []
-            if 20 <= len(feats) <= 40:
-                print("POLYGONS", pkg.get("name"), u, len(feats), "props", list(feats[0]["properties"].keys()))
-                for f in feats:
-                    p = f["properties"]; geom = f["geometry"]
-                    name = p.get("qname") or p.get("QNAME") or p.get("name") or p.get("quartier") or next((v for v in p.values() if isinstance(v, str)), "")
-                    rings = geom["coordinates"] if geom["type"] == "Polygon" else [pp[0] for pp in geom["coordinates"]]
-                    if geom["type"] == "Polygon":
-                        rings = [rings[0]]
-                    polys.append((name, rings))
-                break
-    if polys:
-        break
+g = json.loads(get(WFS))
+print("POLYGONS", len(g["features"]), "props", g["features"][0]["properties"])
+for f in g["features"]:
+    p = f["properties"]; geom = f["geometry"]
+    name = p.get("qname") or p.get("QNAME") or next((v for k, v in p.items() if "name" in k.lower() and isinstance(v, str)), "")
+    rings = [geom["coordinates"][0]] if geom["type"] == "Polygon" else [pp[0] for pp in geom["coordinates"]]
+    polys.append((name, rings))
 print("neighbourhoods", len(polys), [p[0] for p in polys][:5])
 wgs = polys and abs(polys[0][1][0][0][0]) < 1000
 
