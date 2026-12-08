@@ -502,13 +502,13 @@ function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.met
   /* 3: Preis pro m² Wohnfläche (build_m2.py) */
   if(t==="etw"){const z=m2Now(m),M2=DATA.meta.m2;
     h+="<div class='wide'><small>"+T("Preis pro m² Wohnfläche")+"</small>";
-    if(z){h+="<b>CHF "+num0(z.v)+"</b><span>"+(z.o.k==="city"?T("Gemessen: Median der verkauften Wohnungen {0}, Statistik Stadt Zürich.",z.ys[0]):T("Schätzung: Medianpreis ÷ typische Grösse einer verkauften Wohnung hier ({0} m²), Mittel {1}.",z.o.s,yrs(z.ys)))+"</span>";
+    if(z){h+="<b>CHF "+num0(z.v)+"</b><span>"+(z.o.k==="city"?T("Gemessen: Median der verkauften Wohnungen {0}, Statistik Stadt Zürich.",z.ys[0]):T("Schätzung: Medianpreis ÷ typische Grösse einer neueren Wohnung hier ({0} m²), Mittel {1}.",z.o.s,yrs(z.ys)))+"</span>";
       if(M2)h+="<details class='frm'><summary>"+T("So wird gerechnet")+"</summary>"+(z.o.k==="city"?
         "<p>"+T("Die Stadt Zürich verknüpft jeden Verkauf mit der Wohnungsfläche und veröffentlicht den Median pro m² selbst. Das ist ein gemessener Wert.")+"</p>":
         "<p>"+T("Der Kanton veröffentlicht für Wohnungen nur den Gesamtpreis, keine Fläche. Darum schätzen wir die Fläche:")+"</p>"+
         "<p class='fx'>"+T("Preis pro m² = Medianpreis ÷ typische Grösse")+"</p>"+
-        "<p>"+T("Typische Grösse = Median der Wohnungsfläche in Häusern mit mindestens 3 Wohnungen, gebaut ab {0}, in dieser Gemeinde (eidg. Gebäude- und Wohnungsregister), × {1}.",M2.newFrom,num2(M2.factor))+"</p>"+
-        "<p>"+T("Der Faktor gleicht aus, dass verkaufte Wohnungen etwas grösser sind als die Wohnungen im Register: In der Stadt Zürich, wo beides bekannt ist, waren die verkauften Wohnungen {0} m² gross ({1}), die Register-Wohnungen {2} m².",M2.cityImplied,yrs(M2.years),M2.cityRegister)+"</p>"+
+        "<p>"+T("Typische Grösse = Median der Wohnungsfläche in Häusern mit mindestens 3 Wohnungen, gebaut ab {0}, in dieser Gemeinde (eidg. Gebäude- und Wohnungsregister).",M2.newFrom)+"</p>"+
+        (M2.valid?"<p>"+T("Geprüft in der Stadt Zürich: In {0} Quartieren, für die die Stadt den Preis pro m² misst, lag diese Schätzung typischerweise {1} % daneben – in {2} Quartieren innerhalb ±10 %, in {3} innerhalb ±20 %, in einzelnen bis über 50 %. Ausserhalb der Stadt Zürich ist die Methode nicht geprüft.",M2.valid.n,f1(M2.valid.medianAbsErr),M2.valid.in10,M2.valid.in20)+"</p>":"")+
         "<p>"+T("Bei wenigen Verkäufen schwanken die Jahreswerte stark, darum das Mittel der letzten drei Jahre. Schätzung, keine Bewertung einer einzelnen Wohnung.")+"</p>")+"</details>"}
     else h+="<b style='font-size:1rem'>"+NA_()+"</b>";
     h+="</div>"}
