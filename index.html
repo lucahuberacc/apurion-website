@@ -388,7 +388,7 @@ function yieldChart(hb,D,RG,ylab){D=D||yieldData();if(D.length<6)return "";
     "<div class='yinfo rm'>"+T("Tippe auf einen Punkt für Details.")+"</div>"}
 function yieldWire(){document.querySelectorAll(".ych").forEach(s=>s.onclick=e=>{const g=e.target.closest(".yd");if(!g)return;const d=(s._D||yieldData()).find(x=>x.b===g.dataset.b),box=s.parentNode.querySelector(".yinfo");if(!d||!box)return;
   s.querySelectorAll(".yd.sel").forEach(x=>x.classList.remove("sel"));g.classList.add("sel");
-  box.innerHTML="<b>"+esc(d.n)+"</b>: "+T("ersparte Miete {0}, Preisanstieg {1}, zusammen {2} pro Jahr.",pct1(d.y),pct1(d.g),pct1(d.t))+" <button class='link' type='button' data-go='"+d.b+"'>"+T("Gemeinde öffnen")+" ›</button>";
+  box.innerHTML="<b>"+esc(d.n)+"</b>: "+T("{0} ersparte Miete − 1 % Unterhalt + {1} Preisanstieg = {2} pro Jahr.",pct1(d.y),pct1(d.g),pct1(d.t))+" <button class='link' type='button' data-go='"+d.b+"'>"+T("Gemeinde öffnen")+" ›</button>";
   box.querySelector("[data-go]").onclick=()=>go("gemeinde/"+d.b)})}
 function yieldCard(b){const D=yieldData(),i=D.findIndex(d=>d.b===b);if(i<0)return "";const d=D[i];
   return "<div class='card'><b>"+T("Ertrag auf das eingesetzte Geld")+"</b>"+
