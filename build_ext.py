@@ -116,10 +116,10 @@ def ge_size():
         ys = sorted(y for y in med["prix"] if y in med["prix par m2"])[-3:]
         size = sum(med["prix"][y] / med["prix par m2"][y] for y in ys) / len(ys)
         print("GE typical apartment size", round(size, 1), "m2 from", ys)
-        return round(size)
+        return round(size), ys
     except Exception as e:
         print("size table failed", repr(e)[:120])
-        return 100
+        return 100, []
 
 def main():
     names, series, geo = {}, {}, []
@@ -153,7 +153,7 @@ def main():
         print("GE", key, "years", min(tab), "-", max(tab), "unmatched:", sorted(miss)[:20])
     ge_put(ge_table("T_05_05_1_3_03.xlsx", 1000), "efh")
     ge_put(ge_table("T_05_05_1_4_03.xlsx", 1), "m2")
-    size = ge_size()
+    size, size_years = ge_size()
     for b, s in series.items():
         if "m2" in s:
             s["etw"] = {y: round(v * size, -3) for y, v in s["m2"].items()}
@@ -170,12 +170,12 @@ def main():
         if b in names:
             series.setdefault(b, {})["land"] = s
     meta = {"ge": {"name": "Genève", "src": "OCSTAT – Statistique des transactions immobilières", "url": "https://statistique.ge.ch/domaines/05/05_05/tableaux.asp",
-                   "note": f"Houses: median sale price. Apartments: median price per m2 on the free market x typical size of a sold apartment ({size:.0f} m2). Small municipalities are reported in groups."},
+                   "note": f"Houses: median sale price. Apartments: published median price per m2 on the free market; the total for a typical sold apartment ({size:.0f} m2) is our estimate, not a published figure. Small municipalities are reported in groups."},
             "bl": {"name": "Basel-Landschaft", "src": "Statistisches Amt BL – Bodenpreisstatistik", "url": "https://data.bl.ch/explore/dataset/10200/",
                    "note": "Average price of residential building land per m2 (sales between private parties)."},
             "tg": {"name": "Thurgau", "src": "Kanton Thurgau – Bodenpreis-Basisdaten", "url": "https://data.tg.ch/explore/dataset/dfs-sv-1/",
                    "note": "Assessed land price for single-family-house zones (middle of the official range), not sale prices."}}
-    out = {"updated": date.today().isoformat(), "size": size, "cantons": meta,
+    out = {"updated": date.today().isoformat(), "size": size, "size_years": size_years, "cantons": meta,
            "geo": {"type": "FeatureCollection", "features": geo}, "s": series}
     json.dump(out, open(os.path.join(HERE, "data", "ext.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     print("written", len(geo), "municipalities,", len(series), "with data")
