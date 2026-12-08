@@ -373,7 +373,7 @@ function vSearch(){setTop("","Start",1);const q=Object.assign({},DEF,S.q||{});co
    "<div class='btns'><button class='cta' id='show'>"+T(editing?"Ergebnisse aktualisieren":"Gemeinden anzeigen")+"</button></div>";
   const num=id=>+($(id).value.replace(/[^\d]/g,""))||0;
   const upd=()=>{q.eq=num("eq");q.inc=num("inc");const P=maxPrice(q.eq,q.inc);
-    $("res").innerHTML=P>=50000?"<small>"+T("Geschätzter maximaler Kaufpreis")+"</small><b>"+kchf(P)+"</b><small>"+limitBy(q.eq,q.inc)+" "+T("Übliche Tragbarkeitsregel der Banken (20 % Eigenmittel, 5 % kalkulatorischer Zins, 1 % Nebenkosten, höchstens ⅓ des Einkommens) – eine Schätzung, keine Bankzusage.")+"</small>":
+    $("res").innerHTML=P>=50000?"<small>"+T("Geschätzter maximaler Kaufpreis")+"</small><b>"+kchf(P)+"</b><small>"+limitBy(q.eq,q.inc)+" "+T("Übliche Tragbarkeitsregel der Banken: mindestens 20 % Eigenmittel. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und Nebenkosten und die Amortisation der zweiten Hypothek (Teil über ⅔ des Preises) in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens. Einmalige Kaufnebenkosten sind nicht eingerechnet. Eine Schätzung, keine Bankzusage.")+"</small>":
       "<small>"+T("Bitte Eigenmittel und Einkommen eingeben.")+"</small>";$("show").disabled=P<50000};
   ["eq","inc"].forEach(id=>{$(id).addEventListener("input",upd);$(id).addEventListener("blur",()=>{const v=num(id);$(id).value=v?num0(v):""})});
   document.querySelectorAll(".seg").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=g.dataset.k;q[k]=k==="type"?b.dataset.v:+b.dataset.v;
@@ -497,7 +497,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
   document.querySelectorAll(".lmap path").forEach(p=>{const b=p.dataset.b;p.style.fill=okS.has(b)?"var(--accent)":R.within.has(b)?"var(--sky)":"var(--na)"});
   const c0=document.querySelector("#lbar .count");if(c0)c0.textContent=T(R.ok.length===1?"{0} Gemeinde passt":"{0} Gemeinden passen",R.ok.length);
   clearTimeout(listResults.t);if(fast){listResults.t=setTimeout(()=>listResults(),160);return}
-  const rows=R.ok,feed=(S.view||"feed")==="feed";
+  const rows=R.ok,feed=(S.view||(matchMedia("(max-width: 700px)").matches?"list":"feed"))==="feed";
   document.documentElement.classList.toggle("snap",feed&&rows.length>0);
   const ph=m=>m.ph?"style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"":"";
   const tx=x=>isCity(x.b)?T("in der Stadt Zürich"):x.t!=null?T(q.mode==="car"?"{0} Min. mit dem Auto":"{0} Min. mit dem ÖV",x.t):T("Reisezeit: keine Daten");
