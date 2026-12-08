@@ -4,9 +4,10 @@ Zurich publishes median sale prices of apartments per municipality, but no floor
 - Stadt Zürich: the city publishes the median price per m2 of living area of sold condominiums itself (measured).
 - Other municipalities: median sale price / typical size of a sold apartment (estimate).
   Typical size = median floor area (GWR, public data of the Federal Statistical Office) of existing dwellings in
-  buildings with 3+ dwellings built since 2000, times a calibration factor. The factor comes from Stadt Zürich,
-  where both the size of the sold flats (median price / median price per m2) and the register size are known.
-  Municipalities with fewer than MIN_N such dwellings use the canton-wide median instead.
+  buildings with 3+ dwellings built since 2000. No correction factor: one city's ratio is no basis for all
+  municipalities. Municipalities with fewer than MIN_N such dwellings use the canton-wide median instead.
+- Check (tools/probe_m2_validate.py): the same estimate per Stadt Zürich neighbourhood vs the city's measured m2 price;
+  result stored in VALID and shown on the site.
 - Spread: where the canton publishes quartiles per municipality, Q25/median and Q75/median of the sale prices of the
   latest years; otherwise the canton-wide ratio. It describes how far single sales lie from the median.
 """
@@ -19,6 +20,8 @@ CITY = "https://data.stadt-zuerich.ch/dataset/bau_hae_preis_stockwerkeigentum_ge
 MUN = "https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00003158_00006789.json"
 REG = "https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00003158_00006784.csv"
 MIN_N, NEW_FROM, CAL_YEARS = 30, 2000, 3
+# Result of tools/probe_m2_validate.py, run 2026-12-08 (neighbourhoods 2023–2025): estimate vs measured m2 price
+VALID = {"n": 30, "medianAbsErr": 5.5, "medianErr": 4.5, "in10": 20, "in20": 27, "worst": [-55, 58], "date": "2026-12-08"}
 
 
 def get(u, binary=False):
@@ -106,8 +109,7 @@ def main(out_path="data/m2.json"):
     city = city_m2()
     cy = sorted(city)[-CAL_YEARS:]
     implied = statistics.mean(city[y][0] / city[y][1] for y in cy)
-    factor = implied / med(new["261"])
-    print(f"calibration: Stadt Zürich sold flats {implied:.1f} m2 ({cy}), register {med(new['261']):.1f} m2 -> factor {factor:.3f}")
+    print(f"Stadt Zürich: sold flats {implied:.1f} m2 ({cy}), register {med(new['261']):.1f} m2 (for information, not applied)")
     per_q, canton_q = spreads()
     m = {}
     for b, series in prices.items():
@@ -117,7 +119,7 @@ def main(out_path="data/m2.json"):
         else:
             n = len(new.get(b, []))
             base = med(new[b]) if n >= MIN_N else canton_new
-            size = base * factor
+            size = base
             e = {"k": "mun" if n >= MIN_N else "canton", "n": n, "s": round(size),
                  "m2": {y: int(round(v / size, -1)) for y, v in series.items() if v}}
         q = per_q.get(b)
@@ -130,7 +132,7 @@ def main(out_path="data/m2.json"):
             e["qk"] = "canton"
         m[b] = e
     out = {"updated": date.today().isoformat(),
-           "calib": {"factor": round(factor, 3), "cityImplied": round(implied), "cityRegister": round(med(new["261"])),
+           "calib": {"cityImplied": round(implied), "cityRegister": round(med(new["261"])), "valid": VALID,
                      "years": cy, "cantonNew": round(canton_new), "minN": MIN_N, "newFrom": NEW_FROM,
                      "cantonQ": [round(canton_q[0], 2), round(canton_q[1], 2), canton_q[2]] if canton_q else None},
            "source": {"gwr": "Bundesamt für Statistik, Gebäude- und Wohnungsregister (GWR), öffentliche Daten",
