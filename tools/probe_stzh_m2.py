@@ -33,3 +33,11 @@ for pkg in res:
             if len(vals) <= 25:
                 print("  VALUES", c, sorted(v for v in vals if v)[:25])
         print("  LAST", rows[-3:])
+
+# Calibration: city-wide totals per year -> implied size of the sold flats (median price / median price per m2)
+raw = get("https://data.stadt-zuerich.ch/dataset/bau_hae_preis_stockwerkeigentum_gebaeudealter_od5158/download/BAU515OD5158.csv")
+hdr = raw.split("\n", 1)[0]; d = max((",", ";", "\t"), key=hdr.count)
+for x in csv.DictReader(io.StringIO(raw), delimiter=d):
+    if x["BaualterLang_noDM"] == "Total" and int(x["Stichtagdatjahr"]) >= 2019:
+        p, m2 = float(x["HAMedianPreis"]), float(x["HAPreisWohnflaeche"])
+        print(f"CITY {x['Stichtagdatjahr']}: sales {x['AnzHA']}, median price {p:.0f}, median CHF/m2 {m2:.0f}, implied size {p / m2:.0f} m2")
