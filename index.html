@@ -127,6 +127,12 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .kv div{background:var(--card);border-radius:16px;padding:14px}
 .kv small{display:block;color:var(--muted);font-size:.78rem}.kv b{display:block;font-size:1.2rem;margin:2px 0}.kv span{font-size:.78rem;color:var(--muted)}
 .kv .wide{grid-column:1/-1}
+.glance{padding:16px 18px 6px}.glh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.glh .rm{font-size:.76rem;white-space:nowrap}
+.gl .glt{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}.gl .glt b{white-space:nowrap}
+.glb{position:relative;height:8px;border-radius:4px;margin:6px 0 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--t1i) 55%,transparent),color-mix(in srgb,var(--t2i) 45%,transparent),color-mix(in srgb,var(--t3i) 55%,transparent))}
+.glb.n{background:linear-gradient(90deg,var(--u1),var(--u3))}.glb i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--card);transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.more>summary{cursor:pointer;font-weight:600;color:var(--accent);list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::after{content:" ▾"}.more[open]>summary::after{content:" ▴"}.more[open]>summary{margin-bottom:10px}
+.about>summary{cursor:pointer;font-weight:600;font-size:1rem;list-style:none;margin-bottom:.6rem}.about>summary::-webkit-details-marker{display:none}.about>summary::after{content:" ▾";color:var(--muted)}
 .sug{display:flex;flex-direction:column;gap:4px;margin-top:6px}.sug button{text-align:left;background:var(--field);border:0;border-radius:10px;padding:10px 12px;font-size:.95rem;color:inherit;cursor:pointer}.sug button:hover,.sug button:focus{outline:2px solid var(--accent)}
 .scroll{overflow-x:auto}.wtab{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}.wtab th{text-align:left;font-weight:600;color:var(--muted);font-size:.78rem;padding:6px 6px 6px 0;border-bottom:1px solid var(--line,#ddd)}.wtab td{padding:8px 6px 8px 0;border-bottom:1px solid var(--line,#eee);vertical-align:top;white-space:nowrap}
 .bld h3{margin:0}.bld{scroll-margin-top:calc(var(--hh,56px) + 8px)}
@@ -321,9 +327,9 @@ function showBuilding(a){const box=$("bres"),b=String(a.ggdenr),m=DATA.m[b],z=a.
       /* gleiche Zimmerzahl und Fläche = gleicher Schätzwert: als eine Zeile mit Anzahl und Stockwerken */
       Object.values(fl.reduce((g,w)=>{const k=(w.r||0)+"|"+w.a;(g[k]=g[k]||{r:w.r,a:w.a,f:[]}).f.push(w.f);return g},{})).sort((x,y)=>(x.r||0)-(y.r||0)||x.a-y.a).map(w=>{const e=w.a*z.v,fs=[...new Set(w.f.map(floorL))];
         return "<tr><td>"+(w.f.length>1?"<b>"+w.f.length+"×</b> ":"")+fs.join(", ")+"</td><td>"+(w.r||"–")+"</td><td>"+w.a+"</td><td><b>"+kchf(r5(e))+"</b>"+(q?"<br><span class='rm'>"+kchf(r5(e*q[0])).replace("CHF ","")+"–"+kchf(r5(e*q[1])).replace("CHF ","")+"</span>":"")+"</td></tr>"}).join("")+"</tbody></table></div>"+
-      "<p class='hint'>"+T("Wohnungen mit gleicher Zimmerzahl und Fläche haben denselben Schätzwert, weil Stockwerk und Ausrichtung nicht in die Rechnung eingehen.")+"</p>"+
-      "<p class='hint'>"+T("Schätzwert = Wohnfläche × Preis pro m² der Gemeinde. Zustand, Stockwerk, Aussicht, Ausbau und Lage im Ort sind nicht berücksichtigt – eine Orientierung, keine Bewertung und kein Angebot.")+
-      (q?" "+(z.o.qk==="mun"?T("Spanne: So weit wich die mittlere Hälfte der Verkäufe in {0} vom Median ab ({1} % darunter bis {2} % darüber).",esc(m.n),Math.round(100*(1-q[0])),Math.round(100*(q[1]-1))):T("Spanne: So weit wich die mittlere Hälfte der Verkäufe im Kanton vom Median ab ({0} % darunter bis {1} % darüber).",Math.round(100*(1-q[0])),Math.round(100*(q[1]-1)))):"")+"</p>";
+      "<details class='frm'><summary>"+T("So wird geschätzt")+"</summary><p>"+T("Wohnungen mit gleicher Zimmerzahl und Fläche haben denselben Schätzwert, weil Stockwerk und Ausrichtung nicht in die Rechnung eingehen.")+"</p>"+
+      "<p>"+T("Schätzwert = Wohnfläche × Preis pro m² der Gemeinde. Zustand, Stockwerk, Aussicht, Ausbau und Lage im Ort sind nicht berücksichtigt – eine Orientierung, keine Bewertung und kein Angebot.")+
+      (q?" "+(z.o.qk==="mun"?T("Spanne: So weit wich die mittlere Hälfte der Verkäufe in {0} vom Median ab ({1} % darunter bis {2} % darüber).",esc(m.n),Math.round(100*(1-q[0])),Math.round(100*(q[1]-1))):T("Spanne: So weit wich die mittlere Hälfte der Verkäufe im Kanton vom Median ab ({0} % darunter bis {1} % darüber).",Math.round(100*(1-q[0])),Math.round(100*(q[1]-1)))):"")+"</p></details>";
     h+="<div class='btns'><button class='sec' type='button' onclick=\"go('gemeinde/"+b+"')\">"+T("Mehr über {0}",esc(m.n))+"</button></div>"}
   h+="<p class='hint'>"+T("Quelle: Bundesamt für Statistik, Gebäude- und Wohnungsregister (GWR), via geo.admin.ch; Stand {0}.",esc(a.gexpdat||""))+"</p></div>";
   box.innerHTML=h;box.scrollIntoView({behavior:"smooth",block:"start"})}
@@ -337,11 +343,11 @@ function vStart(){setTop(null);const L=lastSearch();
     (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div></div>"+
     "<section class='card wv'><h3>🏠 "+T("Was ist eine Wohnung hier wert?")+"</h3><p class='rm'>"+T("Adresse eingeben oder Standort verwenden – Schätzung für jede Wohnung im Gebäude, aus offiziellen Daten.")+"</p><div class='btns'><button class='sec' id='wv' type='button'>"+T("Gebäude suchen")+"</button></div></section>"+
     "<section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
-    "<section class='about'><h3>"+T("Über die Daten")+"</h3>"+
+    "<details class='about'><summary>"+T("Über die Daten")+"</summary>"+
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
     "<p><b>"+T("Zeitachse:")+"</b> "+T("Angebotspreise Eigentumswohnungen und Angebotsmieten, ganze Schweiz, {0} = 100. Wüest Partner, via Schweizerische Nationalbank (Datenwürfel plimoincha). Rückblick, keine Prognose und keine Finanzberatung.",HY0)+"</p>"+
     "<p><b>"+T("Suche:")+"</b> "+T("zusätzlich Steuerfuss {0} (Statistisches Amt Kanton Zürich), Reisezeit mit dem ÖV nach Zürich HB (Schweizer Fahrplan, schnellste Verbindung mit Abfahrt 7–8 Uhr) und mit dem Auto (OpenStreetMap-Routing, ohne Verkehr).",DATA.meta.taxYear)+"</p>"+
-    "<p><b>"+T("Datenschutz:")+"</b> "+T("keine Registrierung. Deine Angaben bleiben nur in diesem Browser; die letzte Suche kannst du später fortsetzen.")+"</p></section>";
+    "<p><b>"+T("Datenschutz:")+"</b> "+T("keine Registrierung. Deine Angaben bleiben nur in diesem Browser; die letzte Suche kannst du später fortsetzen.")+"</p></details>";
   $("go").onclick=()=>{if(S.q)go("liste");else{S=fresh();save();go("suche")}};
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
@@ -450,7 +456,15 @@ function vals(kind,type,mode){const k=kind+type+mode;if(RK[k])return RK[k];const
 function mval(kind,b,m,type,mode){if(kind==="price"){const p=latest(m,type);return p?p.v:null}
   if(kind==="time"){if(isCity(b))return null;return mode==="car"?(m.car??null):(m.pt?m.pt.min:null)}
   if(kind==="tax")return m.tax??null;
-  if(kind==="growth")return m.g&&m.g[type]?m.g[type].pa:null}
+  if(kind==="growth")return m.g&&m.g[type]?m.g[type].pa:null;
+  if(kind==="m2"){const z=type==="etw"&&typeof m2Now==="function"?m2Now(m):null;return z?z.v:null}}
+/* Auf einen Blick: Lage der Gemeinde unter allen Gemeinden mit Wert, als Balken (links = tiefster, rechts = höchster Wert) */
+function glance(b,t){const m=DATA.m[b],rows=[["price","Preis",v=>kchf(v)]].concat(t==="etw"?[["m2","Preis pro m²",v=>"CHF "+num0(v)]]:[],
+    [["time","ÖV nach Zürich HB",v=>T("{0} Min.",v)],["tax","Steuerfuss",v=>v+" %"],["growth","Preisanstieg pro Jahr",v=>(v>=0?"+":"")+v.toLocaleString(LOC())+" %"]]);
+  let h="";for(const [k,l,f] of rows){const v=mval(k,b,m,t,"pt");if(v==null)continue;const a=vals(k,t,"pt");if(a.length<6)continue;
+    let lo=0,eq=0;for(const x of a){if(x<v)lo++;else if(x===v)eq++}const p=(lo+eq/2)/a.length;
+    h+="<div class='gl'><div class='glt'><span>"+T(l)+"</span><b>"+f(v)+"</b></div><div class='glb"+(k==="growth"?" n":"")+"' role='img' aria-label='"+esc(T("höher als {0} % der Gemeinden",Math.round(p*100)))+"'><i style='left:"+Math.max(3,Math.min(97,p*100))+"%'></i></div></div>"}
+  return h?"<div class='card glance'><div class='glh'><b>"+T("Im Kantonsvergleich")+"</b><span class='rm'>"+T("tief")+" ◂ ▸ "+T("hoch")+"</span></div>"+h+"</div>":""}
 const TLAB={price:["günstig","mittel","teuer"],time:["kurz","mittel","lang"],tax:["tief","mittel","hoch"],growth:["schwach","mittel","stark"]};
 function tier(kind,b,type,mode){const m=DATA.m[b],v=mval(kind,b,m,type,mode);if(v==null)return null;const a=vals(kind,type,mode);if(a.length<6)return null;
   let lo=0,eq=0;for(const x of a){if(x<v)lo++;else if(x===v)eq++}const p=(lo+eq/2)/a.length,i=p<1/3?0:p<2/3?1:2;
@@ -758,8 +772,10 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
   $("view").innerHTML=(m.ph?"<div class='dimg' style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"><span class='credit'>"+T("Foto:")+" <a href='"+esc(m.ph.page)+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>, "+esc(m.ph.lic||"")+"</span></div>":"")+
     "<div style='display:flex;align-items:center;gap:8px'><h2 style='flex:1'>"+esc(m.n)+"</h2><button class='heart' id='sv' aria-label='"+T(sv?"Von der Merkliste entfernen":"Merken")+"'>"+(sv?"♥":"♡")+"</button></div>"+
     (P&&pr?"<p class='rm' style='margin:0 0 6px'>"+(pr.v<=P?"✓ "+T("Median unter deinem geschätzten Maximalpreis von {0}",kchf(P)):T("Median über deinem geschätzten Maximalpreis von {0}",kchf(P)))+"</p>":"")+
+    glance(b,t)+
     locator(b)+
     "<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+hist+"</div>"+
+    "<details class='card more'><summary>"+T("Alle Zahlen, Erklärungen und Quellen")+"</summary>"+
     "<div class='kv'>"+
       "<div class='wide"+tcl(tier("price",b,t,"pt"))+"'><small>"+T("Medianpreis {0}",TL[t])+" "+tbg(tier("price",b,t,"pt"))+"</small>"+(pr?"<b>"+kchf(pr.v)+"</b><span>"+T("Verkäufe {0}, jede Grösse und jedes Alter",pr.y)+"</span>"+pscale(b,t):"<b style='font-size:1rem'>"+NA_()+"</b>"+(la?"<span>"+T("Letzter veröffentlichter Wert: {0} ({1})",kchf(la.v),la.y)+"</span>":""))+"</div>"+
       "<div class='"+tcl(tier("time",b,t,"pt"))+"'><small>🚆 "+T("ÖV nach Zürich HB")+"</small>"+tbg(tier("time",b,t,"pt"))+(isCity(b)?"<b>–</b><span>"+T("in der Stadt")+"</span>":m.pt?"<b>"+T("{0} Min.",m.pt.min)+"</b><span>"+(m.pt.ph?T("{0} Verbindungen pro Stunde",m.pt.ph):"")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
@@ -768,14 +784,14 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
       "<div class='wide"+tcl(tier("tax",b,t,"pt"))+"'><small>"+T("Steuerfuss {0}",DATA.meta.taxYear)+" "+tbg(tier("tax",b,t,"pt"))+"</small>"+(m.tax!=null?"<b>"+m.tax+" %</b><span>"+T("Gemeinde, ohne Kirche")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
     "</div><p class='hint'>"+T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel).")+"</p>"+
     ratios(b,t,pr)+
-    portals(b,t)+
-    "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
 
     "<div class='card'><b>"+T("Quellen")+"</b><ul class='src'>"+
       "<li>"+T("Preise: {0}, {1}–{2}. Der Median ist der mittlere Verkaufspreis: Die Hälfte der Objekte war günstiger, die Hälfte teurer.",esc(T(DATA.meta.src.prices)),DATA.meta.priceYears[0],DATA.meta.priceYears[1])+"</li>"+
       "<li>"+T("Steuerfuss: {0}, {1}.",esc(T(DATA.meta.src.tax)),DATA.meta.taxYear)+"</li>"+
       "<li>"+T("Auto: {0}. Zu Stosszeiten länger.",esc(T(DATA.meta.src.car)))+"</li><li>"+T("ÖV: {0} (abgefragt für den {1})",esc(T(DATA.meta.src.transit)),new Date(DATA.meta.transit.date).toLocaleDateString(LOC()))+(m.pt&&m.pt.stop?T(", ab Haltestelle {0}",esc(m.pt.stop)):"")+".</li>"+
-      "<li>"+T("Daten aktualisiert am {0}.",new Date(DATA.meta.updated).toLocaleDateString(LOC()))+"</li></ul></div>"+
+      "<li>"+T("Daten aktualisiert am {0}.",new Date(DATA.meta.updated).toLocaleDateString(LOC()))+"</li></ul></div></details>"+
+    portals(b,t)+
+    "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
     "<div class='btns'>"+(S.q?"<button class='cta' id='bl'>"+T("Zurück zur Liste")+"</button><button class='sec' id='chg2'>"+T("Angaben ändern")+"</button>":"<button class='cta' id='bl'>"+T("Passende Gemeinden finden")+"</button>")+"</div>";
   locWire(b);newsMuni(b);
   $("sv").onclick=()=>{toggleSave(b);vDetail(b)};
