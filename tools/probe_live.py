@@ -1,14 +1,10 @@
-# Probe: is the new version live on apurion.com? Checks page text, data files and the live building lookup API.
-import json, urllib.request, urllib.parse
-UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)", "Origin": "https://apurion.com"}
-def get(u):
+# Probe: which version of the start page is live on apurion.com (and how long it may be cached)?
+import urllib.request
+UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)", "Cache-Control": "no-cache"}
+for u in ["https://apurion.com/", "https://apurion.com/index.html", "https://apurion.com/sw.js"]:
     with urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60) as r:
-        return r.read().decode("utf-8", "replace"), r.headers.get("Access-Control-Allow-Origin")
-h, _ = get("https://apurion.com/index.html")
-print("LIVE index: building lookup button", "Gebäude suchen" in h, "| m2 block", "Preis pro m² Wohnfläche" in h)
-d = json.loads(get("https://apurion.com/data/demo.json")[0])
-print("LIVE demo.json: municipalities with m2", sum(1 for m in d["m"].values() if m.get("m2")), "| Rüti", d["m"]["118"].get("m2", {}).get("v", {}).get("2025"))
-b, cors = get("https://api3.geo.admin.ch/rest/services/api/SearchServer?" + urllib.parse.urlencode({"searchText": "Dorfstrasse 45 Rüti", "type": "locations", "origins": "address", "sr": "4326", "limit": 2}))
-f = json.loads(b)["results"][0]["attrs"]; print("LIVE address search: CORS", cors, "|", f["label"], f["featureId"])
-b, cors = get("https://api3.geo.admin.ch/rest/services/api/MapServer/ch.bfs.gebaeude_wohnungs_register/" + f["featureId"] + "?returnGeometry=false&lang=de")
-a = json.loads(b)["feature"]["attributes"]; print("LIVE building: CORS", cors, "|", a["strname_deinr"], a["ggdenr"], "flats", a["ganzwhg"], "areas", a["warea"])
+        b = r.read().decode("utf-8", "replace")
+        print("LIVE", u, "| heroYield:", "function heroYield" in b, "| homeFeed:", "function homeFeed" in b,
+              "| cache-control:", r.headers.get("Cache-Control"), "| age:", r.headers.get("Age"), "| last-modified:", r.headers.get("Last-Modified"))
+        if u.endswith("sw.js"):
+            print("LIVE sw cache name:", [l for l in b.splitlines() if "const CACHE" in l])
