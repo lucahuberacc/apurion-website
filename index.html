@@ -435,7 +435,7 @@ function idxChart(){const I=DATA.meta.idx;if(!I)return "";const ys=Object.keys(I
 /* ---------------- Startseiten-Karte: Medianpreise Wohnungen je Gemeinde, 2008–2025 ---------------- */
 const HY0=2008,HY1=2025;let HY=HY1,HT=null;
 /* Feste Preisklassen statt stufenloser Skala: Grenzen nach der Verteilung 2025, über alle Jahre gleich, damit die Animation den Anstieg zeigt */
-const HBRK=[8e5,1e6,1.2e6,1.5e6,2e6],HCOL=["#DCEBFB","#A9CCF3","#6FA8E8","#2F84DB","#0060C0","#0A3470"];const HNA=()=>getComputedStyle(document.documentElement).getPropertyValue("--na").trim()||"#E4E4E9";
+const HBRK=[8e5,1e6,1.2e6,1.5e6,2e6],HCOL=["#1A9850","#91CF60","#FEE08B","#FC8D59","#D73027","#A50026"];const HNA=()=>getComputedStyle(document.documentElement).getPropertyValue("--na").trim()||"#E4E4E9";
 function hcol(v){let i=0;while(i<HBRK.length&&v>=HBRK[i])i++;return HCOL[i]}
 function hlegend(){const lab=v=>v>=1e6?(v/1e6).toLocaleString(LOC())+(v===2e6?" "+T("Mio."):""):Math.round(v/1000)+"k";
   return "<div class='hsteps'><div class='hsw'>"+HCOL.map(c=>"<i style='background:"+c+"'></i>").join("")+"</div><div class='hlb'>"+HBRK.map((v,i)=>"<span style='left:"+((i+1)*100/HCOL.length)+"%'>"+lab(v)+"</span>").join("")+"</div></div>"}
