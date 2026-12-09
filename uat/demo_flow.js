@@ -65,6 +65,12 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  await p4.evaluate(()=>document.getElementById('lb').click());await p4.waitForTimeout(400);const vis=await p4.evaluate(()=>{const r=document.getElementById('lsheet').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1});ok(vis,'language sheet visible while deep in the cards');
  await p4.evaluate(()=>document.querySelector('.lopt[data-l=it]').click());await p4.waitForTimeout(900);const at=await p4.evaluate(()=>{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'));return [...document.querySelectorAll('.fcard')].find(c=>Math.abs(c.getBoundingClientRect().top-hh)<40)?.dataset.b});
  ok(at===nm&&/comun/.test(await p4.textContent('#lbar .count')),'switch to Italiano keeps the same card: '+at+' / '+nm);
+ // «Wo hat sich Kaufen gelohnt?»: Rangliste mit Balken, folgt dem Jahr der Zeitachse
+ {const c6=await b.newContext({viewport:{width:390,height:844},isMobile:true,locale:'de-CH'});const p6=await c6.newPage();p6.on('pageerror',e=>errs.push(e.message));await p6.goto(URL);await p6.waitForTimeout(1500);
+  await p6.evaluate(()=>{heroStop();heroPaint(2025)});await p6.waitForTimeout(700);const n1=await p6.$$eval('#hyc .ybr',r=>r.filter(x=>!x.classList.contains('off')).length);
+  const t25=await p6.textContent('#hys');await p6.evaluate(()=>heroPaint(2016));await p6.waitForTimeout(700);const t16=await p6.textContent('#hys');
+  ok(n1===8&&/2025/.test(t25)&&/2016/.test(t16)&&t25!==t16,'buying-paid-off ranking: 8 bars, story follows the year');
+  await p6.click('#hymore');await p6.waitForTimeout(700);ok(await p6.$$eval('#hyc .ybr',r=>r.filter(x=>!x.classList.contains('off')).length)>8,'show all municipalities');await c6.close()}
  // «Meine Wohnung»: Adresse → Wohnung aus dem GWR → Angaben → Bericht (lokal mit Testgebäude, live mit echtem Register)
  {const c5=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'de-CH'});const p5=await c5.newPage();p5.on('pageerror',e=>errs.push(e.message));
   if(URL.startsWith('http://localhost')){const A={ggdenr:295,ggdename:"Horgen",gdekt:"ZH",strname_deinr:"Testweg 1",dplz4:8810,dplzname:"Horgen",gbauj:1995,gastw:4,genh1:7530,gklas:1122,ganzwhg:3,gkode:2687100,gkodn:1235600,gexpdat:"2026-12-01",warea:[110,95,140],wazim:[4.5,3.5,5.5],wstwk:[3101,3102,3103],wstat:[3004,3004,3004],ewid:[1,2,3]};
