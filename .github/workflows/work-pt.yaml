@@ -1,0 +1,25 @@
+name: work-pt
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: data-update
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python car_times.py
+      - run: python work_pt.py
+      - run: python build_demo.py
+      - name: Commit
+        run: |
+          git config user.name "apurion-data-bot"
+          git config user.email "apurion-data-bot@users.noreply.github.com"
+          git add data/car_times.json data/work_pt.json data/demo.json
+          git diff --cached --quiet || git commit -m "Travel times to Winterthur, Zürich Flughafen, Zug and Baden"
+          git pull --rebase -q && git push

@@ -9,6 +9,13 @@ try:
     car = json.load(open("data/car_times.json"))
 except Exception:
     car = {}
+# Reisezeiten zu weiteren Arbeitsorten (work_pt.py, car_times.py): ÖV wie nach Zürich HB, Auto ohne Verkehr
+try:
+    wpt = json.load(open("data/work_pt.json"))
+except Exception:
+    wpt = {"meta": {}, "t": {}}
+WCAR = {"win": "Winterthur", "apt": "Zürich Flughafen", "zug": "Zug", "bad": "Baden"}
+WHOME = {"win": "230", "apt": "62"}
 out = {}
 for b, n in names.items():
     m = {"n": n}
@@ -24,6 +31,14 @@ for b, n in names.items():
         m["pt"] = {"min": tr["min"], "ph": tr.get("perHour"), "stop": tr.get("stop"), "tr": tr.get("transfers")}
     if isinstance(car.get(b), dict) and car[b].get("Zürich HB") is not None:
         m["car"] = car[b]["Zürich HB"]
+    w = {}
+    for k, cn in WCAR.items():
+        p = ((wpt["t"].get(k) or {}).get(b) or {}).get("min")
+        c = 0 if WHOME.get(k) == b else (car.get(b) or {}).get(cn) if isinstance(car.get(b), dict) else None
+        if p is not None or c is not None:
+            w[k] = [p, c]
+    if w:
+        m["w"] = w
     # Preisentwicklung über 10 Jahre aus den veröffentlichten Medianen: Durchschnitt 2013–2015 vs. 2023–2025,
     # je mindestens zwei veröffentlichte Jahre; als durchschnittliche Veränderung pro Jahr
     g = {}
@@ -45,6 +60,7 @@ meta = {
     "priceYears": [min(int(y) for t in ("etw", "efh") for v in d["prices"][t].values() for y in v),
                    max(int(y) for t in ("etw", "efh") for v in d["prices"][t].values() for y in v)],
     "transit": d["transitMeta"],
+    "work": wpt["meta"],
     "src": {"prices": "Statistisches Amt des Kantons Zürich, Handänderungsstatistik: Median der Verkaufspreise (nur Jahre mit genügend Verkäufen)",
             "tax": "Statistisches Amt des Kantons Zürich: Steuerfuss natürliche Personen ohne Kirchensteuer",
             "transit": "Schweizer ÖV-Fahrplan (transport.opendata.ch): schnellste Verbindung mit Abfahrt 07:00–08:00 an einem Dienstag",
