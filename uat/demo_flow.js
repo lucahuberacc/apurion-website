@@ -65,4 +65,19 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  await p4.evaluate(()=>document.getElementById('lb').click());await p4.waitForTimeout(400);const vis=await p4.evaluate(()=>{const r=document.getElementById('lsheet').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1});ok(vis,'language sheet visible while deep in the cards');
  await p4.evaluate(()=>document.querySelector('.lopt[data-l=it]').click());await p4.waitForTimeout(900);const at=await p4.evaluate(()=>{const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'));return [...document.querySelectorAll('.fcard')].find(c=>Math.abs(c.getBoundingClientRect().top-hh)<40)?.dataset.b});
  ok(at===nm&&/comun/.test(await p4.textContent('#lbar .count')),'switch to Italiano keeps the same card: '+at+' / '+nm);
+ // «Meine Wohnung»: Adresse → Wohnung aus dem GWR → Angaben → Bericht (lokal mit Testgebäude, live mit echtem Register)
+ {const c5=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'de-CH'});const p5=await c5.newPage();p5.on('pageerror',e=>errs.push(e.message));
+  if(URL.startsWith('http://localhost')){const A={ggdenr:295,ggdename:"Horgen",gdekt:"ZH",strname_deinr:"Testweg 1",dplz4:8810,dplzname:"Horgen",gbauj:1995,gastw:4,genh1:7530,gklas:1122,ganzwhg:3,gkode:2687100,gkodn:1235600,gexpdat:"2026-12-01",warea:[110,95,140],wazim:[4.5,3.5,5.5],wstwk:[3101,3102,3103],wstat:[3004,3004,3004],ewid:[1,2,3]};
+    await p5.route(/SearchServer/,r=>r.fulfill({json:{results:[{attrs:{featureId:"1_0",label:"Testweg 1 <b>8810 Horgen</b>"}}]}}));await p5.route(/gebaeude_wohnungs_register\/1_0/,r=>r.fulfill({json:{feature:{attributes:A}}}));}
+  await p5.goto(URL+'#wohnung');await p5.waitForTimeout(1500);ok(await p5.$('#tabbar [aria-current=page][data-h=wohnung]'),'tab bar: «Meine Wohnung» active');
+  await p5.fill('#adr',URL.startsWith('http://localhost')?'Testweg 1':'Seestrasse 50 Horgen');await p5.waitForSelector('#sug button',{timeout:10000}).catch(()=>{});await p5.click('#sug button');
+  await p5.waitForSelector('#fpick button, #hpick',{timeout:15000}).catch(()=>{});const nf=(await p5.$$('#fpick button')).length;ok(nf>0||await p5.$('#hpick'),'GWR building with flats: '+nf);
+  await p5.click(nf?'#fpick button':'#hpick');await p5.waitForTimeout(800);ok((await p5.evaluate(()=>location.hash))==='#wohnung/angaben'&&+(await p5.inputValue('#ea'))>0,'details form prefilled from the register: '+await p5.inputValue('#ea')+' m²');
+  await p5.evaluate(()=>document.getElementById('esave').click());await p5.waitForTimeout(1500);
+  ok(await p5.$('.hval'),'report with value card: '+((await p5.textContent('.hval .big').catch(()=>''))||'(house)'));
+  await p5.waitForSelector('#hnews .ni, #hnews p.rm',{timeout:8000}).catch(()=>{});ok(await p5.$('#hnews a[href*="data/rss/"]'),'nearby building applications + RSS link');
+  if(await p5.$('#bp')){await p5.fill('#bp','900000');await p5.fill('#by','2016');await p5.evaluate(()=>document.getElementById('bsave').click());await p5.waitForTimeout(400);ok(/CHF/.test(await p5.textContent('#hbuy .big')),'gain since purchase: '+await p5.textContent('#hbuy .big'))}
+  await p5.reload();await p5.waitForTimeout(1500);ok(await p5.$('.hval')&&await p5.evaluate(()=>!!localStorage.getItem('apurion.home')),'kept on this device after reload');
+  const rss=await (await p5.request.get(URL+'data/rss/295.xml')).text();ok(/<rss/.test(rss)&&/<item>/.test(rss),'RSS feed for Horgen is served');
+  await p5.evaluate(()=>document.getElementById('hdel').click());await p5.waitForTimeout(500);ok(!(await p5.evaluate(()=>localStorage.getItem('apurion.home'))),'delete removes it from the device');await c5.close()}
  console.log('ERRORS',JSON.stringify(errs));await b.close();process.exit(fails||errs.length?1:0)})();
