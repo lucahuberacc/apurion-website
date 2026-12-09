@@ -1,12 +1,18 @@
 """Bauprojekte je Gemeinde aus dem offenen Datensatz «Baugesuche im Kanton Zürich» (Statistisches Amt, täglich aktualisiert).
 Schreibt data/news.json: je Gemeinde Zählwerte (90 Tage, 12 Monate, davon Wohnbau) und die neuesten Gesuche;
 dazu für die Startseite die neuesten grösseren Wohnbauprojekte im Kanton.
-Datenschutz: keine Namen (sind im Datensatz nicht enthalten), Hausnummern werden entfernt."""
-import csv, io, json, re, urllib.request, datetime as dt
+Datenschutz: keine Namen (sind im Datensatz nicht enthalten), Hausnummern werden entfernt.
+Für «Baugesuche in deiner Nähe» wird jede Adresse beim Bau einmal geokodiert (swisstopo) und nur auf ~100 m gerundet
+gespeichert (Feld p = [Breite, Länge], 3 Nachkommastellen); der Cache enthält nur Hashes der Adressen, keine Adressen.
+Zusätzlich je Gemeinde ein RSS-Feed data/rss/<BFS-Nr>.xml mit den wichtigen Gesuchen."""
+import csv, io, json, re, os, hashlib, time, urllib.parse, urllib.request, datetime as dt
+from email.utils import format_datetime
+from xml.sax.saxutils import escape as xesc
 
 UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"}
 CSV_URL = "https://daten.statistik.zh.ch/ogd/daten/ressourcen/KTZH_00002982_00006183.csv"
 TODAY = dt.date.today()
+res_src_url = "https://opendata.swiss/de/dataset/baugesuche-im-kanton-zurich"
 
 def get(u, tries=4):
     import time
@@ -111,7 +117,9 @@ for r in rows:
     if age <= 90:
         o["n90"] += 1; o["w90"] += k == "wohnbau"
     it = {"id": (r.get("id") or "").strip(), "r": rel, "h": facts(desc), "d": d.isoformat(), "k": k, "t": desc[:220], "s": street(r.get("projectLocation_address_street")),
-          "z": (r.get("districtCadastre_relation_buildingZone") or "").strip()[:40], "f": (r.get("entryDeadline") or "")[:10]}
+          "z": (r.get("districtCadastre_relation_buildingZone") or "").strip()[:40], "f": (r.get("entryDeadline") or "")[:10],
+          "_a": "{} {}, {} {}".format(street(r.get("projectLocation_address_street")), (r.get("projectLocation_address_houseNumber") or "").strip(),
+                                       (r.get("projectLocation_address_swissZipCode") or "").strip(), (r.get("projectLocation_address_town") or "").strip())}
     o["items"].append(it)
     head = desc[:110]
     if k == "wohnbau" and BIG.search(desc) and HOUSE.search(head) and re.search(r"neubau|ersatzneubau|überbauung|erstellung", head, re.I) and age <= 60:
@@ -126,6 +134,63 @@ for o in out.values():  # neueste zuerst; dieselbe Publikation mehrfach (Projekt
     o["items"] = ([i for i in items if i["r"]][:8] + [i for i in items if not i["r"]][:4])
     o["items"].sort(key=lambda i: i["d"], reverse=True)
 canton.sort(key=lambda i: i["d"], reverse=True)
+
+# --- Geokodierung (gerundet auf ~100 m), mit Cache nach Adress-Hash ---
+GC_PATH = "data/geo_cache.json"
+try:
+    gcache = json.load(open(GC_PATH))
+except Exception:
+    gcache = {}
+used, n_new, n_fail = set(), 0, 0
+def geocode(addr):
+    global n_new, n_fail
+    if not re.search(r"\d", addr.split(",")[0]):  # ohne Hausnummer nur ungenau – nicht verorten
+        return None
+    h = hashlib.sha1(addr.lower().encode()).hexdigest()[:16]
+    used.add(h)
+    if h in gcache:
+        return gcache[h] or None
+    try:
+        d = json.loads(get("https://api3.geo.admin.ch/rest/services/api/SearchServer?" + urllib.parse.urlencode(
+            {"searchText": addr, "type": "locations", "origins": "address", "limit": 1, "sr": "4326"}), tries=2))
+        a = (d.get("results") or [{}])[0].get("attrs") or {}
+        st = addr.split(",")[0].rsplit(" ", 1)[0].lower()[:8]
+        ok = a.get("lat") and st and st in re.sub(r"<[^>]*>", "", a.get("label", "")).lower()
+        gcache[h] = [round(a["lat"], 3), round(a["lon"], 3)] if ok else 0
+    except Exception as e:
+        n_fail += 1; print("geocode failed", e); return None
+    n_new += 1; time.sleep(0.05)
+    return gcache[h] or None
+for lst in [o["items"] for o in out.values()] + [canton[:8]]:
+    for i in lst:
+        if "_a" in i:
+            p_ = geocode(i["_a"])
+            if p_: i["p"] = p_
+for o in out.values():
+    for i in o["items"]: i.pop("_a", None)
+for i in canton: i.pop("_a", None)
+json.dump({k: v for k, v in gcache.items() if k in used}, open(GC_PATH, "w"), separators=(",", ":"), sort_keys=True)
+print("geocoded new", n_new, "failed", n_fail, "cache", len(used), "with position", sum(1 for o in out.values() for i in o["items"] if "p" in i), "of", sum(len(o["items"]) for o in out.values()))
+
+# --- RSS je Gemeinde: wichtige Gesuche, neueste zuerst; Datum = neuestes Gesuch (keine Änderung ohne neues Gesuch) ---
+KL_DE = {"wohnbau": "Wohnbau", "umbau": "Umbau", "abbruch": "Abbruch", "energie": "Energie", "andere": "Weiteres"}
+os.makedirs("data/rss", exist_ok=True)
+for b, o in out.items():
+    its = [i for i in o["items"] if i["r"]] or o["items"]
+    def pd(d): return format_datetime(dt.datetime.fromisoformat(d + "T06:00:00+00:00"))
+    xs = "".join("<item><title>{}</title><link>{}</link><guid isPermaLink=\"false\">{}</guid><pubDate>{}</pubDate><description>{}</description></item>".format(
+        xesc(KL_DE.get(i["k"], "Baugesuch") + (": " + i["s"] if i["s"] else "") + " – " + i["t"][:90]),
+        xesc("https://amtsblatt.zh.ch/api/v1/publications/{}/pdf".format(i["id"]) if i["id"] else res_src_url),
+        xesc(i["id"] or i["d"] + i["t"][:30]), pd(i["d"]),
+        xesc(i["t"] + (" (Zone: " + i["z"] + ")" if i["z"] else "") + (". Einsprachefrist bis " + i["f"] if i["f"] else ""))) for i in its)
+    last = pd(max(i["d"] for i in its)) if its else pd(TODAY.isoformat())
+    rss = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{}</title><link>https://apurion.com/#gemeinde/{}</link>'
+           '<description>{}</description><language>de-ch</language><lastBuildDate>{}</lastBuildDate>{}</channel></rss>\n').format(
+        xesc("Baugesuche " + demo["m"][b]["n"] + " – apurion"), b,
+        xesc("Wichtige Baugesuche aus dem Amtsblatt des Kantons Zürich (Statistisches Amt, offene Daten), aufbereitet von apurion.com"), last, xs)
+    fp = "data/rss/{}.xml".format(b)
+    if not os.path.exists(fp) or open(fp, encoding="utf-8").read() != rss:
+        open(fp, "w", encoding="utf-8").write(rss)
 # Ortsname laut amtlichem Ortschaftenverzeichnis (swisstopo), z. B. «Kilchberg ZH» – so benennen auch die Immobilienportale ihre Orte
 import zipfile
 names = {}
