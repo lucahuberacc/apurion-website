@@ -20,10 +20,11 @@ jobs:
       - if: ${{ github.event.inputs.pt == 'yes' }}
         run: python ag_pt.py
       - run: python build_ag.py
+      - run: python build_cantons.py
       - name: Commit
         run: |
           git config user.name "apurion-data-bot"
           git config user.email "apurion-data-bot@users.noreply.github.com"
-          git add data/ag.json data/ag_pt.json 2>/dev/null || git add data/ag.json
+          git add data/ag.json data/cantons.json data/ag_pt.json 2>/dev/null || git add data/ag.json data/cantons.json
           git diff --cached --quiet || git commit -m "Aargau map layer (estimates + boundaries)"
           git pull --rebase -q && git push
