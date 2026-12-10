@@ -242,6 +242,22 @@ table.wt{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95rem;fon
 .tmap .tattr{position:absolute;right:6px;bottom:5px;font-size:.66rem;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.8);color:#333;z-index:2}
 .nnum{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:#8E8E93;color:#fff;font-size:.72rem;font-weight:700;text-align:center;line-height:20px;margin-right:6px}.nnum.r{background:#FF9500}
 .tleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:.78rem;color:var(--muted)}.tleg span{display:inline-flex;align-items:center;gap:5px}.tleg i{display:inline-block;width:11px;height:11px;border-radius:50%;font-style:normal}.tleg .lh{width:16px;height:16px;background:var(--accent);color:#fff;font-size:.7rem;line-height:16px;text-align:center}.tleg .lr{background:#FF9500}.tleg .lo{background:#8E8E93}.tleg .lc{border:2px solid var(--accent);box-sizing:border-box;width:13px;height:13px}
+.how{margin:4px 0 22px}.how h2{font-size:1.9rem;font-weight:600;letter-spacing:-.02em;margin:6px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.howc{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-padding:0 16px}.howc::-webkit-scrollbar{display:none}
+.hcard{flex:0 0 86%;max-width:420px;scroll-snap-align:start;position:relative;height:min(118vw,500px);border:0;padding:0;border-radius:22px;overflow:hidden;cursor:pointer;text-align:left;
+  background:radial-gradient(120% 80% at 50% 10%,color-mix(in srgb,var(--accent) 26%,#fff) 0%,color-mix(in srgb,var(--accent) 55%,#0b1a33) 100%);color:#fff;-webkit-tap-highlight-color:transparent}
+.hcard:nth-child(2){background:radial-gradient(120% 80% at 50% 10%,#d9f2df 0%,#1d6b39 100%)}.hcard:nth-child(3){background:radial-gradient(120% 80% at 50% 10%,#ffe7c7 0%,#8a4b12 100%)}
+.hcard:active{transform:scale(.985)}
+.hno{position:absolute;left:22px;top:18px;font-size:1.05rem;font-weight:500;color:rgba(0,0,0,.45);z-index:2}
+.hph{position:absolute;left:50%;top:44px;width:62%;transform:translateX(-50%) rotate(-4deg);border-radius:26px;overflow:hidden;background:#fff;
+  box-shadow:0 0 0 6px #111,0 0 0 7px #333,0 22px 44px rgba(0,0,0,.45)}
+.hcard:nth-child(2) .hph{transform:translateX(-50%) rotate(3deg)}.hcard:nth-child(3) .hph{transform:translateX(-50%) rotate(-2deg)}
+.hph img{display:block;width:100%;height:auto}
+.hcap{position:absolute;left:0;right:0;bottom:0;padding:70px 22px 20px;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.45) 55%,transparent);z-index:2;display:flex;flex-direction:column}
+.hcap b{font-size:1.35rem;font-weight:800;letter-spacing:.01em;line-height:1.15}.hcap span{font-size:1.25rem;line-height:1.25}
+.hcta{justify-content:center;margin-top:18px}.hcta .cta{min-width:70%}
+.hdots{display:flex;justify-content:center;gap:5px;margin-top:14px}.hdots i{width:22px;height:5px;border-radius:3px;background:var(--line);transition:width .3s,background .3s}.hdots i.on{width:56px;background:var(--accent)}
+@media (min-width:900px){.hcard{flex-basis:31%}.howc{margin:0;padding:2px 0 4px}}
 li.ni.flash{animation:niflash 1.4s ease}@keyframes niflash{0%,40%{background:var(--accent2)}100%{background:transparent}}
 .hcurve .ax{font-size:10px;fill:var(--muted)}.hcurve .hbl{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}.hcurve .hbd{fill:var(--card);stroke:#34C759;stroke-width:2.5}.hcurve .hbt{font-size:10.5px;font-weight:600;fill:var(--ink)}.hcurve .hv{font-size:12px;font-weight:650;fill:var(--ink)}
 .kv.hin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kv.hin input{width:100%;min-width:0}.kv.hin div div.field{padding:2px 10px}
@@ -633,12 +649,13 @@ function vYield(){setTop("","Start");const D=yieldData();
 
 /* ---------------- Startseite ---------------- */
 function vStart(){setTop(null);const L=lastSearch();
-  $("view").innerHTML="<div class='homegrid'><h1 class='htitle'>"+T("Wie haben sich die Eigenheimpreise im Kanton Zürich entwickelt?")+"</h1><div class='hero'>"+heroMap()+"</div><div class='hact'>"+
+  const fresh_=!S.q&&!L&&!homeGet();
+  $("view").innerHTML=(fresh_?howCards(1):"")+"<div class='homegrid'><h1 class='htitle'>"+T("Wie haben sich die Eigenheimpreise im Kanton Zürich entwickelt?")+"</h1><div class='hero'>"+heroMap()+"</div><div class='hact'>"+
     "<div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>"+
     (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div></div>"+
-    homeFeed()+
+    homeFeed()+(fresh_?"":howCards())+
     "<section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
     "<details class='about'><summary>"+T("Über die Daten")+"</summary>"+
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
@@ -649,8 +666,21 @@ function vStart(){setTop(null);const L=lastSearch();
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
   $("view").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
-  heroWire();yieldWire();newsStart()}
+  heroWire();yieldWire();howWire();newsStart()}
 
+/* «So funktioniert's»: drei Bildkarten mit echten App-Screenshots, wenig Text (Vorbild ka-ex.ch).
+   Bilder: img/how/{1,2,3}.webp, erzeugt von uat/how_shots.js (Workflow how-shots.yaml). */
+const HOW=[["suche","Wählen","Budget und Arbeitsort."],["liste","Vergleichen","Passende Gemeinden auf einen Blick."],["wohnung","Beobachten","Den Wert deiner Wohnung."]];
+function howCards(cta){return "<section class='how' aria-labelledby='howh'><h2 id='howh'>"+T("So funktioniert's")+"</h2><div class='howc' id='howc'>"+
+  HOW.map((h,i)=>"<button type='button' class='hcard' data-to='"+h[0]+"' aria-label='"+esc(T(h[1])+": "+T(h[2]))+"'><span class='hno'>0"+(i+1)+"</span>"+
+    "<span class='hph'><img src='img/how/"+(i+1)+".webp' alt='' loading='"+(i?"lazy":"eager")+"' decoding='async' width='390' height='780'></span>"+
+    "<span class='hcap'><b>"+esc(T(h[1]).toUpperCase())+"</b><span>"+esc(T(h[2]))+"</span></span></button>").join("")+
+  "</div><div class='hdots' id='hdots' aria-hidden='true'>"+HOW.map((_,i)=>"<i"+(i?"":" class='on'")+"></i>").join("")+"</div>"+(cta?"<div class='btns hcta'><button class='cta' type='button' id='hgo'>"+T("Passende Gemeinden finden")+"</button></div>":"")+"</section>"}
+function howWire(){const c=$("howc");if(!c)return;
+  c.querySelectorAll(".hcard").forEach(b=>b.onclick=()=>{const t=b.dataset.to;if(t==="suche"){if(!S.q){S=fresh();save()}go("suche")}else if(t==="liste"){if(S.q)go("liste");else{S=fresh();save();go("suche")}}else go(t)});
+  if($("hgo"))$("hgo").onclick=()=>{S=fresh();save();go("suche")};
+  const dots=[...$("hdots").children];let raf=0;
+  c.addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const w=c.firstElementChild.getBoundingClientRect().width+12,i=Math.max(0,Math.min(dots.length-1,Math.round(c.scrollLeft/w)));dots.forEach((d,j)=>d.classList.toggle("on",j===i))})},{passive:true})}
 /* ---------------- Startseite als Feed (Bildkarten und Karussells, wenig Text) ---------------- */
 function feedCard(b,big,small){const m=DATA.m[b];
   return "<button type='button' class='fc' data-go='gemeinde/"+b+"'><span class='fci'"+(m.ph?" style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"":"")+">"+(m.ph?"":"<em>"+esc(m.n.slice(0,1))+"</em>")+"</span>"+
