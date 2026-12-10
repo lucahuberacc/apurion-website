@@ -1869,7 +1869,7 @@ function loadEXT(){
   fetch("data/ext.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     EXT=d;i18nNames();document.querySelectorAll(".geSz").forEach(e=>e.textContent=EXT.size);const ys=EXT.size_years||[];document.querySelectorAll(".geSy").forEach(e=>e.textContent=ys.length?" ("+ys[0]+"–"+ys[ys.length-1]+")":"");$("agNote").classList.remove("hide");
     extLayer=L.geoJSON(EXT.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});
-      l.bindPopup(()=>extPopup(f.id),{maxWidth:310,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});
+      l.bindPopup(()=>{fitPop(l);return extPopup(f.id)},{maxWidth:310,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});
       l.on("popupopen",()=>{extSel=f.id;if(l.closeTooltip)l.closeTooltip();extStyle()});l.on("popupclose",()=>{if(extSel===f.id){extSel=null;extStyle()}})}}).addTo(map);
     extLayer.bringToBack();render();if(document.body.classList.contains("home"))homeUI();
   }).catch(()=>{});
@@ -1891,9 +1891,11 @@ function agStyle(){
     return{fillColor:useCol&&e?prCol(e[0]):(dk?"#3a3e44":NA),fillOpacity:useCol&&e?.7:.25,
       color:s?(dk?"#fff":"#000"):(dk?"#9aa0a6":"#666"),weight:s?2.5:.8,dashArray:s?null:"4 3"}});
   agLayer.eachLayer(l=>{const i=AG.info[l.feature.id]||{},e=i[agType()];
-    l.setTooltipContent("<b>"+l.feature.properties.name+"</b> (AG)<br>"+(e?"Estimate "+kchf(e[0])+" <span style='opacity:.7'>("+kchf(e[1])+"–"+kchf(e[2])+")</span>":"no estimate"))});
+    l.setTooltipContent("<b>"+l.feature.properties.name+"</b> (AG)<br>"+(e?"<span>Estimate</span> <span translate='no'>"+kchf(e[0])+"</span> <span style='opacity:.7' translate='no'>("+kchf(e[1])+"–"+kchf(e[2])+")</span>":"<span>no estimate</span>"))});
 }
 let agSel=null;
+// Popups taller than the map get cut off on phones (Leaflet does not scroll them by itself). Cap the height so the content scrolls inside the popup.
+function fitPop(l){const pp=l.getPopup&&l.getPopup();if(pp&&map)pp.options.maxHeight=Math.max(180,map.getSize().y-170)}
 function agBar(e,max){const w=v=>(100*v/max).toFixed(1)+"%";
   return "<div style='position:relative;height:10px;background:var(--line,#eee);border-radius:5px;margin:4px 0 2px'><div style='position:absolute;left:"+w(e[1])+";width:calc("+w(e[2])+" - "+w(e[1])+");top:0;bottom:0;background:#9ecae1;border-radius:5px'></div><div style='position:absolute;left:"+w(e[0])+";top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:#08519c;border-radius:2px'></div></div>"}
 function agPopup(bfs){
@@ -1919,7 +1921,7 @@ function loadAG(){
   fetch("data/ag.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
     AG=d;i18nNames();$("agNote").classList.remove("hide");
     agLayer=L.geoJSON(AG.geo,{onEachFeature:(f,l)=>{l.bindTooltip("",{sticky:HOVER});
-      l.bindPopup(()=>agPopup(f.id),{maxWidth:300,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});l.on("popupopen",()=>{agSel=f.id;if(l.closeTooltip)l.closeTooltip();agStyle()});l.on("popupclose",()=>{if(agSel===f.id){agSel=null;agStyle()}})}}).addTo(map);
+      l.bindPopup(()=>{fitPop(l);return agPopup(f.id)},{maxWidth:300,autoPanPaddingTopLeft:[10,120],autoPanPaddingBottomRight:[10,20]});l.on("popupopen",()=>{agSel=f.id;if(l.closeTooltip)l.closeTooltip();agStyle()});l.on("popupclose",()=>{if(agSel===f.id){agSel=null;agStyle()}})}}).addTo(map);
     agLayer.bringToBack();$("agShow").addEventListener("change",agStyle);render();if(document.body.classList.contains("home"))homeUI();
   }).catch(()=>{});
 }
