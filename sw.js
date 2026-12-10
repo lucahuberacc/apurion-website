@@ -1,7 +1,7 @@
 // apurion service worker: makes the site installable and usable offline.
 // Pages and data: network first (always fresh when online), cache as fallback.
 // Map tiles and libraries: cache first. Calls to routing/timetable/search services are never cached.
-const CACHE = "apurion-v35";
+const CACHE = "apurion-v36";
 const SHELL = ["/", "/index.html", "/data/demo.json", "/demo-i18n.js", "/app.html", "/manifest.webmanifest", "/icons/icon-192.png",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 self.addEventListener("install", e => {
@@ -23,7 +23,10 @@ self.addEventListener("fetch", e => {
     return;
   }
   if (new URL(r.url).origin !== location.origin) return;
-  e.respondWith(fetch(r).then(res => {
+  // Revalidate with the server (ETag) instead of using the browser's 10-minute HTTP cache: otherwise a new page can run with an old
+  // translation file or old data right after a deploy.
+  const fresh = r.mode === "navigate" ? new Request(r.url, { cache: "no-cache", credentials: "same-origin" }) : new Request(r, { cache: "no-cache" });
+  e.respondWith(fetch(fresh).then(res => {
     if (res.ok) { const c = res.clone(); caches.open(CACHE).then(k => k.put(r, c)); }
     return res;
   }).catch(() => caches.match(r).then(hit => hit || caches.match("/index.html"))));
