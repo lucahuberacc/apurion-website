@@ -199,6 +199,19 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .hlb{position:relative;height:14px}.hlb span{position:absolute;transform:translateX(-50%);top:1px;font-size:.66rem;white-space:nowrap}
 .hleg{display:flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);margin:6px 4px 0;flex-wrap:wrap}.hleg i{display:inline-block;height:9px;border-radius:5px}
 .hinfo{font-size:.8rem;margin:4px 4px 0;color:var(--ink)}.hinfo:empty{display:none}
+/* Kantone zum Wischen: ZH zuerst, dann alphabetisch; je Kanton eine eigene Karte */
+.ktabs{display:flex;gap:6px;margin:0 2px 8px;overflow-x:auto;scrollbar-width:none}.ktabs::-webkit-scrollbar{display:none}
+.ktabs button{flex:none;min-width:44px;min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:.82rem;letter-spacing:.02em;cursor:pointer}
+.ktabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.ktrack{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}.ktrack::-webkit-scrollbar{display:none}
+.kslide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.kdots{display:flex;justify-content:center;gap:6px;margin:8px 0 0}.kdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.kdots i.on{background:var(--accent)}
+.cmap{position:relative;background:var(--card);border-radius:22px;padding:14px 12px 10px;box-shadow:0 1px 0 var(--line);min-height:240px}
+.cmap svg{display:block;width:100%;height:auto;max-height:44vh}.cmap path{stroke:var(--card);stroke-width:1.6px;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .28s linear;cursor:pointer}.cmap path.sel,.cmap path.hov{stroke:var(--ink);stroke-width:2.5px}
+.cmap .hyr{font-size:1.7rem}.kest{display:inline-block;margin:2px 4px 4px;padding:1px 8px;border-radius:9px;background:#fff3cd;color:#7a5b00;font-size:.72rem;font-weight:600}
+.cmap .hctl input{height:36px}.kyax{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin:-6px 4px 0}
+.ksrc{font-size:.72rem;color:var(--muted);margin:6px 4px 0;line-height:1.35}
+@media (max-width:699px){.cmap svg{max-height:36vh}}@media (min-width:700px){.cmap svg{max-height:56vh}}@media (min-width:1100px){.cmap svg{max-height:68vh}}
 .htitle{font-size:1.35rem;line-height:1.18;letter-spacing:-.02em;margin:2px 0 10px}.hact{margin-top:12px}
 .hres{display:block;margin:12px auto 0;border:0;background:none;color:var(--accent);font-weight:600;padding:10px;cursor:pointer;font-size:.95rem}
 .about{margin-top:3rem;border-top:1px solid var(--line);padding-top:1.2rem}.about h3{font-size:1rem;margin:0 0 .6rem}.about p{font-size:.84rem;color:var(--muted);margin:0 0 .7rem}
@@ -657,7 +670,7 @@ function vYield(){setTop("","Start");const D=yieldData();
 /* ---------------- Startseite ---------------- */
 function vStart(){setTop(null);const L=lastSearch();
   const fresh_=!S.q&&!L&&!homeGet();
-  $("view").innerHTML=(fresh_?howCards(1):"")+"<div class='homegrid'><h1 class='htitle'>"+T("Wie haben sich die Eigenheimpreise im Kanton Zürich entwickelt?")+"</h1><div class='hero'>"+heroMap()+"</div><div class='hact'>"+
+  $("view").innerHTML=(fresh_?howCards(1):"")+"<div class='homegrid'><h1 class='htitle' id='htitle' aria-live='polite'>"+kTitle(0)+"</h1><div class='hero'>"+heroMap()+"</div><div class='hact'>"+
     (fresh_?"":"<div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>")+
@@ -674,7 +687,7 @@ function vStart(){setTop(null);const L=lastSearch();
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
   $("view").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
-  heroWire();yieldWire();howWire();feedWire();newsStart()}
+  heroWire();kWire();yieldWire();howWire();feedWire();newsStart()}
 
 /* «So funktioniert's»: drei Bildkarten mit echten App-Screenshots, wenig Text (Vorbild ka-ex.ch).
    Bilder: img/how/{1,2,3}.webp, erzeugt von uat/how_shots.js (Workflow how-shots.yaml). */
@@ -761,7 +774,8 @@ const hrgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),hpos=v=>(Math.log(v)-M
 function hcol(v){if(v<=HST[0][0])return HST[0][1];for(let i=1;i<HST.length;i++)if(v<=HST[i][0]){const f=(Math.log(v)-Math.log(HST[i-1][0]))/(Math.log(HST[i][0])-Math.log(HST[i-1][0])),a=hrgb(HST[i-1][1]),b=hrgb(HST[i][1]);return "rgb("+a.map((x,k)=>Math.round(x+(b[k]-x)*f)).join(",")+")"}return HST[HST.length-1][1]}
 function hlegend(){const lab=v=>v>=1e6?(v/1e6).toLocaleString(LOC())+(v===2e6?" "+T("Mio."):""):Math.round(v/1000)+"k";
   return "<div class='hsteps'><div class='hsw hgr' style='background:linear-gradient(90deg,"+HST.map(([v,c])=>c+" "+(100*hpos(v)).toFixed(1)+"%").join(",")+")'></div><div class='hlb'>"+HBRK.map(v=>"<span style='left:"+(100*hpos(v)).toFixed(1)+"%'>"+lab(v)+"</span>").join("")+"</div></div>"}
-function heroMap(){const M=DATA.meta.map;
+function heroMap(){return kSwipe(heroZH())}
+function heroZH(){const M=DATA.meta.map;
   return "<div class='hmap'><div class='hyr'><span id='hy'>"+HY+"</span><small id='hn'></small></div>"+
    "<svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte des Kantons Zürich: Medianpreis von Wohnungen je Gemeinde")+"'>"+
    Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</svg>"+
@@ -771,6 +785,65 @@ function heroMap(){const M=DATA.meta.map;
      "<input type='range' class='vh' id='hr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+HY+"' aria-label='"+T("Jahr")+"'></div></div>"+
    "<div class='ileg idx' id='hil'></div>"+
    "</div>"}
+/* ---------------- Kantone zum Wischen ----------------
+   ZH ist Standard, danach die übrigen Kantone alphabetisch. Jeder Kanton zeigt seine eigene Kennzahl aus seiner eigenen Quelle
+   (Daten: data/cantons.json, erzeugt von build_cantons.py). Nur Aargau nutzt die Zürcher Farbskala, weil dort dieselbe Grösse
+   (Median einer Wohnung) geschätzt wird; BL, GE, TG haben eine eigene Skala pro m². */
+const KT=["zh","ag","bl","ge","tg"],KTN={zh:"Zürich",ag:"Aargau",bl:"Basel-Landschaft",ge:"Genf",tg:"Thurgau"};
+let KC=null,KI=0;const KY={};
+function kTitle(i){return T(["Wie haben sich die Eigenheimpreise im Kanton Zürich entwickelt?","Was kostet eine Wohnung im Aargau? Eine Schätzung","Wie haben sich die Baulandpreise in Basel-Landschaft entwickelt?","Wie haben sich die Wohnungspreise pro m² in Genf entwickelt?","Wie haben sich die amtlichen Landwerte im Thurgau entwickelt?"][i])}
+function kSwipe(zh){return "<div class='ktabs' role='tablist' aria-label='"+T("Kanton wählen")+"'>"+KT.map((k,i)=>"<button type='button' role='tab' id='kt-"+k+"' data-i='"+i+"' aria-controls='ks-"+k+"' aria-selected='"+(i===KI)+"' title='"+esc(T(KTN[k]))+"'>"+k.toUpperCase()+"</button>").join("")+"</div>"+
+  "<div class='ktrack' id='ktr'>"+KT.map((k,i)=>"<div class='kslide' role='tabpanel' id='ks-"+k+"' aria-labelledby='kt-"+k+"'>"+(i?"<div class='cmap' id='cm-"+k+"'><div class='spin sm'></div></div>":zh)+"</div>").join("")+"</div>"+
+  "<div class='kdots' aria-hidden='true'>"+KT.map((k,i)=>"<i"+(i===KI?" class='on'":"")+"></i>").join("")+"</div>"}
+const kfmt=(c,v)=>c.unit==="chf"?kchf(v):"CHF "+Math.round(v).toLocaleString(LOC())+"/m²";
+/* Farbskala pro Kanton (BL, GE, TG): gleiche Farben wie Zürich, logarithmisch zwischen dem 5. und 95. Perzentil aller Jahre */
+function kScale(c){if(c.sc)return c.sc;if(c.unit==="chf"){c.sc={col:hcol,leg:hlegend};return c.sc}
+  const all=Object.values(c.v).flatMap(d=>Object.values(d)).sort((a,b)=>a-b),q=p=>all[Math.min(all.length-1,Math.floor(p*(all.length-1)))],lo=q(.05),hi=q(.95),
+    L0=Math.log(lo),L1=Math.log(hi),n=HST.length-1,pos=v=>Math.max(0,Math.min(1,(Math.log(v)-L0)/(L1-L0)));
+  const col=v=>{const t=pos(v)*n,i=Math.min(n-1,Math.floor(t)),f=t-i,a=hrgb(HST[i][1]),b=hrgb(HST[i+1][1]);return "rgb("+a.map((x,k)=>Math.round(x+(b[k]-x)*f)).join(",")+")"};
+  const nice=v=>{const m=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/m)*m},ticks=[lo,Math.exp((L0+L1)/2),hi].map(nice);
+  const leg=()=>"<div class='hsteps'><div class='hsw hgr' style='background:linear-gradient(90deg,"+HST.map((h,i)=>h[1]+" "+(100*i/n).toFixed(1)+"%").join(",")+")'></div><div class='hlb'>"+
+    ticks.map((v,i)=>"<span style='left:"+Math.max(8,Math.min(92,100*pos(v))).toFixed(1)+"%'>"+Math.round(v).toLocaleString(LOC())+"</span>").join("")+"</div></div>";
+  c.sc={col,leg};return c.sc}
+function kVal(c,b,y){const d=c.v[b];return d==null?null:(c.years?(d[y]??null):d)}
+function kRender(k){const el=$("cm-"+k);if(!el||!KC)return;const c=KC.c[k];if(!c){el.innerHTML="<p class='hinfo'>"+T("Keine Daten.")+"</p>";return}
+  if(c.years&&KY[k]==null)KY[k]=c.years[1];const sc=kScale(c),y=KY[k];
+  const src={ag:T("Modellschätzung von apurion für den Median einer Wohnung, nicht an gemessenen Aargauer Verkaufspreisen geprüft. Grundlagen: Gebäude- und Wohnungsregister, BFS-Regionalporträts, Steuerdaten (ESTV), Bodenpreise ZH und BL; trainiert auf Zürcher Verkaufspreisen. Gleiche Farbskala wie Zürich."),
+    bl:T("Durchschnittlicher Preis für Wohnbauland pro m² bei Verkäufen zwischen Privaten. Nicht jede Gemeinde hat jedes Jahr Verkäufe. Eigene Farbskala, nicht mit Zürich vergleichbar."),
+    ge:T("Veröffentlichter Medianpreis pro m² für Wohnungen im freien Markt. Kleine Gemeinden werden in Gruppen ausgewiesen und zeigen den Wert ihrer Gruppe. Eigene Farbskala, nicht mit Zürich vergleichbar."),
+    tg:T("Amtlich geschätzter Landpreis in Einfamilienhauszonen pro m² (Mitte der amtlichen Spanne), keine Verkaufspreise. Eigene Farbskala, nicht mit Zürich vergleichbar.")}[k];
+  el.innerHTML="<div class='hyr'><span id='ky-"+k+"'>"+(c.years?y:T("Schätzung"))+"</span><small id='kn-"+k+"'></small></div>"+
+    "<svg viewBox='0 0 "+c.w+" "+c.h+"' role='img' aria-label='"+esc(T("Karte des Kantons {0}",T(KTN[k])))+"'>"+Object.entries(c.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</svg>"+
+    (c.est?"<span class='kest'>"+T("Schätzung – kein gemessener Preis, in Aargau nicht validiert")+"</span>":"")+
+    "<div class='hleg'>"+sc.leg()+(c.unit==="m2"?"<span>CHF/m²</span>":"")+"<span style='margin-left:4px'><i style='width:12px;background:var(--na)'></i> "+T("keine Angabe")+"</span></div>"+
+    "<p class='hinfo' id='ki-"+k+"'>"+T("Tippe auf eine Gemeinde.")+"</p>"+
+    (c.years?"<div class='hctl'><input type='range' id='kr-"+k+"' min='"+c.years[0]+"' max='"+c.years[1]+"' step='1' value='"+y+"' aria-label='"+T("Jahr")+"'></div><div class='kyax'><span>"+c.years[0]+"</span><span>"+c.years[1]+"</span></div>":"")+
+    "<p class='ksrc'>"+src+(c.src?" "+T("Quelle:")+" <a href='"+esc(c.url)+"' target='_blank' rel='noopener'>"+esc(c.src)+"</a>.":"")+"</p>";
+  kPaint(k);const sv=el.querySelector("svg");
+  if(matchMedia("(hover:hover)").matches){sv.onpointerover=e=>{const p=e.target.closest("path");if(!p||p.classList.contains("hov"))return;sv.querySelectorAll("path.hov").forEach(x=>x.classList.remove("hov"));p.classList.add("hov");p.parentNode.appendChild(p)};sv.onpointerleave=()=>sv.querySelectorAll("path.hov").forEach(x=>x.classList.remove("hov"))}
+  sv.onclick=e=>{const p=e.target.closest("path");if(!p)return;sv.querySelectorAll("path.sel").forEach(x=>x.classList.remove("sel"));p.classList.add("sel");p.parentNode.appendChild(p);kInfo(k,p.dataset.b)};
+  const r=$("kr-"+k);if(r)r.oninput=e=>{KY[k]=+e.target.value;kPaint(k)}}
+function kPaint(k){const c=KC.c[k],sc=kScale(c),y=KY[k],el=$("cm-"+k);let n=0;
+  el.querySelectorAll("path").forEach(p=>{const v=kVal(c,p.dataset.b,y);if(v)n++;p.style.fill=v?sc.col(v):HNA()});
+  if(c.years)$("ky-"+k).textContent=y;const N=Object.keys(c.shapes).length;
+  $("kn-"+k).textContent=T({ag:"Median Wohnung · {0} von {1} Gemeinden",bl:"Bauland pro m² · {0} von {1} Gemeinden mit Wert",ge:"Wohnungen, Median pro m² · {0} von {1} Gemeinden",tg:"Amtlicher Landwert pro m² · {0} von {1} Gemeinden"}[k],n,N);
+  const s=el.querySelector("path.sel");if(s)kInfo(k,s.dataset.b)}
+function kInfo(k,b){const c=KC.c[k],y=KY[k],v=kVal(c,b,y),n=esc(c.names[b]||b),g=c.grp&&c.grp[b]&&c.grp[b][y];
+  $("ki-"+k).innerHTML="<b>"+n+"</b> "+(c.years?y+": ":"")+(v==null?T("keine Angabe"):(c.est?"≈ ":"")+kfmt(c,v)+
+    (c.rng&&c.rng[b]?" · "+T("Modellspanne {0}–{1}, nicht validiert",kchf(c.rng[b][0]),kchf(c.rng[b][1])):"")+(g?" · "+T("Wert der Gruppe «{0}»",esc(g)):""))}
+function kLoad(){if(KC||kLoad.p)return kLoad.p;kLoad.p=fetch("data/cantons.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{KC=d;KT.slice(1).forEach(kRender)}).catch(()=>{kLoad.p=null;KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el)el.innerHTML="<p class='hinfo'>"+T("Die Daten konnten nicht geladen werden.")+"</p>"})});return kLoad.p}
+function kSet(i,scroll){i=Math.max(0,Math.min(KT.length-1,i));const tr=$("ktr");if(!tr)return;
+  if(scroll)tr.scrollTo({left:i*tr.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+  if(i===KI&&!scroll)return;KI=i;
+  document.querySelectorAll(".ktabs button").forEach((b,j)=>b.setAttribute("aria-selected",j===i));document.querySelectorAll(".kdots i").forEach((d,j)=>d.classList.toggle("on",j===i));
+  const t=$("htitle");if(t)t.textContent=kTitle(i);const tb=$("kt-"+KT[i]);if(tb&&tb.scrollIntoView&&tb.parentNode.scrollWidth>tb.parentNode.clientWidth)tb.parentNode.scrollTo({left:tb.offsetLeft-20,behavior:"smooth"});
+  if(i>0){heroStop();kLoad()}}
+function kWire(){const tr=$("ktr");if(!tr)return;
+  if(KI){tr.style.scrollBehavior="auto";tr.scrollLeft=KI*tr.clientWidth;tr.style.scrollBehavior="";kLoad()}
+  let tm=null;tr.addEventListener("scroll",()=>{if(tr.scrollLeft>8)kLoad();clearTimeout(tm);tm=setTimeout(()=>kSet(Math.round(tr.scrollLeft/tr.clientWidth)),90)},{passive:true});
+  document.querySelectorAll(".ktabs button").forEach(b=>{b.onclick=()=>kSet(+b.dataset.i,true);
+    b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();const i=KI+(e.key==="ArrowRight"?1:-1);kSet(i,true);const nb=$("kt-"+KT[Math.max(0,Math.min(KT.length-1,i))]);if(nb)nb.focus()}}});
+  if(!kWire.rz){kWire.rz=1;addEventListener("resize",()=>{const t=$("ktr");if(t){t.style.scrollBehavior="auto";t.scrollLeft=KI*t.clientWidth;t.style.scrollBehavior=""}})}}
 /* Zeitachse = Kaufen-vs-Mieten-Index; Cursor zeigt das Jahr der Karte, Ziehen wählt das Jahr */
 const TLW=320,TLH=86,TLL=30,TLR=8,TLT=8,TLB=18;
 function tlScale(){const I=DATA.meta.idx,y0=HY0,y1=HY1,ys=[];for(let y=y0;y<=y1;y++)if(I&&I.buy[y]&&I.rent[y])ys.push(y);
