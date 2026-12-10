@@ -184,7 +184,7 @@ for b, o in out.items():
         xesc(i["id"] or i["d"] + i["t"][:30]), pd(i["d"]),
         xesc(i["t"] + (" (Zone: " + i["z"] + ")" if i["z"] else "") + (". Einsprachefrist bis " + i["f"] if i["f"] else ""))) for i in its)
     last = pd(max(i["d"] for i in its)) if its else pd(TODAY.isoformat())
-    rss = ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{}</title><link>https://apurion.com/#gemeinde/{}</link>'
+    rss = ('<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="rss.xsl"?>\n<rss version="2.0"><channel><title>{}</title><link>https://apurion.com/#gemeinde/{}</link>'
            '<description>{}</description><language>de-ch</language><lastBuildDate>{}</lastBuildDate>{}</channel></rss>\n').format(
         xesc("Baugesuche " + demo["m"][b]["n"] + " – apurion"), b,
         xesc("Wichtige Baugesuche aus dem Amtsblatt des Kantons Zürich (Statistisches Amt, offene Daten), aufbereitet von apurion.com"), last, xs)

@@ -256,8 +256,13 @@ table.wt{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95rem;fon
 .hcap{position:absolute;left:0;right:0;bottom:0;padding:70px 22px 20px;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.45) 55%,transparent);z-index:2;display:flex;flex-direction:column}
 .hcap b{font-size:1.35rem;font-weight:800;letter-spacing:.01em;line-height:1.15}.hcap span{font-size:1.25rem;line-height:1.25}
 .hcta{justify-content:center;margin-top:18px}.hcta .cta{min-width:70%}
+.ftab .fhd h3,.how h2{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;margin:0}.how h2{padding-bottom:10px;margin:4px 0 12px}@media (min-width:700px){.ftab .fhd h3,.how h2{font-size:1.6rem}}
+.ysec .hyld{border:0;margin:0;padding:2px 0 0}.ysec{margin-top:14px}.ftab .seg{margin:0 0 6px}.fsub{margin:0 0 10px;font-size:.8rem}
 .hdots{display:flex;justify-content:center;gap:5px;margin-top:14px}.hdots i{width:22px;height:5px;border-radius:3px;background:var(--line);transition:width .3s,background .3s}.hdots i.on{width:56px;background:var(--accent)}
 @media (min-width:900px){.hcard{flex-basis:31%}.howc{margin:0;padding:2px 0 4px}}
+.rss3{list-style:none;margin:6px 0 16px;padding:0;display:grid;gap:10px}.rss3 li{display:flex;align-items:center;gap:12px;font-size:1.02rem}
+.rsn{flex:0 0 26px;height:26px;border-radius:13px;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}.rsi{font-size:1.3rem}
+.rsb{display:flex;flex-direction:column;gap:8px}.rsb .cta,.rsb .sec{width:100%;text-align:center;justify-content:center;box-sizing:border-box;text-decoration:none}
 li.ni.flash{animation:niflash 1.4s ease}@keyframes niflash{0%,40%{background:var(--accent2)}100%{background:transparent}}
 .hcurve .ax{font-size:10px;fill:var(--muted)}.hcurve .hbl{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}.hcurve .hbd{fill:var(--card);stroke:#34C759;stroke-width:2.5}.hcurve .hbt{font-size:10.5px;font-weight:600;fill:var(--ink)}.hcurve .hv{font-size:12px;font-weight:650;fill:var(--ink)}
 .kv.hin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kv.hin input{width:100%;min-width:0}.kv.hin div div.field{padding:2px 10px}
@@ -412,10 +417,12 @@ function addrWire(onBuilding){let tm=null;const inp=$("adr"),sug=$("sug"),box=$(
       .catch(()=>{box.innerHTML="<p class='hint'>"+T("Für diese Adresse ist kein Gebäude im Register zu finden.")+"</p>"})};
   $("loc").onclick=()=>{if(!navigator.geolocation){box.innerHTML="<p class='hint'>"+T("Dein Browser gibt keinen Standort frei.")+"</p>";return}
     box.innerHTML="<div class='spin sm'></div>";
-    navigator.geolocation.getCurrentPosition(p=>{const x=p.coords.longitude,y=p.coords.latitude,d=.0012;
-      gj(GEOAPI+"MapServer/identify?"+new URLSearchParams({geometry:x+","+y,geometryType:"esriGeometryPoint",sr:"4326",layers:"all:"+GWRL,tolerance:"12",
-        mapExtent:[x-d,y-d,x+d,y+d].join(","),imageDisplay:"400,400,96",returnGeometry:"false",lang:"de"})).then(r=>{
-        const rs=(r.results||[]).filter(f=>f.attributes&&f.attributes.ganzwhg>0).slice(0,6);
+    /* Suchradius nach GPS-Genauigkeit (30–80 m); 400 px über 0.008° ≈ 1.5 m pro Pixel. Nächste Gebäude zuerst. */
+    navigator.geolocation.getCurrentPosition(p=>{const x=p.coords.longitude,y=p.coords.latitude,d=.004,rad=Math.max(30,Math.min(80,p.coords.accuracy||40)),
+        mx=111320*Math.cos(y*Math.PI/180),dist=g=>g?Math.hypot((g.x-x)*mx,(g.y-y)*111320):1e9;
+      gj(GEOAPI+"MapServer/identify?"+new URLSearchParams({geometry:x+","+y,geometryType:"esriGeometryPoint",sr:"4326",layers:"all:"+GWRL,tolerance:String(Math.ceil(rad/1.5)),
+        mapExtent:[x-d,y-d,x+d,y+d].join(","),imageDisplay:"400,400,96",returnGeometry:"true",lang:"de"})).then(r=>{
+        const rs=(r.results||[]).filter(f=>f.attributes&&f.attributes.ganzwhg>0).sort((f,g)=>dist(f.geometry)-dist(g.geometry)).slice(0,6);
         if(!rs.length){box.innerHTML="<p class='hint'>"+T("Hier ist kein Wohngebäude registriert. Gib die Adresse ein.")+"</p>";return}
         if(rs.length===1)return onBuilding(rs[0].attributes,rs[0].featureId||rs[0].id);
         box.innerHTML="<div class='card'><label class='q'>"+T("Welches Gebäude?")+"</label><div class='sug'>"+rs.map((f,i)=>"<button type='button' data-i='"+i+"'>"+esc(f.attributes.strname_deinr||"")+", "+esc(f.attributes.dplzname||"")+" · "+T("{0} Wohnungen",f.attributes.ganzwhg)+"</button>").join("")+"</div></div>";
@@ -599,7 +606,7 @@ function homeNews(h){news().then(N=>{const box=$("hnews");if(!box)return;
     (h.pos?homeMapHtml():"")+
     (show.length?"<ul class='nl'>"+show.map((i,n)=>nItem(i,i.b!==h.b).replace("<li class='ni'>","<li class='ni' data-i='"+(n+1)+"'>").replace("<div class='nh'>","<div class='nh'><span class='nnum"+(i.r?" r":"")+"'>"+(n+1)+"</span><span class='ndist'>"+dl(i.dist)+"</span>")).join("")+"</ul>":"<p class='rm'>"+T("Keine Baugesuche im Umkreis von 500 m in den letzten 12 Monaten.")+"</p>")+
     (o?"<p class='hint'>"+T("In ganz {0}: {1} Gesuche in 12 Monaten, davon {2} für Wohnbau.",esc(DATA.m[h.b].n),o.n365,o.w365)+"</p>":"")+
-    "<div class='btns' style='justify-content:flex-start'><a class='chip' href='data/rss/"+h.b+".xml' target='_blank' rel='noopener'>📡 "+T("Baugesuche {0} abonnieren (RSS)",esc(DATA.m[h.b].n))+"</a></div>"+
+    "<div class='btns' style='justify-content:flex-start'><button type='button' class='chip' data-rss='"+h.b+"'>🔔 "+T("Neue Baugesuche in {0} erhalten",esc(DATA.m[h.b].n))+"</button></div>"+
     "<p class='hint'>"+T("Lage der Gesuche auf rund 100 m gerundet; Gesuche ohne Hausnummer fehlen in der Umkreissuche.")+"</p>"+nFoot(N);
   if(h.pos){const sh=new Set(show),rest=near.filter(i=>!sh.has(i));homeMapDraw(h,show,rest);
     let rt;const ro=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$("tmap"))return removeEventListener("resize",ro);homeMapDraw(h,show,rest)},150)};addEventListener("resize",ro)}})}
@@ -651,10 +658,11 @@ function vYield(){setTop("","Start");const D=yieldData();
 function vStart(){setTop(null);const L=lastSearch();
   const fresh_=!S.q&&!L&&!homeGet();
   $("view").innerHTML=(fresh_?howCards(1):"")+"<div class='homegrid'><h1 class='htitle'>"+T("Wie haben sich die Eigenheimpreise im Kanton Zürich entwickelt?")+"</h1><div class='hero'>"+heroMap()+"</div><div class='hact'>"+
-    "<div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
+    (fresh_?"":"<div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
-    (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>"+
+    (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>")+
     (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div></div>"+
+    (yieldAt(HY1).length>=6?"<section class='card ysec'>"+heroYield()+"</section>":"")+
     homeFeed()+(fresh_?"":howCards())+
     "<section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
     "<details class='about'><summary>"+T("Über die Daten")+"</summary>"+
@@ -666,7 +674,7 @@ function vStart(){setTop(null);const L=lastSearch();
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
   $("view").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
-  heroWire();yieldWire();howWire();newsStart()}
+  heroWire();yieldWire();howWire();feedWire();newsStart()}
 
 /* «So funktioniert's»: drei Bildkarten mit echten App-Screenshots, wenig Text (Vorbild ka-ex.ch).
    Bilder: img/how/{1,2,3}.webp, erzeugt von uat/how_shots.js (Workflow how-shots.yaml). */
@@ -675,10 +683,9 @@ function howCards(cta){return "<section class='how' aria-labelledby='howh'><h2 i
   HOW.map((h,i)=>"<button type='button' class='hcard' data-to='"+h[0]+"' aria-label='"+esc(T(h[1])+": "+T(h[2]))+"'><span class='hno'>0"+(i+1)+"</span>"+
     "<span class='hph'><img src='img/how/"+(i+1)+".webp' alt='' loading='"+(i?"lazy":"eager")+"' decoding='async' width='390' height='780'></span>"+
     "<span class='hcap'><b>"+esc(T(h[1]).toUpperCase())+"</b><span>"+esc(T(h[2]))+"</span></span></button>").join("")+
-  "</div><div class='hdots' id='hdots' aria-hidden='true'>"+HOW.map((_,i)=>"<i"+(i?"":" class='on'")+"></i>").join("")+"</div>"+(cta?"<div class='btns hcta'><button class='cta' type='button' id='hgo'>"+T("Passende Gemeinden finden")+"</button></div>":"")+"</section>"}
+  "</div><div class='hdots' id='hdots' aria-hidden='true'>"+HOW.map((_,i)=>"<i"+(i?"":" class='on'")+"></i>").join("")+"</div>"+(cta?"<div class='btns hcta'><button class='cta' type='button' id='go'>"+T("Passende Gemeinden finden")+"</button></div>":"")+"</section>"}
 function howWire(){const c=$("howc");if(!c)return;
   c.querySelectorAll(".hcard").forEach(b=>b.onclick=()=>{const t=b.dataset.to;if(t==="suche"){if(!S.q){S=fresh();save()}go("suche")}else if(t==="liste"){if(S.q)go("liste");else{S=fresh();save();go("suche")}}else go(t)});
-  if($("hgo"))$("hgo").onclick=()=>{S=fresh();save();go("suche")};
   const dots=[...$("hdots").children];let raf=0;
   c.addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const w=c.firstElementChild.getBoundingClientRect().width+12,i=Math.max(0,Math.min(dots.length-1,Math.round(c.scrollLeft/w)));dots.forEach((d,j)=>d.classList.toggle("on",j===i))})},{passive:true})}
 /* ---------------- Startseite als Feed (Bildkarten und Karussells, wenig Text) ---------------- */
@@ -722,10 +729,14 @@ function homeFeed(){const ent=Object.entries(DATA.m);
   const cheap=ent.map(([b,m])=>[b,m2Now(m)]).filter(x=>x[1]).sort((a,c)=>a[1].v-c[1].v).slice(0,10).map(([b,z])=>feedCard(b,"CHF "+num0(z.v)+"/m²",z.o.k==="city"?T("gemessen"):T("Schätzung")));
   const grow=ent.filter(([b,m])=>m.g&&m.g.etw).sort((a,c)=>c[1].g.etw.pa-a[1].g.etw.pa).slice(0,10).map(([b,m])=>feedCard(b,"+"+m.g.etw.pa.toLocaleString(LOC())+" %",T("pro Jahr, 10 Jahre")));
   const yd=yieldData().slice(0,10).map(d=>feedCard(d.b,pct1(d.t),T("Ertrag pro Jahr")));
-  return carousel("Günstigste pro m²",T("Wohnungen"),cheap)+
-    featureBlock("Meine Wohnung",houseArt(),"Was ist meine Wohnung wert?",T("Adresse eingeben – Wert, Wertverlauf, Gewinn und Baugesuche in der Nähe"),"wohnung")+
-    carousel("Stärkster Preisanstieg",T("Wohnungen"),grow)+
-    carousel("Bester Ertrag",T("ersparte Miete + Preisanstieg"),yd)}
+  FEED=[["Günstig",cheap,T("Wohnungen, Preis pro m²")],["Wachstum",grow,T("Wohnungen, Preisanstieg pro Jahr")],["Ertrag",yd,T("ersparte Miete + Preisanstieg")]].filter(f=>f[1].length>=3);if(!FEED.length)return "";
+  return "<section class='fsec ftab'><div class='fhd'><h3>"+T("Gemeinden entdecken")+"</h3></div><div class='seg' id='ftabs' role='tablist'>"+
+    FEED.map((f,i)=>"<button type='button' role='tab' data-i='"+i+"' aria-selected='"+(i===0)+"' aria-pressed='"+(i===0)+"'>"+T(f[0])+"</button>").join("")+"</div>"+
+    "<p class='rm fsub' id='fsub'>"+FEED[0][2]+"</p><div class='crs' id='fcrs'>"+FEED[0][1].join("")+"</div></section>"}
+let FEED=[];
+function feedWire(){const t=$("ftabs");if(!t)return;t.onclick=e=>{const b=e.target.closest("button[data-i]");if(!b)return;const f=FEED[+b.dataset.i];
+  t.querySelectorAll("button").forEach(z=>{z.setAttribute("aria-selected",z===b);z.setAttribute("aria-pressed",z===b)});$("fsub").textContent=f[2];const c=$("fcrs");c.innerHTML=f[1].join("");c.scrollLeft=0;
+  c.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go))}}
 
 /* Kaufen vs. Mieten: Angebotspreise Eigentumswohnungen und Angebotsmieten, Schweiz (Wüest Partner via SNB), 2008 = 100 */
 function idxChart(){const I=DATA.meta.idx;if(!I)return "";const ys=Object.keys(I.buy).filter(y=>I.rent[y]).map(Number).sort((a,b)=>a-b);if(ys.length<3)return "";
@@ -755,7 +766,7 @@ function heroMap(){const M=DATA.meta.map;
    "<svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte des Kantons Zürich: Medianpreis von Wohnungen je Gemeinde")+"'>"+
    Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</svg>"+
    "<div class='hleg'>"+hlegend()+"<span style='margin-left:4px'><i style='width:12px;background:var(--na)'></i> "+T("zu wenige Verkäufe")+"</span></div>"+
-   "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+" "+T("Ziehe auf der Zeitachse, um das Jahr zu wählen.")+"</p>"+heroYield()+
+   "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+" "+T("Ziehe auf der Zeitachse, um das Jahr zu wählen.")+"</p>"+
    "<div class='hctl'><div class='htl'>"+tlSvg()+
      "<input type='range' class='vh' id='hr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+HY+"' aria-label='"+T("Jahr")+"'></div></div>"+
    "<div class='ileg idx' id='hil'></div>"+
@@ -1106,13 +1117,15 @@ function newsMuni(b){const el=$("mnews");if(!el)return;if(!el.querySelector(".sp
     "<div class='seg nseg' id='nf'><button type='button' data-v='rel' aria-pressed='"+!all+"'>"+T("Wichtige")+" ("+rel.length+")</button><button type='button' data-v='all' aria-pressed='"+!!all+"'>"+T("Alle")+" ("+o.items.length+")</button></div>"+
     "<ul class='nl' id='nlist'>"+(all?o.items:rel).map(i=>nItem(i)).join("")+"</ul>"+
     (!all&&!rel.length?"<p class='rm'>"+T("Keine wichtigen Vorhaben – nur kleinere Umbauten (z. B. Bad, Küche, Wärmepumpe).")+"</p>":"")+
-    "<div class='btns' style='justify-content:flex-start'><a class='chip' href='data/rss/"+b+".xml' target='_blank' rel='noopener'>📡 "+T("Baugesuche {0} abonnieren (RSS)",esc(DATA.m[b].n))+"</a></div>"+
+    "<div class='btns' style='justify-content:flex-start'><button type='button' class='chip' data-rss='"+b+"'>🔔 "+T("Neue Baugesuche in {0} erhalten",esc(DATA.m[b].n))+"</button></div>"+
     "<p class='hint'>"+T("«Wichtige»: neue Wohnungen, Abbrüche, grössere Umbauten, Schulen, Strassen, Mobilfunk, Gewerbe. Kleinere private Umbauten wie Bad oder Küche sind ausgeblendet.")+"</p>"+nFoot(N);
     $("nf").onclick=e=>{const bt=e.target.closest("button");if(!bt)return;S.newsAll=bt.dataset.v==="all";save();newsMuni(b)}})}
 function newsStart(){if(!$("cnews"))return;news().then(N=>{const box=$("cnews");if(!box)return;
   if(!N||!N.canton||!N.canton.length){box.remove();return}
   box.querySelector(".spin").outerHTML="<p class='rm' style='margin:-4px 0 6px'>"+T("Neue Wohnbauprojekte: grössere Vorhaben aus dem Amtsblatt, letzte 60 Tage. {0} Baugesuche im ganzen Kanton in den letzten 30 Tagen.",N.total30.toLocaleString(LOC()))+"</p>"+
-    "<ul class='nl'>"+N.canton.slice(0,5).map(i=>nItem(i,true)).join("")+"</ul>"+nFoot(N)})}
+    "<ul class='nl' id='nlc'>"+N.canton.slice(0,3).map(i=>nItem(i,true)).join("")+"</ul>"+
+    (N.canton.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,N.canton.length)-3)+"</button>":"")+nFoot(N);
+  if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=N.canton.slice(0,10).map(i=>nItem(i,true)).join("");$("nmore").remove()}})}
 
 /* ---------------- Gemeindedetail ---------------- */
 /* Balken mit Skala: y-Achse ab 0 in CHF, ein Balken pro Jahr 2008–2025, fehlende Jahre markiert */
@@ -1209,6 +1222,23 @@ function langSheet(){closeSheet();const bk=document.createElement("div");bk.clas
   bk.onclick=closeSheet;$("lx2").onclick=closeSheet;
   sh.querySelectorAll(".lopt").forEach(o=>o.onclick=()=>{const l=o.dataset.l;try{localStorage.setItem("apurion.lang",l)}catch(e){}closeSheet();if(l!==LANG)setLang(l,true)});
   const first=sh.querySelector(".lopt[aria-pressed=true]");if(first)first.focus({preventScroll:true})}
+/* RSS: kein rohes XML öffnen (Safari/Chrome zeigen es als Textwüste) – Blatt mit 3 Schritten, Link kopieren / teilen / Feedly */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-rss]");if(b){e.preventDefault();rssSheet(b.dataset.rss)}});
+function rssSheet(b){closeSheet();const url=location.origin+"/data/rss/"+b+".xml",n=DATA.m[b]?DATA.m[b].n:"";
+  const bk=document.createElement("div");bk.className="lback";bk.id="lback";const sh=document.createElement("div");sh.className="lsheet rsh";sh.id="lsheet";
+  sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");sh.setAttribute("aria-label",T("Neue Baugesuche in {0} erhalten",n));
+  const st=(i,ic,t)=>"<li><span class='rsn'>"+i+"</span><span class='rsi' aria-hidden='true'>"+ic+"</span><span>"+t+"</span></li>";
+  sh.innerHTML="<div class='lgrab'></div><div class='lsh'><b>"+esc(T("Neue Baugesuche in {0} erhalten",n))+"</b><button class='lx2' id='lx2' aria-label='"+T("Schliessen")+"'>✕</button></div>"+
+    "<ol class='rss3'>"+st(1,"🔗",T("Link kopieren"))+st(2,"📲",T("In einer RSS-App einfügen"))+st(3,"🔔",T("Neue Baugesuche kommen automatisch"))+"</ol>"+
+    "<div class='rsb'><button class='cta' type='button' id='rcopy'>"+T("Link kopieren")+"</button>"+
+    (navigator.share?"<button class='sec' type='button' id='rshare'>"+T("Teilen …")+"</button>":"")+
+    "<a class='sec' href='https://feedly.com/i/subscription/feed/"+encodeURIComponent(url)+"' target='_blank' rel='noopener'>"+T("In Feedly öffnen")+" ↗</a></div>"+
+    "<p class='hint'>"+T("RSS-Apps zum Beispiel: NetNewsWire (gratis, iPhone und Mac), Feedly, Reeder. Kein Konto bei apurion nötig.")+"</p>";
+  document.body.appendChild(bk);document.body.appendChild(sh);requestAnimationFrame(()=>{bk.classList.add("on");sh.classList.add("on")});
+  bk.onclick=closeSheet;$("lx2").onclick=closeSheet;
+  $("rcopy").onclick=()=>{const done=()=>{$("rcopy").textContent="✓ "+T("Kopiert");toast(T("Link kopiert – jetzt in der RSS-App einfügen."))};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,()=>prompt(T("Link kopieren"),url));else prompt(T("Link kopieren"),url)};
+  if($("rshare"))$("rshare").onclick=()=>navigator.share({title:T("Neue Baugesuche in {0} erhalten",n),url}).catch(()=>{})}
 function closeSheet(){["lsheet","lback"].forEach(id=>{const e=$(id);if(e)e.remove()})}
 function langBar(force){const el=$("lang");let asked=false;try{asked=!!localStorage.getItem("apurion.lang")}catch(e){}
   if(force){el.hidden=true;return langSheet()}

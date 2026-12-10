@@ -23,5 +23,5 @@ await p.route(/gebaeude_wohnungs_register\/1_0/,q=>q.fulfill({json:{feature:{att
 await p.goto(URL+'#wohnung');await p.waitForTimeout(1200);await p.fill('#adr','Seestrasse 1');await p.waitForSelector('#sug button');await p.click('#sug button');
 await p.waitForSelector('#fpick button');await p.click('#fpick button');await p.waitForTimeout(600);await p.evaluate(()=>document.getElementById('esave').click());await p.waitForTimeout(1200);
 if(await p.$('#bp')){await p.fill('#bp','980000');await p.fill('#by','2015');await p.evaluate(()=>document.getElementById('bsave').click());await p.waitForTimeout(400)}
-await hide(p);await p.evaluate(()=>{const e=document.querySelector('.hval');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-12)});await p.waitForTimeout(300);await p.screenshot({path:OUT+'/3.png'});
+await hide(p);await p.evaluate(()=>{const e=document.querySelector('.hval');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-72)});await p.waitForTimeout(300);await p.screenshot({path:OUT+'/3.png'});
 await b.close()})();
