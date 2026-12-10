@@ -1,8 +1,11 @@
 """Start page: one map per canton (besides Zürich), for the swipe view.
 
-Reads only files already in the repo (data/ag.json, data/ext.json) and writes data/cantons.json:
-simplified municipality outlines in SVG coordinates (width 1000, like the Zürich map in demo.json)
-plus one value per municipality (and year) for the canton's main figure.
+Reads only files already in the repo (data/ag.json, data/ext.json, data/zh.json, data/features_ch.json) and writes
+  data/cantons.json  simplified municipality outlines in SVG coordinates (width 1000, like the Zürich map in demo.json),
+                     one value per municipality (and year) for the canton's main figure, and a few facts per municipality
+                     for the municipality page;
+  data/labels.json   the three largest municipalities per canton (by number of dwellings, GWR via features_ch.json)
+                     with a label point, also for Zürich (same projection as demo.json). Small, loaded with the start page.
 
 Each canton keeps its own measure and source; they are NOT the same figure:
   ag  apartment median price, apurion model estimate (not validated against measured Aargau prices)
@@ -14,11 +17,51 @@ import json, math
 
 ag = json.load(open("data/ag.json"))
 ext = json.load(open("data/ext.json"))
+zh = json.load(open("data/zh.json"))
+fch = json.load(open("data/features_ch.json"))["byBfs"]
+# Genève is not in features_ch.json (no GWR extract yet). Largest municipalities by population (BFS STATPOP):
+# Genève, Vernier, Lancy. Stable order for many years; replace with GWR dwellings once Genève is in features_ch.json.
+GE_BIG = ["6621", "6643", "6628"]
 
 
 def rings(geom):
     polys = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
     return [poly[0] for poly in polys]
+
+
+def ring_area_centroid(r):
+    a = cx = cy = 0.0
+    for (x0, y0), (x1, y1) in zip(r, r[1:] + r[:1]):
+        f = x0 * y1 - x1 * y0
+        a += f; cx += (x0 + x1) * f; cy += (y0 + y1) * f
+    if abs(a) < 1e-12:
+        return 0.0, sum(p[0] for p in r) / len(r), sum(p[1] for p in r) / len(r)
+    return abs(a) / 2, cx / (3 * a), cy / (3 * a)
+
+
+def label_point(f, pt):
+    """Centroid of the largest ring, in SVG coordinates."""
+    best = max((ring_area_centroid(r) for r in rings(f["geometry"])), key=lambda t: t[0])
+    x, y = pt((best[1], best[2]))
+    return [round(x), round(y)]
+
+
+def projection(feats, nd=0):
+    pts = [c for f in feats for r in rings(f["geometry"]) for c in r]
+    lons, lats = [c[0] for c in pts], [c[1] for c in pts]
+    k = math.cos(math.radians(sum(lats) / len(lats)))
+    sx = 1000 / ((max(lons) - min(lons)) * k)
+    return lambda c: (round((c[0] - min(lons)) * k * sx, nd), round((max(lats) - c[1]) * sx, nd))
+
+
+def biggest(feats, ids, pt):
+    by = {str(f["id"]): f for f in feats}
+    return [{"b": b, "n": by[b]["properties"]["name"] if "name" in by[b]["properties"] else fch.get(b, {}).get("name", b), "p": label_point(by[b], pt)} for b in ids if b in by]
+
+
+def top3(feats):
+    ids = [str(f["id"]) for f in feats if fch.get(str(f["id"]), {}).get("dwellings")]
+    return sorted(ids, key=lambda b: -fch[b]["dwellings"])[:3]
 
 
 def outline(feats):
@@ -57,9 +100,19 @@ for f in feats:
     if i.get("etw"):
         v[str(f["id"])] = i["etw"][0]
         rng[str(f["id"])] = i["etw"][1:3]
+# facts for the municipality page (from ag.json, already shown in the app popup)
+fx = {}
+for f in feats:
+    i = ag["info"].get(f["id"]) or ag["info"].get(str(f["id"])) or {}
+    d = {k: i[k] for k in ("efh", "zh", "zhph", "pt", "centre", "inc", "land") if i.get(k) is not None}
+    if d:
+        fx[str(f["id"])] = d
+labels = {}
+pt = projection(feats)
+labels["ag"] = biggest(feats, top3(feats), pt)
 out["c"]["ag"] = {
     "name": "Aargau", "unit": "chf", "est": True, "years": None, "w": W, "h": H, "shapes": shapes,
-    "names": {str(f["id"]): f["properties"]["name"] for f in feats}, "v": v, "rng": rng,
+    "names": {str(f["id"]): f["properties"]["name"] for f in feats}, "v": v, "rng": rng, "fx": fx,
     "updated": ag.get("updated"),
 }
 
@@ -91,6 +144,30 @@ for kt in ("bl", "ge", "tg"):
     }
     if grp:
         out["c"][kt]["grp"] = grp
+    # Genève also publishes the median sale price of houses: shown on the municipality page
+    if kt == "ge":
+        out["c"][kt]["efh"] = {str(f["id"]): {y: x for y, x in sorted(ext["s"][str(f["id"])]["efh"].items()) if int(y) >= y0}
+                               for f in feats if ext["s"].get(str(f["id"]), {}).get("efh")}
+        out["c"][kt]["efh_grp"] = {str(f["id"]): {y: x for y, x in ext["s"][str(f["id"])]["grp_efh"].items() if int(y) >= y0}
+                                   for f in feats if ext["s"].get(str(f["id"]), {}).get("grp_efh")}
+    # facts for the municipality page (GWR, BFS, ESTV via features_ch.json)
+    fx = {}
+    for f in feats:
+        i = fch.get(str(f["id"]))
+        if i:
+            d = {k: i[k] for k in ("dwellings", "ptMin", "centre", "incMed", "medYear") if i.get(k) is not None}
+            if d:
+                fx[str(f["id"])] = d
+    if fx:
+        out["c"][kt]["fx"] = fx
+    pt = projection(feats)
+    labels[kt] = biggest(feats, GE_BIG if kt == "ge" else top3(feats), pt)
+
+# Zürich: same projection and rounding as build_demo.py, so the labels sit on the existing start-page map
+zf = zh["geo"]["features"]
+labels["zh"] = biggest(zf, top3(zf), projection(zf, 1))
+json.dump(labels, open("data/labels.json", "w"), ensure_ascii=False, separators=(",", ":"))
+print("labels", {k: [x["n"] for x in v] for k, v in labels.items()})
 
 json.dump(out, open("data/cantons.json", "w"), ensure_ascii=False, separators=(",", ":"))
 for k, c in out["c"].items():

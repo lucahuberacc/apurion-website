@@ -25,6 +25,6 @@ jobs:
         run: |
           git config user.name "apurion-data-bot"
           git config user.email "apurion-data-bot@users.noreply.github.com"
-          git add data/ag.json data/cantons.json data/ag_pt.json 2>/dev/null || git add data/ag.json data/cantons.json
+          git add data/ag.json data/cantons.json data/labels.json data/ag_pt.json 2>/dev/null || git add data/ag.json data/cantons.json data/labels.json
           git diff --cached --quiet || git commit -m "Aargau map layer (estimates + boundaries)"
           git pull --rebase -q && git push
