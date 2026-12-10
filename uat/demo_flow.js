@@ -15,7 +15,7 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
  const cnt=()=>p.evaluate(()=>(document.querySelector('.count')||{}).textContent||'');const merk=()=>p.evaluate(()=>'('+(((document.querySelector('#st3 b')||{}).textContent)||'0')+')');
  // 1 fresh session: start → detail
  await p.goto(URL);await T(1500);await shot('01_start');ok(await p.$('#go'),'start page with one main action');
- {const n=(await p.$$('#howc .hcard')).length,im=await p.$$eval('#howc img',a=>a.map(e=>e.complete&&e.naturalWidth>0));ok(n===3&&(await p.$('#hgo')),'how-it-works: 3 cards + button on a fresh visit');await p.$eval('#howc img',e=>e.scrollIntoView());await T(300);
+ {const n=(await p.$$('#howc .hcard')).length,im=await p.$$eval('#howc img',a=>a.map(e=>e.complete&&e.naturalWidth>0));ok(n===3&&(await p.$('#howc ~ .hcta #go')),'how-it-works: 3 cards + button on a fresh visit');await p.$eval('#howc img',e=>e.scrollIntoView());await T(300);
   ok((await p.$$eval('#howc img',a=>a.filter(e=>e.complete&&e.naturalWidth>0).length))>=1,'how-it-works screenshot loaded');
   await p.$eval('#howc',e=>e.scrollTo({left:e.scrollWidth}));await T(500);ok(await p.$eval('#hdots i:last-child',e=>e.classList.contains('on')),'swipe moves the progress dots');
   await p.$eval('#howc',e=>e.scrollTo({left:0}));await p.evaluate(()=>scrollTo(0,0));await T(300)}ok(/Eigentumswohnungen \+\d+ %/.test(await p.textContent('#hil')),'buy vs rent index inside the map card: '+(await p.textContent('#hil')));
@@ -77,16 +77,23 @@ const URL=(process.env.URL||'https://apurion.com').replace(/\/?$/,'/');
   ok(n1===8&&/2025/.test(t25)&&/2016/.test(t16)&&t25!==t16,'buying-paid-off ranking: 8 bars, story follows the year');
   await p6.click('#hymore');await p6.waitForTimeout(700);ok(await p6.$$eval('#hyc .ybr',r=>r.filter(x=>!x.classList.contains('off')).length)>8,'show all municipalities');await c6.close()}
  // «Meine Wohnung»: Adresse → Wohnung aus dem GWR → Angaben → Bericht (lokal mit Testgebäude, live mit echtem Register)
- {const c5=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'de-CH'});const p5=await c5.newPage();p5.on('pageerror',e=>errs.push(e.message));
+ {const c5=await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,locale:'de-CH',permissions:['geolocation'],geolocation:{latitude:47.2607,longitude:8.5966,accuracy:35}});const p5=await c5.newPage();p5.on('pageerror',e=>errs.push(e.message));
   if(URL.startsWith('http://localhost')){const A={ggdenr:295,ggdename:"Horgen",gdekt:"ZH",strname_deinr:"Testweg 1",dplz4:8810,dplzname:"Horgen",gbauj:1995,gastw:4,genh1:7530,gklas:1122,ganzwhg:3,gkode:2687100,gkodn:1235600,gexpdat:"2026-12-01",warea:[110,95,140],wazim:[4.5,3.5,5.5],wstwk:[3101,3102,3103],wstat:[3004,3004,3004],ewid:[1,2,3]};
-    await p5.route(/SearchServer/,r=>r.fulfill({json:{results:[{attrs:{featureId:"1_0",label:"Testweg 1 <b>8810 Horgen</b>"}}]}}));await p5.route(/gebaeude_wohnungs_register\/1_0/,r=>r.fulfill({json:{feature:{attributes:A}}}));}
+    await p5.route(/SearchServer/,r=>r.fulfill({json:{results:[{attrs:{featureId:"1_0",label:"Testweg 1 <b>8810 Horgen</b>"}}]}}));await p5.route(/gebaeude_wohnungs_register\/1_0/,r=>r.fulfill({json:{feature:{attributes:A}}}));
+    await p5.route(/MapServer\/identify/,r=>r.fulfill({json:{results:[{featureId:'1_0',attributes:A,geometry:{x:8.5968,y:47.2606}},{featureId:'1_1',attributes:{...A,strname_deinr:'Testweg 3'},geometry:{x:8.5975,y:47.2609}}]}}));}
   await p5.goto(URL+'#wohnung');await p5.waitForTimeout(1500);ok(await p5.$('#tabbar [aria-current=page][data-h=wohnung]'),'tab bar: «Meine Wohnung» active');
+  {let q='';const lr=r=>{q=r.request().url();r.continue()};p5.on('request',r=>{if(/MapServer\/identify/.test(r.url()))q=r.url()});
+   await p5.click('#loc');await p5.waitForSelector('#bres .sug button, #bres .hint, #fpick, #hpick',{timeout:20000}).catch(()=>{});
+   const tol=+((q.match(/tolerance=(\d+)/)||[0,0])[1]),n=(await p5.$$('#bres .sug button')).length,fp=await p5.$('#fpick, #hpick');
+   ok(tol>=20&&(n>0||fp),'«Use my location» finds nearby buildings (tolerance '+tol+' px, '+(n||'1 direct')+')');await p5.goto(URL+'#wohnung');await p5.waitForTimeout(800)}
   await p5.fill('#adr',URL.startsWith('http://localhost')?'Testweg 1':'Seestrasse 50 Horgen');await p5.waitForSelector('#sug button',{timeout:10000}).catch(()=>{});await p5.click('#sug button');
   await p5.waitForSelector('#fpick button, #hpick',{timeout:15000}).catch(()=>{});const nf=(await p5.$$('#fpick button')).length;ok(nf>0||await p5.$('#hpick'),'GWR building with flats: '+nf);
   await p5.click(nf?'#fpick button':'#hpick');await p5.waitForTimeout(800);ok((await p5.evaluate(()=>location.hash))==='#wohnung/angaben'&&+(await p5.inputValue('#ea'))>0,'details form prefilled from the register: '+await p5.inputValue('#ea')+' m²');
   await p5.evaluate(()=>document.getElementById('esave').click());await p5.waitForTimeout(1500);
   ok(await p5.$('.hval'),'report with value card: '+((await p5.textContent('.hval .big').catch(()=>''))||'(house)'));
-  await p5.waitForSelector('#hnews .ni, #hnews p.rm',{timeout:8000}).catch(()=>{});ok(await p5.$('#hnews a[href*="data/rss/"]'),'nearby building applications + RSS link');
+  await p5.waitForSelector('#hnews .ni, #hnews p.rm',{timeout:8000}).catch(()=>{});ok(await p5.$('#hnews [data-rss]'),'nearby building applications + subscribe button');
+  await p5.click('#hnews [data-rss]');await p5.waitForTimeout(500);ok(await p5.$('#lsheet #rcopy')&&/feedly\.com\/i\/subscription\/feed\/.*data%2Frss%2F\d+\.xml/.test(await p5.$eval('#lsheet a[href*=feedly]',e=>e.href)),'subscribe sheet: copy link + Feedly (no raw XML)');
+  await p5.screenshot({path:(process.env.OUT||'/tmp')+'/10_rss_sheet.png'});await p5.click('#lx2');await p5.waitForTimeout(300)
   if(await p5.$('#bp')){await p5.fill('#bp','900000');await p5.fill('#by','2016');await p5.evaluate(()=>document.getElementById('bsave').click());await p5.waitForTimeout(400);ok(/CHF/.test(await p5.textContent('#hbuy .big')),'gain since purchase: '+await p5.textContent('#hbuy .big'))}
   if(await p5.$('#hcv')){ok(await p5.$('#hcv .hbd')&&/2016/.test(await p5.textContent('#hcv .hbt')),'purchase marked on the value chart: '+await p5.textContent('#hcv .hbt').catch(()=>''))}
   if(await p5.$('#tmap')){const ti=await p5.$$eval('#tmap img',a=>a.map(e=>e.src));ok(ti.length>=4&&ti.every(u=>/pixelkarte-(farbe|grau)/.test(u))&&await p5.$('#tmap .thome'),'map around the home: '+ti.length+' tiles');
