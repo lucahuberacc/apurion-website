@@ -1910,7 +1910,7 @@ function agPopup(bfs){
     (i.inc?"💶 Median taxable income "+kchf(i.inc)+"<br>":"")+
     (ESG&&ESG[bfs]&&ESG[bfs].fossil!=null?"🔥 "+Math.round(ESG[bfs].fossil)+" % of homes heated with oil or gas<br>":"")+
     (ESG&&ESG[bfs]&&ESG[bfs].road!=null?"🔊 "+Math.round(ESG[bfs].road)+" % of homes with road noise of 60 dB(A) or more<br>":"")+(i.lake!=null&&i.lake<2?"🌊 Lake within "+i.lake.toFixed(1)+" km<br>":"")+"</div>"+
-    "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>The range is for the median, not for a single home. No price history is published per Aargau municipality, so there is no change over time yet. Train times: fastest trip leaving 7–8 am on a Tuesday from the main stop; car times without traffic. Price level and model range are model estimates: according to the model, the median lies inside the range with 80 % probability, but this has not yet been checked against measured prices in Aargau. Aargau is not yet in the finder, costs or rankings.</div></div>";
+    "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>The range is for the median, not for a single home. No price history is published per Aargau municipality, so there is no change over time yet. Train times: fastest trip leaving 7–8 am on a Tuesday from the main stop; car times without traffic. Price level and model range are model estimates and have not yet been checked against measured prices in Aargau. Aargau is not yet in the finder, costs or rankings.</div></div>";
 }
 function agAt(lat,lon){let hit=null;if(!agLayer)return null;agLayer.eachLayer(l=>{if(hit)return;const g=l.feature.geometry,polys=g.type==="Polygon"?[g.coordinates]:g.coordinates;
   if(polys.some(pg=>inRing(lon,lat,pg[0])))hit=l});return hit}
