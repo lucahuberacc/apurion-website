@@ -1898,7 +1898,7 @@ function agBar(e,max){const w=v=>(100*v/max).toFixed(1)+"%";
   return "<div style='position:relative;height:10px;background:var(--line,#eee);border-radius:5px;margin:4px 0 2px'><div style='position:absolute;left:"+w(e[1])+";width:calc("+w(e[2])+" - "+w(e[1])+");top:0;bottom:0;background:#9ecae1;border-radius:5px'></div><div style='position:absolute;left:"+w(e[0])+";top:-2px;bottom:-2px;width:3px;margin-left:-1px;background:#08519c;border-radius:2px'></div></div>"}
 function agPopup(bfs){
   const i=AG.info[bfs]||{},n=(AG.geo.features.find(f=>f.id===bfs)||{}).properties.name,max=Math.max((i.efh||[0,0,1])[2],(i.etw||[0,0,1])[2]);
-  const row=(lab,e)=>e?"<div style='margin-top:8px'><b>"+lab+"</b> ≈ "+kchf(e[0])+"<span class='agm'> · model range (80 %): "+kchf(e[1])+"–"+kchf(e[2])+"</span>"+agBar(e,max)+"</div>":"";
+  const row=(lab,e)=>e?"<div style='margin-top:8px'><b>"+lab+"</b> ≈ "+kchf(e[0])+"<span class='agm'> · model range: "+kchf(e[1])+"–"+kchf(e[2])+"</span>"+agBar(e,max)+"</div>":"";
   return "<div style='min-width:220px;max-width:280px'><div style='font-size:15px'><b>"+n+"</b> <span class='agm'>· Aargau</span></div>"+
     "<div style='display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;background:#fff3cd;color:#7a5b00;font-size:11.5px'>Estimate – not a measured price</div>"+
     "<div class='agm' style='margin-top:6px;font-size:12px;line-height:1.35'>Median sale price: half of all homes sold cost less, half more – any size, age or condition. Large or new homes usually cost more.</div>"+
@@ -1910,7 +1910,7 @@ function agPopup(bfs){
     (i.inc?"💶 Median taxable income "+kchf(i.inc)+"<br>":"")+
     (ESG&&ESG[bfs]&&ESG[bfs].fossil!=null?"🔥 "+Math.round(ESG[bfs].fossil)+" % of homes heated with oil or gas<br>":"")+
     (ESG&&ESG[bfs]&&ESG[bfs].road!=null?"🔊 "+Math.round(ESG[bfs].road)+" % of homes with road noise of 60 dB(A) or more<br>":"")+(i.lake!=null&&i.lake<2?"🌊 Lake within "+i.lake.toFixed(1)+" km<br>":"")+"</div>"+
-    "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>The range is for the median, not for a single home. No price history is published per Aargau municipality, so there is no change over time yet. Train times: fastest trip leaving 7–8 am on a Tuesday from the main stop; car times without traffic. Price level is a model estimate, not yet checked against measured prices in Aargau. Aargau is not yet in the finder, costs or rankings.</div></div>";
+    "<div class='agm' style='margin-top:6px;font-size:11.5px;line-height:1.35'>The range is for the median, not for a single home. No price history is published per Aargau municipality, so there is no change over time yet. Train times: fastest trip leaving 7–8 am on a Tuesday from the main stop; car times without traffic. Price level and model range are model estimates: according to the model, the median lies inside the range with 80 % probability, but this has not yet been checked against measured prices in Aargau. Aargau is not yet in the finder, costs or rankings.</div></div>";
 }
 function agAt(lat,lon){let hit=null;if(!agLayer)return null;agLayer.eachLayer(l=>{if(hit)return;const g=l.feature.geometry,polys=g.type==="Polygon"?[g.coordinates]:g.coordinates;
   if(polys.some(pg=>inRing(lon,lat,pg[0])))hit=l});return hit}
