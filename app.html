@@ -397,6 +397,8 @@ const I18N=(()=>{
       const M=lang==="de"||(lang==="rm"&&dict[c.k]==null)?" Mio.":" mio",u=n=>n.replace(/ M$/,M);
       const r=v.replace(/[#@]/g,m=>m==="#"?(c.nums[i]!=null?u(c.nums[i++]):m):(c.pl[j++]??m));
       return (/^\s/.test(s)?" ":"")+r+(/\s$/.test(s)?" ":"")}}
+    // No dictionary entry (e.g. a bare "≈ CHF 1.01 M" between tags): still localise the million unit, so it matches translated text next to it.
+    if(lang!=="en"&&/\d M\b/.test(s)){const M=lang==="de"||lang==="rm"?" Mio.":" mio";return s.replace(/(\d) M\b/g,"$1"+M)}
     return null}
   function doText(n){const p=n.parentNode;if(!p||SKIP.test(p.nodeName)||(p.closest&&p.closest("[translate=no]")))return;
     let o=TX.get(n);if(!o||n.nodeValue!==o.cur)o={en:n.nodeValue};
