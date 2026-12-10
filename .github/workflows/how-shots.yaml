@@ -1,0 +1,45 @@
+name: how-shots
+# Screenshots of the app for the "So funktioniert's" cards on the start page -> img/how/{1,2,3}.webp
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm i -q playwright@1.49.1 && npx playwright install --with-deps chromium && pip install -q pillow
+      - name: Screenshots
+        run: |
+          python -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          mkdir -p img/how
+          node uat/how_shots.js
+        env:
+          URL: http://localhost:8765/
+          OUT: img/how
+      - name: Convert to webp
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          for i in (1, 2, 3):
+              im = Image.open(f"img/how/{i}.png").convert("RGB")
+              im.save(f"img/how/{i}.webp", "WEBP", quality=78, method=6)
+          PY
+          rm img/how/*.png
+          ls -la img/how
+      - name: Commit
+        run: |
+          git config user.name "apurion-data-bot"
+          git config user.email "apurion-data-bot@users.noreply.github.com"
+          git add img/how/*.webp
+          git diff --cached --quiet || git commit -m "Start page: app screenshots for the how-it-works cards"
+          git pull --rebase -q && git push
