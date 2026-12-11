@@ -6,6 +6,7 @@ Für «Baugesuche in deiner Nähe» wird jede Adresse beim Bau einmal geokodiert
 gespeichert (Feld p = [Breite, Länge], 3 Nachkommastellen); der Cache enthält nur Hashes der Adressen, keine Adressen.
 Zusätzlich je Gemeinde ein RSS-Feed data/rss/<BFS-Nr>.xml mit den wichtigen Gesuchen."""
 import csv, io, json, re, os, hashlib, time, urllib.parse, urllib.request, datetime as dt
+import news_history
 from email.utils import format_datetime
 from xml.sax.saxutils import escape as xesc
 
@@ -87,6 +88,7 @@ def street(s):
     return re.sub(r"\s{2,}", " ", s)[:60]
 
 out, canton = {}, []
+HIST = []
 seen = set()
 for r in rows:
     try:
@@ -94,7 +96,7 @@ for r in rows:
     except ValueError:
         continue
     age = (TODAY - d).days
-    if age < 0 or age > 365:
+    if age < 0:
         continue
     b = (r.get("bfs_nr") or "").strip()
     if not b or b not in demo["m"]:
@@ -110,6 +112,9 @@ for r in rows:
     desc = re.sub(r",?\s*((beim|bei|am)\s+)?(Gebäude\s+)?(Assek\.?|Vers\.?|Inv\.?|Versicherungs|Gebäudeversicherungs)[\s.-]*(Nrn?|nummer)\.?\s*[\d\s/,.a-z-]*(n\.\s?v\.)?", "", desc, flags=re.I).strip(" ,;")
     desc = re.sub(r"\s+,", ",", re.sub(r"\(\s*\)", "", desc)).strip(" ,;")
     k = kind(desc)
+    HIST.append({"b": b, "d": d, "k": k, "h": facts(desc), "key": key})  # whole source period, for data/news_history.json
+    if age > 365:
+        continue
     rel = relevant(desc, k)
     o = out.setdefault(b, {"n90": 0, "n365": 0, "w90": 0, "w365": 0, "r365": 0, "items": []})
     o["r365"] += rel
@@ -217,6 +222,28 @@ res = {"updated": TODAY.isoformat(), "src": "Statistisches Amt des Kantons Züri
        "m": out, "canton": canton[:8], "names": names,
        "total30": sum(1 for r in rows if (r.get("publicationDate") or "")[:10] >= (TODAY - dt.timedelta(days=30)).isoformat())}
 json.dump(res, open("data/news.json", "w"), ensure_ascii=False, separators=(",", ":"))
+
+# --- Monthly history and the «building activity» map layer (see news_history.py) ---
+if HIST:
+    H_PATH = "data/news_history.json"
+    try:
+        old_h = json.load(open(H_PATH, encoding="utf-8")).get("m", {})
+    except Exception:
+        old_h = {}
+    first = min(r["d"] for r in HIST)
+    hist = news_history.merge_history(old_h, news_history.month_rows(HIST), first, TODAY)
+    news_history.write(H_PATH, {"updated": TODAY.isoformat(), "src": res["src"], "srcUrl": res["srcUrl"], "first": first.isoformat(),
+        "note": "Applications are planned projects, not approved or completed buildings. p=1: month not fully covered.", "m": hist})
+    try:
+        stock = {b: v["dwellings"] for b, v in json.load(open("data/features.json"))["byBfs"].items() if v.get("dwellings")}
+    except Exception as e:
+        stock = {}; print("no dwelling stock", e)
+    since = TODAY - dt.timedelta(days=365)
+    act = news_history.activity([r for r in HIST if r["d"] >= since], stock)  # same window as w365 in news.json (age <= 365)
+    news_history.write("data/build_activity.json", {"updated": TODAY.isoformat(), "src": res["src"], "srcUrl": res["srcUrl"],
+        "stockSrc": "BFS, Gebäude- und Wohnungsregister (GWR), via data/features.json", "from": since.isoformat(),
+        "to": TODAY.isoformat(), "m": act})
+    print("history months", len({m for ms in hist.values() for m in ms}), "first", first, "activity", len(act))
 ks = {}
 for o in out.values():
     for i in o["items"]: ks[i["k"]] = ks.get(i["k"], 0) + 1
