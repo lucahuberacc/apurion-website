@@ -538,7 +538,7 @@ body.app.compact .langpick{top:6px}
   <div id="map" role="application" aria-label="Map of Zurich municipalities"><div id="status">Loading data…</div></div>
   <div class="locrow"><button type="button" id="locBtn" class="locbtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>Where am I?</span></button><span id="locMsg" class="sub" role="status"></span></div>
   <div class="legend"><span id="legMin"></span><div class="bar" id="legBar"></div><span id="legMax"></span></div>
-  <p class="note"><span class="swatch"></span><span id="greyNote">Grey: no published value (too few sales).</span> <span id="updated"></span></p>
+  <p class="note"><span class="swatch"></span><span id="greyNote">Grey: no published value (too few sales).</span> <span id="capNote"></span> <span id="updated"></span></p>
   <p class="note hide" id="agNote"><span class="swatch" style="background:transparent;border:1.5px dashed #777"></span>Other cantons: solid outline = official figures, dashed = Aargau estimates. <label style="white-space:nowrap"><input type="checkbox" id="agShow" checked> show</label> <span id="geNote" class="hide">Genève apartments stay grey here: the canton publishes a price per m², not a total price. The m² price is in the popup.</span></p>
 
   <div id="sheet"><div class="sheet-h"><button type="button" class="gripb" id="sheetGrip" aria-label="Expand or shrink"><span class="grip"></span></button><button type="button" id="sheetX" aria-label="Close">×</button></div>
@@ -787,6 +787,7 @@ function render(){
     $("legMin").textContent="≤ "+pc(-Math.min(cap,100));$("legMax").textContent="≥ "+pc(cap);}
   }
   $("greyNote").textContent=P?"Grey: no published value (too few sales).":LAYERS[L].grey;
+  $("capNote").textContent="The ends of the scale are capped so that a few extreme municipalities do not wash out the other colours; municipalities beyond the ends get the end colour.";  // all map layers clamp at percentile-based ends (see legend ≤/≥)
   layer.setStyle(f=>{const v=vals[f.id],s=f.id===selected;
     const pale=L==="value"&&v!=null&&!valObj(f.id).sig;
     const dk=document.documentElement.classList.contains("dark");
@@ -1457,6 +1458,7 @@ function renderFind(){
   layer.eachLayer(l=>{const x=anyX[l.feature.id];l.setTooltipContent("<b>"+name(l.feature.id)+"</b><br>"+(!x?"no data":x.ok?(x.miss.length?"Partial match – misses "+x.miss.join(", "):"Match · "+S.fmt(S.f(x))):!x.near?"Beyond your travel time":!x.pl.ok?"Too far from your places":x.pl.pending?"Checking…":"Out of budget"))});
   $("legBar").style.background="linear-gradient(90deg,#1a9850,#a6d96a,#fee08b)";
   $("legMin").textContent=ok.length?(MODE==="simple"?"Best match":"Best: "+S.fmt(lo)):"";$("legMax").textContent=ok.length?(MODE==="simple"?"less good":S.fmt(hi)):"";
+  $("capNote").textContent="";
   $("greyNote").textContent=MODE==="simple"?"Orange: misses a nice-to-have · grey: doesn't fit":"Green to yellow: full matches (best first). Orange: fits all musts but misses a nice-to-have. Grey: out of budget, misses a must, or no median price.";
   $("rankTitle").textContent=ok.length?"Your top matches":"No match yet";
   $("rankLabel").textContent="("+full+" full and "+(ok.length-full)+" partial matches of "+all.length+" municipalities with a median price · sorted by "+S.lab+")";
