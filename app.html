@@ -772,7 +772,9 @@ function render(){
       const a=Math.log(lo),bb=Math.log(hi);col=v=>ramp(C.scale,(Math.log(v)-a)/(bb-a||1));PR={lo,hi,scale:C.scale,log:true}}
     else{col=v=>ramp(C.scale,(v-lo)/(hi-lo||1));if(P)PR={lo,hi,scale:C.scale}}
     $("legBar").style.background="linear-gradient(90deg,"+C.scale.join(",")+")";
-    $("legMin").textContent=fmt(lo);$("legMax").textContent=fmt(hi);
+    // Price legend: the ends are the 5th/95th percentiles and colours are clamped beyond them, so show "≤/≥" and round like the popups (CHF 1.65 M, 820k).
+    if(fmt===chf){const r=v=>v>=1e6?"CHF "+(v/1e6).toFixed(2).replace(/\.?0+$/,"")+" M":"CHF "+Math.round(v/1000)+"k";$("legMin").textContent="≤ "+r(lo);$("legMax").textContent="≥ "+r(hi)}
+    else{$("legMin").textContent=fmt(lo);$("legMax").textContent=fmt(hi)}
   }else{
     fmt=pc;
     const srt=list.slice().sort((a,b)=>a-b),q5=srt[Math.floor(srt.length*.05)],q95=srt[Math.min(srt.length-1,Math.floor(srt.length*.95))];
