@@ -39,16 +39,18 @@ for b, n in names.items():
             w[k] = [p, c]
     if w:
         m["w"] = w
-    # Preisentwicklung über 10 Jahre aus den veröffentlichten Medianen: Durchschnitt 2013–2015 vs. 2023–2025,
-    # je mindestens zwei veröffentlichte Jahre; als durchschnittliche Veränderung pro Jahr
+    # Preisentwicklung aus den veröffentlichten Medianen, gleich wie «Wo hat sich Kaufen gelohnt?» und index.html (gGrowth):
+    # Durchschnitt 2008–2010 vs. Durchschnitt der letzten drei Jahre, je mindestens zwei veröffentlichte Jahre;
+    # als Veränderung pro Jahr über die Jahre zwischen den Fenstermitten (2009 bis letztes Jahr − 1)
     g = {}
+    ylast = max(int(y) for t in ("etw",) for s0 in d["prices"][t].values() for y in s0)
     for t in ("etw", "efh"):
         s_ = d["prices"][t].get(b) or {}
-        a = [s_[str(y)] for y in (2013, 2014, 2015) if str(y) in s_]
-        z = [s_[str(y)] for y in (2023, 2024, 2025) if str(y) in s_]
+        a = [s_[str(y)] for y in (2008, 2009, 2010) if str(y) in s_]
+        z = [s_[str(y)] for y in (ylast - 2, ylast - 1, ylast) if str(y) in s_]
         if len(a) >= 2 and len(z) >= 2:
             ra = sum(a) / len(a); rz = sum(z) / len(z)
-            g[t] = {"pa": round(100 * ((rz / ra) ** (1 / 10) - 1), 1), "tot": round(100 * (rz / ra - 1))}
+            g[t] = {"pa": round(100 * ((rz / ra) ** (1 / (ylast - 1 - 2009)) - 1), 1), "tot": round(100 * (rz / ra - 1))}
     if g:
         m["g"] = g
     ph = d["photos"].get(b)

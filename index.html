@@ -561,7 +561,7 @@ function vHomeReport(h){setTop(null);const m=DATA.m[h.b],t=h.house?"efh":"etw",E
     (vi&&vi.i?"<div><small>"+T("Preis-Leistung der Gemeinde")+"</small><b>"+T("Index {0}",vi.i)+"</b><span>"+T("100 = typisch. Höher = mehr Lage und Steuervorteil pro Franken.")+"</span></div>":"")+
     "<div class='"+tcl(tp).trim()+"'><small>🚆 "+T("ÖV nach Zürich HB")+"</small><b>"+(isCity(h.b)?"–":m.pt?T("{0} Min.",m.pt.min):"–")+"</b>"+tbg(tp)+"</div>"+
     "<div class='"+tcl(tc).trim()+"'><small>🚗 "+T("Auto nach Zürich HB")+"</small><b>"+(isCity(h.b)?"–":m.car!=null?T("{0} Min.",m.car):"–")+"</b>"+tbg(tc)+"</div>"+
-    (m.g&&m.g[t]?"<div class='"+tcl(tg).trim()+"'><small>"+T("Preisentwicklung, 10 Jahre")+"</small><b>"+(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString(LOC())+" % "+T("pro Jahr")+"</b>"+tbg(tg)+"</div>":"")+
+    (m.g&&m.g[t]?"<div class='"+tcl(tg).trim()+"'><small>"+T("Preisentwicklung seit 2008")+"</small><b>"+(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString(LOC())+" % "+T("pro Jahr")+"</b>"+tbg(tg)+"</div>":"")+
     (ry?"<div><small>"+T("Kaufpreis in Jahresmieten")+"</small><b>"+ry+"</b></div>":"")+
     "<div class='"+(fossil(h.heat)?"t2":"")+"'><small>"+T("Heizung des Gebäudes")+"</small><b>"+heatL(h.heat)+"</b>"+(fossil(h.heat)?"<span>"+T("fossil – Ersatz in den nächsten Jahren einplanen")+"</span>":"")+"</div>"+
     "</div><p class='hint'>"+T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel).")+"</p><div class='btns'><button class='sec' id='hmuni'>"+T("Mehr über {0}",esc(m.n))+"</button></div></section>";
@@ -687,12 +687,12 @@ function vYield(){setTop("","Start");const D=yieldData();
    Farbskalen: Enden beim 5. und 95. Perzentil, Werte darüber hinaus erhalten die Endfarbe (Legende ≤/≥). */
 const ML=[["preis","Preise"],["veraenderung","Preisveränderung"],["steuern","Steuerfuss"],["reisezeit","Reisezeit ÖV"],["verbindungen","Verbindungen"]];
 const MDIV=["#1A9850","#f7f7f7","#D73027"];   // Rückgang grün, Anstieg rot – wie die Preisfarben
-let MS={l:"preis",t:"etw",y:null,b:2015,sel:null};   // y wird beim ersten Öffnen auf HY1 gesetzt (HY1 ist weiter unten definiert)
+let MS={l:"preis",t:"etw",y:null,sel:null};   // y wird beim ersten Öffnen auf HY1 gesetzt (HY1 ist weiter unten definiert)
 const mQ=(a,p)=>a[Math.min(a.length-1,Math.max(0,Math.floor(p*(a.length-1))))];
 function mRamp(st,t){t=Math.max(0,Math.min(1,t));const n=st.length-1,i=Math.min(n-1,Math.floor(t*n)),f=t*n-i,a=hrgb(st[i]),b=hrgb(st[i+1]);return "rgb("+a.map((x,k)=>Math.round(x+(b[k]-x)*f)).join(",")+")"}
 function mVal(b){const m=DATA.m[b],L=MS.l;if(!m)return null;let v=null;
   if(L==="preis")v=m[MS.t]&&m[MS.t][MS.y];
-  else if(L==="veraenderung"){const s=m[MS.t]||{},a=s[MS.b],c=s[MS.y];v=a&&c?(c/a-1)*100:null}
+  else if(L==="veraenderung"){const r=gRate(m[MS.t],MS.y);v=r?r.pa:null}   // gleich wie «Wo hat sich Kaufen gelohnt?»: Ø 2008–2010 bis Ø der drei Jahre bis MS.y
   else if(L==="steuern")v=m.tax;
   else if(L==="reisezeit")v=m.pt?m.pt.min:null;
   else if(L==="verbindungen")v=m.pt?m.pt.ph:null;
@@ -702,20 +702,20 @@ function mScale(){const L=MS.l,st=HST.map(h=>h[1]);let all=L==="preis"?Object.va
   if(L==="veraenderung"){const cap=Math.max(1,mQ(all.map(Math.abs).sort((a,b)=>a-b),.95));return{col:v=>mRamp(MDIV,(v+cap)/(2*cap)),lo:-cap,hi:cap,st:MDIV,min:all[0],max:all[all.length-1]}}
   const lo=mQ(all,.05),hi=mQ(all,.95),f=L==="preis"?Math.log:v=>v,s=L==="verbindungen"?st.slice().reverse():st;
   return{col:v=>mRamp(s,(f(v)-f(lo))/((f(hi)-f(lo))||1)),lo,hi,st:s,min:all[0],max:all[all.length-1]}}
-function mFmt(v){const L=MS.l;return L==="preis"?kchf(v):L==="veraenderung"?(v>=0?"+":"−")+Math.abs(Math.round(v)).toLocaleString(LOC())+" %":
+function mFmt(v){const L=MS.l;return L==="preis"?kchf(v):L==="veraenderung"?(v>=0?"+":"−")+Math.abs(v).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})+" %":
   L==="steuern"?Math.round(v)+" %":L==="reisezeit"?T("{0} Min.",Math.round(v)):T("{0} pro Stunde",v>=16?"16+":Math.round(v))}
 function mSub(){const L=MS.l,ty=T(MS.t==="efh"?"Häuser":"Wohnungen");
-  return L==="preis"?T("Medianpreis {0}",ty):L==="veraenderung"?T("Veränderung des Medianpreises {0}, {1} bis {2}",ty,MS.b,MS.y):
+  return L==="preis"?T("Medianpreis {0}",ty):L==="veraenderung"?T("Preisanstieg {0} pro Jahr, von Ø 2008–2010 bis Ø {1}–{2}",ty,MS.y-2,MS.y):
     L==="steuern"?T("Steuerfuss {0}, natürliche Personen ohne Kirchensteuer",DATA.meta.taxYear):L==="reisezeit"?T("Schnellste Verbindung mit dem ÖV nach Zürich HB, Abfahrt 7–8 Uhr"):T("Verbindungen nach Zürich HB pro Stunde, Abfahrt 7–8 Uhr")}
 function mShort(){const L=MS.l,ty=T(MS.t==="efh"?"Häuser":"Wohnungen");
-  return L==="preis"?T("Median {0}",ty):L==="veraenderung"?T("{0} seit {1}",ty,MS.b):L==="steuern"?T("Steuerfuss {0}",DATA.meta.taxYear):L==="reisezeit"?T("Minuten nach Zürich HB"):T("pro Stunde nach Zürich HB")}
+  return L==="preis"?T("Median {0}",ty):L==="veraenderung"?T("{0}, pro Jahr seit 2008",ty):L==="steuern"?T("Steuerfuss {0}",DATA.meta.taxYear):L==="reisezeit"?T("Minuten nach Zürich HB"):T("pro Stunde nach Zürich HB")}
 function mGrey(){return T(MS.l==="preis"||MS.l==="veraenderung"?"zu wenige Verkäufe":MS.l==="steuern"?"keine Angabe":"Zürich selbst oder keine Haltestelle")}
 function mSrc(){const s=DATA.meta.src||{};return MS.l==="steuern"?s.tax:MS.l==="reisezeit"||MS.l==="verbindungen"?s.transit:s.prices}
 function vMap(id){if(MS.y==null)MS.y=HY1;if(id&&ML.some(x=>x[0]===id))MS.l=id;setTop(null);const M=DATA.meta.map,yrs=[];for(let y=HY0;y<=HY1;y++)yrs.push(y);
   $("view").innerHTML="<h2>"+T("Karte")+"</h2><p class='lead' style='margin-bottom:.8rem'>"+T("Alle Gemeinden im Kanton Zürich im Vergleich. Tippe auf eine Gemeinde für den Wert.")+"</p>"+
     "<div class='seg mlay' id='mlay' role='group' aria-label='"+T("Was zeigt die Karte?")+"'>"+ML.map(([k,l])=>"<button type='button' data-l='"+k+"' aria-pressed='"+(MS.l===k)+"'>"+T(l)+"</button>").join("")+"</div>"+
     "<div class='mctl' id='mctl'><div class='seg' id='mtyp' role='group' aria-label='"+T("Art")+"'><button type='button' data-t='etw' aria-pressed='"+(MS.t==="etw")+"'>"+T("Wohnungen")+"</button><button type='button' data-t='efh' aria-pressed='"+(MS.t==="efh")+"'>"+T("Häuser")+"</button></div>"+
-    "<label class='mbase' id='mbasew'>"+T("Seit")+" <select id='mbase'>"+yrs.slice(0,-1).map(y=>"<option"+(y===MS.b?" selected":"")+">"+y+"</option>").join("")+"</select></label></div>"+
+    "</div>"+
     "<div class='hmap mmap'><div class='hyr'><span id='my'></span><small id='msub'></small></div>"+
     "<svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte des Kantons Zürich")+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg>"+
     "<div class='hleg' id='mleg'></div><p class='hinfo' id='minf'>"+T("Tippe auf eine Gemeinde, um ihren Wert zu sehen.")+"</p>"+
@@ -725,8 +725,7 @@ function vMap(id){if(MS.y==null)MS.y=HY1;if(id&&ML.some(x=>x[0]===id))MS.l=id;se
   const sv=$("view").querySelector(".mmap svg");
   $("mlay").onclick=e=>{const b=e.target.closest("button[data-l]");if(!b)return;MS.l=b.dataset.l;history.replaceState(null,"","#karte/"+MS.l);mPaint()};
   $("mtyp").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;MS.t=b.dataset.t;mPaint()};
-  $("mbase").onchange=e=>{MS.b=+e.target.value;if(MS.b>=MS.y){MS.y=Math.min(HY1,MS.b+1);$("myr").value=MS.y}mPaint()};
-  $("myr").oninput=e=>{MS.y=+e.target.value;if(MS.l==="veraenderung"&&MS.y<=MS.b){MS.y=MS.b+1;e.target.value=MS.y}mPaint()};
+  $("myr").oninput=e=>{MS.y=+e.target.value;mPaint()};
   const pick=p=>{sv.querySelectorAll("path.sel").forEach(x=>x.classList.remove("sel"));p.classList.add("sel");p.parentNode.appendChild(p);MS.sel=p.dataset.b;mInfo()};
   sv.onclick=e=>{const p=e.target.closest("path");if(p)pick(p)};
   if(matchMedia("(hover:hover)").matches)sv.addEventListener("pointerover",e=>{const p=e.target.closest("path");if(p&&!MS.sel){$("minf").dataset.h=p.dataset.b;mInfo(p.dataset.b)}});
@@ -734,7 +733,8 @@ function vMap(id){if(MS.y==null)MS.y=HY1;if(id&&ML.some(x=>x[0]===id))MS.l=id;se
 function mPaint(){const L=MS.l,chg=L==="veraenderung",yr=L==="preis"||chg,sc=mScale(),sv=$("view").querySelector(".mmap svg");if(!sv)return;let n=0;
   document.querySelectorAll("#mlay button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===L));
   document.querySelectorAll("#mtyp button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===MS.t));
-  $("mtyp").hidden=!yr;$("mbasew").hidden=!chg;$("myrw").hidden=!yr;$("myax").hidden=!yr;$("my").textContent=yr?MS.y:"";
+  $("mtyp").hidden=!yr;$("myrw").hidden=!yr;$("myax").hidden=!yr;
+  const y0=chg?HYY0:HY0,r=$("myr");r.min=y0;if(MS.y<y0){MS.y=y0}r.value=MS.y;$("myax").firstChild.textContent=y0;$("my").textContent=yr?MS.y:"";
   sv.querySelectorAll("path").forEach(p=>{const v=mVal(p.dataset.b);if(v!=null)n++;p.style.fill=v!=null&&sc?sc.col(v):HNA()});
   $("msub").textContent=mShort()+" · "+T("{0} von {1} Gemeinden mit Wert",n,Object.keys(DATA.shapes).length);
   $("mleg").innerHTML=sc?"<div class='hsteps'><div class='hsw hgr' style='background:linear-gradient(90deg,"+sc.st.join(",")+")'></div><div class='hlb mlb'><span>"+(sc.min<sc.lo?"≤ ":"")+esc(mFmt(sc.lo))+"</span><span>"+(sc.max>sc.hi?"≥ ":"")+esc(mFmt(sc.hi))+"</span></div></div>"+
@@ -816,7 +816,7 @@ function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYY0,
   mb.onclick=()=>{hyAll=!hyAll;heroYieldPaint.y=null;heroYieldPaint(HY)}}
 function homeFeed(){const ent=Object.entries(DATA.m);
   const cheap=ent.map(([b,m])=>[b,m2Now(m)]).filter(x=>x[1]).sort((a,c)=>a[1].v-c[1].v).slice(0,10).map(([b,z])=>feedCard(b,"CHF "+num0(z.v)+"/m²",z.o.k==="city"?T("gemessen"):T("Schätzung")));
-  const grow=ent.filter(([b,m])=>m.g&&m.g.etw).sort((a,c)=>c[1].g.etw.pa-a[1].g.etw.pa).slice(0,10).map(([b,m])=>feedCard(b,"+"+m.g.etw.pa.toLocaleString(LOC())+" %",T("pro Jahr, 10 Jahre")));
+  const grow=ent.filter(([b,m])=>m.g&&m.g.etw).sort((a,c)=>c[1].g.etw.pa-a[1].g.etw.pa).slice(0,10).map(([b,m])=>feedCard(b,"+"+m.g.etw.pa.toLocaleString(LOC())+" %",T("pro Jahr seit 2008")));
   const yd=yieldData().slice(0,10).map(d=>feedCard(d.b,pct1(d.t),T("Ertrag pro Jahr")));
   FEED=[["Günstig",cheap,T("Wohnungen, Preis pro m²")],["Wachstum",grow,T("Wohnungen, Preisanstieg pro Jahr")],["Ertrag",yd,T("ersparte Miete + Preisanstieg")]].filter(f=>f[1].length>=3);if(!FEED.length)return "";
   return "<section class='fsec ftab'><div class='fhd'><h3>"+T("Gemeinden entdecken")+"</h3></div><div class='seg' id='ftabs' role='tablist'>"+
@@ -1109,7 +1109,7 @@ function mval(kind,b,m,type,mode){if(kind==="price"){const p=latest(m,type);retu
   if(kind==="m2"){const z=type==="etw"&&typeof m2Now==="function"?m2Now(m):null;return z?z.v:null}}
 /* Auf einen Blick: Lage der Gemeinde unter allen Gemeinden mit Wert, als Balken (links = tiefster, rechts = höchster Wert) */
 function glance(b,t){const m=DATA.m[b],rows=[["price","Preis",v=>kchf(v)]].concat(t==="etw"?[["m2","Preis pro m²",v=>"CHF "+num0(v)]]:[],
-    [["time","ÖV nach Zürich HB",v=>T("{0} Min.",v)],["tax","Steuerfuss",v=>v+" %"],["growth","Preisanstieg pro Jahr, 10 J.",v=>(v>=0?"+":"")+v.toLocaleString(LOC())+" %"]]);
+    [["time","ÖV nach Zürich HB",v=>T("{0} Min.",v)],["tax","Steuerfuss",v=>v+" %"],["growth","Preisanstieg pro Jahr seit 2008",v=>(v>=0?"+":"")+v.toLocaleString(LOC())+" %"]]);
   let h="";for(const [k,l,f] of rows){const v=mval(k,b,m,t,"pt");if(v==null)continue;const a=vals(k,t,"pt");if(a.length<6)continue;
     let lo=0,eq=0;for(const x of a){if(x<v)lo++;else if(x===v)eq++}const p=(lo+eq/2)/a.length;
     h+="<div class='gl'><div class='glt'><span>"+T(l)+"</span><b>"+f(v)+"</b></div><div class='glb"+(k==="growth"?" n":"")+"' role='img' aria-label='"+esc(T("höher als {0} % der Gemeinden",Math.round(p*100)))+"'><i style='left:"+Math.max(3,Math.min(97,p*100))+"%'></i></div></div>"}
@@ -1269,7 +1269,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
       "<div class='fbody'><div class='rn'>"+esc(x.m.n)+"</div><div class='rp'>"+TL[q.type]+" "+kchf(x.pr.v)+" <span class='rm'>("+T("Median {0}",x.pr.y)+")</span> "+tbg(tp)+"</div>"+
       "<div class='fkv'><div class='k"+tcl(tt)+"'><small>"+(q.mode==="car"?"🚗 "+T("Auto"):"🚆 "+T("ÖV"))+(mdest(M)!=="hb"?" → "+esc(tdest(M)):"")+"</small><b>"+tlab(x.b,x.t,M)+"</b>"+tbg(tt)+"</div>"+
       "<div class='k"+tcl(tx_)+"'><small>"+T("Steuerfuss")+"</small><b>"+(x.m.tax!=null?x.m.tax+" %":"–")+"</b>"+tbg(tx_)+"</div>"+
-      "<div class='k"+tcl(tg)+"'><small>"+T("Preis 10 J.")+"</small><b class='rm'>"+(g?(g.pa>=0?"+":"")+g.pa.toLocaleString(LOC())+"&nbsp;"+T("%/Jahr"):"–")+"</b>"+tbg(tg)+"</div></div>"+
+      "<div class='k"+tcl(tg)+"'><small>"+T("Preis seit 2008")+"</small><b class='rm'>"+(g?(g.pa>=0?"+":"")+g.pa.toLocaleString(LOC())+"&nbsp;"+T("%/Jahr"):"–")+"</b>"+tbg(tg)+"</div></div>"+
       "<div class='btns fbtns'><button class='sec heart fheart' data-h='"+x.b+"' aria-pressed='"+sv+"'>"+(sv?"♥ "+T("Gemerkt"):"♡ "+T("Merken"))+"</button><button class='cta fdet'>"+T("Details")+"</button></div></div></article></li>"};
   const np=R.noPrice.map(b=>({b,m:DATA.m[b],pr:null,t:tmin(b,DATA.m[b],M)}));
   $("lbar").innerHTML="<p class='count'>"+T(R.ok.length===1?"{0} Gemeinde passt":"{0} Gemeinden passen",R.ok.length)+"</p>"+(R.ok.length?
@@ -1323,11 +1323,11 @@ function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",3);const q=Object.assi
   const cell=(v)=>"<td>"+v+"</td>";
   $("view").innerHTML="<h2>"+T("Deine Favoriten")+"</h2><p class='lead' style='margin-bottom:.6rem'>"+T("Vergleiche deine Favoriten und öffne eine Gemeinde, um sie zu erkunden.")+"</p>"+
     "<div class='card favmap'>"+mini(items.map(x=>x.b),"fmap")+"</div>"+
-    "<div class='card cmp'><table><thead><tr><th></th><th>"+T("Median")+"</th><th>"+(q.mode==="car"?"🚗":"🚆")+(mdest(M)!=="hb"?" "+esc(tdest(M)):"")+"</th><th>"+T("Steuern")+"</th><th>"+T("10 J.")+"</th><th></th></tr></thead><tbody>"+
+    "<div class='card cmp'><table><thead><tr><th></th><th>"+T("Median")+"</th><th>"+(q.mode==="car"?"🚗":"🚆")+(mdest(M)!=="hb"?" "+esc(tdest(M)):"")+"</th><th>"+T("Steuern")+"</th><th>"+T("seit 2008")+"</th><th></th></tr></thead><tbody>"+
     items.map(x=>{const g=x.m.g&&x.m.g[q.type];const tc=(k,v)=>"<td class='c"+tcl(tier(k,x.b,q.type,M))+"'>"+v+"</td>";
       return "<tr data-b='"+x.b+"'><th>"+esc(x.m.n)+"</th>"+tc("price",x.pr?kchf(x.pr.v).replace("CHF ",""):"–")+tc("time",atDest(x.b,M)?"–":x.t!=null?T("{0} Min.",x.t):"–")+
       tc("tax",x.m.tax!=null?x.m.tax+" %":"–")+tc("growth",g?(g.pa>=0?"+":"")+g.pa.toLocaleString(LOC())+" %":"–")+"<td><button class='heart' data-h='"+x.b+"' aria-label='"+T("Von der Merkliste entfernen")+"'>♥</button></td></tr>"}).join("")+
-    "</tbody></table><p class='hint'>"+T("Median: {0}, CHF. 10 J.: Preisanstieg pro Jahr.",TL[q.type])+(P?" "+T("Dein geschätzter Maximalpreis: {0}",kchf(P)):"")+"</p></div>"+
+    "</tbody></table><p class='hint'>"+T("Median: {0}, CHF. Seit 2008: Preisanstieg pro Jahr, Ø 2008–2010 bis Ø 2023–2025.",TL[q.type])+(P?" "+T("Dein geschätzter Maximalpreis: {0}",kchf(P)):"")+"</p></div>"+
     "<div class='btns'><button class='sec' id='fmore'>"+T(S.q?"Weiter entdecken":"Passende Gemeinden finden")+"</button></div>";
   $("view").querySelectorAll(".cmp tbody tr").forEach(r=>r.onclick=e=>{if(e.target.closest(".heart")){toggleSave(r.dataset.b);vFav();return}go("gemeinde/"+r.dataset.b)});
   $("fmore").onclick=()=>go(S.q?"liste":"suche")}
@@ -1428,12 +1428,12 @@ function priceChart(s){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);const v
   /* viewBox = tatsächliche Breite (Seitenrand 2×36 px), damit 12 px Schrift auch auf schmalen Handys 12 px bleibt */
   const FS=12,W=Math.max(240,Math.min(340,(window.innerWidth||340)-72)),H=206,L=58,R=6,B=24,mx=Math.max(...vals);
   const win=w=>{const v=w.map(y=>s[y]).filter(Boolean);return v.length>=2?v.reduce((a,b2)=>a+b2,0)/v.length:null},
-    a0=win([2013,2014,2015]),a1=win([2023,2024,2025]),TM=a0&&a1?2*FS+14:10;const step=[250e3,500e3,1e6,2e6].find(st=>mx/st<=4)||1e6,top=Math.ceil(mx/step)*step;
+    a0=win([2008,2009,2010]),a1=win([2023,2024,2025]),TM=a0&&a1?2*FS+14:10;const step=[250e3,500e3,1e6,2e6].find(st=>mx/st<=4)||1e6,top=Math.ceil(mx/step)*step;
   const X=i=>L+i*(W-L-R)/ys.length,bw=(W-L-R)/ys.length-3,Y=v=>TM+(H-TM-B)*(1-v/top);
   const fmt=v=>v>=1e6?(v/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+" "+T("Mio."):Math.round(v/1000)+"k";
   let g="";for(let v=0;v<=top+1;v+=step)g+="<line x1='"+L+"' x2='"+(W-R)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' class='gl'/><text x='"+(L-6)+"' y='"+(Y(v)+4)+"' text-anchor='end' class='ax'>"+fmt(v)+"</text>";
   const bars=ys.map((y,i)=>s[y]?"<rect data-y='"+y+"' data-v='"+s[y]+"' x='"+X(i)+"' y='"+Y(s[y])+"' width='"+bw+"' height='"+(Y(0)-Y(s[y]))+"' rx='2'/>":"<rect data-y='"+y+"' class='miss' x='"+X(i)+"' y='"+(Y(0)-6)+"' width='"+bw+"' height='6' rx='1'/>").join("");
-  /* Die zwei 3-Jahres-Fenster der Preisentwicklung (wie in build_demo.py): Ø 2013–2015 und Ø 2023–2025 */
+  /* Die zwei 3-Jahres-Fenster der Preisentwicklung (wie gGrowth und «Wo hat sich Kaufen gelohnt?»): Ø 2008–2010 und Ø 2023–2025 */
   let av="",gl="";
   if(a0&&a1){
     /* Beschriftung über den Balken statt auf ihnen: Höhe = höchster Balken unter dem Text (oder Mittelwertlinie) */
@@ -1444,14 +1444,14 @@ function priceChart(s){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);const v
           "<text class='avt' x='"+(anc==="end"?x1:x0)+"' y='"+ly.toFixed(1)+"' text-anchor='"+anc+"'>"+lab+"</text>"}},
       f2=v=>v>=1e6?(v/1e6).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+" "+T("Mio."):Math.round(v/1000)+"k",
       g1=(a1/a0-1)*100,tA="Ø "+f2(a0),tZ="Ø "+f2(a1)+" ("+(g1>=0?"+":"")+Math.round(g1)+" %)";
-    const ax0=X(ys.indexOf(2013))-1.5,ax1=ax0+lw(tA),zx1=X(ys.indexOf(2023)+2)+bw+1.5,zx0=zx1-lw(tZ);
+    const ax0=X(ys.indexOf(2008))-1.5,ax1=ax0+lw(tA),zx1=X(ys.indexOf(2023)+2)+bw+1.5,zx0=zx1-lw(tZ);
     let yZ=Math.max(FS,topAt(zx0,zx1,a1)),yA=Math.max(FS,topAt(ax0,ax1,a0));
     if(ax1>zx0-4&&Math.abs(yA-yZ)<FS+3){if(yA<=yZ)yA=Math.max(FS,yZ-FS-3);else yZ=Math.max(FS,yA-FS-3);if(Math.abs(yA-yZ)<FS+3)(yA<=yZ?yZ=yA+FS+3:yA=yZ+FS+3)}
-    const A=seg(2013,a0,tA,"start",yA),Z=seg(2023,a1,tZ,"end",yZ);
+    const A=seg(2008,a0,tA,"start",yA),Z=seg(2023,a1,tZ,"end",yZ);
     av=A.band+Z.band;gl=A.line+Z.line}
   const xl=[2008,2012,2016,2020,2025].map(y=>{const e=y===2025;return "<text x='"+(X(ys.indexOf(y))+(e?bw+1:bw/2))+"' y='"+(H-6)+"' text-anchor='"+(e?"end":"middle")+"' class='ax'>"+y+"</text>"}).join("");
   const last=Math.max(...Object.keys(s).map(Number).filter(y=>y<=2025));
-  return "<svg class='pchart' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+T("Medianpreis pro Jahr in CHF")+"'>"+g+av+bars+gl+xl+"</svg>"+(a0&&a1?"<p class='hint'>"+T("Gestrichelt: Durchschnitt 2013–2015 und 2023–2025 – daraus wird die Preisentwicklung über 10 Jahre berechnet.")+"</p>":"")+
+  return "<svg class='pchart' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+T("Medianpreis pro Jahr in CHF")+"'>"+g+av+bars+gl+xl+"</svg>"+(a0&&a1?"<p class='hint'>"+T("Gestrichelt: Durchschnitt 2008–2010 und 2023–2025 – daraus wird die Preisentwicklung pro Jahr berechnet, gleich wie bei «Wo hat sich Kaufen gelohnt?».")+"</p>":"")+
     "<p class='hint' id='pv'>"+T("Tippe auf einen Balken für den Wert. Zuletzt {0}: Median {1}.",last,kchf(s[last]))+"</p>"+
     "<p class='hint'>"+T("Kleine graue Markierung: Jahr mit zu wenigen Verkäufen, kein veröffentlichter Wert. Jeder Balken ist der Median aller Verkäufe dieses Jahres – die Mischung der verkauften Objekte ändert sich, darum schwanken einzelne Jahre.")+"</p>"}
 /* Lage im Kanton: kleine Karte mit der Gemeinde hervorgehoben, Zürich HB als Punkt, Luftlinie und Himmelsrichtung */
@@ -1485,7 +1485,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
       "<div class='wide"+tcl(tier("price",b,t,"pt"))+"'><small>"+T("Medianpreis {0}",TL[t])+" "+tbg(tier("price",b,t,"pt"))+"</small>"+(pr?"<b>"+kchf(pr.v)+"</b><span>"+T("Verkäufe {0}, jede Grösse und jedes Alter",pr.y)+"</span>"+pscale(b,t):"<b style='font-size:1rem'>"+NA_()+"</b>"+(la?"<span>"+T("Letzter veröffentlichter Wert: {0} ({1})",kchf(la.v),la.y)+"</span>":""))+"</div>"+
       "<div class='"+tcl(tier("time",b,t,"pt"))+"'><small>🚆 "+T("ÖV nach Zürich HB")+"</small>"+tbg(tier("time",b,t,"pt"))+(isCity(b)?"<b>–</b><span>"+T("in der Stadt")+"</span>":m.pt?"<b>"+T("{0} Min.",m.pt.min)+"</b><span>"+(m.pt.ph?T("{0} Verbindungen pro Stunde",m.pt.ph):"")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
       "<div class='"+tcl(tier("time",b,t,"car"))+"'><small>🚗 "+T("Auto nach Zürich HB")+"</small>"+tbg(tier("time",b,t,"car"))+(isCity(b)?"<b>–</b><span>"+T("in der Stadt")+"</span>":m.car!=null?"<b>"+T("{0} Min.",m.car)+"</b><span>"+T("ohne Verkehr")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+workTimes(b)+
-      "<div class='wide"+tcl(tier("growth",b,t,"pt"))+"'><small>"+T("Preisentwicklung {0}, 10 Jahre",TL[t])+" "+tbg(tier("growth",b,t,"pt"))+"</small>"+(m.g&&m.g[t]?"<b>"+T("{0} % pro Jahr",(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString(LOC()))+"</b><span>"+T("insgesamt {0} % · Ø 2013–2015 → Ø 2023–2025 der veröffentlichten Mediane",(m.g[t].tot>=0?"+":"")+m.g[t].tot)+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b><span>"+T("zu wenige Jahre mit veröffentlichtem Median")+"</span>")+"</div>"+
+      "<div class='wide"+tcl(tier("growth",b,t,"pt"))+"'><small>"+T("Preisentwicklung {0} seit 2008",TL[t])+" "+tbg(tier("growth",b,t,"pt"))+"</small>"+(m.g&&m.g[t]?"<b>"+T("{0} % pro Jahr",(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString(LOC()))+"</b><span>"+T("insgesamt {0} % · Ø 2013–2015 → Ø 2023–2025 der veröffentlichten Mediane",(m.g[t].tot>=0?"+":"")+m.g[t].tot)+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b><span>"+T("zu wenige Jahre mit veröffentlichtem Median")+"</span>")+"</div>"+
       "<div class='wide"+tcl(tier("tax",b,t,"pt"))+"'><small>"+T("Steuerfuss {0}",DATA.meta.taxYear)+" "+tbg(tier("tax",b,t,"pt"))+"</small>"+(m.tax!=null?"<b>"+m.tax+" %</b><span>"+T("Gemeinde, ohne Kirche")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
     "</div><p class='hint'>"+T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel).")+"</p>"+
     ratios(b,t,pr)+
@@ -1558,8 +1558,15 @@ function setLang(l,keepPos){
     requestAnimationFrame(()=>{if(c)c.scrollIntoView({block:"start"});else window.scrollTo(0,y)});toast("✓ "+LANGS[l])}}
 
 /* ---------------- Start ---------------- */
+/* Preisentwicklung überall gleich wie «Wo hat sich Kaufen gelohnt?» (Entscheid Luca 11.12.2026): Veränderung pro Jahr
+   von Ø 2008–2010 bis Ø der letzten drei Jahre, je mindestens zwei veröffentlichte Jahre; Jahre zwischen den Fenstermitten. */
+const G0=[2008,2009,2010];
+function gRate(s,y){const av=ys=>{const v=ys.map(z=>s&&s[z]).filter(Boolean);return v.length>=2?v.reduce((a,c)=>a+c,0)/v.length:null},a=av(G0),z=av([y-2,y-1,y]);
+  return a&&z&&y-1>G0[1]?{pa:Math.round(1000*(Math.pow(z/a,1/(y-1-G0[1]))-1))/10,tot:Math.round(100*(z/a-1))}:null}
+function gGrowth(d){const Y=Math.max(...Object.values(d.m).flatMap(m=>Object.keys(m.etw||{}).map(Number)));
+  for(const m of Object.values(d.m)){const g={};for(const t of ["etw","efh"]){const r=gRate(m[t],Y);if(r)g[t]=r}if(Object.keys(g).length)m.g=g;else delete m.g}}
 function loadData(){$("view").innerHTML="<div class='spin'></div><p style='text-align:center;color:var(--muted)'>"+T("Daten werden geladen…")+"</p>";
-  fetch("data/demo.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;route()}).catch(()=>{
+  fetch("data/demo.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;gGrowth(d);route()}).catch(()=>{
     $("view").innerHTML="<div class='empty card'><b>"+T("Die Daten konnten nicht geladen werden.")+"</b><p>"+T("Bitte prüfe die Internetverbindung.")+"</p><div class='btns'><button class='cta' id='retry'>"+T("Erneut versuchen")+"</button></div></div>";$("retry").onclick=loadData})}
 STACK.push(location.hash.replace(/^#\/?/,""));setLang(LANG);langBar(false);loadData();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
