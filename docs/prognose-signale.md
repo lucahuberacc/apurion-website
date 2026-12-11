@@ -24,7 +24,7 @@ gelesen, mit Datum), «nicht geprüft» oder «Annahme».
 | Renditen Bundesobligationen 1–30 J. | SNB `rendoblim` | monatlich ab 1988 | wie oben | nicht im Code |
 | SARON | SNB `zimoma` (Daten von SIX) | monatlich, SARON ab 1999 | SIX: verzögerte historische Werte gratis; SNB zeigt SARON «for information only» | nicht im Code |
 | CHF-Swapsätze 1/3/7/10 J. | **keine offene Quelle gefunden** | – | Bei SNB kein Würfel gefunden (nicht abschliessend geprüft); SIX publiziert dort keine; kommerzielle Anbieter sind keine offene Quelle | **blockiert** |
-| Baugesuche ZH | Kanton ZH, opendata.swiss «Baugesuche im Kanton Zürich» | 160 Gemeinden, täglich; **Daten erst seit Herbst 2024** | «Open use» (terms_open), kommerziell erlaubt, Quellenangabe empfohlen (geprüft) | im Code; Historie ab jetzt im Archiv |
+| Baugesuche ZH | Kanton ZH, opendata.swiss «Baugesuche im Kanton Zürich» | 160 Gemeinden, täglich; **Daten ab 10.06.2022** (geprüft am ersten Archivlauf, 11.12.2026; die erste Fassung dieses Dokuments nannte nach einer Web-Recherche Herbst 2024 – das war falsch) | «Open use» (terms_open), kommerziell erlaubt, Quellenangabe empfohlen (geprüft) | im Code; Historie ab jetzt im Archiv |
 | Wohnungsbestand | BFS GWR | alle Gemeinden | BFS: seit 15.07.2026 kommerziell gratis mit Quellenangabe (geprüft, bfs.admin.ch) | im Code (`features.json`) |
 | Neu erstellte Wohnungen | BFS Bau- und Wohnbaustatistik | Gemeinden, jährlich 2013–2023 | BFS wie oben | nicht im Code |
 | Bewilligte / im Bau befindliche Wohnungen | BFS | laut Suchergebnis nur Gemeinden > 5000 Einw. | BFS wie oben | nicht geprüft |
@@ -42,8 +42,9 @@ Ohne offene Quelle bleibt als Ersatz die Rendite der Bundesobligationen (gleiche
 
 ## 3. Warum noch keine Prognose
 
-- **Zu kurze Historie bei den Baugesuchen.** Der Datensatz beginnt im Herbst 2024, die Preise sind Jahreswerte. Für
-  eine Prüfung über 12 und 36 Monate fehlen auf Jahre hinaus genügend Datenpunkte.
+- **Kurze Historie bei den Baugesuchen.** Der Datensatz beginnt am 10.06.2022, die Preise sind Jahreswerte (bis 2025).
+  Gesuche aus 2022–2024 lassen sich höchstens mit 1–3 Preisjahren vergleichen: für 12 Monate knapp, für 36 Monate
+  erst in einigen Jahren genug Datenpunkte.
 - **Unklares Vorzeichen.** Gebaut wird vor allem, wo die Nachfrage hoch ist. Mehr Gesuche gehen deshalb eher mit
   steigenden Preisen einher, ohne dass sie diese verursachen. Eine Preiswirkung wird nicht unterstellt.
 - **Rauschen.** Mediane kleiner Gemeinden beruhen auf wenigen Verkäufen; ein Gesuch wird nicht immer gebaut.
@@ -70,8 +71,8 @@ Ohne offene Quelle bleibt als Ersatz die Rendite der Bundesobligationen (gleiche
 5. Ein Signal bleibt nur, wenn es die Fehler gegenüber dem Basismodell messbar senkt (Fehlermass vorher festlegen).
 6. Anzeige nur als Bandbreite mit Quellen, Datenstand und Unsicherheit, nie als Punktwert.
 
-Realistisch prüfbar sind heute nur Zinsen, Mieten, Bevölkerung und Fertigstellungen (BFS 2013–2023). Baugesuche frühestens,
-wenn das Archiv mehrere Jahre umfasst.
+Realistisch prüfbar sind heute nur Zinsen, Mieten, Bevölkerung und Fertigstellungen (BFS 2013–2023). Baugesuche (ab Juni 2022)
+höchstens vorsichtig über 12 Monate; über 36 Monate erst, wenn mehr Preisjahre vorliegen.
 
 ## 6. Offene Entscheide (Luca)
 

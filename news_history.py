@@ -7,7 +7,7 @@ data/news_history.json
    "m": {BFS: {"YYYY-MM": {"n": all applications, "wb": new residential buildings, "er": of which replacement
                             new builds, "wn": dwellings stated in the text, "wnc": applications that state a number,
                             "p": 1 if the month is not fully covered (current month, or before the source starts)}}}}
-  The source dataset only covers publications since autumn 2024, so this file is a record we keep ourselves:
+  The source dataset starts in June 2022 (checked 11.12.2026). This file is our own record in case older publications drop out:
   months the source still contains are recomputed on every run, older months are kept as they are.
 
 data/build_activity.json  (small file for the map layer in app.html)
