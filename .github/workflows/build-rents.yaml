@@ -24,6 +24,10 @@ jobs:
         run: |
           python tools/fetch_rents.py
           python build_demo.py
+      - name: Canton Zurich rent series (BFS structural survey)
+        run: |
+          pip install -q openpyxl
+          python tools/fetch_canton_rents.py || echo "canton rents failed, keeping the previous file"
       - name: Commit if changed
         run: |
           if [ -n "$(git status --porcelain data)" ]; then

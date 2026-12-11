@@ -764,7 +764,7 @@ function vStart(){setTop(null);const L=lastSearch();
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
   $("view").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
-  heroWire();kWire();yieldWire();howWire();ftabWire();feedWire();newsStart()}
+  heroWire();kWire();yieldWire();howWire();ftabWire();feedWire();newsStart();rzhLoad().then(d=>{if(d&&!KI)tlRefresh()})}
 
 /* «So funktioniert's»: drei Bildkarten mit echten App-Screenshots, wenig Text (Vorbild ka-ex.ch).
    Bilder: img/how/{1,2,3}.webp, erzeugt von uat/how_shots.js (Workflow how-shots.yaml). */
@@ -880,7 +880,8 @@ function heroZH(){const M=DATA.meta.map;
    "</div>"}
 /* Kaufen vs. Mieten (ganze Schweiz) als eigene Karte unter der Rangliste; Ziehen wählt das Jahr der Karte oben */
 function tlTitle(){return KI?T("Kaufen und Mieten seit {0}, ganze Schweiz",HY0):T("Kaufen im Kanton Zürich und Mieten seit {0}",HY0)}
-function tlNote(){return KI?T("Angebotspreise Eigentumswohnungen und Angebotsmieten (Wüest Partner, via SNB).")
+function tlNote(){if(!KI&&RZH)return T("Wohnungen: Verkaufspreise im Kanton Zürich, Median über die Gemeinden, je Gemeinde gemessen an ihrem Ø 2008–2010. Mieten: durchschnittliche Nettomiete von 4-Zimmer-Wohnungen im Kanton Zürich, laufende Mietverhältnisse (BFS, Strukturerhebung), bis {0}; 2008–2009 geschätzt (gestrichelt).",Math.max(...Object.keys(RZH.v).map(Number)));
+  return KI?T("Angebotspreise Eigentumswohnungen und Angebotsmieten (Wüest Partner, via SNB).")
   :T("Wohnungen: Verkaufspreise im Kanton Zürich, Median über die Gemeinden, je Gemeinde gemessen an ihrem Ø 2008–2010. Mieten: Angebotsmieten Schweiz (Wüest Partner, via SNB) – eine Zürcher Mietreihe gibt es in den Daten noch nicht.")}
 function tlRefresh(){const c=document.querySelector(".tlsec");if(!c)return;TLS=null;tlPaint.k=null;c.querySelector("#tlt").textContent=tlTitle();c.querySelector("#tln").textContent=tlNote();c.querySelector(".htl").innerHTML=tlSvg();tlWire();tlPaint(KI?HY1:HY)}
 function tlCard(){const sv=tlSvg();if(!sv)return "";
@@ -1044,24 +1045,36 @@ let ZHI=null;
 function zhIdx(){if(ZHI)return ZHI;const base={},o={};for(const[b,m]of Object.entries(DATA.m)){const v=G0.map(y=>m.etw&&m.etw[y]).filter(Boolean);if(v.length>=2)base[b]=v.reduce((a,c)=>a+c,0)/v.length}
   for(let y=HY0;y<=HY1;y++){const rs=Object.entries(base).map(([b,a])=>DATA.m[b].etw[y]&&DATA.m[b].etw[y]/a).filter(Boolean).sort((a,c)=>a-c);if(rs.length>=10)o[y]=rs.length%2?rs[(rs.length-1)/2]:(rs[rs.length/2-1]+rs[rs.length/2])/2}
   return ZHI=o}
-function tlSrc(){const I=DATA.meta.idx;return KI?{buy:I.buy,rent:I.rent,zh:false}:{buy:zhIdx(),rent:I.rent,zh:true}}
-function tlScale(){const I=tlSrc(),y0=HY0,y1=HY1,ys=[];for(let y=y0;y<=y1;y++)if(I&&I.buy[y]&&I.rent[y])ys.push(y);
-  const b=y=>100*I.buy[y]/I.buy[ys[0]],r=y=>100*I.rent[y]/I.rent[ys[0]],vals=ys.flatMap(y=>[b(y),r(y)]),lo=Math.floor(Math.min(...vals)/10)*10,hi=Math.ceil(Math.max(...vals)/10)*10;
-  return{ys,b,r,lo,hi,X:y=>TLL+(y-y0)*(TLW-TLL-TLR)/(y1-y0),Y:v=>TLT+(TLH-TLT-TLB)*(1-(v-lo)/(hi-lo))}}
-function tlSvg(){if(!DATA.meta.idx)return "";const S_=tlScale(),{ys,b,r,lo,hi,X,Y}=S_;
-  const line=(f,c)=>"<polyline fill='none' stroke='"+c+"' stroke-width='2.5' stroke-linejoin='round' points='"+ys.map(y=>X(y).toFixed(1)+","+Y(f(y)).toFixed(1)).join(" ")+"'/>";
+/* Mieten Kanton Zürich: BFS-Strukturerhebung, durchschnittliche Nettomiete 4-Zimmer-Wohnungen (laufende Mietverhältnisse),
+   data/rents_canton.json (tools/fetch_canton_rents.py), 2010–2024. 2008/09 linear zwischen 2003 und 2010 geschätzt (gestrichelt). */
+let RZH=null;
+function rzhLoad(){return rzhLoad.p||(rzhLoad.p=fetch("data/rents_canton.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{
+  if(!d||!d.years)return null;const v={},est={};for(const[y,o]of Object.entries(d.years))if(o.r4)v[+y]=o.r4;
+  if(v[2003]&&v[2010])for(const y of [2008,2009]){if(!v[y]){v[y]=v[2003]+(v[2010]-v[2003])*(y-2003)/7;est[y]=1}}
+  RZH={v,est,src:d.src,url:d.url};return RZH}).catch(()=>null))}
+function tlSrc(){const I=DATA.meta.idx;if(KI)return{buy:I.buy,rent:I.rent,zh:false,rz:false};
+  return RZH&&RZH.v[HY0]?{buy:zhIdx(),rent:RZH.v,zh:true,rz:true,est:RZH.est}:{buy:zhIdx(),rent:I.rent,zh:true,rz:false}}
+function tlScale(){const I=tlSrc(),y0=HY0,y1=HY1,ys=[];for(let y=y0;y<=y1;y++)if(I&&I.buy[y])ys.push(y);
+  const rlast=Math.max(...ys.filter(y=>I.rent[y]));
+  const b=y=>100*I.buy[y]/I.buy[ys[0]],r=y=>I.rent[Math.min(y,rlast)]!=null?100*I.rent[Math.min(y,rlast)]/I.rent[ys[0]]:null,vals=ys.flatMap(y=>[b(y),r(y)]).filter(v=>v!=null),lo=Math.floor(Math.min(...vals)/10)*10,hi=Math.ceil(Math.max(...vals)/10)*10;
+  return{ys,b,r,lo,hi,rlast,src:I,X:y=>TLL+(y-y0)*(TLW-TLL-TLR)/(y1-y0),Y:v=>TLT+(TLH-TLT-TLB)*(1-(v-lo)/(hi-lo))}}
+function tlSvg(){if(!DATA.meta.idx)return "";const S_=tlScale(),{ys,b,r,lo,hi,X,Y,rlast,src}=S_;
+  const pts=(f,yy)=>yy.map(y=>X(y).toFixed(1)+","+Y(f(y)).toFixed(1)).join(" ");
+  const line=(f,c,yy,dash)=>yy.length>1?"<polyline fill='none' stroke='"+c+"' stroke-width='2.5' stroke-linejoin='round'"+(dash?" stroke-dasharray='4 4'":"")+" points='"+pts(f,yy)+"'/>":"";
+  const ry=ys.filter(y=>y<=rlast),e=src.est||{},re=ry.filter(y=>e[y]),rs=ry.filter(y=>!e[y]);if(re.length&&rs.length)re.push(rs[0]);
   let g="";for(let v=lo;v<=hi;v+=20)g+="<line x1='"+TLL+"' x2='"+(TLW-TLR)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' class='gl'/><text x='"+(TLL-4)+"' y='"+(Y(v)+3)+"' text-anchor='end' class='ax'>"+v+"</text>";
   const xl=[HY0,2015,2020,HY1].map((y,i,a)=>"<text x='"+X(y)+"' y='"+(TLH-4)+"' text-anchor='"+(i===0?"start":i===a.length-1?"end":"middle")+"' class='ax'>"+y+"</text>").join("");
-  return "<svg class='tl' id='tl' viewBox='0 0 "+TLW+" "+TLH+"' role='img' aria-label='"+T("Index der Wohnungspreise und Mieten")+"'>"+g+line(r,"var(--muted)")+line(b,"var(--accent)")+xl+
+  return "<svg class='tl' id='tl' viewBox='0 0 "+TLW+" "+TLH+"' role='img' aria-label='"+T("Index der Wohnungspreise und Mieten")+"'>"+g+line(r,"var(--muted)",re,true)+line(r,"var(--muted)",rs)+line(b,"var(--accent)",ys)+xl+
     "<line id='tcur' y1='"+TLT+"' y2='"+(TLH-TLB)+"' class='tcur'/><circle id='tcb' r='4.5' class='tdb'/><circle id='tcr' r='4.5' class='tdr'/></svg>"}
 /* yf darf ein Bruchteil eines Jahres sein: Cursor und Werte gleiten stufenlos zwischen den Jahren */
 let TLS=null;
 function tlPaint(yf){const c=$("tcur");if(!c)return;const S_=TLS||(TLS=tlScale());yf=Math.max(HY0,Math.min(HY1,yf));
-  const a=Math.floor(yf),b2=Math.min(HY1,a+1),f=yf-a,ip=g=>g(a)+(g(b2)-g(a))*f,x=S_.X(yf),vb=ip(S_.b),vr=ip(S_.r);
-  c.setAttribute("x1",x);c.setAttribute("x2",x);$("tcb").setAttribute("cx",x);$("tcb").setAttribute("cy",S_.Y(vb));$("tcr").setAttribute("cx",x);$("tcr").setAttribute("cy",S_.Y(vr));
+  const a=Math.floor(yf),b2=Math.min(HY1,a+1),f=yf-a,ip=g=>g(a)+(g(b2)-g(a))*f,x=S_.X(yf),vb=ip(S_.b),vr=ip(S_.r),xr=S_.X(Math.min(yf,S_.rlast));
+  c.setAttribute("x1",x);c.setAttribute("x2",x);$("tcb").setAttribute("cx",x);$("tcb").setAttribute("cy",S_.Y(vb));$("tcr").setAttribute("cx",xr);$("tcr").setAttribute("cy",S_.Y(vr));
   const pb=Math.round(vb-100),pr=Math.round(vr-100),sg=v=>(v>=0?"+":"")+v,y=Math.round(yf);
   if(tlPaint.k===pb+"|"+pr+"|"+y)return;tlPaint.k=pb+"|"+pr+"|"+y;
-  const zh=!KI;$("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T(zh?"Wohnungen Kanton Zürich":"Eigentumswohnungen Schweiz")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T("Mieten Schweiz")+" <b>"+sg(pr)+" %</b></span><span class='rm'>"+T("{0} gegenüber {1}",y,HY0)+"</span>"}
+  const I=S_.src,rl=I.rz?"Mieten Kanton Zürich":"Mieten Schweiz",rn=I.rz&&y>S_.rlast?" <small>("+T("Stand {0}",S_.rlast)+")</small>":"";
+  $("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T(I.zh?"Wohnungen Kanton Zürich":"Eigentumswohnungen Schweiz")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T(rl)+" <b>"+sg(pr)+" %</b>"+rn+"</span><span class='rm'>"+T("{0} gegenüber {1}",y,HY0)+"</span>"}
 function tlWire(){const sv=$("tl");if(!sv)return;let down=false;
   const pick=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*TLW/r.width,yf=Math.max(HY0,Math.min(HY1,HY0+(x-TLL)*(HY1-HY0)/(TLW-TLL-TLR)));heroStop();heroWire.user=true;
     const y=Math.round(yf);if(y!==HY)heroPaint(y,true);tlPaint(yf);kTlYear(y)};
