@@ -456,6 +456,7 @@ body.app.compact .langpick{top:6px}
         <option value="afford">Income needed for the median home</option>
         <option value="affme">Can I afford the median home?</option>
         <option value="invest">Investment: expected return when selling</option>
+        <option value="build" id="buildOpt" hidden disabled>Building activity: new housing applications</option>
         </optgroup>
       </select>
     </div>
@@ -575,6 +576,7 @@ body.app.compact .langpick{top:6px}
     <details><summary>Which other cantons are on the map?</summary><p>Only where a canton publishes prices per municipality as open data. <b>Genève</b>: median sale prices of houses and median prices per m² of apartments on the free market, since 1990, from the cantonal statistics office (OCSTAT); municipalities with few sales are published in groups, and each member is shown with its group's value.</p><p>For apartments the canton publishes the median price per m², and that is what the popup shows. A total for a typical apartment is our estimate:</p><ol class="faqsteps"><li>For each of the three most recent years with both figures, we divide the canton-wide median apartment price by the canton-wide median price per m².</li><li>We average the three results: about <span class="geSz">127</span>&nbsp;m²<span class="geSy"></span>.</li><li>The median price and the median price per m² are each the middle value of their own set of sales (half lower, half higher). They can come from different apartments, so the result is not the measured median size of the apartments sold.</li><li>We multiply this area by the municipality's published median price per m². OCSTAT publishes no such total.</li><li>OCSTAT's area counts the living area plus half of certain annex areas such as balconies and terraces. Definition: <a href="https://statistique.ge.ch/tel/publications/2026/informations_statistiques/services_immo/is_ti_11_2026.pdf#page=6" target="_blank" rel="noopener">OCSTAT, results 2025, PDF page 6</a>.</li></ol><p><b>Basel-Landschaft</b>: average price of residential building land per m² since 1979 – choose "Building land" as the type. <b>Thurgau</b>: the canton's assessed land values for single-family-house zones (the middle of the official range), not sale prices. Measured cantons have solid outlines; Aargau (dashed) is a model estimate. Ticino, Basel-Stadt, Luzern and the other cantons publish no open prices per municipality. None of these cantons is in the finder, costs or rankings yet, because their taxes and rents are still missing.</p></details>
     <details><summary>Where do the Aargau prices come from?</summary><p>Aargau publishes no prices per municipality, so the Aargau values (dashed outlines) are model estimates, not measured prices. A model learns from Zurich's official sale prices which openly published facts go with higher or lower prices: the age and type of the homes (federal building register), population structure, the median taxable income (federal tax statistics) and closeness to a lake. It then applies this to Aargau. The overall price level comes from a second, simple model: price = building + land. In Zurich the land price alone explains about 78 % of the differences in apartment prices; the building part is about CHF 310'000 for an apartment and CHF 360'000 for a house almost everywhere. Land prices are published openly in Zurich and Basel-Landschaft, and can be estimated for Aargau from the same open facts. Checked on Basel-Landschaft districts, the estimated level came out 7 % to 11 % above the official averages, depending on the method. Whether the new federal statistics on property transactions (from December 2026) also allow a price check is still open. No price history is published per Aargau municipality, and tests showed it cannot be estimated reliably, so the Aargau map shows no change over time. Each estimate is the median sale price (half of the homes sold cost less, half more, across all sizes) and comes with a model range. The range shows the model's own uncertainty, including a margin for transferring the model to another canton. It is not a confirmed hit rate: it has not been checked against measured Aargau prices, because none are published. A single large or new home can cost well above it. Aargau is not yet included in the finder, the cost calculations or the rankings, because its tax rates and rents are still missing.</p></details>
     <details><summary>Why do the legend ends say ≤ and ≥?</summary><p>A few unusually cheap or expensive municipalities would otherwise make most of the others look almost the same colour. So we limit the scale to keep the differences visible. Municipalities beyond an end get the end colour; their exact value is in the popup.</p><details class="faqmore"><summary>How we set the limits</summary><p>For prices and most layers, the ends are the values that roughly 5 % of the municipalities shown lie below and 5 % above. For layers where zero is in the middle (changes, deviations), the ends are set so that about 95 % of the municipalities lie inside the scale.</p></details></details>
+    <details><summary>What does "building activity" show?</summary><p>For each municipality in the canton of Zurich: how many building applications for new residential buildings were published in the last 12 months, per 1000 existing homes. The applications come from the canton's open dataset "Baugesuche im Kanton Zürich" (official gazette), the number of existing homes from the federal building and dwelling register (GWR). An application is a planned project: it may still be changed, refused or never built. A small house and a large estate each count as one application. The layer shows where a lot is being planned; it does not predict prices – more building can mean more supply, but it usually also happens where demand is high.</p></details>
     <details><summary>Why is a municipality grey?</summary><p>The canton does not publish a median when a municipality has too few sales in a year, to protect privacy and avoid misleading values.</p></details>
     <details><summary>Why use a 3-year average?</summary><p>In small municipalities a handful of sales determines the median, so single years jump around. Averaging the year with the two previous years shows the trend more reliably. Untick the box to see the raw yearly values.</p></details>
     <details><summary>Does a higher median mean properties became more expensive?</summary><p>Not necessarily. The median also changes when a different mix of properties is sold, e.g. more new or larger homes. Treat changes as an indication, especially where few sales take place.</p></details>
@@ -609,6 +611,7 @@ const LAYERS={
   affme:{fmt:v=>(v>=0?"+":"")+v.toFixed(0)+" %",div:["#d73027","#f7f7f7","#1a9850"],first:"Most headroom",second:"Furthest out of reach",asc:false,title:"Your maximum price vs. the median price",grey:"Grey: no published median price for this property type."},
   invest:{fmt:v=>pc(v)+" p.a.",scale:[...SEQ].reverse(),first:"Highest expected return",second:"Lowest expected return",asc:false,title:"Expected return on own funds when selling (after property gains tax)",grey:"Grey: no published median price or too short a price history."},
   value:{fmt:v=>pc(v),div:["#1a9850","#f7f7f7","#d73027"],first:"Cheapest for their location",second:"Most expensive for their location",asc:true,title:"Price vs. location factors",grey:"Grey: too few sales or no model value. Pale: deviation within the municipality's normal price noise."},
+  build:{fmt:v=>v.toFixed(1)+" per 1000 homes",scale:["#eff3ff","#6baed6","#08519c"],first:"Most new housing applications",second:"Fewest new housing applications",asc:false,title:"New housing applications in the last 12 months, per 1000 existing homes",grey:"Grey: no data. An application is a planned project, not an approved or finished building; it says nothing on its own about future prices."},
   net:{fmt:v=>(v>=0?"+":"−")+chf(Math.abs(v)).replace("CHF ","CHF ")+"/yr",div:["#d73027","#f7f7f7","#1a9850"],first:"Best for you",second:"Worst for you",asc:false,title:"Tax saving minus cost of the price premium",grey:"Grey: no published median price, or the comparison municipality itself."}};
 const lay=()=>$("layer").value;
 const CALC=["cost","net"],isCalc=L=>CALC.includes(L);
@@ -698,6 +701,7 @@ function lval(bfs,y){const L=lay();
   if(L==="tax")return tax(bfs,y);
   if(L==="cost"){const k=costParts(bfs,inp());return k?k.total:null}
   if(L==="net")return netVal(bfs,inp());
+  if(L==="build"){const a=BACT&&BACT.m[bfs];return a&&a.k!=null?a.k:null}
   if(L==="value"){const v=valObj(bfs);return v?v.pct:null}
   if(L==="invest"){const a=affIn(),P=pLatest(bfs,a.type);if(P==null)return null;const x=invest(bfs,P,.2*P,a,invIn());return x&&x.ann!=null?x.ann*100:null}
   if(L==="afford"){const n=affNeed(bfs,{...affIn(),age:null});return n?n.income:null}
@@ -738,7 +742,7 @@ function render(){
   const L=lay(),P=L==="price";PR=null;
   document.querySelectorAll(".pc").forEach(e=>e.classList.toggle("hide",!P&&!(L==="value"&&e.classList.contains("vt"))));
   document.querySelectorAll(".cc").forEach(e=>e.classList.toggle("hide",!(e.dataset.layers||"cost net").split(" ").includes(L)||(L==="find"&&e.classList.contains("adv")&&!showAdv)));
-  $("yearBox").classList.toggle("hide",L==="time"||L==="freq"||isCalc(L)||isAff(L)||L==="find"||L==="invest");
+  $("yearBox").classList.toggle("hide",L==="build"||L==="time"||L==="freq"||isCalc(L)||isAff(L)||L==="find"||L==="invest");
   if(L==="find"){const r=renderFind();agStyle();return r}
   const y=+$("year").value,m=$("metric").value;
   $("yearLabel").textContent=y;
@@ -775,6 +779,7 @@ function render(){
     $("legBar").style.background="linear-gradient(90deg,"+C.scale.join(",")+")";
     // Price legend: the ends are the 5th/95th percentiles and colours are clamped beyond them, so show "≤/≥" and round like the popups (CHF 1.65 M, 820k).
     if(fmt===chf){const r=v=>v>=1e6?"CHF "+(v/1e6).toFixed(2).replace(/\.?0+$/,"")+" M":"CHF "+Math.round(v/1000)+"k";$("legMin").textContent="≤ "+r(lo);$("legMax").textContent="≥ "+r(hi)}
+    else if(L==="build"){$("legMin").textContent=(list[0]<lo?"≤ ":"")+fmt(lo);$("legMax").textContent=(list[list.length-1]>hi?"≥ ":"")+fmt(hi)}   // ends clamp at the 5th/95th percentile
     else{$("legMin").textContent=fmt(lo);$("legMax").textContent=fmt(hi)}
   }else{
     fmt=pc;
@@ -1716,6 +1721,8 @@ function simpleDetail(bfs){
 let ESG=null,POP=null;
 fetch("data/esg.json").then(r=>r.ok?r.json():null).then(d=>{ESG=d&&d.byBfs}).catch(()=>{});
 fetch("data/population.json").then(r=>r.ok?r.json():null).then(d=>{POP=d&&d.byBfs}).catch(()=>{});
+// Building activity layer (data/build_activity.json, written by build_news.py): shown only once the file exists
+let BACT=null;fetch("data/build_activity.json").then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.m)return;BACT=d;const o=$("buildOpt");if(o){o.hidden=false;o.disabled=false}if(lay()==="build")render()}).catch(()=>{});
 const med=a=>{a=a.filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null};
 const inCt=(b,ct)=>ct==="zh"?+b<1000:+b>4000&&+b<4400;
 const ctMed=(src,key,ct)=>med(Object.entries(src).filter(([b])=>inCt(b,ct)).map(([,v])=>key.split(".").reduce((o,k)=>o&&o[k],v)));
