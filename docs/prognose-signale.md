@@ -75,8 +75,26 @@ wenn das Archiv mehrere Jahre umfasst.
 
 ## 6. Offene Entscheide (Luca)
 
-1. **SNB-Lizenz:** Die SNB-Website erlaubt die Nutzung nur nicht-kommerziell. Das betrifft auch die heute schon
-   genutzten Hypothekarzinsen und Indizes. Anfrage an die SNB stellen, ob die Nutzung auf apurion erlaubt ist?
+1. **SNB-Lizenz – entschieden (Luca, 11.12.2026):** Solange apurion nicht kommerziell genutzt wird, dürfen die
+   SNB-Daten gezeigt werden. Vor einer kommerziellen Nutzung braucht es einen Ersatz (siehe Abschnitt 7) oder eine
+   Bewilligung der SNB.
 2. Swapsätze: ohne offene Quelle weglassen, oder eine lizenzierte Quelle prüfen (kostenpflichtig)?
 3. Leerstand: BFS (nur Gemeinden > 5000 Einw.) oder kantonale Werte (alle Gemeinden, Methoden uneinheitlich)?
 4. Aargau-Baugesuche: nicht verwenden, solange es keinen offenen Bezug gibt.
+
+## 7. Mögliche Ersatzquellen für SNB-Daten bei kommerzieller Nutzung
+
+Noch nicht geprüft (Lizenz, Abdeckung und Historie je Quelle vor der Umstellung abklären). Ziel: dieselbe Aussage
+mit einer Quelle, deren Bedingungen kommerzielle Nutzung erlauben.
+
+| Heute (SNB) | Möglicher Ersatz | Was zu prüfen ist |
+|---|---|---|
+| Hypothekarzinsen Neugeschäft (`zikrepro`) | Hypothekarischer Referenzzinssatz des Bundesamts für Wohnungswesen (BWO) | Lizenz; nur vierteljährlich und ein Durchschnitt über bestehende Hypotheken, reagiert träge – eher Kontrollgrösse als Ersatz |
+| | SARON (SIX), um mindestens einen Bankarbeitstag verzögert | laut SIX gratis ohne Lizenz (Recherche 11.12.2026); deckt nur variable Hypotheken ab, plus Annahme zur Bankmarge |
+| | Renditen der Bundesanleihen direkt von der Eidgenössischen Finanzverwaltung | ob dort eine Zeitreihe offen publiziert ist und unter welchen Bedingungen |
+| Mietpreisindex (Wüest Partner via `plimoincha`) | BFS-Mietpreisindex | BFS seit 15.07.2026 kommerziell gratis mit Quellenangabe; misst Bestandesmieten, nicht Angebotsmieten |
+| Wohnimmobilienpreisindizes (`plimoincha`) | BFS-Wohnimmobilienpreisindex (IMPI) | wie oben; nur Grossregionen und Gemeindetypen, nicht Gemeinden |
+
+Für Festhypotheken gibt es ohne SNB oder kommerzielle Anbieter keinen offenen Marktsatz. Eine Möglichkeit wäre,
+den Satz als Rendite der Bundesanleihe plus einen festen, offen ausgewiesenen Aufschlag zu schätzen – dann klar als
+Schätzung kennzeichnen.
