@@ -31,6 +31,9 @@ jobs:
       - name: Build feed
         if: ${{ github.event.inputs.probe != 'yes' }}
         run: python build_news.py
+      - name: Finance news (SNB press releases)
+        if: ${{ github.event.inputs.probe != 'yes' }}
+        run: python build_fin_news.py || echo "finance news failed, keeping the previous file"
       - name: Commit if changed
         if: ${{ github.event.inputs.probe != 'yes' }}
         run: |
