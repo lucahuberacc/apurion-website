@@ -167,6 +167,12 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .loc .lkey{font-size:.75rem;color:var(--muted);margin-top:8px}.loc .lkey span{display:inline-block;white-space:nowrap;font-size:inherit;margin-right:10px}.lkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px -1px 0}.lkey .k1{background:var(--accent)}.lkey .k2{background:var(--ink);border-radius:50%}
 .nws h3{margin:0 0 .5rem;font-size:1.05rem}.spin.sm{width:20px;height:20px;margin:12px auto}
 .nsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}.nsum div{background:var(--field);border-radius:12px;padding:8px 10px}.nsum b{display:block;font-size:1.2rem}.nsum small{font-size:.72rem;color:var(--muted)}
+.ni{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:start}.nb{min-width:0}
+.nico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-top:2px;background:var(--field);color:var(--muted)}.nico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nico.k-fin{background:var(--t1);color:var(--t1i)}.nico.k-wohnbau{background:var(--accent2);color:var(--accent)}.nico.k-abbruch{background:var(--t3);color:var(--t3i)}.nico.k-energie{background:var(--t2);color:var(--t2i)}
+.rtk{background:var(--field);border-radius:14px;padding:10px 12px;margin:4px 0 6px}.rtm{display:flex;align-items:center;justify-content:space-between;gap:10px}.rch{display:flex;flex-direction:column}.rch small{font-size:.72rem;color:var(--muted)}.rch b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rbig b{font-size:1.5rem;letter-spacing:-.02em}.rbig em{font-style:normal;font-size:.8rem;font-weight:600}.rbig em.up{color:#D73027}.rbig em.dn{color:#1A9850}
+.rsp{width:120px;height:34px;flex:none}.rsp polyline{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}.rsp circle{fill:var(--accent)}.rtr{display:flex;gap:18px;margin-top:6px}
 .nl{list-style:none;margin:0;padding:0}.ni{border-top:1px solid var(--line);padding:10px 0}.ni:first-child{border-top:0}
 .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem}.nd{color:var(--muted)}.nm{font-weight:650;color:var(--accent);text-decoration:none;margin-left:auto}
 .nk{font-weight:650;border-radius:999px;padding:2px 8px;font-size:.72rem}.k-wohnbau{background:var(--accent2);color:var(--accent)}.k-fin{background:var(--t1);color:var(--t1i)}.nsub{margin:-2px 0 4px;font-size:.82rem;color:var(--muted);font-weight:600}.nzh{margin-top:10px}.nfin+.nzh{border-top:1px solid var(--line);padding-top:10px}.nflink{color:inherit;text-decoration:none}.nflink:hover{text-decoration:underline}.k-umbau{background:var(--field)}.k-abbruch{background:var(--t3);color:var(--t3i)}.k-energie{background:var(--t1);color:var(--t1i)}.k-andere{background:var(--field);color:var(--muted)}
@@ -1342,6 +1348,14 @@ let NEWS_NAMES=null;
 /* ---------------- Bauprojekte aus dem Amtsblatt (Baugesuche, täglich aktualisiert) ---------------- */
 let NEWS=null;
 function news(){return NEWS||(NEWS=fetch("data/news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(N=>{NEWS_NAMES=N.names||null;return N}).catch(()=>{NEWS=null;return null}))}
+/* Symbole für die News (eigene Strichzeichnungen, keine fremden Bilder) */
+const NICO={fin:"<path d='M3 10h18L12 4 3 10zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18'/>",
+  wohnbau:"<path d='M4 21V11l6-4 6 4v10M2 21h20M8 21v-5h4v5M16 3v4M16 3h5v3'/>",
+  umbau:"<path d='M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9zM5 3l4 4-2 2-4-4'/>",
+  abbruch:"<path d='M3 21h18M5 21v-8l5-3v11M14 21v-6M17 21v-4M12 3l3 3M15 3l-3 3'/>",
+  energie:"<path d='M13 2 5 14h6l-1 8 8-12h-6l1-8z'/>",
+  andere:"<path d='M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7'/>"};
+const nico=k=>"<span class='nico k-"+k+"' aria-hidden='true'><svg viewBox='0 0 24 24'>"+(NICO[k]||NICO.andere)+"</svg></span>";
 const KL={wohnbau:"Wohnbau",umbau:"Umbau",abbruch:"Abbruch",energie:"Energie",andere:"Andere"};
 const fdate=d=>new Date(d+"T12:00:00").toLocaleDateString(LOC(),{day:"numeric",month:"short"});
 /* Schlagzeile je Sprache aus den erkannten Bausteinen; Deutsch zeigt den Originaltext */
@@ -1354,10 +1368,10 @@ function headline(it){const h=it.h||{},p=[];
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);if(!h.a&&!(h.b||[]).length&&!h.w&&h.o)return cap(T(HO[h.o]));
   const a=h.a?T(HA[h.a]):T(KL[it.k]);if(!p.length)return a+(it.s?" – "+esc(it.s):"");const sep=LANG==="fr"?" : ":": ";
   return (h.n?"«"+esc(h.n)+"» – ":"")+a+sep+p.join(", ")}
-function nItem(it,withName){return "<li class='ni'><div class='nh'><span class='nk k-"+it.k+"'>"+T(KL[it.k])+"</span><span class='nd'>"+fdate(it.d)+"</span>"+
+function nItem(it,withName){return "<li class='ni'>"+nico(it.k)+"<div class='nb'><div class='nh'><span class='nk k-"+it.k+"'>"+T(KL[it.k])+"</span><span class='nd'>"+fdate(it.d)+"</span>"+
   (withName?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(DATA.m[it.b].n)+"</a>":"")+"</div>"+(()=>{const hl=LANG!=="de"&&headline(it);return hl?"<p class='nt nhl'>"+hl+"</p><p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"<p class='nt' lang='de'>"+esc(it.t)+"</p>"})()+
   "<p class='ns'>"+[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ")+"</p>"+
-  (it.id?"<a class='nlink' href='https://amtsblatt.zh.ch/api/v1/publications/"+encodeURIComponent(it.id)+"/pdf' target='_blank' rel='noopener'>"+T("Publikation im Amtsblatt (PDF)")+" ↗</a>":"")+"</li>"}
+  (it.id?"<a class='nlink' href='https://amtsblatt.zh.ch/api/v1/publications/"+encodeURIComponent(it.id)+"/pdf' target='_blank' rel='noopener'>"+T("Publikation im Amtsblatt (PDF)")+" ↗</a>":"")+"</div></li>"}
 function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.src)),new Date(N.updated).toLocaleDateString(LOC()))+(LANG!=="de"?" "+T("Projekttexte im Original (Deutsch)."):"")+
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+" <a href='"+N.mapUrl+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a></p>"}
 document.addEventListener("click",e=>{const t=e.target.closest(".nt");if(t)t.classList.toggle("open")});
@@ -1378,17 +1392,29 @@ function newsMuni(b){const el=$("mnews");if(!el)return;if(!el.querySelector(".sp
    darunter die Zürcher Wohnbau-Baugesuche (nur bei gewähltem Kanton Zürich). */
 const NDAYS=14;let FINN=null;
 function finNews(){return FINN||(FINN=fetch("data/fin_news.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))}
-function fItem(it){return "<li class='ni'><div class='nh'><span class='nk k-fin'>"+esc(it.s)+"</span><span class='nd'>"+fdate(it.d)+"</span></div>"+
-  "<p class='nt'><a class='nflink' href='"+esc(it.u)+"' target='_blank' rel='noopener'>"+esc(it.t)+" ↗</a></p></li>"}
+function fItem(it){return "<li class='ni'>"+nico("fin")+"<div class='nb'><div class='nh'><span class='nk k-fin'>"+esc(it.s)+"</span><span class='nd'>"+fdate(it.d)+"</span></div>"+
+  "<p class='nt'><a class='nflink' href='"+esc(it.u)+"' target='_blank' rel='noopener'>"+esc(it.t)+" ↗</a></p></div></li>"}
+/* Zins-Ticker über den News: Hypothekarzinsen im Neugeschäft (SNB-Datenportal, data/rates.json), Verlauf 10 J. der letzten 24 Monate */
+let RTS=null;function rateData(){return RTS||(RTS=fetch("data/rates.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))}
+function rateTicker(R){if(!R||!R.fix10)return "";const s=R.series&&R.series.fix10||{},ms=Object.keys(s).sort().slice(-24),v=ms.map(m=>s[m]);
+  const pc=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+" %",mon=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
+  const prev=v.length>1?v[v.length-2]:null,d=prev!=null?R.fix10.rate-prev:0,arr=Math.abs(d)<.005?"":"<em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+Math.abs(d).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"</em>";
+  let sp="";if(v.length>2){const W=120,H=34,lo=Math.min(...v),hi=Math.max(...v),X=i=>2+i*(W-4)/(v.length-1),Y=x=>H-3-(x-lo)/((hi-lo)||1)*(H-6);
+    sp="<svg class='rsp' viewBox='0 0 "+W+" "+H+"' aria-hidden='true'><polyline points='"+v.map((x,i)=>X(i).toFixed(1)+","+Y(x).toFixed(1)).join(" ")+"'/><circle cx='"+X(v.length-1).toFixed(1)+"' cy='"+Y(v[v.length-1]).toFixed(1)+"' r='3'/></svg>"}
+  const chip=(l,o)=>o?"<span class='rch'><small>"+T(l)+"</small><b>"+pc(o.rate)+"</b></span>":"";
+  return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T("Festhypothek 10 Jahre")+"</small><b>"+pc(R.fix10.rate)+" "+arr+"</b></span>"+sp+"</div>"+
+    "<div class='rtr'>"+chip("Fest 5 Jahre",R.fix5)+chip("Variabel",R.variable)+"</div>"+
+    "<p class='hint' style='margin:4px 0 0'>"+T("Durchschnitt neuer Hypotheken aller Banken, {0}. Quelle: SNB-Datenportal.",mon(R.fix10.month))+"</p></div>"}
 function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,z=nb.querySelector(".nzh");if(z)z.hidden=!zh;nb.hidden=!zh&&!nb.querySelector(".nfin")}
-function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews()]).then(([N,F])=>{const box=$("cnews");if(!box)return;
+function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const box=$("cnews");if(!box)return;
   const cut=new Date(Date.now()-NDAYS*864e5),cs=cut.getFullYear()+"-"+String(cut.getMonth()+1).padStart(2,"0")+"-"+String(cut.getDate()).padStart(2,"0");
   const L=N&&N.canton?N.canton.filter(i=>(i.d||"")>=cs):[];
   const FL=F&&F.items?((F.items[LANG==="de"?"de":LANG==="fr"?"fr":"en"]||F.items.de||[]).filter(i=>(i.d||"")>=cs)):[];
-  if(!L.length&&!FL.length){box.remove();return}
+  if(!L.length&&!FL.length&&!(R&&R.fix10)){box.remove();return}
+  const RT=rateTicker(R);
   box.querySelector(".spin").outerHTML=
-    (FL.length?"<div class='nfin'><p class='nsub'>"+T("Zinsen und Markt")+"</p><ul class='nl'>"+FL.slice(0,3).map(fItem).join("")+"</ul>"+
-      "<p class='hint'>"+T("Quelle: {0}. Stand {1}.","<a href='"+esc(F.srcUrl)+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>",new Date(F.updated).toLocaleDateString(LOC()))+"</p></div>":"")+
+    (FL.length||RT?"<div class='nfin'><p class='nsub'>"+T("Zinsen und Markt")+"</p>"+RT+"<ul class='nl'>"+FL.slice(0,3).map(fItem).join("")+"</ul>"+
+      (FL.length?"<p class='hint'>"+T("Quelle: {0}. Stand {1}.","<a href='"+esc(F.srcUrl)+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>",new Date(F.updated).toLocaleDateString(LOC()))+"</p>":"")+"</div>":"")+
     (L.length?"<div class='nzh'><p class='nsub'>"+T("Neue Wohnbauprojekte: grössere Vorhaben aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p>"+
       "<ul class='nl' id='nlc'>"+L.slice(0,3).map(i=>nItem(i,true)).join("")+"</ul>"+
       (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)+"</div>":"");
