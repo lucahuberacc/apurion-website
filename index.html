@@ -794,24 +794,26 @@ function featureBlock(label,art,title,meta,to){return "<section class='fsec'><di
 /* Punktdiagramm unter der Karte, mit dem Jahr der Karte verbunden:
    Preisanstieg = Ø pro Jahr von Ø 2008–2010 bis Ø der drei Jahre bis zum gewählten Jahr; ersparte Miete = 12 × Miete 4 Zimmer (BFS, Stand 2023) ÷ dieses Preisniveau.
    Ab 2015 (vorher ist der Vergleichszeitraum zu kurz); einzelne Ausreisser im ersten Jahr stehen am Rand. Achsen bleiben fest, damit die Punkte sich sichtbar bewegen. */
-/* Rangliste ab 2013: früher geht nicht sinnvoll, der Preisanstieg braucht als Basis das Mittel 2008–2010; 2011/12 ergäben Ausreisser bis ±29 %/Jahr */
-const HYY0=2013;let HYD={},HYR=null;
-function yieldAt(y){y=Math.max(HYY0,Math.min(HY1,y));if(HYD[y])return HYD[y];const out=[];
+/* Rangliste läuft ab 2008 mit der Karte mit (Entscheid Luca 11.12.2026). Der Preisanstieg braucht als Basis Ø 2008–2010:
+   bis 2010 ist er noch nicht messbar (0, nur ersparte Miete), 2011/12 erst über 1–2 Jahre und darum stark schwankend.
+   Skala, Rangpfeile und Kennzahlen beziehen sich weiterhin auf 2013–2025 (HYY0). */
+const HYS=2008,HYY0=2013;let HYD={},HYR=null;
+function yieldAt(y){y=Math.max(HYS,Math.min(HY1,y));if(HYD[y])return HYD[y];const out=[];
   for(const[b,m]of Object.entries(DATA.m)){if(!m.rent||!m.rent.r4||!m.etw)continue;
-    const av=ys=>{const v=ys.map(z=>m.etw[z]).filter(Boolean);return v.length>=2?v.reduce((a,c)=>a+c,0)/v.length:null},a=av([2008,2009,2010]),z=av([y-2,y-1,y]);if(!a||!z)continue;
-    const g=100*(Math.pow(z/a,1/(y-1-2009))-1),yl=1200*m.rent.r4/z;out.push({b,n:m.n,y:yl,g,t:yl-1+g})}
+    const av=ys=>{const v=ys.map(z=>m.etw[z]).filter(Boolean);return v.length>=2?v.reduce((a,c)=>a+c,0)/v.length:null},a=av([2008,2009,2010]),z=y<=2010?a:av([y-2,y-1,y]);if(!a||!z)continue;   // bis 2010 = Basisperiode: Preis = Ø 2008–2010
+    const g=y-1>2009?100*(Math.pow(z/a,1/(y-1-2009))-1):0,yl=1200*m.rent.r4/z;out.push({b,n:m.n,y:yl,g,t:yl-1+g})}
   return HYD[y]=out.sort((p,q)=>q.t-p.t)}
 function yieldRange(){if(HYR)return HYR;let xs=[],gs=[];for(let y=HYY0+1;y<=HY1;y++)yieldAt(y).forEach(d=>{xs.push(d.y);gs.push(d.g)});
   return HYR={x0:Math.floor(Math.min(...xs)*2)/2,x1:Math.ceil(Math.max(...xs)*2)/2,y0:Math.floor(Math.min(...gs)),y1:Math.ceil(Math.max(...gs))}}
 function heroYield(){if(yieldAt(HY1).length<6)return "";
   return "<div class='hyld'><div class='hyh'><b>"+T("Wo hat sich Kaufen gelohnt?")+"</b><span class='hyy' id='hyy'></span></div>"+
-    yLegend()+"<div id='hyc'></div>"+"<p class='hint' style='margin:4px 0 0'>"+T("Ohne Zinsen, Steuern, Kauf- und Verkaufskosten. Balkenskala fest von 0 bis {0} % pro Jahr, gleich für {1}–{2}.",yMax(),HYY0,HY1)+"</p>"+
+    yLegend()+"<p class='hint' id='hyn' hidden style='margin:2px 0 4px'></p><div id='hyc'></div>"+"<p class='hint' style='margin:4px 0 0'>"+T("Ohne Zinsen, Steuern, Kauf- und Verkaufskosten. Balkenskala fest von 0 bis {0} % pro Jahr, gleich für {1}–{2}.",yMax(),HYY0,HY1)+"</p>"+
     "<div class='btns' style='justify-content:space-between;margin:4px 0 0'><button class='link' type='button' id='hymore'></button><button class='link' type='button' data-go='rendite'>"+T("So wird gerechnet")+" ›</button></div></div>"}
 const HYLIM=8;let hyAll=false;
-function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYY0,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
-  const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb");
-  if(!el){c.innerHTML=yBars(D,{lim,since:HYY0});yieldWire()}else yBarsUpdate(el,D,lim,HYY0);
-  $("hyy").textContent=y<HYY0?T("ab {0}",HYY0):String(yy);
+function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYS,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
+  const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb"),since=yy>=HYY0?HYY0:null;   // Rangpfeile erst ab 2013
+  if(!el){c.innerHTML=yBars(D,{lim,since});yieldWire()}else yBarsUpdate(el,D,lim,since);
+  $("hyy").textContent=String(yy);const n=$("hyn");if(n){n.hidden=yy>=HYY0;n.textContent=yy<=2010?T("Bis 2010 nur ersparte Miete: Der Preisanstieg wird ab der Basis Ø 2008–2010 gemessen."):T("{0}: Preisanstieg erst über {1} Jahr(e) gemessen, darum stark schwankend.",yy,yy-1-2009)}
   const mb=$("hymore");mb.textContent=hyAll?T("Weniger zeigen"):T("Alle {0} Gemeinden zeigen",D.length);
   mb.onclick=()=>{hyAll=!hyAll;heroYieldPaint.y=null;heroYieldPaint(HY)}}
 function homeFeed(){const ent=Object.entries(DATA.m);
@@ -877,8 +879,12 @@ function heroZH(){const M=DATA.meta.map;
    "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+"</p>"+
    "</div>"}
 /* Kaufen vs. Mieten (ganze Schweiz) als eigene Karte unter der Rangliste; Ziehen wählt das Jahr der Karte oben */
+function tlTitle(){return KI?T("Kaufen und Mieten seit {0}, ganze Schweiz",HY0):T("Kaufen im Kanton Zürich und Mieten seit {0}",HY0)}
+function tlNote(){return KI?T("Angebotspreise Eigentumswohnungen und Angebotsmieten (Wüest Partner, via SNB).")
+  :T("Wohnungen: Verkaufspreise im Kanton Zürich, Median über die Gemeinden, je Gemeinde gemessen an ihrem Ø 2008–2010. Mieten: Angebotsmieten Schweiz (Wüest Partner, via SNB) – eine Zürcher Mietreihe gibt es in den Daten noch nicht.")}
+function tlRefresh(){const c=document.querySelector(".tlsec");if(!c)return;TLS=null;tlPaint.k=null;c.querySelector("#tlt").textContent=tlTitle();c.querySelector("#tln").textContent=tlNote();c.querySelector(".htl").innerHTML=tlSvg();tlWire();tlPaint(KI?HY1:HY)}
 function tlCard(){const sv=tlSvg();if(!sv)return "";
-  return "<section class='card tlsec'><b>"+T("Kaufen und Mieten seit {0}, ganze Schweiz",HY0)+"</b><div class='htl'>"+sv+"</div><div class='ileg' id='hil'></div>"+
+  return "<section class='card tlsec'><b id='tlt'>"+tlTitle()+"</b><div class='htl'>"+sv+"</div><div class='ileg' id='hil'></div><p class='hint' id='tln' style='margin:4px 0 0'>"+tlNote()+"</p>"+
     "<p class='hint' style='margin:6px 0 0'>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p></section>"}
 /* ---------------- Kantone zum Wischen ----------------
    ZH ist Standard, danach die übrigen Kantone alphabetisch. Jeder Kanton zeigt seine eigene Kennzahl aus seiner eigenen Quelle
@@ -958,7 +964,7 @@ function kLabels(sv,k){if(!sv)return;kLabelsLoad().then(L=>{if(!L||!L[k]||!sv.is
 /* Rangliste unter der Karte folgt dem Kanton. ZH: «Wo hat sich Kaufen gelohnt?» (Preise + Mieten). Andere Kantone haben keine
    Mieten pro Gemeinde, darum dort: Veränderung pro Jahr der jeweiligen Kennzahl (BL, GE, TG) bzw. Preisniveau als Schätzung (AG). */
 let kRankAll=false;
-function kRankShow(i){homeCanton(i);const sec=$("ysec");if(!sec)return;kRankAll=false;
+function kRankShow(i){homeCanton(i);if(tlRefresh.k!==i){tlRefresh.k=i;tlRefresh()}const sec=$("ysec");if(!sec)return;kRankAll=false;
   if(i===0){const ok=yieldAt(HY1).length>=6;sec.hidden=!ok;if(!ok)return;if(!$("hyc")){sec.innerHTML=heroYield();heroYieldPaint.y=null;heroYieldPaint(HY);yieldWire()}return}
   sec.hidden=false;sec.innerHTML="<div class='hyld'><div class='hyh'><b id='krt'></b><span class='hyy' id='kry'></span></div><p class='ystory' id='krs'></p><ul class='krk' id='krl'></ul><p class='hint' id='krh' style='margin:4px 0 0'></p>"+
     "<div class='btns' style='margin:4px 0 0'><button class='link' type='button' id='krm'></button></div></div>";
@@ -1030,7 +1036,16 @@ function vKDetail(b){setTop("","Start");$("view").innerHTML="<div class='spin'><
     kLabels(document.querySelector(".kdet .loc svg"),k)})}
 /* Zeitachse = Kaufen-vs-Mieten-Index; Cursor zeigt das Jahr der Karte, Ziehen wählt das Jahr */
 const TLW=320,TLH=86,TLL=30,TLR=8,TLT=8,TLB=18;
-function tlScale(){const I=DATA.meta.idx,y0=HY0,y1=HY1,ys=[];for(let y=y0;y<=y1;y++)if(I&&I.buy[y]&&I.rent[y])ys.push(y);
+/* Kaufen-Linie: im Kanton Zürich aus den eigenen Gemeindedaten (Entscheid Luca 11.12.2026): je Jahr der Median über alle Gemeinden
+   von «Median des Jahres ÷ Ø 2008–2010 der Gemeinde» (nur Gemeinden mit Basis, mind. 10 je Jahr), auf 2008 = 100 gesetzt.
+   Mieten: eine Zürcher Zeitreihe gibt es in den Daten nicht, darum Angebotsmieten Schweiz (Wüest Partner via SNB), klar beschriftet.
+   Für die anderen Kantone beide Linien Schweiz. */
+let ZHI=null;
+function zhIdx(){if(ZHI)return ZHI;const base={},o={};for(const[b,m]of Object.entries(DATA.m)){const v=G0.map(y=>m.etw&&m.etw[y]).filter(Boolean);if(v.length>=2)base[b]=v.reduce((a,c)=>a+c,0)/v.length}
+  for(let y=HY0;y<=HY1;y++){const rs=Object.entries(base).map(([b,a])=>DATA.m[b].etw[y]&&DATA.m[b].etw[y]/a).filter(Boolean).sort((a,c)=>a-c);if(rs.length>=10)o[y]=rs.length%2?rs[(rs.length-1)/2]:(rs[rs.length/2-1]+rs[rs.length/2])/2}
+  return ZHI=o}
+function tlSrc(){const I=DATA.meta.idx;return KI?{buy:I.buy,rent:I.rent,zh:false}:{buy:zhIdx(),rent:I.rent,zh:true}}
+function tlScale(){const I=tlSrc(),y0=HY0,y1=HY1,ys=[];for(let y=y0;y<=y1;y++)if(I&&I.buy[y]&&I.rent[y])ys.push(y);
   const b=y=>100*I.buy[y]/I.buy[ys[0]],r=y=>100*I.rent[y]/I.rent[ys[0]],vals=ys.flatMap(y=>[b(y),r(y)]),lo=Math.floor(Math.min(...vals)/10)*10,hi=Math.ceil(Math.max(...vals)/10)*10;
   return{ys,b,r,lo,hi,X:y=>TLL+(y-y0)*(TLW-TLL-TLR)/(y1-y0),Y:v=>TLT+(TLH-TLT-TLB)*(1-(v-lo)/(hi-lo))}}
 function tlSvg(){if(!DATA.meta.idx)return "";const S_=tlScale(),{ys,b,r,lo,hi,X,Y}=S_;
@@ -1046,7 +1061,7 @@ function tlPaint(yf){const c=$("tcur");if(!c)return;const S_=TLS||(TLS=tlScale()
   c.setAttribute("x1",x);c.setAttribute("x2",x);$("tcb").setAttribute("cx",x);$("tcb").setAttribute("cy",S_.Y(vb));$("tcr").setAttribute("cx",x);$("tcr").setAttribute("cy",S_.Y(vr));
   const pb=Math.round(vb-100),pr=Math.round(vr-100),sg=v=>(v>=0?"+":"")+v,y=Math.round(yf);
   if(tlPaint.k===pb+"|"+pr+"|"+y)return;tlPaint.k=pb+"|"+pr+"|"+y;
-  $("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T("Eigentumswohnungen")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T("Mieten")+" <b>"+sg(pr)+" %</b></span><span class='rm'>"+T("{0} gegenüber {1}",y,HY0)+"</span>"}
+  const zh=!KI;$("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T(zh?"Wohnungen Kanton Zürich":"Eigentumswohnungen Schweiz")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T("Mieten Schweiz")+" <b>"+sg(pr)+" %</b></span><span class='rm'>"+T("{0} gegenüber {1}",y,HY0)+"</span>"}
 function tlWire(){const sv=$("tl");if(!sv)return;let down=false;
   const pick=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*TLW/r.width,yf=Math.max(HY0,Math.min(HY1,HY0+(x-TLL)*(HY1-HY0)/(TLW-TLL-TLR)));heroStop();heroWire.user=true;
     const y=Math.round(yf);if(y!==HY)heroPaint(y,true);tlPaint(yf);kTlYear(y)};
