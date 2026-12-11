@@ -169,7 +169,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .nsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}.nsum div{background:var(--field);border-radius:12px;padding:8px 10px}.nsum b{display:block;font-size:1.2rem}.nsum small{font-size:.72rem;color:var(--muted)}
 .nl{list-style:none;margin:0;padding:0}.ni{border-top:1px solid var(--line);padding:10px 0}.ni:first-child{border-top:0}
 .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem}.nd{color:var(--muted)}.nm{font-weight:650;color:var(--accent);text-decoration:none;margin-left:auto}
-.nk{font-weight:650;border-radius:999px;padding:2px 8px;font-size:.72rem}.k-wohnbau{background:var(--accent2);color:var(--accent)}.k-umbau{background:var(--field)}.k-abbruch{background:var(--t3);color:var(--t3i)}.k-energie{background:var(--t1);color:var(--t1i)}.k-andere{background:var(--field);color:var(--muted)}
+.nk{font-weight:650;border-radius:999px;padding:2px 8px;font-size:.72rem}.k-wohnbau{background:var(--accent2);color:var(--accent)}.k-fin{background:var(--t1);color:var(--t1i)}.nsub{margin:-2px 0 4px;font-size:.82rem;color:var(--muted);font-weight:600}.nzh{margin-top:10px}.nfin+.nzh{border-top:1px solid var(--line);padding-top:10px}.nflink{color:inherit;text-decoration:none}.nflink:hover{text-decoration:underline}.k-umbau{background:var(--field)}.k-abbruch{background:var(--t3);color:var(--t3i)}.k-energie{background:var(--t1);color:var(--t1i)}.k-andere{background:var(--field);color:var(--muted)}
 .nseg{margin:8px 0 2px}.nseg button{min-height:38px;padding:6px 8px;font-size:.88rem}
 .portals .btns a{flex:1;max-width:320px}.plinks{text-align:center;font-size:.88rem;margin:6px 0 4px}.plinks a{color:var(--accent);text-decoration:none;font-weight:600;padding:6px 2px;display:inline-block}
 .nlink{display:inline-block;margin-top:4px;font-size:.82rem;font-weight:600;color:var(--accent);text-decoration:none;padding:6px 0}
@@ -824,7 +824,7 @@ function homeCanton(i){const zh=!i,h=$("hact");if(!h)return;
   h.querySelectorAll(".btns,.bsub").forEach(e=>e.hidden=!zh);let n=$("hactn");
   if(!n){n=document.createElement("p");n.id="hactn";n.className="bsub";h.appendChild(n)}n.hidden=zh;n.textContent=zh?"":T("Die Suche nach passenden Gemeinden gibt es bisher nur für den Kanton Zürich.");
   const f=$("hfeed");if(f&&f.dataset.k!==String(i)){f.dataset.k=i;f.innerHTML=zh?homeFeed():homeFeedK(KT[i]);ftabWire();f.querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go))}
-  const nb=$("cnews");if(nb)nb.hidden=!zh}
+  newsVis()}
 function homeFeedK(k){if(!KC||!KC.c[k])return "";const c=KC.c[k],Y=c.years?c.years[1]:null,card=(b,n,big,small)=>"<button type='button' class='fc' data-go='gemeinde/"+b+"'><span class='fci'><em>"+esc(String(n).slice(0,1))+"</em></span><b>"+big+"</b><span class='fcn'>"+esc(n)+"</span><span class='rm'>"+small+"</span></button>";
   const lv=Object.keys(c.v).map(b=>({b,n:c.names[b]||b,v:kVal(c,b,Y)})).filter(d=>d.v!=null).sort((p,q)=>p.v-q.v).slice(0,10);
   const lab={ag:"Median Wohnung, Schätzung",bl:"Bauland pro m²",ge:"Wohnungen, Median pro m²",tg:"Amtlicher Landwert pro m²"}[k];
@@ -1373,16 +1373,27 @@ function newsMuni(b){const el=$("mnews");if(!el)return;if(!el.querySelector(".sp
     "<div class='btns' style='justify-content:flex-start'><button type='button' class='chip' data-rss='"+b+"'>🔔 "+T("Neue Baugesuche in {0} erhalten",esc(DATA.m[b].n))+"</button></div>"+
     "<p class='hint'>"+T("«Wichtige»: neue Wohnungen, Abbrüche, grössere Umbauten, Schulen, Strassen, Mobilfunk, Gewerbe. Kleinere private Umbauten wie Bad oder Küche sind ausgeblendet.")+"</p>"+nFoot(N);
     $("nf").onclick=e=>{const bt=e.target.closest("button");if(!bt)return;S.newsAll=bt.dataset.v==="all";save();newsMuni(b)}})}
-/* Top News: nur Meldungen der letzten 14 Tage (Entscheid Luca 11.12.2026) */
-const NDAYS=14;
-function newsStart(){if(!$("cnews"))return;news().then(N=>{const box=$("cnews");if(!box)return;
+/* Top News: nur Meldungen der letzten 14 Tage (Entscheid Luca 11.12.2026).
+   Oben «Zinsen und Markt» (SNB-Medienmitteilungen, data/fin_news.json aus build_fin_news.py, gilt für alle Kantone),
+   darunter die Zürcher Wohnbau-Baugesuche (nur bei gewähltem Kanton Zürich). */
+const NDAYS=14;let FINN=null;
+function finNews(){return FINN||(FINN=fetch("data/fin_news.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))}
+function fItem(it){return "<li class='ni'><div class='nh'><span class='nk k-fin'>"+esc(it.s)+"</span><span class='nd'>"+fdate(it.d)+"</span></div>"+
+  "<p class='nt'><a class='nflink' href='"+esc(it.u)+"' target='_blank' rel='noopener'>"+esc(it.t)+" ↗</a></p></li>"}
+function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,z=nb.querySelector(".nzh");if(z)z.hidden=!zh;nb.hidden=!zh&&!nb.querySelector(".nfin")}
+function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews()]).then(([N,F])=>{const box=$("cnews");if(!box)return;
   const cut=new Date(Date.now()-NDAYS*864e5),cs=cut.getFullYear()+"-"+String(cut.getMonth()+1).padStart(2,"0")+"-"+String(cut.getDate()).padStart(2,"0");
   const L=N&&N.canton?N.canton.filter(i=>(i.d||"")>=cs):[];
-  if(!L.length){box.remove();return}
-  box.querySelector(".spin").outerHTML="<p class='rm' style='margin:-4px 0 6px'>"+T("Neue Wohnbauprojekte: grössere Vorhaben aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p>"+
-    "<ul class='nl' id='nlc'>"+L.slice(0,3).map(i=>nItem(i,true)).join("")+"</ul>"+
-    (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N);
-  if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(i=>nItem(i,true)).join("");$("nmore").remove()}})}
+  const FL=F&&F.items?((F.items[LANG==="de"?"de":LANG==="fr"?"fr":"en"]||F.items.de||[]).filter(i=>(i.d||"")>=cs)):[];
+  if(!L.length&&!FL.length){box.remove();return}
+  box.querySelector(".spin").outerHTML=
+    (FL.length?"<div class='nfin'><p class='nsub'>"+T("Zinsen und Markt")+"</p><ul class='nl'>"+FL.slice(0,3).map(fItem).join("")+"</ul>"+
+      "<p class='hint'>"+T("Quelle: {0}. Stand {1}.","<a href='"+esc(F.srcUrl)+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>",new Date(F.updated).toLocaleDateString(LOC()))+"</p></div>":"")+
+    (L.length?"<div class='nzh'><p class='nsub'>"+T("Neue Wohnbauprojekte: grössere Vorhaben aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p>"+
+      "<ul class='nl' id='nlc'>"+L.slice(0,3).map(i=>nItem(i,true)).join("")+"</ul>"+
+      (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)+"</div>":"");
+  if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(i=>nItem(i,true)).join("");$("nmore").remove()};
+  newsVis()})}
 
 /* ---------------- Gemeindedetail ---------------- */
 /* Balken mit Skala: y-Achse ab 0 in CHF, ein Balken pro Jahr 2008–2025, fehlende Jahre markiert */
