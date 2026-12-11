@@ -14,7 +14,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "fin_news
 FEEDS = {l: f"https://www.snb.ch/public/rss/{l}/pressrel" for l in ("de", "en", "fr")}
 KEEP = re.compile(r"lagebeurteilung|leitzins|geldpolitik|finanzstabilit|hypothek|immobil|wohn|"
                   r"monetary policy|policy rate|financial stability|mortgage|real estate|residential|"
-                  r"politique monétaire|taux directeur|stabilité financière|hypothéc|immobili|logement", re.I)
+                  r"politique monétaire|situation économique et monétaire|taux directeur|stabilité financière|hypothéc|immobili|logement", re.I)
 DAYS = 60
 NS = {"dc": "http://purl.org/dc/elements/1.1/", "atom": "http://www.w3.org/2005/Atom"}
 
@@ -52,7 +52,8 @@ def parse(xml_bytes):
         u = (it.findtext("link") or "").strip()
         d = parse_date(it.findtext("dc:date", namespaces=NS) or it.findtext("pubDate"))
         if t and u.startswith("https://") and d:
-            out.append({"d": d.isoformat(), "t": re.sub(r"\s+", " ", t)[:200], "u": u, "s": "SNB"})
+            t = re.sub(r"^\d{4}-\d{2}-\d{2}\s*[-–]\s*", "", re.sub(r"\s+", " ", t))  # the feed puts the date in front of the title
+            out.append({"d": d.isoformat(), "t": t[:200], "u": u, "s": "SNB"})
     return out
 
 
