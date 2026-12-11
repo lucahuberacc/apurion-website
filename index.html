@@ -794,24 +794,26 @@ function featureBlock(label,art,title,meta,to){return "<section class='fsec'><di
 /* Punktdiagramm unter der Karte, mit dem Jahr der Karte verbunden:
    Preisanstieg = Ø pro Jahr von Ø 2008–2010 bis Ø der drei Jahre bis zum gewählten Jahr; ersparte Miete = 12 × Miete 4 Zimmer (BFS, Stand 2023) ÷ dieses Preisniveau.
    Ab 2015 (vorher ist der Vergleichszeitraum zu kurz); einzelne Ausreisser im ersten Jahr stehen am Rand. Achsen bleiben fest, damit die Punkte sich sichtbar bewegen. */
-/* Rangliste ab 2013: früher geht nicht sinnvoll, der Preisanstieg braucht als Basis das Mittel 2008–2010; 2011/12 ergäben Ausreisser bis ±29 %/Jahr */
-const HYY0=2013;let HYD={},HYR=null;
-function yieldAt(y){y=Math.max(HYY0,Math.min(HY1,y));if(HYD[y])return HYD[y];const out=[];
+/* Rangliste läuft ab 2008 mit der Karte mit (Entscheid Luca 11.12.2026). Der Preisanstieg braucht als Basis Ø 2008–2010:
+   bis 2010 ist er noch nicht messbar (0, nur ersparte Miete), 2011/12 erst über 1–2 Jahre und darum stark schwankend.
+   Skala, Rangpfeile und Kennzahlen beziehen sich weiterhin auf 2013–2025 (HYY0). */
+const HYS=2008,HYY0=2013;let HYD={},HYR=null;
+function yieldAt(y){y=Math.max(HYS,Math.min(HY1,y));if(HYD[y])return HYD[y];const out=[];
   for(const[b,m]of Object.entries(DATA.m)){if(!m.rent||!m.rent.r4||!m.etw)continue;
-    const av=ys=>{const v=ys.map(z=>m.etw[z]).filter(Boolean);return v.length>=2?v.reduce((a,c)=>a+c,0)/v.length:null},a=av([2008,2009,2010]),z=av([y-2,y-1,y]);if(!a||!z)continue;
-    const g=100*(Math.pow(z/a,1/(y-1-2009))-1),yl=1200*m.rent.r4/z;out.push({b,n:m.n,y:yl,g,t:yl-1+g})}
+    const av=ys=>{const v=ys.map(z=>m.etw[z]).filter(Boolean);return v.length>=2?v.reduce((a,c)=>a+c,0)/v.length:null},a=av([2008,2009,2010]),z=y<=2010?a:av([y-2,y-1,y]);if(!a||!z)continue;   // bis 2010 = Basisperiode: Preis = Ø 2008–2010
+    const g=y-1>2009?100*(Math.pow(z/a,1/(y-1-2009))-1):0,yl=1200*m.rent.r4/z;out.push({b,n:m.n,y:yl,g,t:yl-1+g})}
   return HYD[y]=out.sort((p,q)=>q.t-p.t)}
 function yieldRange(){if(HYR)return HYR;let xs=[],gs=[];for(let y=HYY0+1;y<=HY1;y++)yieldAt(y).forEach(d=>{xs.push(d.y);gs.push(d.g)});
   return HYR={x0:Math.floor(Math.min(...xs)*2)/2,x1:Math.ceil(Math.max(...xs)*2)/2,y0:Math.floor(Math.min(...gs)),y1:Math.ceil(Math.max(...gs))}}
 function heroYield(){if(yieldAt(HY1).length<6)return "";
   return "<div class='hyld'><div class='hyh'><b>"+T("Wo hat sich Kaufen gelohnt?")+"</b><span class='hyy' id='hyy'></span></div>"+
-    yLegend()+"<div id='hyc'></div>"+"<p class='hint' style='margin:4px 0 0'>"+T("Ohne Zinsen, Steuern, Kauf- und Verkaufskosten. Balkenskala fest von 0 bis {0} % pro Jahr, gleich für {1}–{2}.",yMax(),HYY0,HY1)+"</p>"+
+    yLegend()+"<p class='hint' id='hyn' hidden style='margin:2px 0 4px'></p><div id='hyc'></div>"+"<p class='hint' style='margin:4px 0 0'>"+T("Ohne Zinsen, Steuern, Kauf- und Verkaufskosten. Balkenskala fest von 0 bis {0} % pro Jahr, gleich für {1}–{2}.",yMax(),HYY0,HY1)+"</p>"+
     "<div class='btns' style='justify-content:space-between;margin:4px 0 0'><button class='link' type='button' id='hymore'></button><button class='link' type='button' data-go='rendite'>"+T("So wird gerechnet")+" ›</button></div></div>"}
 const HYLIM=8;let hyAll=false;
-function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYY0,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
-  const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb");
-  if(!el){c.innerHTML=yBars(D,{lim,since:HYY0});yieldWire()}else yBarsUpdate(el,D,lim,HYY0);
-  $("hyy").textContent=y<HYY0?T("ab {0}",HYY0):String(yy);
+function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYS,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
+  const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb"),since=yy>=HYY0?HYY0:null;   // Rangpfeile erst ab 2013
+  if(!el){c.innerHTML=yBars(D,{lim,since});yieldWire()}else yBarsUpdate(el,D,lim,since);
+  $("hyy").textContent=String(yy);const n=$("hyn");if(n){n.hidden=yy>=HYY0;n.textContent=yy<=2010?T("Bis 2010 nur ersparte Miete: Der Preisanstieg wird ab der Basis Ø 2008–2010 gemessen."):T("{0}: Preisanstieg erst über {1} Jahr(e) gemessen, darum stark schwankend.",yy,yy-1-2009)}
   const mb=$("hymore");mb.textContent=hyAll?T("Weniger zeigen"):T("Alle {0} Gemeinden zeigen",D.length);
   mb.onclick=()=>{hyAll=!hyAll;heroYieldPaint.y=null;heroYieldPaint(HY)}}
 function homeFeed(){const ent=Object.entries(DATA.m);
