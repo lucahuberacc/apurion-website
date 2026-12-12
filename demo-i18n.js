@@ -54,3 +54,7 @@ Object.assign(window.I18N.fr,{"Trend aus erst wenigen Jahren, darum unsicher: ty
 Object.assign(window.I18N.it,{"Trend aus erst wenigen Jahren, darum unsicher: typisch ± {0} Prozentpunkte pro Jahr. Die Rangfolge kann sich mit weiteren Jahren deutlich ändern.": "Tendenza calcolata su pochi anni, quindi incerta: tipicamente ± {0} punti percentuali all’anno. La classifica può cambiare molto con gli anni successivi."});
 Object.assign(window.I18N.en,{"Trend aus erst wenigen Jahren, darum unsicher: typisch ± {0} Prozentpunkte pro Jahr. Die Rangfolge kann sich mit weiteren Jahren deutlich ändern.": "Trend based on only a few years, so uncertain: typically ± {0} percentage points per year. The order can change considerably as more years come in."});
 Object.assign(window.I18N.es,{"Trend aus erst wenigen Jahren, darum unsicher: typisch ± {0} Prozentpunkte pro Jahr. Die Rangfolge kann sich mit weiteren Jahren deutlich ändern.": "Tendencia basada en pocos años, por tanto incierta: típicamente ± {0} puntos porcentuales al año. La clasificación puede cambiar bastante con más años."});
+Object.assign(window.I18N.fr,{"{0} gegenüber {1}, hochgerechnet": "{0} par rapport à {1}, extrapolé"});
+Object.assign(window.I18N.it,{"{0} gegenüber {1}, hochgerechnet": "{0} rispetto al {1}, proiezione"});
+Object.assign(window.I18N.en,{"{0} gegenüber {1}, hochgerechnet": "{0} vs {1}, projected"});
+Object.assign(window.I18N.es,{"{0} gegenüber {1}, hochgerechnet": "{0} frente a {1}, proyectado"});

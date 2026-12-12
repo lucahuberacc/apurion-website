@@ -1156,33 +1156,41 @@ function tlExt(I,rlast){if(!I.zh||!I.rz||!IXQ())return null;const q=+IXQ().slice
 function tlScale(){const I=tlSrc(),y0=HY0,y1=HY1,ys=[];for(let y=y0;y<=y1;y++)if(I&&I.buy[y])ys.push(y);
   const rlast=Math.max(...ys.filter(y=>I.rent[y])),E=tlExt(I,rlast),xe=E?E.x:y1;
   const b=y=>100*I.buy[y]/I.buy[ys[0]],r=y=>I.rent[Math.min(y,rlast)]!=null?100*I.rent[Math.min(y,rlast)]/I.rent[ys[0]]:null,vals=ys.flatMap(y=>[b(y),r(y)]).filter(v=>v!=null).concat(E?[b(ys[ys.length-1])*E.fb,r(rlast)*E.fr]:[]),lo=Math.floor(Math.min(...vals)/10)*10,hi=Math.ceil(Math.max(...vals)/10)*10;
-  return{ys,b,r,lo,hi,rlast,src:I,E,xe,X:y=>TLL+(y-y0)*(TLW-TLL-TLR)/(xe-y0),Y:v=>TLT+(TLH-TLT-TLB)*(1-(v-lo)/(hi-lo))}}
-function tlSvg(){if(!DATA.meta.idx)return "";const S_=tlScale(),{ys,b,r,lo,hi,X,Y,rlast,src,E}=S_;
+  const X=y=>TLL+(y-y0)*(TLW-TLL-TLR)/(xe-y0),Y=v=>TLT+(TLH-TLT-TLB)*(1-(v-lo)/(hi-lo)),Yi=py=>lo+(hi-lo)*(1-(py-TLT)/(TLH-TLT-TLB));
+  /* Hochrechnung ohne Knick: quadratische Bézierkurve vom letzten Datenpunkt x0 nach E.x, Kontrollpunkt auf der Tangente des letzten Linienstücks.
+     x(t) ist linear in t (Kontrollpunkt in der Mitte), darum lässt sich der Wert an jedem Zeitpunkt direkt ablesen. */
+  const bz=(x0,f,v1)=>{const ax=X(x0),ay=Y(f(x0)),px=X(x0-1),py=Y(f(x0-1)),ex=X(E.x),ey=Y(v1),cx=ax+(ex-ax)/2,cy=ay+(ay-py)/(ax-px)*(cx-ax);
+    return{ax,ay,cx,cy,ex,ey,at:yf=>{const t=Math.max(0,Math.min(1,(X(yf)-ax)/(ex-ax)));return Yi((1-t)*(1-t)*ay+2*t*(1-t)*cy+t*t*ey)}}};
+  const yl=ys[ys.length-1],BB=E?bz(yl,b,b(yl)*E.fb):null,BR=E?bz(rlast,r,r(rlast)*E.fr):null;
+  /* Wert an einem (Bruchteil-)Jahr, auch im hochgerechneten Teil */
+  const vb=yf=>BB&&yf>yl?BB.at(yf):(a=>a>=yl?b(yl):b(a)+(b(a+1)-b(a))*(yf-a))(Math.floor(yf)),
+        vr=yf=>BR&&yf>rlast?BR.at(yf):(a=>a>=rlast?r(rlast):r(a)+(r(a+1)-r(a))*(yf-a))(Math.floor(yf));
+  return{ys,b,r,lo,hi,rlast,src:I,E,xe,X,Y,BB,BR,vb,vr}}
+function tlSvg(){if(!DATA.meta.idx)return "";const S_=tlScale(),{ys,b,r,lo,hi,X,Y,rlast,src,E,BB,BR}=S_;
   const pts=(f,yy)=>yy.map(y=>X(y).toFixed(1)+","+Y(f(y)).toFixed(1)).join(" ");
   const line=(f,c,yy,dash)=>yy.length>1?"<polyline fill='none' stroke='"+c+"' stroke-width='2.5' stroke-linejoin='round'"+(dash?" stroke-dasharray='4 4'":"")+" points='"+pts(f,yy)+"'/>":"";
   const ry=ys.filter(y=>y<=rlast),e=src.est||{},re=ry.filter(y=>e[y]),rs=ry.filter(y=>!e[y]);if(re.length&&rs.length)re.push(rs[0]);
   let g="";for(let v=lo;v<=hi;v+=20)g+="<line x1='"+TLL+"' x2='"+(TLW-TLR)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' class='gl'/><text x='"+(TLL-4)+"' y='"+(Y(v)+3)+"' text-anchor='end' class='ax'>"+v+"</text>";
   const xl=[HY0,2015,2020,HY1].map((y,i,a)=>"<text x='"+X(y)+"' y='"+(TLH-4)+"' text-anchor='"+(i===0?"start":i===a.length-1&&!E?"end":"middle")+"' class='ax'>"+y+"</text>").join("");
-  const yl=ys[ys.length-1],seg=(x0,f,v1,c)=>{   // ohne Knick: Kurve startet in der Richtung des letzten Linienstücks (quadratische Bézierkurve, Kontrollpunkt auf dieser Tangente)
-    const ax=X(x0),ay=Y(f(x0)),px=X(x0-1),py=Y(f(x0-1)),ex=X(E.x),ey=Y(v1),cx=ax+(ex-ax)/2,cy=ay+(ay-py)/(ax-px)*(cx-ax);
+  const yl=ys[ys.length-1],seg=(B,c)=>{const{ax,ay,cx,cy,ex,ey}=B;   // Kurve aus tlScale (bz)
     return "<path d='M"+ax.toFixed(1)+","+ay.toFixed(1)+" Q"+cx.toFixed(1)+","+cy.toFixed(1)+" "+ex.toFixed(1)+","+ey.toFixed(1)+"' fill='none' stroke='"+c+"' stroke-width='2.5' stroke-linecap='round' stroke-dasharray='3 4'/>"};
-  const ext=E?seg(rlast,r,r(rlast)*E.fr,"var(--muted)")+seg(yl,b,b(yl)*E.fb,"var(--accent)")+"<circle cx='"+X(E.x).toFixed(1)+"' cy='"+Y(b(yl)*E.fb).toFixed(1)+"' r='2.5' fill='var(--accent)'/><circle cx='"+X(E.x).toFixed(1)+"' cy='"+Y(r(rlast)*E.fr).toFixed(1)+"' r='2.5' fill='var(--muted)'/>":"";
+  const ext=E?seg(BR,"var(--muted)")+seg(BB,"var(--accent)")+"<circle cx='"+X(E.x).toFixed(1)+"' cy='"+Y(b(yl)*E.fb).toFixed(1)+"' r='2.5' fill='var(--accent)'/><circle cx='"+X(E.x).toFixed(1)+"' cy='"+Y(r(rlast)*E.fr).toFixed(1)+"' r='2.5' fill='var(--muted)'/>":"";
   return "<svg class='tl' id='tl' viewBox='0 0 "+TLW+" "+TLH+"' role='img' aria-label='"+T("Index der Wohnungspreise und Mieten")+"'>"+g+line(r,"var(--muted)",re,true)+line(r,"var(--muted)",rs)+line(b,"var(--accent)",ys)+ext+xl+
     "<line id='tcur' y1='"+TLT+"' y2='"+(TLH-TLB)+"' class='tcur'/><circle id='tcb' r='4.5' class='tdb'/><circle id='tcr' r='4.5' class='tdr'/></svg>"}
 /* yf darf ein Bruchteil eines Jahres sein: Cursor und Werte gleiten stufenlos zwischen den Jahren */
 let TLS=null;
-function tlPaint(yf){const c=$("tcur");if(!c)return;const S_=TLS||(TLS=tlScale());yf=Math.max(HY0,Math.min(HY1,yf));
-  const a=Math.floor(yf),b2=Math.min(HY1,a+1),f=yf-a,ip=g=>g(a)+(g(b2)-g(a))*f,x=S_.X(yf),vb=ip(S_.b),vr=ip(S_.r),xr=S_.X(Math.min(yf,S_.rlast));
+function tlPaint(yf){const c=$("tcur");if(!c)return;const S_=TLS||(TLS=tlScale());yf=Math.max(HY0,Math.min(S_.xe,yf));const pj=yf>HY1+.01&&S_.E;
+  const x=S_.X(yf),vb=S_.vb(yf),vr=S_.vr(yf),xr=S_.X(S_.BR?yf:Math.min(yf,S_.rlast));
   c.setAttribute("x1",x);c.setAttribute("x2",x);$("tcb").setAttribute("cx",x);$("tcb").setAttribute("cy",S_.Y(vb));$("tcr").setAttribute("cx",xr);$("tcr").setAttribute("cy",S_.Y(vr));
-  const pb=Math.round(vb-100),pr=Math.round(vr-100),sg=v=>(v>=0?"+":"")+v,y=Math.round(yf);
+  const pb=Math.round(vb-100),pr=Math.round(vr-100),sg=v=>(v>=0?"+":"")+v,y=pj?IXQ():Math.round(yf);
   if(tlPaint.k===pb+"|"+pr+"|"+y)return;tlPaint.k=pb+"|"+pr+"|"+y;
-  const I=S_.src,rl=I.rz?"Mieten Kanton Zürich":"Mieten Schweiz",rn=I.rz&&y>S_.rlast?" <small>("+T("Stand {0}",S_.rlast)+")</small>":"";
-  $("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T(I.zh?"Wohnungen Kanton Zürich":"Eigentumswohnungen Schweiz")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T(rl)+" <b>"+sg(pr)+" %</b>"+rn+"</span><span class='rm'>"+T("{0} gegenüber {1}",y,HY0)+"</span>";
+  const I=S_.src,rl=I.rz?"Mieten Kanton Zürich":"Mieten Schweiz",rn=I.rz&&!S_.BR&&y>S_.rlast?" <small>("+T("Stand {0}",S_.rlast)+")</small>":"";
+  $("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T(I.zh?"Wohnungen Kanton Zürich":"Eigentumswohnungen Schweiz")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T(rl)+" <b>"+sg(pr)+" %</b>"+rn+"</span><span class='rm'>"+(pj?T("{0} gegenüber {1}, hochgerechnet",y,HY0):T("{0} gegenüber {1}",y,HY0))+"</span>";
   const E=S_.E,yl=S_.ys[S_.ys.length-1];if($("tlx"))$("tlx").textContent=E?T("Gestrichelt bis {0}: hochgerechnet mit BFS-Indizes, Wohnungen {1}, Mieten {2} gegenüber {3}.",IXQ(),sg(Math.round(S_.b(yl)*E.fb-100))+" %",sg(Math.round(S_.r(S_.rlast)*E.fr-100))+" %",HY0):""}
 function tlWire(){const sv=$("tl");if(!sv)return;let down=false;
-  const pick=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*TLW/r.width,xe=(TLS||(TLS=tlScale())).xe,yf=Math.max(HY0,Math.min(HY1,HY0+(x-TLL)*(xe-HY0)/(TLW-TLL-TLR)));heroStop();heroWire.user=true;
-    const y=Math.round(yf);if(y!==HY)heroPaint(y,true);tlPaint(yf);kTlYear(y)};
-  sv.onpointerdown=e=>{down=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}pick(e)};sv.onpointermove=e=>{if(down)pick(e)};sv.onpointerup=sv.onpointercancel=()=>{if(down)tlPaint(HY);down=false}}
+  const pick=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*TLW/r.width,xe=(TLS||(TLS=tlScale())).xe,yf=Math.max(HY0,Math.min(xe,HY0+(x-TLL)*(xe-HY0)/(TLW-TLL-TLR)));heroStop();heroWire.user=true;
+    const y=Math.min(HY1,Math.round(yf));if(y!==HY)heroPaint(y,true);tlPaint(yf);kTlYear(y);tlWire.f=yf};   // Karte bleibt beim letzten Jahr mit Daten
+  sv.onpointerdown=e=>{down=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}pick(e)};sv.onpointermove=e=>{if(down)pick(e)};sv.onpointerup=sv.onpointercancel=()=>{if(down)tlPaint(tlWire.f>HY1+.3?(TLS||tlScale()).xe:HY);down=false}}
 function heroPaint(y,keepTl){HY=y;let n=0;document.querySelectorAll(".hmap path").forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];if(v)n++;p.style.fill=v?hcol(v):HNA()});
   heroYieldPaint(y);$("hy").textContent=y;$("hn").textContent=T("Median Wohnungen · {0} von 160 Gemeinden mit Wert",n);if(!keepTl)tlPaint(y);
   const sel=document.querySelector(".hmap path.sel");if(sel)heroInfo(sel.dataset.b)}
@@ -1193,8 +1201,9 @@ const HSTEP=290;
 function heroHint(){const p=document.querySelector(".hmap path[data-b='261']")||document.querySelector(".hmap path");if(!p||document.querySelector(".hmap path.sel"))return;p.parentNode.appendChild(p);p.classList.add("tap");setTimeout(()=>p.classList.remove("tap"),2400)}
 function heroStop(){if(HT)cancelAnimationFrame(HT);HT=null}
 function heroPlay(){heroStop();const t0=performance.now();heroPaint(HY0,true);tlPaint(HY0);
-  const tick=now=>{if(!$("tl")){HT=null;return}const yf=Math.min(HY1,HY0+(now-t0)/HSTEP),y=Math.floor(yf);
-    if(y!==HY)heroPaint(y,true);tlPaint(yf);if(yf>=HY1){heroPaint(HY1);HT=null;heroHint();return}HT=requestAnimationFrame(tick)};
+  const XE=(TLS||(TLS=tlScale())).xe;   // Cursor läuft bis zum Ende der Hochrechnung weiter, die Karte bleibt beim letzten Jahr mit Daten
+  const tick=now=>{if(!$("tl")){HT=null;return}const yf=Math.min(XE,HY0+(now-t0)/HSTEP),y=Math.min(HY1,Math.floor(yf));
+    if(y!==HY)heroPaint(y,true);tlPaint(yf);if(yf>=XE){if(HY!==HY1)heroPaint(HY1,true);HT=null;heroHint();return}HT=requestAnimationFrame(tick)};
   HT=requestAnimationFrame(tick)}
 function heroWire(){TLS=null;tlPaint.k=null;heroYieldPaint.y=null;tlWire();heroPaint(HY);
   const hsv=document.querySelector(".hmap svg");
