@@ -716,7 +716,7 @@ const yName=(d,i)=>"<small>"+(i+1)+"</small>"+esc(d.n)+(d.f.length||d.o.length?"
 const ySeNote=D=>{const s=D.map(d=>d.se).filter(v=>v!=null).sort((a,c)=>a-c),m=s.length?s[Math.floor(s.length/2)]:0;
   return m>=1.5?T("Trend aus erst wenigen Jahren, darum unsicher: typisch ± {0} Prozentpunkte pro Jahr. Die Rangfolge kann sich mit weiteren Jahren deutlich ändern.",(Math.round(10*m)/10).toLocaleString(LOC())):""};
 const yDqNote=()=>T("* = Ausreisser: ein Jahreswert liegt mehr als 30 % neben der Trendlinie (Details unter «So wird gerechnet»).");
-const yRankNote=()=>T("▲▼ = Plätze gewonnen oder verloren gegenüber der Rangliste 2013, der ersten (Trend 2008–2013). = gleicher Platz, neu = 2013 noch nicht dabei.");
+const yRankNote=()=>T("▲▼ = Plätze gewonnen oder verloren gegenüber der Rangliste 2013, der ersten (Trend 2008–2013). = gleicher Platz. neu = kein Vergleich möglich: Die Gemeinde hatte bis 2013 zu wenige Jahre mit veröffentlichtem Median (nötig: 4 von 6) und war darum 2013 noch nicht in der Rangliste.");
 function yBars(D,o){o=o||{};const lim=Math.min(o.lim||D.length,D.length),r0={};if(o.since)yieldAt(o.since).forEach((d,i)=>r0[d.b]=i);
   return "<div class='yb' data-lim='"+lim+"' style='height:"+(lim*YRH)+"px'>"+D.map((d,i)=>yRow(d,i,lim,o.hl,r0,o.y)).join("")+"</div>"}
 function yRow(d,i,lim,hl,r0,y){const w=yW(d,y||HY1),rk=yRank(d,i,r0);
