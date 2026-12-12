@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compact data file for the demo page (index.html): only published, sourced values for the
 Canton of Zurich. Built from data/zh.json (update-data.py). Output: data/demo.json"""
-import json
+import json, math
 d = json.load(open("data/zh.json"))
 names = {f["id"]: f["properties"]["name"] for f in d["geo"]["features"]}
 ty = max(int(y) for v in d["tax"].values() for y in v)
@@ -39,18 +39,17 @@ for b, n in names.items():
             w[k] = [p, c]
     if w:
         m["w"] = w
-    # Preisentwicklung aus den veröffentlichten Medianen, gleich wie «Wo hat sich Kaufen gelohnt?» und index.html (gGrowth):
-    # Durchschnitt 2008–2010 vs. Durchschnitt der letzten drei Jahre, je mindestens zwei veröffentlichte Jahre;
-    # als Veränderung pro Jahr über die Jahre zwischen den Fenstermitten (2009 bis letztes Jahr − 1)
+    # Preisentwicklung wie index.html (gTrend, Entscheid Luca 12.12.2026): Trendlinie ln(Median) ~ Jahr über alle veröffentlichten
+    # Jahresmediane 2008…letztes Jahr; mindestens zwei Drittel der Jahre, je eines in 2008–2010 und in den letzten drei Jahren.
     g = {}
     ylast = max(int(y) for t in ("etw",) for s0 in d["prices"][t].values() for y in s0)
     for t in ("etw", "efh"):
         s_ = d["prices"][t].get(b) or {}
-        a = [s_[str(y)] for y in (2008, 2009, 2010) if str(y) in s_]
-        z = [s_[str(y)] for y in (ylast - 2, ylast - 1, ylast) if str(y) in s_]
-        if len(a) >= 2 and len(z) >= 2:
-            ra = sum(a) / len(a); rz = sum(z) / len(z)
-            g[t] = {"pa": round(100 * ((rz / ra) ** (1 / (ylast - 1 - 2009)) - 1), 1), "tot": round(100 * (rz / ra - 1))}
+        P = [(y, math.log(s_[str(y)])) for y in range(2008, ylast + 1) if s_.get(str(y))]
+        if len(P) >= max(3, math.ceil((ylast - 2007) * 2 / 3)) and any(y <= 2010 for y, _ in P) and any(y >= ylast - 2 for y, _ in P):
+            mx = sum(y for y, _ in P) / len(P); my = sum(v for _, v in P) / len(P)
+            bb = sum((y - mx) * (v - my) for y, v in P) / sum((y - mx) ** 2 for y, _ in P)
+            g[t] = {"pa": round(100 * (math.exp(bb) - 1), 1), "tot": round(100 * (math.exp(bb * (ylast - 2008)) - 1))}
     if g:
         m["g"] = g
     ph = d["photos"].get(b)
