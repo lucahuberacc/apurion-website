@@ -157,5 +157,34 @@ if len(known) >= 10:
         n += 1
     meta["rentE"] = {"n": len(xs), "slope": round(slope, 3)}
     print("rent estimates:", n)
+# Preisindex IMPI (BFS, tools/fetch_impi.py) nach Gemeindetyp, damit Preise auf den neusten Stand indexiert gezeigt werden können
+# (Entscheid Luca 12.12.2026). Nur für Preisniveaus und Tragbarkeit, nicht für die Rangliste. Typ aus features.json (BFS-Typologie 9):
+# 11/12/13 → 1/2/3 (städtisch nach Agglomerationsgrösse), 2x → 4 (intermediär), 3x → 5 (ländlich).
+try:
+    ij = json.load(open("data/impi.json"))
+    ft = json.load(open("data/features.json"))["byBfs"]
+    for b, m in out.items():
+        t9 = str((ft.get(b) or {}).get("type9") or "")
+        if t9[:1] in ("1", "2", "3") and len(t9) == 2:
+            m["it"] = int(t9[1]) if t9[0] == "1" else 4 if t9[0] == "2" else 5
+    qs = list(ij["q"])
+    yr = {}
+    for k, v in ij["q"].items():
+        y = k[3:]
+        yr.setdefault(y, []).append(v)
+    avg = lambda L, t: [round(sum(x[t][i] for x in L) / len(L), 3) for i in range(6)]
+    last2 = [ij["q"][k] for k in qs[-2:]]   # Mittel der zwei neusten Quartale: glättet Ausschläge (Typ 3 hat nur 2 Zürcher Gemeinden)
+    meta["impi"] = {"src": ij["src"], "url": ij["url"], "latest": ij["latest"], "types": ij["types"],
+                    "now": {t: avg(last2, t) for t in ("efh", "egw")},
+                    "yr": {y: {t: avg(L, t) for t in ("efh", "egw")} for y, L in yr.items() if len(L) == 4}}
+    mp = ij.get("mpi") or {}
+    if mp:   # Mietpreisindex: Mittel der Monate der zwei neusten IMPI-Quartale (gleicher Stand wie die Preise) und Dezemberwerte je Jahr
+        mons = [f"{k[3:]}-{(int(k[1]) - 1) * 3 + i:02d}" for k in qs[-2:] for i in (1, 2, 3)]
+        mv = [mp[x] for x in mons if x in mp]
+        meta["impi"]["rent"] = {"src": ij["mpi_src"], "now": round(sum(mv) / len(mv), 3),
+                                "dec": {k[:4]: v for k, v in mp.items() if k.endswith("-12")}}
+    print("impi", ij["latest"], "types", sum(1 for m in out.values() if m.get("it")))
+except FileNotFoundError:
+    print("no impi.json yet")
 json.dump({"meta": meta, "m": out, "shapes": shapes}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "municipalities")
