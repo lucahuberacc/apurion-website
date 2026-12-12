@@ -321,7 +321,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .ybt{display:flex;height:14px;border-radius:7px;background:var(--field);overflow:hidden}.ybt i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 /* gleiche Farben wie die Kaufen-/Mieten-Linien darüber: Preise = Akzentblau, Mieten = Grau */
 .ybt .g,.ylg i.g{background:var(--accent)}.ybt .y,.ylg i.y{background:var(--muted)}.ybr.est .ybt .y,.ylg i.y.e{background:repeating-linear-gradient(135deg,var(--muted) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--muted)}
-.ybr b{font-size:.86rem;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}.ybr em{font-style:normal;font-size:.7rem;font-weight:650;text-align:right}.ybr em.up{color:var(--t1i)}.ybr em.dn{color:var(--t3i)}.ybr em.eq,.ybr em.nw{color:var(--muted);font-weight:500}
+.ybn .ydq{color:var(--muted);font-weight:600;margin-left:1px}.ybr b{font-size:.86rem;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}.ybr em{font-style:normal;font-size:.7rem;font-weight:650;text-align:right}.ybr em.up{color:var(--t1i)}.ybr em.dn{color:var(--t3i)}.ybr em.eq,.ybr em.nw{color:var(--muted);font-weight:500}
 .ybt i{flex:none}.ybt.x{position:relative}.ybt.x::after{content:"";position:absolute;top:0;bottom:0;left:var(--z);width:2px;margin-left:-1px;background:var(--ink)}.ybt .z{background:transparent}.ybt .n,.ylg i.n{background:repeating-linear-gradient(135deg,#D73027 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #D73027}
 .ybr.on .ybn{color:var(--accent)}.ybr.off{opacity:0;pointer-events:none;visibility:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility 0s .4s}
 .ylg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
@@ -693,19 +693,21 @@ function yScaleNote(y){const s=yScale(y);
 const YR0=2013;   // = HYY0 (weiter unten definiert)
 function yRank(d,i,r0){if(!r0||!Object.keys(r0).length)return["",""];if(r0[d.b]==null)return["nw",T("neu")];const dr=r0[d.b]-i;
   return dr>0?["up","▲"+dr]:dr<0?["dn","▼"+(-dr)]:["eq","="]}
+const yName=(d,i)=>"<small>"+(i+1)+"</small>"+esc(d.n)+(d.f.length||d.o.length?"<sup class='ydq'>*</sup>":"");
+const yDqNote=()=>T("* = dünne Daten: ein fehlendes Jahr geschätzt oder ein Ausreisser im Zeitfenster (Details unter «So wird gerechnet»).");
 const yRankNote=()=>T("▲▼ = Plätze gewonnen oder verloren gegenüber der Rangliste 2013, der ersten mit Preisanstieg (Ø 2011–2013 gegenüber Ø 2008–2010). = gleicher Platz, neu = 2013 noch nicht dabei.");
 function yBars(D,o){o=o||{};const lim=Math.min(o.lim||D.length,D.length),r0={};if(o.since)yieldAt(o.since).forEach((d,i)=>r0[d.b]=i);
   return "<div class='yb' data-lim='"+lim+"' style='height:"+(lim*YRH)+"px'>"+D.map((d,i)=>yRow(d,i,lim,o.hl,r0,o.y)).join("")+"</div>"}
 function yRow(d,i,lim,hl,r0,y){const w=yW(d,y||HY1),rk=yRank(d,i,r0);
   return "<button type='button' class='ybr"+(d.e?" est":"")+(d.b===hl?" on":"")+(i<lim?"":" off")+"' data-b='"+d.b+"' style='transform:translateY("+(i*YRH)+"px)'"+(i<lim?"":" tabindex='-1'")+">"+
-    "<span class='ybn'><small>"+(i+1)+"</small>"+esc(d.n)+"</span><span class='ybt"+(w.x?" x":"")+"' style='--z:"+w.x+"'><i class='z' style='width:"+w.z+"'></i><i class='n' style='width:"+w.n+"'></i><i class='g' style='width:"+w.g+"'></i><i class='y' style='width:"+w.y+"'></i></span>"+
+    "<span class='ybn'>"+yName(d,i)+"</span><span class='ybt"+(w.x?" x":"")+"' style='--z:"+w.x+"'><i class='z' style='width:"+w.z+"'></i><i class='n' style='width:"+w.n+"'></i><i class='g' style='width:"+w.g+"'></i><i class='y' style='width:"+w.y+"'></i></span>"+
     "<b>"+yPct(d)+"</b><em class='"+rk[0]+"'>"+rk[1]+"</em></button>"}
 /* bestehende Zeilen nachführen (statt neu zeichnen), damit die Übergänge laufen */
 function yBarsUpdate(el,D,lim,since,y){const r0={};if(since)yieldAt(since).forEach((d,i)=>r0[d.b]=i);
   const seen=new Set();D.forEach((d,i)=>{seen.add(d.b);let r=el.querySelector(".ybr[data-b='"+d.b+"']");
     if(!r){const t=document.createElement("div");t.innerHTML=yRow(d,i,lim,null,r0,y);r=t.firstChild;el.appendChild(r)}
     r.style.transform="translateY("+(i*YRH)+"px)";r.classList.toggle("off",i>=lim);r.tabIndex=i<lim?0:-1;
-    r.querySelector("small").textContent=i+1;const w=yW(d,y||HY1),bt=r.querySelector(".ybt");bt.classList.toggle("x",!!w.x);bt.style.setProperty("--z",w.x||"0%");["z","n","g","y"].forEach(k=>r.querySelector("."+k).style.width=w[k]);
+    r.querySelector(".ybn").innerHTML=yName(d,i);const w=yW(d,y||HY1),bt=r.querySelector(".ybt");bt.classList.toggle("x",!!w.x);bt.style.setProperty("--z",w.x||"0%");["z","n","g","y"].forEach(k=>r.querySelector("."+k).style.width=w[k]);
     r.classList.toggle("est",!!d.e);r.querySelector("b").textContent=yPct(d);const rk=yRank(d,i,r0),e=r.querySelector("em");e.className=rk[0];e.textContent=rk[1]});
   el.querySelectorAll(".ybr").forEach(r=>{if(!seen.has(r.dataset.b)){r.classList.add("off");r.tabIndex=-1}});el.style.height=Math.min(lim,D.length)*YRH+"px"}
 /* Zeitbezug vor dem ersten Wert: welches Preisfenster, welcher Mietstand, was fehlt (Prüfung ChatGPT 12.12.2026) */
@@ -720,19 +722,19 @@ function yieldWire(){document.querySelectorAll(".yb").forEach(el=>el.onclick=e=>
 function yieldCard(b){const D=yieldData(),i=D.findIndex(d=>d.b===b);if(i<0)return "";const d=D[i];
   return "<div class='card'><b>"+T("Ersparte Miete und Preisanstieg")+"</b><p class='hint' style='margin:2px 0 6px'>"+yPer(HY1)+"</p>"+
     "<div class='ykv'><div><small>"+T(d.e?"Ersparte Miete (geschätzt)":"Ersparte Miete")+"</small><b>"+(d.e?"≈":"")+pct1(d.y)+"</b></div><div><small>"+T("Preisanstieg seit 2008")+"</small><b>"+pct1(d.g)+"</b></div><div class='ysum'><small>"+T("Zusammen pro Jahr")+"</small><b>"+pct1(d.t)+"</b></div></div>"+
-    (d.e?"<p class='hint' style='margin:6px 0 0'>"+yEstText(d.e)+"</p>":"")+"<p class='rm' style='margin:6px 0 0'>"+T("Rang {0} von {1} Gemeinden.",i+1,D.length)+" <button class='link' type='button' onclick=\"go('rendite')\">"+T("Alle vergleichen")+"</button></p></div>"}
+    (d.e?"<p class='hint' style='margin:6px 0 0'>"+yEstText(d.e)+"</p>":"")+(d.f.length||d.o.length?"<p class='hint' style='margin:4px 0 0'>"+[d.f.length?T("Preis geschätzt für {0} (Mittel der Nachbarjahre).",d.f.join(", ")):"",d.o.length?T("Ausreisser: {0} (mehr als 30 % neben den Nachbarjahren).",d.o.join(", ")):""].filter(Boolean).join(" ")+"</p>":"")+"<p class='rm' style='margin:6px 0 0'>"+T("Rang {0} von {1} Gemeinden.",i+1,D.length)+" <button class='link' type='button' onclick=\"go('rendite')\">"+T("Alle vergleichen")+"</button></p></div>"}
 function vYield(ys,how){setTop("","Start");const y=/^\d{4}$/.test(ys||"")?Math.max(HYS,Math.min(HY1,+ys)):HY1,D=yieldAt(y);
-  /* Lücken: Fenster mit nur 2 von 3 veröffentlichten Jahresmedianen (Prüfung ChatGPT 12.12.2026, z. B. Rüti 2013) */
-  const gap=D.filter(d=>d.nb<3||(y>2010&&d.nz<3)).map(d=>esc(d.n)+" ("+[d.nb<3?"2008–2010":"",y>2010&&d.nz<3?(y-2)+"–"+y:""].filter(Boolean).join(", ")+")");
+  /* Dünne Daten (Entscheid Luca 12.12.2026): geschätzte Lückenjahre und Ausreisser je Gemeinde nennen */
+  const gap=D.filter(d=>d.f.length).map(d=>esc(d.n)+" ("+d.f.join(", ")+")"),odd=D.filter(d=>d.o.length).map(d=>esc(d.n)+" ("+d.o.join(", ")+")");
   $("view").innerHTML="<h2>"+T("Wo hat sich Kaufen gelohnt?")+" · "+y+"</h2>"+
     "<p class='lead' style='margin-bottom:1rem'>"+T("Wer kauft, spart die Miete und profitiert vom Preisanstieg. Je länger der Balken, desto mehr hat sich Kaufen seit 2008 gelohnt.")+"</p>"+
     "<div class='card'><p class='hint' style='margin:0 0 6px'>"+yPer(y)+"</p>"+yBars(D,{since:y>YR0?YR0:null,y})+yLegend()+
-    "<p class='hint'>"+T("Zusammen pro Jahr = ersparte Miete + Preisanstieg.")+(y>YR0?" "+yRankNote():"")+" "+yScaleNote(y)+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"")+"</p>"+
+    "<p class='hint'>"+T("Zusammen pro Jahr = ersparte Miete + Preisanstieg.")+(y>YR0?" "+yRankNote():"")+(D.some(d=>d.f.length||d.o.length)?" "+yDqNote():"")+" "+yScaleNote(y)+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"")+"</p>"+
     (y!==HY1?"<p class='hint' style='margin:4px 0 0'>"+T("Ein Tipp auf eine Gemeinde öffnet deren Seite mit Stand {0}.",HY1)+"</p><div class='btns' style='justify-content:flex-start;margin:4px 0 0'><button class='link' type='button' onclick=\"go('rendite',true)\">"+T("Neuestes Jahr zeigen ({0})",HY1)+"</button></div>":"")+"</div>"+
     "<details class='card more' id='yhow'"+(how?" open":"")+"><summary>"+T("So wird gerechnet")+"</summary>"+
     "<p>"+(y<=2010?T("Ersparte Miete = 12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung (BFS, bestehende Mietverhältnisse, Stand {0}) ÷ Medianpreis der Wohnungen, Mittel der verfügbaren Jahresmediane 2008–2010 (Basisfenster).",DATA.meta.rent?DATA.meta.rent.period:""):T("Ersparte Miete = 12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung (BFS, bestehende Mietverhältnisse, Stand {0}) ÷ Medianpreis der Wohnungen, Mittel der verfügbaren Jahresmediane {1}–{2}.",DATA.meta.rent?DATA.meta.rent.period:"",y-2,y))+"</p>"+
     "<p>"+(y<=2010?T("Preisanstieg: bis 2010 noch nicht messbar, Basis ist Ø 2008–2010."):T("Preisanstieg = durchschnittliche Veränderung pro Jahr der veröffentlichten Mediane, Ø 2008–2010 → Ø {0}–{1}.",y-2,y))+"</p>"+
-    "<p>"+T("Jedes Fenster braucht mindestens 2 von 3 veröffentlichten Jahresmedianen; gemittelt werden die Jahresmediane, nicht alle Verkäufe zusammen.")+" "+(gap.length?T("Nur 2 von 3 Jahren: {0}.",gap.join("; ")):T("Alle Fenster vollständig (3 von 3 Jahren)."))+"</p>"+
+    "<p>"+T("Jedes Fenster braucht alle drei Jahresmediane; gemittelt werden die Jahresmediane, nicht alle Verkäufe zusammen. Fehlt ein einzelnes Jahr und sind Vor- und Folgejahr veröffentlicht, wird es als Mittel dieser beiden geschätzt; sonst ist die Gemeinde in diesem Jahr nicht in der Rangliste.")+(gap.length?" "+T("Geschätzte Jahre: {0}.",gap.join("; ")):"")+" "+T("Ausreisser = Jahreswert mehr als 30 % neben dem Mittel der beiden Nachbarjahre; er bleibt in der Rechnung, die Gemeinde ist mit * markiert.")+(odd.length?" "+T("Ausreisser: {0}.",odd.join("; ")):"")+"</p>"+
     "<p>"+T("Für frühere Jahre gilt ebenfalls der Mietstand {0}, weil Gemeindemieten früherer Jahre fehlen. Verglichen werden Bestandsmieten von 4-Zimmer-Wohnungen mit Kaufpreisen von Wohnungen jeder Grösse; ob die Prozente dadurch zu hoch oder zu tief sind, ist offen. Je nach Jahr wechseln Grösse und Ausstattung der verkauften Wohnungen, das kann die Rangfolge verändern.",yRentP())+"</p>"+
     "<p>"+T("Nicht berücksichtigt: Zinsen, Steuern, Eigenmietwert, Unterhalt, Kauf- und Verkaufskosten. Rückblick, keine Prognose, keine Anlageberatung.")+"</p>"+
     "<p>"+T("{0} Gemeinden mit BFS-Miete, {1} mit geschätzter Miete (≈). Geschätzt wird überall gleich aus dem Preisniveau: Miete der {2} BFS-Gemeinden im Verhältnis zum Medianpreis der letzten drei Jahre (Regression). Ein höherer Preis ergibt eine etwas höhere Miete, aber eine tiefere ersparte Miete in Prozent. Getestet an den BFS-Gemeinden weichen die Schätzungen im Mittel rund 4 % ab.",D.filter(d=>!d.e).length,D.filter(d=>d.e).length,(DATA.meta.rentE||{}).n||"")+"</p>"+(D.some(d=>d.e)?"<p>"+T("Geschätzt: {0}.",D.filter(d=>d.e).map(d=>esc(d.n)).join(", "))+"</p>":"")+"</details>";
@@ -866,9 +868,9 @@ function featureBlock(label,art,title,meta,to){return "<section class='fsec'><di
 const HYS=2008,HYY0=2013;let HYD={},HYR=null;
 function yieldAt(y){y=Math.max(HYS,Math.min(HY1,y));if(HYD[y])return HYD[y];const out=[];
   for(const[b,m]of Object.entries(DATA.m)){const e=m.rent&&m.rent.r4?null:m.rentE&&m.rentE.r4?m.rentE:null,r4=e?e.r4:m.rent&&m.rent.r4;if(!r4||!m.etw)continue;   // ohne BFS-Miete: geschätzte Miete (build_demo.py, m.rentE)
-    const av=ys=>{const v=ys.map(z=>m.etw[z]).filter(Boolean);return v.length>=2?v.reduce((a,c)=>a+c,0)/v.length:null},a=av([2008,2009,2010]),z=y<=2010?a:av([y-2,y-1,y]);if(!a||!z)continue;   // bis 2010 = Basisperiode: Preis = Ø 2008–2010
-    const cnt=ys=>ys.filter(q=>m.etw[q]).length,nb=cnt([2008,2009,2010]),nz=y<=2010?nb:cnt([y-2,y-1,y]);   // wie viele Jahresmediane im Fenster
-    const g=y-1>2009?100*(Math.pow(z/a,1/(y-1-2009))-1):0,yl=1200*r4/z;out.push({b,n:m.n,y:yl,g,t:yl+g,nb,nz,e})}
+    const A=gWin(m.etw,G0),Z=y<=2010?A:gWin(m.etw,[y-2,y-1,y]);if(!A||!Z)continue;const a=A.v,z=Z.v;   // bis 2010 = Basisperiode: Preis = Ø 2008–2010
+    const f=[...new Set(A.f.concat(Z.f))].sort(),o=[...new Set(A.o.concat(Z.o))].sort();   // geschätzte Lückenjahre, Ausreisser
+    const g=y-1>2009?100*(Math.pow(z/a,1/(y-1-2009))-1):0,yl=1200*r4/z;out.push({b,n:m.n,y:yl,g,t:yl+g,f,o,e})}
   return HYD[y]=out.sort((p,q)=>q.t-p.t)}
 function yieldRange(){if(HYR)return HYR;let xs=[],gs=[];for(let y=HYY0+1;y<=HY1;y++)yieldAt(y).forEach(d=>{xs.push(d.y);gs.push(d.g)});
   return HYR={x0:Math.floor(Math.min(...xs)*2)/2,x1:Math.ceil(Math.max(...xs)*2)/2,y0:Math.floor(Math.min(...gs)),y1:Math.ceil(Math.max(...gs))}}
@@ -880,13 +882,13 @@ const HYLIM=8;let hyAll=false;
 function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYS,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
   const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb"),since=yy>YR0?YR0:null;   // Rangpfeile gegenüber Rangliste 2013
   if(!el){c.innerHTML=yBars(D,{lim,since,y:yy});yieldWire()}else yBarsUpdate(el,D,lim,since,yy);
-  const sc=$("hysc");if(sc)sc.textContent=yScaleNote(yy)+(since?" "+yRankNote():"")+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"");
+  const sc=$("hysc");if(sc)sc.textContent=yScaleNote(yy)+(since?" "+yRankNote():"")+(D.some(d=>d.f.length||d.o.length)?" "+yDqNote():"")+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"");
   $("hyy").textContent=String(yy);const hp=$("hyp");if(hp)hp.textContent=yPer(yy);const hw=$("hyhow");if(hw)hw.dataset.go="rendite/"+yy+"/so";const n=$("hyn");if(n){n.hidden=yy>=HYY0;n.textContent=yy<=2010?T("Bis 2010 nur ersparte Miete: Der Preisanstieg wird ab der Basis Ø 2008–2010 gemessen."):T("{0}: Preisanstieg erst über {1} Jahr(e) gemessen, darum stark schwankend.",yy,yy-1-2009)}
   const mb=$("hymore");mb.textContent=hyAll?T("Weniger zeigen"):T("Alle {0} Gemeinden zeigen",D.length);
   mb.onclick=()=>{hyAll=!hyAll;heroYieldPaint.y=null;heroYieldPaint(HY)}}
 function homeFeed(){const ent=Object.entries(DATA.m);
   const cheap=ent.map(([b,m])=>[b,m2Now(m)]).filter(x=>x[1]).sort((a,c)=>a[1].v-c[1].v).slice(0,10).map(([b,z])=>feedCard(b,"CHF "+num0(z.v)+"/m²",z.o.k==="city"?T("gemessen"):T("Schätzung")));
-  const grow=ent.filter(([b,m])=>m.g&&m.g.etw).sort((a,c)=>c[1].g.etw.pa-a[1].g.etw.pa).slice(0,10).map(([b,m])=>feedCard(b,"+"+m.g.etw.pa.toLocaleString(LOC())+" %",T("pro Jahr seit 2008")));
+  const grow=ent.filter(([b,m])=>m.g&&m.g.etw).sort((a,c)=>c[1].g.etw.pa-a[1].g.etw.pa).slice(0,10).map(([b,m])=>feedCard(b,"+"+m.g.etw.pa.toLocaleString(LOC())+" %",T("pro Jahr seit 2008")+(m.g.etw.f.length||m.g.etw.o.length?" · "+T("dünne Daten"):"")));
   const yd=yieldData().slice(0,10).map(d=>feedCard(d.b,pct1(d.t),T("Ertrag pro Jahr")));
   FEED=[["Günstig",cheap,T("Wohnungen, Preis pro m²")],["Wachstum",grow,T("Wohnungen, Preisanstieg pro Jahr")],["Ertrag",yd,T("ersparte Miete + Preisanstieg")]].filter(f=>f[1].length>=3);if(!FEED.length)return "";
   return "<section class='fsec ftab'><div class='fhd'><h3>"+T("Gemeinden entdecken")+"</h3></div><div class='seg' id='ftabs' role='tablist'>"+
@@ -1523,7 +1525,8 @@ function priceChart(s){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);const v
   if(!vals.length)return "<p>"+NA_()+"</p>";
   /* viewBox = tatsächliche Breite (Seitenrand 2×36 px), damit 12 px Schrift auch auf schmalen Handys 12 px bleibt */
   const FS=12,W=Math.max(240,Math.min(340,(window.innerWidth||340)-72)),H=206,L=58,R=6,B=24,mx=Math.max(...vals);
-  const win=w=>{const v=w.map(y=>s[y]).filter(Boolean);return v.length>=2?v.reduce((a,b2)=>a+b2,0)/v.length:null},
+  const win=w=>{const r=gWin(s,w);return r?r.v:null},   // gleiche Fensterregel wie Rangliste
+   
     a0=win([2008,2009,2010]),a1=win([2023,2024,2025]),TM=a0&&a1?2*FS+14:10;const step=[250e3,500e3,1e6,2e6].find(st=>mx/st<=4)||1e6,top=Math.ceil(mx/step)*step;
   const X=i=>L+i*(W-L-R)/ys.length,bw=(W-L-R)/ys.length-3,Y=v=>TM+(H-TM-B)*(1-v/top);
   const fmt=v=>v>=1e6?(v/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+" "+T("Mio."):Math.round(v/1000)+"k";
@@ -1657,8 +1660,17 @@ function setLang(l,keepPos){
 /* Preisentwicklung überall gleich wie «Wo hat sich Kaufen gelohnt?» (Entscheid Luca 11.12.2026): Veränderung pro Jahr
    von Ø 2008–2010 bis Ø der letzten drei Jahre, je mindestens zwei veröffentlichte Jahre; Jahre zwischen den Fenstermitten. */
 const G0=[2008,2009,2010];
-function gRate(s,y){const av=ys=>{const v=ys.map(z=>s&&s[z]).filter(Boolean);return v.length>=2?v.reduce((a,c)=>a+c,0)/v.length:null},a=av(G0),z=av([y-2,y-1,y]);
-  return a&&z&&y-1>G0[1]?{pa:Math.round(1000*(Math.pow(z/a,1/(y-1-G0[1]))-1))/10,tot:Math.round(100*(z/a-1))}:null}
+/* Dreijahresfenster (Entscheid Luca 12.12.2026, gegen Verzerrung durch dünne Daten): alle drei Jahre nötig. Fehlt ein einzelnes Jahr
+   und sind Vor- und Folgejahr veröffentlicht, wird es als Mittel dieser beiden geschätzt (f); sonst fällt die Gemeinde für dieses
+   Fenster weg. Ausreisser (o): ein Jahr im Fenster, das mehr als 30 % vom Mittel seiner beiden Nachbarjahre abweicht (30 %, so werden nur klare Sprünge markiert) – bleibt drin
+   (über drei Jahre gemittelt), wird aber markiert. */
+const GOUT=0.3;
+function gWin(s,ys){if(!s)return null;let sum=0;const f=[],o=[];
+  for(const z of ys){let v=s[z];if(!v){if(s[z-1]&&s[z+1]){v=(s[z-1]+s[z+1])/2;f.push(z)}else return null}
+    else if(s[z-1]&&s[z+1]&&Math.abs(v/((s[z-1]+s[z+1])/2)-1)>GOUT)o.push(z);sum+=v}
+  return {v:sum/ys.length,f,o}}
+function gRate(s,y){const A=gWin(s,G0),Z=gWin(s,[y-2,y-1,y]);if(!A||!Z||y-1<=G0[1])return null;const a=A.v,z=Z.v;
+  return {pa:Math.round(1000*(Math.pow(z/a,1/(y-1-G0[1]))-1))/10,tot:Math.round(100*(z/a-1)),f:[...new Set(A.f.concat(Z.f))],o:[...new Set(A.o.concat(Z.o))]}}
 function gGrowth(d){const Y=Math.max(...Object.values(d.m).flatMap(m=>Object.keys(m.etw||{}).map(Number)));
   for(const m of Object.values(d.m)){const g={};for(const t of ["etw","efh"]){const r=gRate(m[t],Y);if(r)g[t]=r}if(Object.keys(g).length)m.g=g;else delete m.g}}
 function loadData(){$("view").innerHTML="<div class='spin'></div><p style='text-align:center;color:var(--muted)'>"+T("Daten werden geladen…")+"</p>";
