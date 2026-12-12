@@ -371,7 +371,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="favoriten")return vFav();
   if(p==="wert")return go("wohnung",true);
   if(p==="wohnung")return vHome(id);
-  if(p==="rendite")return vYield();
+  if(p==="rendite")return vYield(id);
   if(p==="karte")return vMap(id);
   if(p==="gemeinde"&&DATA.m[id]){return vDetail(id)}
   if(p==="gemeinde"&&/^\d+$/.test(id||""))return vKDetail(id);
@@ -641,7 +641,8 @@ function homeNews(h){news().then(N=>{const box=$("hnews");if(!box)return;
 
 /* ---------------- Ertrag: ersparte Miete + Preisanstieg (Wohnungen, Gemeinden mit BFS-Miete) ----------------
    Ersparte Miete = 12 × Monatsmiete 4 Zimmer (BFS) ÷ Mittel der Medianpreise der letzten (bis zu) drei Jahre.
-   Preisanstieg = Ø pro Jahr, Ø 2013–2015 → Ø 2023–2025 (build_demo.py). Unterhalt pauschal 1 % pro Jahr. Rückblick, keine Prognose. */
+   Preisanstieg = Ø pro Jahr, Ø 2008–2010 → Ø der drei Jahre bis zum gewählten Jahr (yieldAt). Mietstand für alle Jahre derselbe (BFS, 2023),
+   weil Gemeindemieten früherer Jahre fehlen – das steht vor dem ersten Balken. Unterhalt pauschal 1 % pro Jahr. Rückblick, keine Prognose. */
 /* Eine Definition überall (Startseite, Rangliste, Gemeindeseite): Stand des letzten Jahres der Zeitachse, Preisanstieg seit 2008 */
 function yieldData(){return yieldAt(HY1)}
 const pct1=v=>(v>=0?"":"−")+Math.abs(v).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
@@ -664,21 +665,27 @@ function yBarsUpdate(el,D,lim,since){const mx=yMax(),r0={};if(since)yieldAt(sinc
     r.querySelector("small").textContent=i+1;r.querySelector(".g").style.width=(Math.max(0,d.g)/mx*100).toFixed(1)+"%";r.querySelector(".y").style.width=(Math.max(0,d.y-1)/mx*100).toFixed(1)+"%";
     r.querySelector("b").textContent=pct1(d.t);const dr=r0[d.b]!=null?r0[d.b]-i:0,e=r.querySelector("em");e.className=dr>0?"up":dr<0?"dn":"";e.textContent=dr>0?"▲"+dr:dr<0?"▼"+(-dr):""});
   el.querySelectorAll(".ybr").forEach(r=>{if(!seen.has(r.dataset.b)){r.classList.add("off");r.tabIndex=-1}});el.style.height=Math.min(lim,D.length)*YRH+"px"}
+/* Zeitbezug vor dem ersten Wert: welches Preisfenster, welcher Mietstand, was fehlt (Prüfung ChatGPT 12.12.2026) */
+const yRentP=()=>{const p=DATA.meta.rent&&DATA.meta.rent.period||"";const m=p.match(/(\d{4})$/);return m?m[1]:p};
+function yPer(y){return (y<=2010?T("Basis Ø 2008–2010, Preisanstieg noch nicht messbar."):T("Preisanstieg Ø 2008–2010 → Ø {0}–{1}.",y-2,y))+" "+
+  T("Mietstand {0} (BFS), für alle Jahre gleich.",yRentP())+" "+T("Ohne Finanzierung, Steuern, Kauf- und Verkaufskosten.")}
 const yLegend=()=>"<div class='ylg'><span><i class='g'></i>"+T("Preisanstieg pro Jahr")+"</span><span><i class='y'></i>"+T("ersparte Miete minus 1 % Unterhalt")+"</span></div>";
 function yieldWire(){document.querySelectorAll(".yb").forEach(el=>el.onclick=e=>{const r=e.target.closest(".ybr");if(r&&!r.classList.contains("off"))go("gemeinde/"+r.dataset.b)})}
 function yieldCard(b){const D=yieldData(),i=D.findIndex(d=>d.b===b);if(i<0)return "";const d=D[i];
-  return "<div class='card'><b>"+T("Ertrag auf das eingesetzte Geld")+"</b>"+
+  return "<div class='card'><b>"+T("Ersparte Miete und Preisanstieg")+"</b><p class='hint' style='margin:2px 0 6px'>"+yPer(HY1)+"</p>"+
     "<div class='ykv'><div><small>"+T("Ersparte Miete")+"</small><b>"+pct1(d.y)+"</b></div><div><small>"+T("Unterhalt")+"</small><b>−1.0 %</b></div><div><small>"+T("Preisanstieg seit 2008")+"</small><b>"+pct1(d.g)+"</b></div><div class='ysum'><small>"+T("Zusammen pro Jahr")+"</small><b>"+pct1(d.t)+"</b></div></div>"+
     "<p class='rm' style='margin:6px 0 0'>"+T("Rang {0} von {1} Gemeinden mit Mietangabe.",i+1,D.length)+" <button class='link' type='button' onclick=\"go('rendite')\">"+T("Alle vergleichen")+"</button></p></div>"}
-function vYield(){setTop("","Start");const D=yieldData();
-  $("view").innerHTML="<h2>"+T("Wo hat sich Kaufen gelohnt?")+"</h2>"+
+function vYield(ys){setTop("","Start");const y=/^\d{4}$/.test(ys||"")?Math.max(HYS,Math.min(HY1,+ys)):HY1,D=yieldAt(y);
+  $("view").innerHTML="<h2>"+T("Wo hat sich Kaufen gelohnt?")+" · "+y+"</h2>"+
     "<p class='lead' style='margin-bottom:1rem'>"+T("Wer kauft, spart die Miete und profitiert vom Preisanstieg. Je länger der Balken, desto mehr hat sich Kaufen seit 2008 gelohnt.")+"</p>"+
-    "<div class='card'>"+yLegend()+yBars(D,{since:HYY0})+
-    "<p class='hint'>"+T("Zusammen pro Jahr = ersparte Miete − 1 % Unterhalt + Preisanstieg. ▲▼ = Rangänderung seit {0}.",HYY0)+" "+T("Ohne Zinsen, Steuern, Kauf- und Verkaufskosten. Balkenskala fest von 0 bis {0} % pro Jahr, gleich für {1}–{2}.",yMax(),HYY0,HY1)+"</p></div>"+
+    "<div class='card'><p class='hint' style='margin:0 0 6px'>"+yPer(y)+"</p>"+yLegend()+yBars(D,{since:y>HYY0?HYY0:null})+
+    "<p class='hint'>"+T("Zusammen pro Jahr = ersparte Miete − 1 % Unterhalt + Preisanstieg.")+(y>HYY0?" "+T("▲▼ = Rangänderung seit {0}.",HYY0):"")+" "+T("Balkenskala fest von 0 bis {0} % pro Jahr, gleich für {1}–{2}.",yMax(),HYY0,HY1)+"</p>"+
+    (y!==HY1?"<div class='btns' style='justify-content:flex-start;margin:4px 0 0'><button class='link' type='button' onclick=\"go('rendite',true)\">"+T("Neuestes Jahr zeigen ({0})",HY1)+"</button></div>":"")+"</div>"+
     "<details class='card more'><summary>"+T("So wird gerechnet")+"</summary>"+
-    "<p>"+T("Ersparte Miete = 12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung (BFS, bestehende Mietverhältnisse, Stand {0}) ÷ Medianpreis der Wohnungen, Mittel der letzten drei Jahre.",DATA.meta.rent?DATA.meta.rent.period:"")+"</p>"+
-    "<p>"+T("Preisanstieg = durchschnittliche Veränderung pro Jahr der veröffentlichten Mediane, Ø 2008–2010 → Ø 2023–2025. Unterhalt pauschal 1 % des Kaufpreises.")+"</p>"+
-    "<p>"+T("Bestandsmieten sind tiefer als neue Mieten, und der Medianpreis gilt für Wohnungen jeder Grösse: Die Prozente sind darum absolut zu tief – aussagekräftig ist der Vergleich zwischen den Gemeinden. Nicht berücksichtigt: Zinsen, Steuern, Eigenmietwert, Kauf- und Verkaufskosten. Rückblick, keine Prognose, keine Anlageberatung.")+"</p>"+
+    "<p>"+T("Ersparte Miete = 12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung (BFS, bestehende Mietverhältnisse, Stand {0}) ÷ Medianpreis der Wohnungen, Mittel der drei Jahre bis {1}.",DATA.meta.rent?DATA.meta.rent.period:"",y)+"</p>"+
+    "<p>"+(y<=2010?T("Preisanstieg: bis 2010 noch nicht messbar, Basis ist Ø 2008–2010."):T("Preisanstieg = durchschnittliche Veränderung pro Jahr der veröffentlichten Mediane, Ø 2008–2010 → Ø {0}–{1}.",y-2,y))+" "+T("Unterhalt pauschal 1 % des Kaufpreises.")+"</p>"+
+    "<p>"+T("Für frühere Jahre gilt ebenfalls der Mietstand {0}, weil Gemeindemieten früherer Jahre fehlen. Verglichen werden Bestandsmieten von 4-Zimmer-Wohnungen mit Kaufpreisen von Wohnungen jeder Grösse; ob die Prozente dadurch zu hoch oder zu tief sind, ist offen. Je nach Jahr wechseln Grösse und Ausstattung der verkauften Wohnungen, das kann die Rangfolge verändern.",yRentP())+"</p>"+
+    "<p>"+T("Nicht berücksichtigt: Zinsen, Steuern, Eigenmietwert, Kauf- und Verkaufskosten. Rückblick, keine Prognose, keine Anlageberatung.")+"</p>"+
     "<p>"+T("Nur Gemeinden, für die das BFS Mieten ausweist ({0}).",D.length)+"</p></details>";
   yieldWire()}
 
@@ -807,13 +814,13 @@ function yieldRange(){if(HYR)return HYR;let xs=[],gs=[];for(let y=HYY0+1;y<=HY1;
   return HYR={x0:Math.floor(Math.min(...xs)*2)/2,x1:Math.ceil(Math.max(...xs)*2)/2,y0:Math.floor(Math.min(...gs)),y1:Math.ceil(Math.max(...gs))}}
 function heroYield(){if(yieldAt(HY1).length<6)return "";
   return "<div class='hyld'><div class='hyh'><b>"+T("Wo hat sich Kaufen gelohnt?")+"</b><span class='hyy' id='hyy'></span></div>"+
-    yLegend()+"<p class='hint' id='hyn' hidden style='margin:2px 0 4px'></p><div id='hyc'></div>"+"<p class='hint' style='margin:4px 0 0'>"+T("Ohne Zinsen, Steuern, Kauf- und Verkaufskosten. Balkenskala fest von 0 bis {0} % pro Jahr, gleich für {1}–{2}.",yMax(),HYY0,HY1)+"</p>"+
-    "<div class='btns' style='justify-content:space-between;margin:4px 0 0'><button class='link' type='button' id='hymore'></button><button class='link' type='button' data-go='rendite'>"+T("So wird gerechnet")+" ›</button></div></div>"}
+    "<p class='hint' id='hyp' style='margin:2px 0 4px'></p>"+yLegend()+"<p class='hint' id='hyn' hidden style='margin:2px 0 4px'></p><div id='hyc'></div>"+"<p class='hint' style='margin:4px 0 0'>"+T("Balkenskala fest von 0 bis {0} % pro Jahr, gleich für {1}–{2}.",yMax(),HYY0,HY1)+"</p>"+
+    "<div class='btns' style='justify-content:space-between;margin:4px 0 0'><button class='link' type='button' id='hymore'></button><button class='link' type='button' id='hyhow' data-go='rendite'>"+T("So wird gerechnet")+" ›</button></div></div>"}
 const HYLIM=8;let hyAll=false;
 function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYS,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
   const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb"),since=yy>=HYY0?HYY0:null;   // Rangpfeile erst ab 2013
   if(!el){c.innerHTML=yBars(D,{lim,since});yieldWire()}else yBarsUpdate(el,D,lim,since);
-  $("hyy").textContent=String(yy);const n=$("hyn");if(n){n.hidden=yy>=HYY0;n.textContent=yy<=2010?T("Bis 2010 nur ersparte Miete: Der Preisanstieg wird ab der Basis Ø 2008–2010 gemessen."):T("{0}: Preisanstieg erst über {1} Jahr(e) gemessen, darum stark schwankend.",yy,yy-1-2009)}
+  $("hyy").textContent=String(yy);const hp=$("hyp");if(hp)hp.textContent=yPer(yy);const hw=$("hyhow");if(hw)hw.dataset.go=yy===HY1?"rendite":"rendite/"+yy;const n=$("hyn");if(n){n.hidden=yy>=HYY0;n.textContent=yy<=2010?T("Bis 2010 nur ersparte Miete: Der Preisanstieg wird ab der Basis Ø 2008–2010 gemessen."):T("{0}: Preisanstieg erst über {1} Jahr(e) gemessen, darum stark schwankend.",yy,yy-1-2009)}
   const mb=$("hymore");mb.textContent=hyAll?T("Weniger zeigen"):T("Alle {0} Gemeinden zeigen",D.length);
   mb.onclick=()=>{hyAll=!hyAll;heroYieldPaint.y=null;heroYieldPaint(HY)}}
 function homeFeed(){const ent=Object.entries(DATA.m);
