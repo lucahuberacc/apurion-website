@@ -669,7 +669,7 @@ function yieldData(){return yieldAt(HY1)}
 const pct1=v=>(v>=0?"":"−")+Math.abs(v).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
 /* Rangliste als gestapelte Balken: grün = Preisanstieg pro Jahr, grau = ersparte Miete (ohne Unterhalt, Entscheid Luca 12.12.2026).
    Zeilen sind absolut positioniert; beim Jahreswechsel gleiten sie an ihren neuen Rang (CSS-Übergang), die Balken wachsen mit –
-   so sieht man die Veränderung. Pfeil = Rangänderung gegenüber dem Start Ø 2008–2010.
+   so sieht man die Veränderung. Pfeil = Rangänderung gegenüber der Rangliste 2013.
    Balkenlänge = Gesamtwert ab einem Nullpunkt (Prüfung ChatGPT 12.12.2026: 2011 waren Balken trotz 28,7 % vs. 16,4 % gleich lang,
    Verluste wurden auf null gesetzt). Zwei feste Skalen: 2008–2010 und 2013–2025 gemeinsam; 2011–2012 erweitert (Preisanstieg erst
    über 1–2 Jahre gemessen, Werte bis rund 29 % und unter null) – eine einzige Skala würde die Balken ab 2013 auf ein Fünftel stauchen.
@@ -688,12 +688,12 @@ function yW(d,y){const s=yScale(y),sp=s.hi-s.lo,f=v=>(Math.max(0,v)/sp*100).toFi
   return {x,z:f(-s.lo),g:f(Math.min(d.g,d.t)),y:f(d.t-Math.max(0,d.g)),n:"0%"}}
 function yScaleNote(y){const s=yScale(y);
   return s.lo<0?T("Balken von {0} bis {1} % pro Jahr, links der Null = Verlust.","−"+Math.abs(s.lo),s.hi):T("Balken von 0 bis {0} % pro Jahr.",s.hi)}
-/* Rangänderung gegenüber dem Start Ø 2008–2010 (Entscheid Luca 12.12.2026): dort zählt nur die ersparte Miete, weil der Preisanstieg
-   ab dieser Basis gemessen wird. ▲/▼ Plätze, «=» gleicher Platz, «neu» = am Start nicht dabei (kommt praktisch nicht vor). */
-const YR0=2010;
+/* Rangänderung gegenüber der Rangliste 2013 (Entscheid Luca 12.12.2026): erste Rangliste mit Preisanstieg ohne Überschneidung mit der
+   Basis (Ø 2011–2013 gegenüber Ø 2008–2010). ▲/▼ Plätze, «=» gleicher Platz, «neu» = 2013 noch nicht in der Rangliste. */
+const YR0=2013;   // = HYY0 (weiter unten definiert)
 function yRank(d,i,r0){if(!r0||!Object.keys(r0).length)return["",""];if(r0[d.b]==null)return["nw",T("neu")];const dr=r0[d.b]-i;
   return dr>0?["up","▲"+dr]:dr<0?["dn","▼"+(-dr)]:["eq","="]}
-const yRankNote=()=>T("▲▼ = Plätze gewonnen oder verloren gegenüber dem Start Ø 2008–2010 (Rangliste nur nach ersparter Miete, noch ohne Preisanstieg), = gleicher Platz.");
+const yRankNote=()=>T("▲▼ = Plätze gewonnen oder verloren gegenüber der Rangliste 2013, der ersten mit Preisanstieg (Ø 2011–2013 gegenüber Ø 2008–2010). = gleicher Platz, neu = 2013 noch nicht dabei.");
 function yBars(D,o){o=o||{};const lim=Math.min(o.lim||D.length,D.length),r0={};if(o.since)yieldAt(o.since).forEach((d,i)=>r0[d.b]=i);
   return "<div class='yb' data-lim='"+lim+"' style='height:"+(lim*YRH)+"px'>"+D.map((d,i)=>yRow(d,i,lim,o.hl,r0,o.y)).join("")+"</div>"}
 function yRow(d,i,lim,hl,r0,y){const w=yW(d,y||HY1),rk=yRank(d,i,r0);
@@ -862,7 +862,7 @@ function featureBlock(label,art,title,meta,to){return "<section class='fsec'><di
    Ab 2015 (vorher ist der Vergleichszeitraum zu kurz); einzelne Ausreisser im ersten Jahr stehen am Rand. Achsen bleiben fest, damit die Punkte sich sichtbar bewegen. */
 /* Rangliste läuft ab 2008 mit der Karte mit (Entscheid Luca 11.12.2026). Der Preisanstieg braucht als Basis Ø 2008–2010:
    bis 2010 ist er noch nicht messbar (0, nur ersparte Miete), 2011/12 erst über 1–2 Jahre und darum stark schwankend.
-   Rangpfeile vergleichen mit dem Start Ø 2008–2010 (YR0), Skala je Jahr. */
+   Rangpfeile vergleichen mit der Rangliste 2013 (YR0), Skala je Jahr. */
 const HYS=2008,HYY0=2013;let HYD={},HYR=null;
 function yieldAt(y){y=Math.max(HYS,Math.min(HY1,y));if(HYD[y])return HYD[y];const out=[];
   for(const[b,m]of Object.entries(DATA.m)){const e=m.rent&&m.rent.r4?null:m.rentE&&m.rentE.r4?m.rentE:null,r4=e?e.r4:m.rent&&m.rent.r4;if(!r4||!m.etw)continue;   // ohne BFS-Miete: geschätzte Miete (build_demo.py, m.rentE)
@@ -878,7 +878,7 @@ function heroYield(){if(yieldAt(HY1).length<6)return "";
     "<div class='btns' style='justify-content:space-between;margin:4px 0 0'><button class='link' type='button' id='hymore'></button><button class='link' type='button' id='hyhow' data-go='rendite'>"+T("So wird gerechnet")+" ›</button></div></div>"}
 const HYLIM=8;let hyAll=false;
 function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYS,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
-  const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb"),since=yy>YR0?YR0:null;   // Rangpfeile gegenüber Start Ø 2008–2010
+  const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb"),since=yy>YR0?YR0:null;   // Rangpfeile gegenüber Rangliste 2013
   if(!el){c.innerHTML=yBars(D,{lim,since,y:yy});yieldWire()}else yBarsUpdate(el,D,lim,since,yy);
   const sc=$("hysc");if(sc)sc.textContent=yScaleNote(yy)+(since?" "+yRankNote():"")+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"");
   $("hyy").textContent=String(yy);const hp=$("hyp");if(hp)hp.textContent=yPer(yy);const hw=$("hyhow");if(hw)hw.dataset.go="rendite/"+yy+"/so";const n=$("hyn");if(n){n.hidden=yy>=HYY0;n.textContent=yy<=2010?T("Bis 2010 nur ersparte Miete: Der Preisanstieg wird ab der Basis Ø 2008–2010 gemessen."):T("{0}: Preisanstieg erst über {1} Jahr(e) gemessen, darum stark schwankend.",yy,yy-1-2009)}
