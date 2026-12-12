@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compact data file for the demo page (index.html): only published, sourced values for the
 Canton of Zurich. Built from data/zh.json (update-data.py). Output: data/demo.json"""
-import json, math
+import json, math, os
 d = json.load(open("data/zh.json"))
 names = {f["id"]: f["properties"]["name"] for f in d["geo"]["features"]}
 ty = max(int(y) for v in d["tax"].values() for y in v)
@@ -54,6 +54,9 @@ for b, n in names.items():
         m["g"] = g
     ph = d["photos"].get(b)
     if ph:
+        ph = dict(ph)
+        if os.path.exists(f"img/ph/{b}.jpg"):   # selbst gehostet (tools/fetch_photos.py), lädt zuverlässiger als Wikimedia-Hotlinks
+            ph["src"] = f"img/ph/{b}.jpg"
         m["ph"] = ph
     out[b] = m
 meta = {
