@@ -712,6 +712,9 @@ const YR0=2013;   // = HYY0 (weiter unten definiert)
 function yRank(d,i,r0){if(!r0||!Object.keys(r0).length)return["",""];if(r0[d.b]==null)return["nw",T("neu")];const dr=r0[d.b]-i;
   return dr>0?["up","▲"+dr]:dr<0?["dn","▼"+(-dr)]:["eq","="]}
 const yName=(d,i)=>"<small>"+(i+1)+"</small>"+esc(d.n)+(d.f.length||d.o.length?"<sup class='ydq'>*</sup>":"");
+/* Frühe Jahre: Trend aus wenigen Jahren → Unsicherheit anzeigen, sobald der Median-Standardfehler ≥ 1.5 Prozentpunkte ist (2013–2016) */
+const ySeNote=D=>{const s=D.map(d=>d.se).filter(v=>v!=null).sort((a,c)=>a-c),m=s.length?s[Math.floor(s.length/2)]:0;
+  return m>=1.5?T("Trend aus erst wenigen Jahren, darum unsicher: typisch ± {0} Prozentpunkte pro Jahr. Die Rangfolge kann sich mit weiteren Jahren deutlich ändern.",(Math.round(10*m)/10).toLocaleString(LOC())):""};
 const yDqNote=()=>T("* = Ausreisser: ein Jahreswert liegt mehr als 30 % neben der Trendlinie (Details unter «So wird gerechnet»).");
 const yRankNote=()=>T("▲▼ = Plätze gewonnen oder verloren gegenüber der Rangliste 2013, der ersten (Trend 2008–2013). = gleicher Platz, neu = 2013 noch nicht dabei.");
 function yBars(D,o){o=o||{};const lim=Math.min(o.lim||D.length,D.length),r0={};if(o.since)yieldAt(o.since).forEach((d,i)=>r0[d.b]=i);
@@ -749,7 +752,7 @@ function vYield(ys,how){setTop("","Start");const y=/^\d{4}$/.test(ys||"")?Math.m
   $("view").innerHTML="<h2>"+T("Wo hat sich Kaufen gelohnt?")+" · "+y+"</h2>"+
     "<p class='lead' style='margin-bottom:1rem'>"+T("Wer kauft, spart die Miete und profitiert vom Preisanstieg. Je länger der Balken, desto mehr hat sich Kaufen seit 2008 gelohnt.")+"</p>"+
     "<div class='card'><p class='hint' style='margin:0 0 6px'>"+yPer(y)+"</p>"+yBars(D,{since:y>YR0?YR0:null,y})+yLegend()+
-    "<p class='hint'>"+T("Zusammen pro Jahr = ersparte Miete + Preisanstieg.")+(y>YR0?" "+yRankNote():"")+(D.some(d=>d.f.length||d.o.length)?" "+yDqNote():"")+" "+yScaleNote(y)+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"")+"</p>"+
+    "<p class='hint'>"+(ySeNote(D)?"<b>"+ySeNote(D)+"</b> ":"")+T("Zusammen pro Jahr = ersparte Miete + Preisanstieg.")+(y>YR0?" "+yRankNote():"")+(D.some(d=>d.f.length||d.o.length)?" "+yDqNote():"")+" "+yScaleNote(y)+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"")+"</p>"+
     (y!==HY1?"<p class='hint' style='margin:4px 0 0'>"+T("Ein Tipp auf eine Gemeinde öffnet deren Seite mit Stand {0}.",HY1)+"</p><div class='btns' style='justify-content:flex-start;margin:4px 0 0'><button class='link' type='button' onclick=\"go('rendite',true)\">"+T("Neuestes Jahr zeigen ({0})",HY1)+"</button></div>":"")+"</div>"+
     "<details class='card more' id='yhow'"+(how?" open":"")+"><summary>"+T("So wird gerechnet")+"</summary>"+
     "<p>"+(y<=2010?T("Ersparte Miete = 12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung (BFS, bestehende Mietverhältnisse, Stand {0}) ÷ Medianpreis der Wohnungen, Mittel der verfügbaren Jahresmediane 2008–2010 (Basisfenster).",DATA.meta.rent?DATA.meta.rent.period:""):T("Ersparte Miete = 12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung (BFS, bestehende Mietverhältnisse, Stand {0}) ÷ Medianpreis der Wohnungen, Mittel der verfügbaren Jahresmediane {1}–{2}.",DATA.meta.rent?DATA.meta.rent.period:"",y-2,y))+"</p>"+
@@ -903,7 +906,7 @@ const HYLIM=8;let hyAll=false;
 function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYS,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
   const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb"),since=yy>YR0?YR0:null;   // Rangpfeile gegenüber Rangliste 2013
   if(!el){c.innerHTML=yBars(D,{lim,since,y:yy});yieldWire()}else yBarsUpdate(el,D,lim,since,yy);
-  const sc=$("hysc");if(sc)sc.textContent=yScaleNote(yy)+(since?" "+yRankNote():"")+(D.some(d=>d.f.length||d.o.length)?" "+yDqNote():"")+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"");
+  const sc=$("hysc");if(sc)sc.textContent=(ySeNote(D)?ySeNote(D)+" ":"")+yScaleNote(yy)+(since?" "+yRankNote():"")+(D.some(d=>d.f.length||d.o.length)?" "+yDqNote():"")+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"");
   $("hyy").textContent=String(yy);const hp=$("hyp");if(hp)hp.textContent=yPer(yy);const hw=$("hyhow");if(hw)hw.dataset.go="rendite/"+yy+"/so";const n=$("hyn");if(n){n.hidden=y>=HYS;n.textContent=T("Die Rangliste beginnt {0}: Erst dann sind Ø 2011–2013 und die Basis Ø 2008–2010 zwei getrennte Zeitfenster. Davor wäre der Preisanstieg über nur 1–2 Jahre gemessen und stark schwankend.",HYS)}
   const mb=$("hymore");mb.textContent=hyAll?T("Weniger zeigen"):T("Alle {0} Gemeinden zeigen",D.length);
   mb.onclick=()=>{hyAll=!hyAll;heroYieldPaint.y=null;heroYieldPaint(HY)}}
