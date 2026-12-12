@@ -10,7 +10,9 @@
 (function(){const m=matchMedia("(prefers-color-scheme: dark)"),set=()=>{const h=new Date().getHours();const d=m.matches||h>=20||h<7;document.documentElement.classList.toggle("dark",d);
  const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?"#000000":"#F5F5F7"};set();m.addEventListener&&m.addEventListener("change",set);setInterval(set,300000)})();</script>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <style>
 :root{--accenth:#0077ED;--sky:#9CC7F2;--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:#E3E3E8;--accent:#0066CC;--accent2:#E8F1FC;--warn:#B25000;--field:#EDEDF0;--na:#E4E4E9;--r:20px;color-scheme:light}
 html.dark{--accenth:#4AA8FF;--sky:#1F4E7A;--bg:#000000;--card:#1C1C1E;--ink:#F5F5F7;--muted:#A1A1A6;--line:#2C2C2E;--accent:#2997FF;--accent2:#10263D;--warn:#FFB340;--field:#2C2C2E;--na:#3A3A3C;color-scheme:dark}
@@ -68,7 +70,7 @@ html.snap{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,100px) +
 .favmap{padding:10px;display:flex;justify-content:center}.fmap{width:70%;max-width:300px;height:auto}
 .cmp{padding:10px 8px;overflow-x:auto}.cmp table{width:100%;border-collapse:collapse;font-size:.86rem}.cmp th,.cmp td{padding:9px 5px;text-align:right;white-space:nowrap}
 .cmp thead th{color:var(--muted);font-weight:500;font-size:.75rem}.cmp tbody th{text-align:left;font-weight:650;white-space:normal}.cmp tbody tr{border-top:1px solid var(--line);cursor:pointer}.cmp .heart{padding:4px;font-size:1.1rem}
-.logo{font-weight:750;font-size:1.25rem;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
+.logo{display:flex;align-items:center;text-decoration:none;--lgm:#0066CC;--lgt:#1D1D1F}html.dark .logo{--lgm:#2997FF;--lgt:#F5F5F7}.logo .lg{height:26px;width:auto;display:block}
 .back{border:0;background:none;color:var(--accent);font-weight:600;padding:10px 8px 10px 0;cursor:pointer;font-size:1rem}
 .sp{flex:1}
 .link{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:8px 0}
@@ -390,7 +392,8 @@ function stepsBar(step){const n=S.saved.length,it=(i,h,l,dis)=>"<button class='s
 function wireSteps(){$("top").querySelectorAll(".st").forEach(b=>b.onclick=()=>{const h=b.dataset.h;if(location.hash.replace(/^#\/?/,"")!==h)go(h)})}
 function refreshSteps(step){const n=document.querySelector(".steps");if(!n)return;n.outerHTML=stepsBar(step);wireSteps()}
 function setHH(){const t=$("top");document.documentElement.style.setProperty("--hh",(t?t.offsetHeight:56)+"px")}
-function setTop(backTo,label,step){$("top").classList.toggle("withsteps",!!step);$("top").innerHTML="<div class='trow0'>"+(backTo!=null?"<button class='back' id='bk'>‹ "+T(label||"Zurück")+"</button>":"<a class='logo' href='#/'>apurion</a>")+"<span class='sp'></span>"+
+const LOGO='<svg class="lg" viewBox="0 0 904 196" aria-hidden="true" focusable="false"><g transform="translate(0 51)"><g transform="translate(8.4 2.5) scale(0.95)" fill="var(--lgm)"><path fill-rule="evenodd" d="M22.5386 68.6659L69.0661 16.6646A19.5 19.5 0 1 1 106.9339 16.6646L153.4614 68.6659A19.5 19.5 0 1 1 137.0661 83.3354L92.8441 33.9108A6.5 6.5 0 0 0 83.1559 33.9108L38.9339 83.3354A19.5 19.5 0 1 1 22.5386 68.6659Z"/><circle cx="88" cy="79" r="14.4"/></g><g transform="translate(209 0)" fill="var(--lgt)"><path fill-rule="evenodd" transform="translate(0 0)" d="M104 0V100H83V86C76 96.2 64.3 102.1 49.5 102.1C21.4 102.1 0 79.8 0 50C0 20.2 21.4-2.1 49.5-2.1C64.2-2.1 76.1 3.8 83 14V0ZM22.3 50C22.3 68.6 35.3 82 52.4 82C70.3 82 82.6 68.1 82.6 50C82.6 31.9 70.3 18 52.4 18C35.3 18 22.3 31.4 22.3 50Z"/><path fill-rule="evenodd" transform="translate(123 0)" d="M0 0H21V14C28 3.8 39.8-2.1 54.5-2.1C82.6-2.1 104 20.2 104 50C104 79.8 82.6 102.1 54.5 102.1C40.5 102.1 29.3 96.8 22 87.6V136H0ZM21.4 50C21.4 68.1 33.7 82 51.6 82C68.7 82 81.7 68.6 81.7 50C81.7 31.4 68.7 18 51.6 18C33.7 18 21.4 31.9 21.4 50Z"/><path fill-rule="evenodd" transform="translate(241 0)" d="M0 0H22V55.6C22 72.6 30.4 82 45 82C60.7 82 71.2 70.4 71.2 52.2V0H93.2V100H72.2V86C65.1 96.9 53.9 102.1 40.2 102.1C15 102.1 0 85.6 0 58.5Z"/><path fill-rule="evenodd" transform="translate(353 0)" d="M0 0H21V17.9C27.1 5.7 38.7-1.3 54.1-1.3H59.3V20.8H52.4C33.4 20.8 22 32.3 22 53.7V100H0Z"/><path fill-rule="evenodd" transform="translate(427 0)" d="M0 0H22V100H0Z"/><path fill-rule="evenodd" transform="translate(464 0)" d="M0 50C0 20.5 22.5-2.1 52.8-2.1C83.1-2.1 105.6 20.5 105.6 50C105.6 79.5 83.1 102.1 52.8 102.1C22.5 102.1 0 79.5 0 50ZM22.3 50C22.3 68.2 34.7 82.2 52.8 82.2C70.9 82.2 83.3 68.2 83.3 50C83.3 31.8 70.9 17.8 52.8 17.8C34.7 17.8 22.3 31.8 22.3 50Z"/><path fill-rule="evenodd" transform="translate(585 0)" d="M0 0H21V14C28.1 3.1 39.3-2.1 53-2.1C78.2-2.1 93.2 14.4 93.2 41.5V100H71.2V44.4C71.2 27.4 62.8 18 48.2 18C32.5 18 22 29.6 22 47.8V100H0Z"/><circle cx="438" cy="-29" r="13.7"/></g></g></svg>';
+function setTop(backTo,label,step){$("top").classList.toggle("withsteps",!!step);$("top").innerHTML="<div class='trow0'>"+(backTo!=null?"<button class='back' id='bk'>‹ "+T(label||"Zurück")+"</button>":"<a class='logo' href='#/' aria-label='apurion – Startseite'>"+LOGO+"</a>")+"<span class='sp'></span>"+
   (S.q||S.saved.length?"<button class='link' id='rs'>"+T("Neue Suche")+"</button>":"")+
   "<button class='lbtn' id='lb' aria-label='"+T("Sprache")+"'><svg viewBox='0 0 20 20' width='17' height='17' aria-hidden='true'><circle cx='10' cy='10' r='8.2' fill='none' stroke='currentColor' stroke-width='1.4'/><path d='M1.8 10h16.4M10 1.8c2.6 2.4 2.6 14 0 16.4M10 1.8c-2.6 2.4-2.6 14 0 16.4' fill='none' stroke='currentColor' stroke-width='1.4'/></svg>"+LANG.toUpperCase()+"</button></div>"+(step?stepsBar(step):"");
   $("lb").onclick=()=>langBar(true);
@@ -763,6 +766,7 @@ function vStart(){setTop(null);const L=lastSearch();
     howCards()+"<div id='hfeed'>"+homeFeed()+"</div>"+
     "<section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
     "<details class='about'><summary>"+T("Über die Daten")+"</summary>"+
+    "<p class='motto'><b>apurion</b> – <i lang='en'>Assessing Property Using Reliable Information, Openly and Neutrally</i></p>"+
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
     "<p><b>"+T("Zeitachse:")+"</b> "+T("Angebotspreise Eigentumswohnungen und Angebotsmieten, ganze Schweiz, {0} = 100. Wüest Partner, via Schweizerische Nationalbank (Datenwürfel plimoincha). Rückblick, keine Prognose und keine Finanzberatung.",HY0)+"</p>"+
     "<p><b>"+T("Suche:")+"</b> "+T("zusätzlich Steuerfuss {0} (Statistisches Amt Kanton Zürich), Reisezeit mit dem ÖV nach Zürich HB (Schweizer Fahrplan, schnellste Verbindung mit Abfahrt 7–8 Uhr) und mit dem Auto (OpenStreetMap-Routing, ohne Verkehr).",DATA.meta.taxYear)+"</p>"+
