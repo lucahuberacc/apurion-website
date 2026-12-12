@@ -25,6 +25,7 @@ jobs:
           python-version: "3.12"
       - name: Download photos and rebuild demo data
         run: |
+          pip install -q pillow
           python tools/fetch_photos.py
           python build_demo.py
       - name: Commit if changed

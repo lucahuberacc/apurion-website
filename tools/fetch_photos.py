@@ -31,9 +31,27 @@ def thumb(src):
     return f"{base}/thumb/{h}/{name}/{W}px-{name}{suffix}"
 
 
+def normalize(path, max_w=640, q=80):
+    """Real JPEG (some Commons thumbnails are PNG), at most 640 px wide, quality 80. Needs Pillow; skipped without it."""
+    try:
+        from PIL import Image
+    except ImportError:
+        return
+    im = Image.open(path)
+    if im.format == "JPEG" and im.width <= max_w and os.path.getsize(path) < 120_000:
+        return
+    im = im.convert("RGB")
+    if im.width > max_w:
+        im = im.resize((max_w, round(im.height * max_w / im.width)), Image.LANCZOS)
+    im.save(path, "JPEG", quality=q, optimize=True, progressive=True)
+
+
 def main():
     photos = json.load(open(os.path.join(ROOT, "data", "zh.json")))["photos"]
     os.makedirs(OUT, exist_ok=True)
+    for f in os.listdir(OUT):   # bestehende Dateien ebenfalls normalisieren (idempotent)
+        if f.endswith(".jpg"):
+            normalize(os.path.join(OUT, f))
     ok = skip = fail = 0
     for b, ph in sorted(photos.items(), key=lambda kv: int(kv[0])):
         dst = os.path.join(OUT, f"{b}.jpg")
@@ -52,6 +70,7 @@ def main():
                 if len(data) < 2000 or data[:3] not in (b"\xff\xd8\xff", b"\x89PN"):
                     raise ValueError(f"not an image ({len(data)} bytes)")
                 open(dst, "wb").write(data)
+                normalize(dst)
                 ok += 1
                 break
             except Exception as e:
