@@ -231,14 +231,19 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .hres{display:block;margin:12px auto 0;border:0;background:none;color:var(--accent);font-weight:600;padding:10px;cursor:pointer;font-size:.95rem}
 .about{margin-top:3rem;border-top:1px solid var(--line);padding-top:1.2rem}.about h3{font-size:1rem;margin:0 0 .6rem}.about p{font-size:.84rem;color:var(--muted);margin:0 0 .7rem}
 @media (min-width:700px){.wrap{max-width:760px}.hero{margin:0}.hmap svg{max-height:56vh}.htitle{font-size:1.9rem}}
-@media (min-width:1100px){.wrap{max-width:1040px}.hmap svg{max-height:66vh}.pv1g{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:52px;align-items:center}.pv1g .hero{grid-row:1;grid-column:1}.pv1t{grid-row:1;grid-column:2}
-.pv1 .htitle{text-align:left;font-size:3.1rem}.pv1 .hact .btns{justify-content:flex-start}.pv1 .bsub{text-align:left}.pv2 .pvb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.pv2 .ysec{margin-top:0}}
+@media (min-width:1100px){.wrap{max-width:1040px}.hmap svg{max-height:66vh}}
 /* Ansichten der Startseite (Vorbild apple.com) */
-html.pvs{scroll-snap-type:y proximity;scroll-padding-top:var(--hh,56px)}
-.pv{min-height:calc(100svh - var(--hh,56px) - var(--tbh,64px));display:flex;flex-direction:column;justify-content:center;padding:32px 0;box-sizing:border-box;scroll-snap-align:start}
-.pv1{padding-top:12px}.pv5{justify-content:flex-start;padding-top:48px}
+/* Kacheln über die ganze Breite, untereinander, getrennt durch einen hellen Streifen (wie apple.com); Inhalt zentriert, höchstens 720 px breit */
+html.pvs body{overflow-x:clip}
+.pv{margin:0 calc(50% - 50vw);padding:48px max(18px,calc(50vw - 360px)) 52px;background:var(--bg);box-sizing:border-box}
+.pv+.pv{border-top:12px solid var(--card)}
+.pv1{padding-top:24px}
+.pvhd{text-align:center;margin:0 auto 26px}.pvhd .htitle,.pvhd .pvh,.pv3 .how h2{margin:0 0 10px}
+.pvsub{margin:0;font-size:clamp(1.1rem,4.6vw,1.55rem);line-height:1.25;letter-spacing:-.015em;color:var(--ink);text-align:center}
+.pv .pvhd .btns{margin:20px 0 0}.pv3 .how .pvsub{margin:0 0 24px}
+.pv2 .pvb>.card{margin:0}.pv2 .pvb>.card+.card{margin-top:16px}
 .pvh,.pv1 .htitle,.pv3 .how h2,.pv4 .ftab .fhd h3{font-size:clamp(1.9rem,7.4vw,3.1rem);font-weight:700;letter-spacing:-.035em;line-height:1.07;text-align:center;margin:0 0 22px;padding:0;border:0}
-.pv1 .htitle{margin:0 0 16px}.pv1 .hact{margin:0 0 20px}.pv1 .hact .btns{justify-content:center}.pv1 .bsub{text-align:center}
+.pv1 .hact{margin:0}.pv1 .hact .btns{justify-content:center}.pv1 .bsub{text-align:center}
 .pv2 .tlsec{margin:0}.pv4 .fsec{border-top:0;margin-top:0;padding-top:0}.pv4 .ftab .fhd{justify-content:center}.pv4 .ftab .seg{max-width:520px;margin:0 auto 8px}.pv4 .fsub{text-align:center}.pv3 .how{margin:0}
 @media (max-width:699px){.pv1 .hmap svg{max-height:44vh}}
 @media (prefers-reduced-motion:no-preference){html.pvjs .pv>*{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}html.pvjs .pv.in>*{opacity:1;transform:none}}
@@ -788,14 +793,16 @@ function mInfo(hb){const b=hb||MS.sel;if(!b){$("minf").textContent=T("Tippe auf 
 
 /* ---------------- Startseite ---------------- */
 function vStart(){setTop(null);const L=lastSearch();
-  $("view").innerHTML="<section class='pv pv1' aria-labelledby='htitle'><div class='pv1g'><div class='pv1t'><h1 class='htitle' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h1>"+
+  $("view").innerHTML="<section class='pv pv1' aria-labelledby='htitle'><div class='pvhd'><h1 class='htitle' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h1>"+
+    "<p class='pvsub'>"+T("Alle Gemeinden auf einen Blick, Jahr für Jahr.")+"</p>"+
     "<div class='hact' id='hact'><div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
-    (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>"+
-    (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div></div><div class='hero'>"+heroMap()+"</div></div></section>"+
-    "<section class='pv pv2' aria-labelledby='pv2h'><h2 class='pvh' id='pv2h'>"+T("Wachstum und Mieten")+"</h2><div class='pvb'>"+tlCard()+
+    (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+(!S.q&&!L?"<button class='sec' data-go='karte'>"+T("Karte öffnen")+"</button>":"")+"</div>"+
+    (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div></div><div class='hero'>"+heroMap()+"</div></section>"+
+    "<section class='pv pv2' aria-labelledby='pv2h'><div class='pvhd'><h2 class='pvh' id='pv2h'>"+T("Wachstum und Mieten")+"</h2>"+
+    "<p class='pvsub'>"+T("Wie Preise und Mieten gestiegen sind – und wo sich Kaufen gelohnt hat.")+"</p></div><div class='pvb'>"+tlCard()+
     "<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section></div></section>"+
-    "<section class='pv pv3'>"+howCards()+"</section>"+
+    "<section class='pv pv3'>"+howCards(false,true)+"</section>"+
     "<section class='pv pv4'><div id='hfeed'>"+homeFeed()+"</div></section>"+
     "<section class='pv pv5'><section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
     "<details class='about'><summary>"+T("Über die Daten")+"</summary>"+
@@ -810,16 +817,15 @@ function vStart(){setTop(null);const L=lastSearch();
   $("view").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
   heroWire();kWire();yieldWire();howWire();ftabWire();feedWire();newsStart();pvStart();rzhLoad().then(d=>{if(d&&!KI)tlRefresh()})}
 
-/* Startseite in ganzen Ansichten wie apple.com (Wunsch Luca 12.12.2026): 1 Karte, 2 Wachstum und Mieten (Zeitachse + Rangliste),
-   3 So funktioniert's, 4 Gemeinden entdecken, 5 News und Über die Daten. Jede Ansicht mindestens eine Bildschirmhöhe,
-   sanftes Einrasten (proximity) und leises Einblenden; ohne IntersectionObserver oder bei reduzierter Bewegung sofort sichtbar. */
+/* Startseite als Kacheln untereinander wie apple.com (Wunsch Luca 12.12.2026): 1 Karte, 2 Wachstum und Mieten (Zeitachse, darunter Rangliste),
+   3 So funktioniert's, 4 Gemeinden entdecken, 5 News und Über die Daten. Jede Kachel: Titel, kurzer Satz, Inhalt; leises Einblenden; ohne IntersectionObserver oder bei reduzierter Bewegung sofort sichtbar. */
 function pvStart(){const R=document.documentElement;R.classList.add("pvs");const v=[...document.querySelectorAll(".pv")];if(!v.length)return;
   if(!window.IntersectionObserver||matchMedia("(prefers-reduced-motion: reduce)").matches){v.forEach(e=>e.classList.add("in"));return}
   R.classList.add("pvjs");v[0].classList.add("in");const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08});v.slice(1).forEach(e=>io.observe(e))}
 /* «So funktioniert's»: drei Bildkarten mit echten App-Screenshots, wenig Text (Vorbild ka-ex.ch).
    Bilder: img/how/{1,2,3}.webp, erzeugt von uat/how_shots.js (Workflow how-shots.yaml). */
 const HOW=[["suche","Wählen","Budget und Arbeitsort."],["liste","Vergleichen","Passende Gemeinden auf einen Blick."],["wohnung","Beobachten","Den Wert deiner Wohnung."]];
-function howCards(cta){return "<section class='how' aria-labelledby='howh'><h2 id='howh'>"+T("So funktioniert's")+"</h2><div class='howc' id='howc'>"+
+function howCards(cta,sub){return "<section class='how' aria-labelledby='howh'><h2 id='howh'>"+T("So funktioniert's")+"</h2>"+(sub?"<p class='pvsub'>"+T("In drei Schritten zur passenden Gemeinde.")+"</p>":"")+"<div class='howc' id='howc'>"+
   HOW.map((h,i)=>"<button type='button' class='hcard' data-to='"+h[0]+"' aria-label='"+esc(T(h[1])+": "+T(h[2]))+"'><span class='hno'>0"+(i+1)+"</span>"+
     "<span class='hph'><img src='img/how/"+(i+1)+".webp' alt='' loading='"+(i?"lazy":"eager")+"' decoding='async' width='390' height='780'></span>"+
     "<span class='hcap'><b>"+esc(T(h[1]).toUpperCase())+"</b><span>"+esc(T(h[2]))+"</span></span></button>").join("")+
