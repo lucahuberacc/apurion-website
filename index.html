@@ -732,9 +732,14 @@ function yBarsUpdate(el,D,lim,since,y){const r0={};if(since)yieldAt(since).forEa
     r.classList.toggle("est",!!d.e);r.querySelector("b").textContent=yPct(d);const rk=yRank(d,i,r0),e=r.querySelector("em");e.className=rk[0];e.textContent=rk[1]});
   el.querySelectorAll(".ybr").forEach(r=>{if(!seen.has(r.dataset.b)){r.classList.add("off");r.tabIndex=-1}});el.style.height=Math.min(lim,D.length)*YRH+"px"}
 /* Zeitbezug vor dem ersten Wert: welches Preisfenster, welcher Mietstand, was fehlt (Prüfung ChatGPT 12.12.2026) */
+/* Miete im Jahr y = Gemeindemiete (BFS, Stand yRentP) × Kantonsmiete y ÷ Kantonsmiete Stichjahr (BFS-Strukturerhebung, 4 Zimmer).
+   Jahre nach der Kantonsreihe: letzter Wert × BFS-Mietpreisindex (Dezember). Vor 2010 (keine Reihe): Faktor des ersten Jahres. */
+function rentF(y){const R_=DATA.meta.rentIdx&&DATA.meta.rentIdx.r4,y0=+yRentP();if(!R_||!R_[y0])return 1;const ks=Object.keys(R_).map(Number).sort((a,c)=>a-c);
+  let v=R_[y];if(v==null){if(y<ks[0])v=R_[ks[0]];else{const l=ks[ks.length-1],D_=(DATA.meta.impi&&DATA.meta.impi.rent&&DATA.meta.impi.rent.dec)||{};v=R_[l]*(D_[y]&&D_[l]?D_[y]/D_[l]:1)}}
+  return v/R_[y0]}
 const yRentP=()=>{const p=DATA.meta.rent&&DATA.meta.rent.period||"";const m=p.match(/(\d{4})$/);return m?m[1]:p};
 function yPer(y){return (y<=2010?T("Basis Ø 2008–2010, Preisanstieg noch nicht messbar."):T("Preisanstieg: Trend {0}–{1}.",2008,y))+" "+
-  T("Mietstand {0} (BFS), für alle Jahre gleich.",yRentP())+" "+T("Ohne Finanzierung, Steuern, Kauf- und Verkaufskosten.")}
+  T("Miete {0} (BFS) mit der Zürcher Mietentwicklung auf jedes Jahr umgerechnet.",yRentP())+" "+T("Ohne Finanzierung, Steuern, Kauf- und Verkaufskosten.")}
 const yPct=d=>(d.e?"≈":"")+pct1(d.t);   // ≈ = Miete geschätzt (keine BFS-Angabe)
 const yLegend=()=>"<div class='ylg'><span><i class='g'></i>"+T("Preisanstieg")+"</span><span><i class='y'></i>"+T("ersparte Miete")+"</span>"+(yieldAt(HY1).some(d=>d.e)?"<span><i class='y e'></i>"+T("≈ Miete geschätzt")+"</span>":"")+"</div>";
 /* Herkunft der geschätzten Miete für Gemeindeseite und «So wird gerechnet» */
@@ -758,7 +763,7 @@ function vYield(ys,how){setTop("","Start");const y=/^\d{4}$/.test(ys||"")?Math.m
     "<p>"+(y<=2010?T("Ersparte Miete = 12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung (BFS, bestehende Mietverhältnisse, Stand {0}) ÷ Medianpreis der Wohnungen, Mittel der verfügbaren Jahresmediane 2008–2010 (Basisfenster).",DATA.meta.rent?DATA.meta.rent.period:""):T("Ersparte Miete = 12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung (BFS, bestehende Mietverhältnisse, Stand {0}) ÷ Medianpreis der Wohnungen, Mittel der verfügbaren Jahresmediane {1}–{2}.",DATA.meta.rent?DATA.meta.rent.period:"",y-2,y))+"</p>"+
     "<p>"+(y<=2010?T("Preisanstieg: bis 2010 noch nicht messbar, Basis ist Ø 2008–2010."):T("Preisanstieg = Trendlinie durch alle veröffentlichten Jahresmediane {0}–{1}. Die Linie wächst jedes Jahr um denselben Prozentsatz und passt sich den Jahrespreisen möglichst gut an (Regression auf logarithmischer Skala). Einzelne Ausreisserjahre zählen so weniger als bei einem Vergleich von Anfangs- und Endjahren.",2008,y))+"</p>"+
     "<p>"+T("Nötig sind mindestens zwei Drittel der Jahre, davon mindestens eines in 2008–2010 und eines in den letzten drei Jahren; sonst ist die Gemeinde in diesem Jahr nicht in der Rangliste. Fehlende Jahre werden nicht geschätzt.")+(se.length?" "+T("Unsicherheit der Trendsteigung: typisch ± {0} Prozentpunkte pro Jahr (Median über die Gemeinden, ein Standardfehler).",se[Math.floor(se.length/2)].toLocaleString(LOC(),{maximumFractionDigits:1})):"")+" "+T("Ausreisser = Jahreswert mehr als 30 % neben der Trendlinie; er bleibt in der Rechnung, die Gemeinde ist mit * markiert.")+(odd.length?" "+T("Ausreisser: {0}.",odd.join("; ")):"")+"</p>"+
-    "<p>"+T("Für frühere Jahre gilt ebenfalls der Mietstand {0}, weil Gemeindemieten früherer Jahre fehlen. Verglichen werden Bestandsmieten von 4-Zimmer-Wohnungen mit Kaufpreisen von Wohnungen jeder Grösse; ob die Prozente dadurch zu hoch oder zu tief sind, ist offen. Je nach Jahr wechseln Grösse und Ausstattung der verkauften Wohnungen, das kann die Rangfolge verändern.",yRentP())+"</p>"+
+    "<p>"+T("Gemeindemieten gibt es nur für {0}. Für andere Jahre wird diese Miete mit der durchschnittlichen 4-Zimmer-Miete im Kanton Zürich umgerechnet (BFS-Strukturerhebung; nach dem letzten Jahr mit dem BFS-Mietpreisindex), z. B. 2013 rund 10 % tiefer als 2023. Verglichen werden Bestandsmieten von 4-Zimmer-Wohnungen mit Kaufpreisen von Wohnungen jeder Grösse; ob die Prozente dadurch zu hoch oder zu tief sind, ist offen. Je nach Jahr wechseln Grösse und Ausstattung der verkauften Wohnungen, das kann die Rangfolge verändern.",yRentP())+"</p>"+
     "<p>"+T("Nicht berücksichtigt: Zinsen, Steuern, Eigenmietwert, Unterhalt, Kauf- und Verkaufskosten. Rückblick, keine Prognose, keine Anlageberatung.")+"</p>"+
     "<p>"+T("{0} Gemeinden mit BFS-Miete, {1} mit geschätzter Miete (≈). Geschätzt wird überall gleich aus dem Preisniveau: Miete der {2} BFS-Gemeinden im Verhältnis zum Medianpreis der letzten drei Jahre (Regression). Ein höherer Preis ergibt eine etwas höhere Miete, aber eine tiefere ersparte Miete in Prozent. Getestet an den BFS-Gemeinden weichen die Schätzungen im Mittel rund 4 % ab. Einzelne Vergleiche mit aktuellen Angebotsmieten deuten auf Abweichungen bis rund 20 %; darum zeigen wir eine Spanne von ± 15 %.",D.filter(d=>!d.e).length,D.filter(d=>d.e).length,(DATA.meta.rentE||{}).n||"")+"</p>"+(D.some(d=>d.e)?"<p>"+T("Geschätzt: {0}.",D.filter(d=>d.e).map(d=>esc(d.n)).join(", "))+"</p>":"")+"</details>";
   yieldWire();if(how){const dt=$("yhow");if(dt)requestAnimationFrame(()=>dt.scrollIntoView({block:"start"}))}}
@@ -894,7 +899,8 @@ function yieldAt(y){y=Math.max(HYS,Math.min(HY1,y));if(HYD[y])return HYD[y];cons
   for(const[b,m]of Object.entries(DATA.m)){const e=m.rent&&m.rent.r4?null:m.rentE&&m.rentE.r4?m.rentE:null,r4=e?e.r4:m.rent&&m.rent.r4;if(!r4||!m.etw)continue;   // ohne BFS-Miete: geschätzte Miete (build_demo.py, m.rentE)
     const R_=gTrend(m.etw,y);if(!R_)continue;   // Preisanstieg = Trendlinie 2008…y (gTrend)
     const zs=[y-2,y-1,y].map(k=>m.etw[k]).filter(Boolean),z=zs.reduce((a,c)=>a+c,0)/zs.length;   // Preisniveau für die ersparte Miete: Mittel der verfügbaren Jahresmediane y−2…y
-    const g=R_.pa,yl=1200*r4/z;out.push({b,n:m.n,y:yl,g,se:R_.se,t:yl+g,f:[],o:R_.o.slice().sort(),e})}
+    const g=R_.pa,yl=1200*r4*rentF(y)/z;   // Miete auf das Jahr y zurückgerechnet (rentF)
+    out.push({b,n:m.n,y:yl,g,se:R_.se,t:yl+g,f:[],o:R_.o.slice().sort(),e})}
   return HYD[y]=out.sort((p,q)=>q.t-p.t)}
 function yieldRange(){if(HYR)return HYR;let xs=[],gs=[];for(let y=HYY0+1;y<=HY1;y++)yieldAt(y).forEach(d=>{xs.push(d.y);gs.push(d.g)});
   return HYR={x0:Math.floor(Math.min(...xs)*2)/2,x1:Math.ceil(Math.max(...xs)*2)/2,y0:Math.floor(Math.min(...gs)),y1:Math.ceil(Math.max(...gs))}}

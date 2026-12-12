@@ -188,5 +188,12 @@ try:
     print("impi", ij["latest"], "types", sum(1 for m in out.values() if m.get("it")))
 except FileNotFoundError:
     print("no impi.json yet")
+# Mietentwicklung Kanton Zürich (BFS-Strukturerhebung, 4 Zimmer, data/rents_canton.json): damit die Rangliste die Gemeindemiete
+# (Stand 2023) auf das jeweilige Jahr zurückrechnet, statt für alle Jahre den Stand 2023 zu nehmen (Entscheid Luca 12.12.2026)
+try:
+    rc = json.load(open("data/rents_canton.json"))
+    meta["rentIdx"] = {"src": rc.get("src"), "r4": {y: o["r4"] for y, o in rc["years"].items() if o.get("r4") and int(y) >= 2008}}
+except FileNotFoundError:
+    pass
 json.dump({"meta": meta, "m": out, "shapes": shapes}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "municipalities")
