@@ -345,8 +345,8 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
    Zustand der aktuellen Suche in sessionStorage – eine neue Sitzung beginnt leer. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-/* Sprache: DE (Standard), FR, IT, EN. Texte sind im Code deutsch; T() übersetzt mit dem Wörterbuch in demo-i18n.js */
-const LANGS={de:"Deutsch",fr:"Français",it:"Italiano",en:"English"},LOCS={de:"de-CH",fr:"fr-CH",it:"it-CH",en:"en-CH"};
+/* Sprache: DE (Standard), FR, IT, EN, ES. Texte sind im Code deutsch; T() übersetzt mit dem Wörterbuch in demo-i18n.js */
+const LANGS={de:"Deutsch",fr:"Français",it:"Italiano",en:"English",es:"Español"},LOCS={de:"de-CH",fr:"fr-CH",it:"it-CH",en:"en-CH",es:"es-CH"};
 let LANG=(()=>{try{const l=localStorage.getItem("apurion.lang");if(LANGS[l])return l}catch(e){}return "de"})();
 const T=(s,...a)=>{const d=LANG!=="de"&&window.I18N&&I18N[LANG];let r=(d&&d[s])||s;return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r};
 const LOC=()=>LOCS[LANG];
@@ -1432,11 +1432,11 @@ function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",3);const q=Object.assi
 
 /* Inserate auf Homegate und ImmoScout24: nur Links auf die Suche der Portale (keine Daten von dort) */
 function slug(n){return n.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/é|è/g,"e").replace(/\((zh)\)/,"$1").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-function portals(b,t){const off=(NEWS_NAMES&&NEWS_NAMES[b])||DATA.m[b].n,sl=slug(off),en=LANG==="en",hw=t==="efh"?(en?"house":"haus"):(en?"flat":"wohnung");
+function portals(b,t){const off=(NEWS_NAMES&&NEWS_NAMES[b])||DATA.m[b].n,sl=slug(off),en=LANG==="en"||LANG==="es",hw=t==="efh"?(en?"house":"haus"):(en?"flat":"wohnung");
   const hg=en?"https://www.homegate.ch/buy/"+(t==="efh"?"house":"apartment")+"/city-"+sl+"/matching-list":"https://www.homegate.ch/kaufen/"+hw+"/ort-"+sl+"/trefferliste";
   const is="https://www.immoscout24.ch/en/"+(t==="efh"?"house":"flat")+"/buy/city-"+sl;
   /* Comparis sammelt Inserate vieler Portale an einem Ort – darum als Hauptlink */
-  const cp="https://"+(LANG==="de"?"www":LANG)+".comparis.ch/immobilien/marktplatz/"+sl+"/"+(t==="efh"?"haus":"wohnung")+"/kaufen";
+  const cp="https://"+(LANG==="de"?"www":LANG==="es"?"en":LANG)+".comparis.ch/immobilien/marktplatz/"+sl+"/"+(t==="efh"?"haus":"wohnung")+"/kaufen";
   return "<div class='card portals'><b>"+T("Aktuelle Inserate: {0} in {1}",TL[t],esc(DATA.m[b].n))+"</b><div class='btns' style='margin:10px 0 4px'>"+
     "<a class='cta' id='cmp' href='"+cp+"' target='_blank' rel='noopener'>"+T("Alle Inserate auf Comparis")+" ↗</a></div>"+
     "<p class='plinks'>"+T("Direkt bei:")+" <a href='"+hg+"' target='_blank' rel='noopener'>Homegate ↗</a> · <a href='"+is+"' target='_blank' rel='noopener'>ImmoScout24 ↗</a></p>"+
