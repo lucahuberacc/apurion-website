@@ -261,6 +261,7 @@ table.wt{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95rem;fon
 .hcurve{display:block;width:100%;height:auto;margin:10px 0 2px}.hcurve .hl{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}.hcurve .ha{fill:var(--accent2);opacity:.8}.hcurve .hd{fill:var(--accent)}
 .hmapw{margin:4px 0 12px}.hmt{margin-bottom:8px}
 .tmap{position:relative;height:300px;border-radius:14px;overflow:hidden;background:var(--field);isolation:isolate}
+.tlsrc{margin:4px 0 0}.tlsrc summary{cursor:pointer;margin:0;list-style-position:inside}
 .tmap img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .tmap .tring{position:absolute;border:2px solid var(--accent);border-radius:50%;background:color-mix(in srgb,var(--accent) 7%,transparent);pointer-events:none;box-sizing:border-box}
 .tmap .tdot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#8E8E93;border:1.5px solid #fff;pointer-events:none}
@@ -896,8 +897,8 @@ function tlNote(){if(!KI&&RZH)return T("Wohnungen: Verkaufspreise im Kanton Zür
   :T("Wohnungen: Verkaufspreise im Kanton Zürich, Median über die Gemeinden, je Gemeinde gemessen an ihrem Ø 2008–2010. Mieten: Angebotsmieten Schweiz (Wüest Partner, via SNB) – eine Zürcher Mietreihe gibt es in den Daten noch nicht.")}
 function tlRefresh(){const c=document.querySelector(".tlsec");if(!c)return;TLS=null;tlPaint.k=null;c.querySelector("#tlt").textContent=tlTitle();c.querySelector("#tln").textContent=tlNote();c.querySelector(".htl").innerHTML=tlSvg();tlWire();tlPaint(KI?HY1:HY)}
 function tlCard(){const sv=tlSvg();if(!sv)return "";
-  return "<section class='card tlsec'><b id='tlt'>"+tlTitle()+"</b><div class='htl'>"+sv+"</div><div class='ileg' id='hil'></div><p class='hint' id='tln' style='margin:4px 0 0'>"+tlNote()+"</p>"+
-    "<p class='hint' style='margin:6px 0 0'>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p></section>"}
+  return "<section class='card tlsec'><b id='tlt'>"+tlTitle()+"</b><div class='htl'>"+sv+"</div><div class='ileg' id='hil'></div><p class='hint' style='margin:4px 0 0'>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p>"+
+    "<details class='tlsrc'><summary class='hint'>"+T("Quellen")+"</summary><p class='hint' id='tln' style='margin:2px 0 0'>"+tlNote()+"</p></details></section>"}
 /* ---------------- Kantone zum Wischen ----------------
    ZH ist Standard, danach die übrigen Kantone alphabetisch. Jeder Kanton zeigt seine eigene Kennzahl aus seiner eigenen Quelle
    (Daten: data/cantons.json, erzeugt von build_cantons.py). Nur Aargau nutzt die Zürcher Farbskala, weil dort dieselbe Grösse
