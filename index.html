@@ -128,7 +128,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .credit a{color:#fff}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .kv div{background:var(--card);border-radius:16px;padding:14px}
-.kv small{display:block;color:var(--muted);font-size:.78rem}.kv b{display:block;font-size:1.2rem;margin:2px 0}.kv span{font-size:.78rem;color:var(--muted)}
+.kv small{display:block;color:var(--muted);font-size:.78rem}.kv b{display:block;font-size:1.2rem;margin:2px 0}.kv span{font-size:.78rem;color:var(--muted)}.kv b+span{display:block;line-height:1.4}.kv span+span{display:block;margin-top:4px;line-height:1.4}.kv .pnote{color:var(--warn)}
 .kv .wide{grid-column:1/-1}
 .hyld{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:14px 0 10px;padding:14px 0 10px}.hyh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.hyy{font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums}
 .fsec{border-top:1px solid var(--line);padding:16px 0 6px;margin-top:8px}.fhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.fhd h3{margin:0;font-size:1.02rem}.fhd .rm{font-size:.78rem}
@@ -186,7 +186,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .nsh{margin:-2px 0 6px;font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.ns{margin:0;font-size:.76rem;color:var(--muted)}
 .idx{margin-top:2.2rem}.idx h3{margin:0 0 .4rem;font-size:1.05rem}.idx svg{display:block;width:100%;height:auto}.idx .gl{stroke:var(--line)}.idx .ax{font-size:10px;fill:var(--muted)}
 .ileg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.88rem;margin:6px 0 2px}.ileg i{display:inline-block;width:12px;height:4px;border-radius:2px;margin:0 6px 3px 0;vertical-align:middle}
-.pchart{display:block;width:100%;height:auto;margin:10px 0 2px}.pchart rect{fill:var(--accent);cursor:pointer}.pchart rect.miss{fill:var(--na)}.pchart rect.on{fill:var(--ink)}
+.pchart{display:block;width:100%;height:auto;margin:10px 0 2px}.pchart rect{fill:var(--accent);cursor:pointer}.pchart rect.miss{fill:var(--na)}
+.pchart rect.proj{fill:var(--accent);opacity:.4;stroke:var(--accent);stroke-width:1;stroke-dasharray:3 2}.pchart rect.on{fill:var(--ink)}
 .pchart .gl{stroke:var(--line);stroke-width:1}.pchart .band{fill:var(--ink);opacity:.08;cursor:default}.pchart .avg{stroke:var(--ink);stroke-width:2;stroke-dasharray:4 3}.pchart .avh{stroke:var(--bg);stroke-width:5;opacity:.7}.pchart .avt{font-size:12px;font-weight:600;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}.pchart .ax{font-size:12px;fill:var(--muted)}
 .hist{display:flex;align-items:flex-end;gap:3px;height:110px;margin:10px 0 4px}
 .hist i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;opacity:.85}.hist i.gap{background:none;border-bottom:2px dotted var(--line)}
@@ -315,13 +316,13 @@ li.ni.flash{animation:niflash 1.4s ease}@keyframes niflash{0%,40%{background:var
 .ndist{font-size:.74rem;font-weight:650;color:var(--accent);margin-right:6px}
 a.chip{text-decoration:none;color:inherit;display:inline-block}
 .yb{position:relative;margin:10px 0 4px;transition:height .45s cubic-bezier(.2,.8,.2,1)}
-.ybr{position:absolute;left:0;right:0;top:0;height:34px;display:grid;grid-template-columns:minmax(0,8.4em) 1fr 3.6em 2.2em;align-items:center;gap:8px;border:0;background:none;color:inherit;padding:0;text-align:left;cursor:pointer;
+.ybr{position:absolute;left:0;right:0;top:0;height:34px;display:grid;grid-template-columns:minmax(0,8.4em) 1fr 4.3em 2.2em;align-items:center;gap:8px;border:0;background:none;color:inherit;padding:0;text-align:left;cursor:pointer;
   transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s;-webkit-tap-highlight-color:transparent}
 .ybn{font-size:.86rem;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ybn small{display:inline-block;width:1.7em;color:var(--muted);font-weight:500;font-size:.75rem}
 .ybt{display:flex;height:14px;border-radius:7px;background:var(--field);overflow:hidden}.ybt i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 /* gleiche Farben wie die Kaufen-/Mieten-Linien darüber: Preise = Akzentblau, Mieten = Grau */
 .ybt .g,.ylg i.g{background:var(--accent)}.ybt .y,.ylg i.y{background:var(--muted)}.ybr.est .ybt .y,.ylg i.y.e{background:repeating-linear-gradient(135deg,var(--muted) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--muted)}
-.ybn .ydq{color:var(--muted);font-weight:600;margin-left:1px}.ybr b{font-size:.86rem;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}.ybr em{font-style:normal;font-size:.7rem;font-weight:650;text-align:right}.ybr em.up{color:var(--t1i)}.ybr em.dn{color:var(--t3i)}.ybr em.eq,.ybr em.nw{color:var(--muted);font-weight:500}
+.ybn .ydq{color:var(--muted);font-weight:600;margin-left:1px}.ybr b{font-size:.86rem;font-weight:650;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ybr em{font-style:normal;font-size:.7rem;font-weight:650;text-align:right}.ybr em.up{color:var(--t1i)}.ybr em.dn{color:var(--t3i)}.ybr em.eq,.ybr em.nw{color:var(--muted);font-weight:500}
 .ybt i{flex:none}.ybt.x{position:relative}.ybt.x::after{content:"";position:absolute;top:0;bottom:0;left:var(--z);width:2px;margin-left:-1px;background:var(--ink)}.ybt .z{background:transparent}.ybt .n,.ylg i.n{background:repeating-linear-gradient(135deg,#D73027 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #D73027}
 .ybr.on .ybn{color:var(--accent)}.ybr.off{opacity:0;pointer-events:none;visibility:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility 0s .4s}
 .ylg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
@@ -372,7 +373,23 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clear
 function maxPrice(eq,inc){const ok=P=>{const M=Math.max(0,P-eq);return eq>=.2*P&&.05*M+.01*P+Math.max(0,M-2/3*P)/15<=inc/3};
   let lo=0,hi=2e7;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m}return Math.floor(lo/1000)*1000}
 function limitBy(eq,inc){const P=maxPrice(eq,inc);return eq>=.2*P+1000?T("Begrenzt durch dein Einkommen."):T("Begrenzt durch deine Eigenmittel.")}
-function latest(m,t){const s=m[t];if(!s)return null;const ys=Object.keys(s).map(Number).filter(y=>y>=RECENT);if(!ys.length)return null;const y=Math.max(...ys);return{y,v:s[y]}}
+/* Preise auf heute indexiert: Verkaufsmedian × BFS-Immobilienpreisindex (IMPI) des Gemeindetyps, Mittel der letzten zwei Quartale ÷ Jahresmittel des Medianjahrs.
+   Nur für angezeigte Preise und Tragbarkeit; Wachstum und Rangliste rechnen weiter mit den Verkaufsmedianen. */
+function pIx(m,t,y){const I=DATA.meta&&DATA.meta.impi;if(!I||!I.now||!m.it)return 1;const k=t==="efh"?"efh":"egw",ys=Object.keys(I.yr||{}).map(Number);if(!ys.length)return 1;
+  const yy=I.yr[y]?y:Math.max(...ys),f=I.now[k][m.it]/I.yr[yy][k][m.it];return isFinite(f)&&f>0?f:1}
+function latest(m,t){const s=m[t];if(!s)return null;const ys=Object.keys(s).map(Number).filter(y=>y>=RECENT);if(!ys.length)return null;const y=Math.max(...ys),ix=pIx(m,t,y);return{y,v:Math.round(s[y]*ix/1000)*1000,v0:s[y],ix}}
+const IXQ=()=>(DATA.meta.impi||{}).latest||"";
+/* «(Median 2025: CHF 1.1 Mio., indexiert)» bzw. «(Median 2025)» ohne Index */
+const pSub=pr=>pr.ix!==1?T("Median {0}: {1}, indexiert",pr.y,kchf(pr.v0)):T("Median {0}",pr.y);
+const pNow=pr=>(pr.ix!==1?"≈ ":"")+kchf(pr.v);
+/* Gemeinden, in denen aktuelle Marktangaben deutlich (> 20 %) über dem Verkaufsmedian liegen (Abgleich 12.12.2026, Prozent gegenüber dem Median 2025) */
+const PNOTE={"247":{etw:22},"96":{etw:21},"153":{efh:27}};
+/* Mieten auf denselben Stand hochrechnen: BFS-Mietpreisindex (Schweiz, bestehende Mietverhältnisse), Mittel der Monate der zwei neusten IMPI-Quartale ÷ Dezember des Stichjahrs */
+function rIx(y){const R_=DATA.meta.impi&&DATA.meta.impi.rent;if(!R_||!R_.dec||!R_.dec[y])return 1;const f=R_.now/R_.dec[y];return isFinite(f)&&f>0?f:1}
+const RYR=()=>+(((DATA.meta.rent||{}).period||"").slice(-4))||2023;
+const pctS=f=>(f>=1?"+":"")+(Math.round((f-1)*1000)/10).toLocaleString(LOC())+" %";
+/* «Miete 4 Zimmer hochgerechnet auf Q3 2026: ≈ CHF 2'010 (+5.7 %)» */
+function rentNow(r4){const f=rIx(RYR());return f===1?"":T("Hochgerechnet auf {0}: ≈ CHF {1} pro Monat (BFS-Mietpreisindex, {2} seit Ende {3}).",IXQ(),num0(Math.round(r4*f/10)*10),pctS(f),RYR())}
 function lastAny(m,t){const s=m[t];if(!s)return null;const y=Math.max(...Object.keys(s).map(Number));return{y,v:s[y]}}
 const TL0={etw:"Wohnung",efh:"Haus"},TLP0={etw:"Wohnungen",efh:"Häuser"};const TL=new Proxy({},{get:(o,k)=>T(TL0[k])}),TLP=new Proxy({},{get:(o,k)=>T(TLP0[k])});
 const isCity=b=>b==="261";
@@ -563,7 +580,7 @@ function vHomeReport(h){setTop(null);const m=DATA.m[h.b],t=h.house?"efh":"etw",E
       "<details class='frm'><summary>"+T("Wo in der Spanne?")+"</summary><p>"+T("Eher oben: neu oder frisch renoviert, oberes Stockwerk, Aussicht, ruhige Lage, gehobener Ausbau. Eher unten: älter, Erdgeschoss, an einer Strasse, einfacher Ausbau.")+"</p>"+
       "<p>"+T("Die Schätzung kennt nur Fläche und Gemeinde – keine Bewertung und kein Angebot. Für einen Verkauf oder eine Finanzierung braucht es eine Schätzung vor Ort.")+"</p></details>"}
   else if(E&&E.house)v+="<small class='rm'>"+T("Wert")+"</small><p style='margin:6px 0 0'>"+T("Für Häuser gibt es noch keine Schätzung pro m², weil Grundstücksgrösse und Lage stärker zählen als die Wohnfläche.")+"</p>"+
-      (E.p?"<p style='margin:8px 0 0'>"+T("Zum Vergleich: Medianpreis Häuser in {0} {1}: {2}.",esc(m.n),E.p.y,"<b>"+kchf(E.p.v)+"</b>")+"</p>":"");
+      (E.p?"<p style='margin:8px 0 0'>"+T("Zum Vergleich: Medianpreis Häuser in {0} {1}: {2}.",esc(m.n),E.p.y,"<b>"+kchf(E.p.v0)+"</b>")+"</p>":"");
   else v+="<small class='rm'>"+T("Wert")+"</small><p style='margin:6px 0 0'>"+T("Für {0} gibt es zu wenige Verkäufe für einen Preis pro m².",esc(m.n))+"</p>";
   v+="</section>";
   /* Wertverlauf */
@@ -717,12 +734,14 @@ function yPer(y){return (y<=2010?T("Basis Ø 2008–2010, Preisanstieg noch nich
 const yPct=d=>(d.e?"≈":"")+pct1(d.t);   // ≈ = Miete geschätzt (keine BFS-Angabe)
 const yLegend=()=>"<div class='ylg'><span><i class='g'></i>"+T("Preisanstieg")+"</span><span><i class='y'></i>"+T("ersparte Miete")+"</span>"+(yieldAt(HY1).some(d=>d.e)?"<span><i class='y e'></i>"+T("≈ Miete geschätzt")+"</span>":"")+"</div>";
 /* Herkunft der geschätzten Miete für Gemeindeseite und «So wird gerechnet» */
-function yEstText(e){return T("Miete geschätzt: keine BFS-Angabe, darum aus dem Preisniveau geschätzt (CHF {0} pro Monat, 4 Zimmer).",num0(e.r4))}
+/* Spanne ±15 %: an den BFS-Gemeinden im Mittel ~4 % daneben, Vergleiche mit Angebotsmieten deuten auf einzelne Abweichungen bis ~20 % */
+const RENT_U=.15;
+function yEstText(e){return T("Miete geschätzt: keine BFS-Angabe, darum aus dem Preisniveau geschätzt (CHF {0} pro Monat, 4 Zimmer; Spanne rund CHF {1}–{2}).",num0(e.r4),num0(Math.round(e.r4*(1-RENT_U)/10)*10),num0(Math.round(e.r4*(1+RENT_U)/10)*10))}
 function yieldWire(){document.querySelectorAll(".yb").forEach(el=>el.onclick=e=>{const r=e.target.closest(".ybr");if(r&&!r.classList.contains("off"))go("gemeinde/"+r.dataset.b)})}
 function yieldCard(b){const D=yieldData(),i=D.findIndex(d=>d.b===b);if(i<0)return "";const d=D[i];
   return "<div class='card'><b>"+T("Ersparte Miete und Preisanstieg")+"</b><p class='hint' style='margin:2px 0 6px'>"+yPer(HY1)+"</p>"+
     "<div class='ykv'><div><small>"+T(d.e?"Ersparte Miete (geschätzt)":"Ersparte Miete")+"</small><b>"+(d.e?"≈":"")+pct1(d.y)+"</b></div><div><small>"+T("Preisanstieg seit 2008")+"</small><b>"+pct1(d.g)+"</b></div><div class='ysum'><small>"+T("Zusammen pro Jahr")+"</small><b>"+pct1(d.t)+"</b></div></div>"+
-    (d.e?"<p class='hint' style='margin:6px 0 0'>"+yEstText(d.e)+"</p>":"")+(d.f.length||d.o.length?"<p class='hint' style='margin:4px 0 0'>"+[d.f.length?T("Preis geschätzt für {0} (Mittel der Nachbarjahre).",d.f.join(", ")):"",d.o.length?T("Ausreisser: {0} (mehr als 30 % neben den Nachbarjahren).",d.o.join(", ")):""].filter(Boolean).join(" ")+"</p>":"")+"<p class='rm' style='margin:6px 0 0'>"+T("Rang {0} von {1} Gemeinden.",i+1,D.length)+" <button class='link' type='button' onclick=\"go('rendite')\">"+T("Alle vergleichen")+"</button></p></div>"}
+    (d.e?"<p class='hint' style='margin:6px 0 0'>"+yEstText(d.e)+" "+rentNow(d.e.r4)+"</p>":DATA.m[b].rent&&DATA.m[b].rent.r4?"<p class='hint' style='margin:6px 0 0'>"+T("Miete 4 Zimmer: CHF {0} pro Monat (BFS, Stand {1}).",num0(DATA.m[b].rent.r4),RYR())+" "+rentNow(DATA.m[b].rent.r4)+"</p>":"")+(d.f.length||d.o.length?"<p class='hint' style='margin:4px 0 0'>"+[d.f.length?T("Preis geschätzt für {0} (Mittel der Nachbarjahre).",d.f.join(", ")):"",d.o.length?T("Ausreisser: {0} (mehr als 30 % neben den Nachbarjahren).",d.o.join(", ")):""].filter(Boolean).join(" ")+"</p>":"")+"<p class='rm' style='margin:6px 0 0'>"+T("Rang {0} von {1} Gemeinden.",i+1,D.length)+" <button class='link' type='button' onclick=\"go('rendite')\">"+T("Alle vergleichen")+"</button></p></div>"}
 function vYield(ys,how){setTop("","Start");const y=/^\d{4}$/.test(ys||"")?Math.max(HYS,Math.min(HY1,+ys)):HY1,D=yieldAt(y);
   /* Dünne Daten (Entscheid Luca 12.12.2026): geschätzte Lückenjahre und Ausreisser je Gemeinde nennen */
   const gap=D.filter(d=>d.f.length).map(d=>esc(d.n)+" ("+d.f.join(", ")+")"),odd=D.filter(d=>d.o.length).map(d=>esc(d.n)+" ("+d.o.join(", ")+")");
@@ -737,7 +756,7 @@ function vYield(ys,how){setTop("","Start");const y=/^\d{4}$/.test(ys||"")?Math.m
     "<p>"+T("Jedes Fenster braucht alle drei Jahresmediane; gemittelt werden die Jahresmediane, nicht alle Verkäufe zusammen. Fehlt ein einzelnes Jahr und sind Vor- und Folgejahr veröffentlicht, wird es als Mittel dieser beiden geschätzt; sonst ist die Gemeinde in diesem Jahr nicht in der Rangliste.")+(gap.length?" "+T("Geschätzte Jahre: {0}.",gap.join("; ")):"")+" "+T("Ausreisser = Jahreswert mehr als 30 % neben dem Mittel der beiden Nachbarjahre; er bleibt in der Rechnung, die Gemeinde ist mit * markiert.")+(odd.length?" "+T("Ausreisser: {0}.",odd.join("; ")):"")+"</p>"+
     "<p>"+T("Für frühere Jahre gilt ebenfalls der Mietstand {0}, weil Gemeindemieten früherer Jahre fehlen. Verglichen werden Bestandsmieten von 4-Zimmer-Wohnungen mit Kaufpreisen von Wohnungen jeder Grösse; ob die Prozente dadurch zu hoch oder zu tief sind, ist offen. Je nach Jahr wechseln Grösse und Ausstattung der verkauften Wohnungen, das kann die Rangfolge verändern.",yRentP())+"</p>"+
     "<p>"+T("Nicht berücksichtigt: Zinsen, Steuern, Eigenmietwert, Unterhalt, Kauf- und Verkaufskosten. Rückblick, keine Prognose, keine Anlageberatung.")+"</p>"+
-    "<p>"+T("{0} Gemeinden mit BFS-Miete, {1} mit geschätzter Miete (≈). Geschätzt wird überall gleich aus dem Preisniveau: Miete der {2} BFS-Gemeinden im Verhältnis zum Medianpreis der letzten drei Jahre (Regression). Ein höherer Preis ergibt eine etwas höhere Miete, aber eine tiefere ersparte Miete in Prozent. Getestet an den BFS-Gemeinden weichen die Schätzungen im Mittel rund 4 % ab.",D.filter(d=>!d.e).length,D.filter(d=>d.e).length,(DATA.meta.rentE||{}).n||"")+"</p>"+(D.some(d=>d.e)?"<p>"+T("Geschätzt: {0}.",D.filter(d=>d.e).map(d=>esc(d.n)).join(", "))+"</p>":"")+"</details>";
+    "<p>"+T("{0} Gemeinden mit BFS-Miete, {1} mit geschätzter Miete (≈). Geschätzt wird überall gleich aus dem Preisniveau: Miete der {2} BFS-Gemeinden im Verhältnis zum Medianpreis der letzten drei Jahre (Regression). Ein höherer Preis ergibt eine etwas höhere Miete, aber eine tiefere ersparte Miete in Prozent. Getestet an den BFS-Gemeinden weichen die Schätzungen im Mittel rund 4 % ab. Einzelne Vergleiche mit aktuellen Angebotsmieten deuten auf Abweichungen bis rund 20 %; darum zeigen wir eine Spanne von ± 15 %.",D.filter(d=>!d.e).length,D.filter(d=>d.e).length,(DATA.meta.rentE||{}).n||"")+"</p>"+(D.some(d=>d.e)?"<p>"+T("Geschätzt: {0}.",D.filter(d=>d.e).map(d=>esc(d.n)).join(", "))+"</p>":"")+"</details>";
   yieldWire();if(how){const dt=$("yhow");if(dt)requestAnimationFrame(()=>dt.scrollIntoView({block:"start"}))}}
 
 /* ---------------- Karte: alle Gemeinden nach Preis, Preisveränderung, Steuerfuss und ÖV nach Zürich HB ----------------
@@ -865,7 +884,8 @@ function featureBlock(label,art,title,meta,to){return "<section class='fsec'><di
 /* Rangliste läuft ab 2008 mit der Karte mit (Entscheid Luca 11.12.2026). Der Preisanstieg braucht als Basis Ø 2008–2010:
    bis 2010 ist er noch nicht messbar (0, nur ersparte Miete), 2011/12 erst über 1–2 Jahre und darum stark schwankend.
    Rangpfeile vergleichen mit der Rangliste 2013 (YR0), Skala je Jahr. */
-const HYS=2008,HYY0=2013;let HYD={},HYR=null;
+const HYS=2013,HYY0=2013;   // Rangliste ab 2013 (Entscheid Luca 12.12.2026): erstes Jahr mit getrenntem Fenster Ø 2011–2013 vs. Ø 2008–2010
+let HYD={},HYR=null;
 function yieldAt(y){y=Math.max(HYS,Math.min(HY1,y));if(HYD[y])return HYD[y];const out=[];
   for(const[b,m]of Object.entries(DATA.m)){const e=m.rent&&m.rent.r4?null:m.rentE&&m.rentE.r4?m.rentE:null,r4=e?e.r4:m.rent&&m.rent.r4;if(!r4||!m.etw)continue;   // ohne BFS-Miete: geschätzte Miete (build_demo.py, m.rentE)
     const A=gWin(m.etw,G0),Z=y<=2010?A:gWin(m.etw,[y-2,y-1,y]);if(!A||!Z)continue;const a=A.v,z=Z.v;   // bis 2010 = Basisperiode: Preis = Ø 2008–2010
@@ -883,7 +903,7 @@ function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYS,y
   const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb"),since=yy>YR0?YR0:null;   // Rangpfeile gegenüber Rangliste 2013
   if(!el){c.innerHTML=yBars(D,{lim,since,y:yy});yieldWire()}else yBarsUpdate(el,D,lim,since,yy);
   const sc=$("hysc");if(sc)sc.textContent=yScaleNote(yy)+(since?" "+yRankNote():"")+(D.some(d=>d.f.length||d.o.length)?" "+yDqNote():"")+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"");
-  $("hyy").textContent=String(yy);const hp=$("hyp");if(hp)hp.textContent=yPer(yy);const hw=$("hyhow");if(hw)hw.dataset.go="rendite/"+yy+"/so";const n=$("hyn");if(n){n.hidden=yy>=HYY0;n.textContent=yy<=2010?T("Bis 2010 nur ersparte Miete: Der Preisanstieg wird ab der Basis Ø 2008–2010 gemessen."):T("{0}: Preisanstieg erst über {1} Jahr(e) gemessen, darum stark schwankend.",yy,yy-1-2009)}
+  $("hyy").textContent=String(yy);const hp=$("hyp");if(hp)hp.textContent=yPer(yy);const hw=$("hyhow");if(hw)hw.dataset.go="rendite/"+yy+"/so";const n=$("hyn");if(n){n.hidden=y>=HYS;n.textContent=T("Die Rangliste beginnt {0}: Erst dann sind Ø 2011–2013 und die Basis Ø 2008–2010 zwei getrennte Zeitfenster. Davor wäre der Preisanstieg über nur 1–2 Jahre gemessen und stark schwankend.",HYS)}
   const mb=$("hymore");mb.textContent=hyAll?T("Weniger zeigen"):T("Alle {0} Gemeinden zeigen",D.length);
   mb.onclick=()=>{hyAll=!hyAll;heroYieldPaint.y=null;heroYieldPaint(HY)}}
 function homeFeed(){const ent=Object.entries(DATA.m);
@@ -955,7 +975,7 @@ function tlNote(){if(!KI&&RZH)return T("Wohnungen: Verkaufspreise im Kanton Zür
   :T("Wohnungen: Verkaufspreise im Kanton Zürich, Median über die Gemeinden, je Gemeinde gemessen an ihrem Ø 2008–2010. Mieten: Angebotsmieten Schweiz (Wüest Partner, via SNB) – eine Zürcher Mietreihe gibt es in den Daten noch nicht.")}
 function tlRefresh(){const c=document.querySelector(".tlsec");if(!c)return;TLS=null;tlPaint.k=null;c.querySelector("#tlt").textContent=tlTitle();c.querySelector("#tln").textContent=tlNote();c.querySelector(".htl").innerHTML=tlSvg();tlWire();tlPaint(KI?HY1:HY)}
 function tlCard(){const sv=tlSvg();if(!sv)return "";
-  return "<section class='card tlsec'><b id='tlt'>"+tlTitle()+"</b><div class='htl'>"+sv+"</div><div class='ileg' id='hil'></div><p class='hint' style='margin:4px 0 0'>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p>"+
+  return "<section class='card tlsec'><b id='tlt'>"+tlTitle()+"</b><div class='htl'>"+sv+"</div><div class='ileg' id='hil'></div><p class='hint' id='tlx' style='margin:4px 0 0'></p><p class='hint' style='margin:4px 0 0'>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p>"+
     "<details class='tlsrc'><summary class='hint'>"+T("Quellen")+"</summary><p class='hint' id='tln' style='margin:2px 0 0'>"+tlNote()+"</p></details></section>"}
 /* ---------------- Kantone zum Wischen ----------------
    ZH ist Standard, danach die übrigen Kantone alphabetisch. Jeder Kanton zeigt seine eigene Kennzahl aus seiner eigenen Quelle
@@ -1124,17 +1144,26 @@ function rzhLoad(){return rzhLoad.p||(rzhLoad.p=fetch("data/rents_canton.json",{
   RZH={v,est,src:d.src,url:d.url};return RZH}).catch(()=>null))}
 function tlSrc(){const I=DATA.meta.idx;if(KI)return{buy:I.buy,rent:I.rent,zh:false,rz:false};
   return RZH&&RZH.v[HY0]?{buy:zhIdx(),rent:RZH.v,zh:true,rz:true,est:RZH.est}:{buy:zhIdx(),rent:I.rent,zh:true,rz:false}}
+/* Hochrechnung bis zum neusten Quartal (nur Kanton Zürich): Wohnungen × Median der IMPI-Faktoren der Gemeinden mit Median {HY1},
+   Mieten × BFS-Mietpreisindex ab Dezember des letzten Mietjahrs. Gestrichelt; der Schieber bleibt bei {HY1}. */
+function tlExt(I,rlast){if(!I.zh||!I.rz||!IXQ())return null;const q=+IXQ().slice(1,2),yr=+IXQ().slice(-4);if(!q||!yr)return null;
+  const fs=Object.values(DATA.m).filter(m=>m.etw&&m.etw[HY1]&&m.it).map(m=>pIx(m,"etw",HY1)).sort((a,c)=>a-c);if(fs.length<10)return null;
+  const fb=fs[Math.floor(fs.length/2)],fr=rIx(rlast);return fr===1?null:{x:yr+(3*q-1.5)/12,fb,fr}}
 function tlScale(){const I=tlSrc(),y0=HY0,y1=HY1,ys=[];for(let y=y0;y<=y1;y++)if(I&&I.buy[y])ys.push(y);
-  const rlast=Math.max(...ys.filter(y=>I.rent[y]));
-  const b=y=>100*I.buy[y]/I.buy[ys[0]],r=y=>I.rent[Math.min(y,rlast)]!=null?100*I.rent[Math.min(y,rlast)]/I.rent[ys[0]]:null,vals=ys.flatMap(y=>[b(y),r(y)]).filter(v=>v!=null),lo=Math.floor(Math.min(...vals)/10)*10,hi=Math.ceil(Math.max(...vals)/10)*10;
-  return{ys,b,r,lo,hi,rlast,src:I,X:y=>TLL+(y-y0)*(TLW-TLL-TLR)/(y1-y0),Y:v=>TLT+(TLH-TLT-TLB)*(1-(v-lo)/(hi-lo))}}
-function tlSvg(){if(!DATA.meta.idx)return "";const S_=tlScale(),{ys,b,r,lo,hi,X,Y,rlast,src}=S_;
+  const rlast=Math.max(...ys.filter(y=>I.rent[y])),E=tlExt(I,rlast),xe=E?E.x:y1;
+  const b=y=>100*I.buy[y]/I.buy[ys[0]],r=y=>I.rent[Math.min(y,rlast)]!=null?100*I.rent[Math.min(y,rlast)]/I.rent[ys[0]]:null,vals=ys.flatMap(y=>[b(y),r(y)]).filter(v=>v!=null).concat(E?[b(ys[ys.length-1])*E.fb,r(rlast)*E.fr]:[]),lo=Math.floor(Math.min(...vals)/10)*10,hi=Math.ceil(Math.max(...vals)/10)*10;
+  return{ys,b,r,lo,hi,rlast,src:I,E,xe,X:y=>TLL+(y-y0)*(TLW-TLL-TLR)/(xe-y0),Y:v=>TLT+(TLH-TLT-TLB)*(1-(v-lo)/(hi-lo))}}
+function tlSvg(){if(!DATA.meta.idx)return "";const S_=tlScale(),{ys,b,r,lo,hi,X,Y,rlast,src,E}=S_;
   const pts=(f,yy)=>yy.map(y=>X(y).toFixed(1)+","+Y(f(y)).toFixed(1)).join(" ");
   const line=(f,c,yy,dash)=>yy.length>1?"<polyline fill='none' stroke='"+c+"' stroke-width='2.5' stroke-linejoin='round'"+(dash?" stroke-dasharray='4 4'":"")+" points='"+pts(f,yy)+"'/>":"";
   const ry=ys.filter(y=>y<=rlast),e=src.est||{},re=ry.filter(y=>e[y]),rs=ry.filter(y=>!e[y]);if(re.length&&rs.length)re.push(rs[0]);
   let g="";for(let v=lo;v<=hi;v+=20)g+="<line x1='"+TLL+"' x2='"+(TLW-TLR)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' class='gl'/><text x='"+(TLL-4)+"' y='"+(Y(v)+3)+"' text-anchor='end' class='ax'>"+v+"</text>";
-  const xl=[HY0,2015,2020,HY1].map((y,i,a)=>"<text x='"+X(y)+"' y='"+(TLH-4)+"' text-anchor='"+(i===0?"start":i===a.length-1?"end":"middle")+"' class='ax'>"+y+"</text>").join("");
-  return "<svg class='tl' id='tl' viewBox='0 0 "+TLW+" "+TLH+"' role='img' aria-label='"+T("Index der Wohnungspreise und Mieten")+"'>"+g+line(r,"var(--muted)",re,true)+line(r,"var(--muted)",rs)+line(b,"var(--accent)",ys)+xl+
+  const xl=[HY0,2015,2020,HY1].map((y,i,a)=>"<text x='"+X(y)+"' y='"+(TLH-4)+"' text-anchor='"+(i===0?"start":i===a.length-1&&!E?"end":"middle")+"' class='ax'>"+y+"</text>").join("");
+  const yl=ys[ys.length-1],seg=(x0,f,v1,c)=>{   // ohne Knick: Kurve startet in der Richtung des letzten Linienstücks (quadratische Bézierkurve, Kontrollpunkt auf dieser Tangente)
+    const ax=X(x0),ay=Y(f(x0)),px=X(x0-1),py=Y(f(x0-1)),ex=X(E.x),ey=Y(v1),cx=ax+(ex-ax)/2,cy=ay+(ay-py)/(ax-px)*(cx-ax);
+    return "<path d='M"+ax.toFixed(1)+","+ay.toFixed(1)+" Q"+cx.toFixed(1)+","+cy.toFixed(1)+" "+ex.toFixed(1)+","+ey.toFixed(1)+"' fill='none' stroke='"+c+"' stroke-width='2.5' stroke-linecap='round' stroke-dasharray='3 4'/>"};
+  const ext=E?seg(rlast,r,r(rlast)*E.fr,"var(--muted)")+seg(yl,b,b(yl)*E.fb,"var(--accent)")+"<circle cx='"+X(E.x).toFixed(1)+"' cy='"+Y(b(yl)*E.fb).toFixed(1)+"' r='2.5' fill='var(--accent)'/><circle cx='"+X(E.x).toFixed(1)+"' cy='"+Y(r(rlast)*E.fr).toFixed(1)+"' r='2.5' fill='var(--muted)'/>":"";
+  return "<svg class='tl' id='tl' viewBox='0 0 "+TLW+" "+TLH+"' role='img' aria-label='"+T("Index der Wohnungspreise und Mieten")+"'>"+g+line(r,"var(--muted)",re,true)+line(r,"var(--muted)",rs)+line(b,"var(--accent)",ys)+ext+xl+
     "<line id='tcur' y1='"+TLT+"' y2='"+(TLH-TLB)+"' class='tcur'/><circle id='tcb' r='4.5' class='tdb'/><circle id='tcr' r='4.5' class='tdr'/></svg>"}
 /* yf darf ein Bruchteil eines Jahres sein: Cursor und Werte gleiten stufenlos zwischen den Jahren */
 let TLS=null;
@@ -1144,9 +1173,10 @@ function tlPaint(yf){const c=$("tcur");if(!c)return;const S_=TLS||(TLS=tlScale()
   const pb=Math.round(vb-100),pr=Math.round(vr-100),sg=v=>(v>=0?"+":"")+v,y=Math.round(yf);
   if(tlPaint.k===pb+"|"+pr+"|"+y)return;tlPaint.k=pb+"|"+pr+"|"+y;
   const I=S_.src,rl=I.rz?"Mieten Kanton Zürich":"Mieten Schweiz",rn=I.rz&&y>S_.rlast?" <small>("+T("Stand {0}",S_.rlast)+")</small>":"";
-  $("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T(I.zh?"Wohnungen Kanton Zürich":"Eigentumswohnungen Schweiz")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T(rl)+" <b>"+sg(pr)+" %</b>"+rn+"</span><span class='rm'>"+T("{0} gegenüber {1}",y,HY0)+"</span>"}
+  $("hil").innerHTML="<span><i style='background:var(--accent)'></i>"+T(I.zh?"Wohnungen Kanton Zürich":"Eigentumswohnungen Schweiz")+" <b>"+sg(pb)+" %</b></span><span><i style='background:var(--muted)'></i>"+T(rl)+" <b>"+sg(pr)+" %</b>"+rn+"</span><span class='rm'>"+T("{0} gegenüber {1}",y,HY0)+"</span>";
+  const E=S_.E,yl=S_.ys[S_.ys.length-1];if($("tlx"))$("tlx").textContent=E?T("Gestrichelt bis {0}: hochgerechnet mit BFS-Indizes, Wohnungen {1}, Mieten {2} gegenüber {3}.",IXQ(),sg(Math.round(S_.b(yl)*E.fb-100))+" %",sg(Math.round(S_.r(S_.rlast)*E.fr-100))+" %",HY0):""}
 function tlWire(){const sv=$("tl");if(!sv)return;let down=false;
-  const pick=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*TLW/r.width,yf=Math.max(HY0,Math.min(HY1,HY0+(x-TLL)*(HY1-HY0)/(TLW-TLL-TLR)));heroStop();heroWire.user=true;
+  const pick=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*TLW/r.width,xe=(TLS||(TLS=tlScale())).xe,yf=Math.max(HY0,Math.min(HY1,HY0+(x-TLL)*(xe-HY0)/(TLW-TLL-TLR)));heroStop();heroWire.user=true;
     const y=Math.round(yf);if(y!==HY)heroPaint(y,true);tlPaint(yf);kTlYear(y)};
   sv.onpointerdown=e=>{down=true;try{sv.setPointerCapture(e.pointerId)}catch(_){}pick(e)};sv.onpointermove=e=>{if(down)pick(e)};sv.onpointerup=sv.onpointercancel=()=>{if(down)tlPaint(HY);down=false}}
 function heroPaint(y,keepTl){HY=y;let n=0;document.querySelectorAll(".hmap path").forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];if(v)n++;p.style.fill=v?hcol(v):HNA()});
@@ -1229,7 +1259,7 @@ function pscale(b,t){const x=tier("price",b,t,"pt");if(!x)return "";const a=vals
 /* Zwei Verhältniszahlen mit offengelegter Formel:
    1) Preis im Vergleich zu Lage und Steuern (räumliches Regressionsmodell, value_model.py)
    2) Kaufpreis in Jahresmieten (Medianpreis ÷ 12 × Durchschnittsmiete 4 Zimmer, BFS) */
-function rentYears(m,t){if(t!=="etw"||!m.rent||!m.rent.r4)return null;const p=latest(m,"etw");return p?Math.round(10*p.v/(12*m.rent.r4))/10:null}
+function rentYears(m,t){if(t!=="etw"||!m.rent||!m.rent.r4)return null;const p=latest(m,"etw");return p?Math.round(10*p.v/(12*m.rent.r4*rIx(RYR())))/10:null}
 function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.meta.vm[t],ry=rentYears(m,t),f1=x=>x.toLocaleString(LOC(),{maximumFractionDigits:1});
   let h="<div class='kv ratios'>";
   /* 1: Lage und Steuern */
@@ -1254,10 +1284,10 @@ function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.met
   if(t==="etw"){const R_=DATA.meta.rent,all=Object.values(DATA.m).map(x=>rentYears(x,"etw")).filter(x=>x!=null).sort((a,b2)=>a-b2);
     let rc="";if(ry!=null&&all.length>5){const p=all.filter(x=>x<ry).length/all.length;rc=p<1/3?" t1":p<2/3?" t2":" t3"}
     h+="<div class='wide"+rc+"'><small>"+T("Kaufpreis in Jahresmieten")+"</small>";
-    if(ry!=null)h+="<b>"+T("{0} Jahre",f1(ry))+"</b><span>"+T("Medianpreis {0} ÷ (12 × {1} Monatsmiete einer 4-Zimmer-Wohnung)",kchf(pr?pr.v:latest(m,"etw").v),"CHF "+num0(m.rent.r4))+"</span>"+(all.length?"<span>"+T("Spanne der {0} Gemeinden mit Mietangabe: {1}–{2} Jahre",all.length,f1(all[0]),f1(all[all.length-1]))+"</span>":"");
+    if(ry!=null)h+="<b>"+T("{0} Jahre",f1(ry))+"</b><span>"+(rIx(RYR())!==1&&(pr||latest(m,"etw")).ix!==1?T("Preis {0} ÷ (12 × {1} Monatsmiete einer 4-Zimmer-Wohnung), beide auf {2} indexiert",pNow(pr||latest(m,"etw")),"≈ CHF "+num0(Math.round(m.rent.r4*rIx(RYR())/10)*10),IXQ()):T("Medianpreis {0} ÷ (12 × {1} Monatsmiete einer 4-Zimmer-Wohnung)",kchf((pr||latest(m,"etw")).v0),"CHF "+num0(m.rent.r4)))+"</span>"+(all.length?"<span>"+T("Spanne der {0} Gemeinden mit Mietangabe: {1}–{2} Jahre",all.length,f1(all[0]),f1(all[all.length-1]))+"</span>":"");
     else h+="<b style='font-size:1rem'>"+T("keine offizielle Mietangabe")+"</b><span>"+T("Das BFS weist Mieten nur für die {0} grösseren Zürcher Gemeinden aus.",Object.values(DATA.m).filter(x=>x.rent).length)+"</span>";
     if(R_)h+="<details class='frm'><summary>"+T("So wird gerechnet")+"</summary><p class='fx'>"+T("Jahre = Medianpreis Wohnungen ÷ (12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung)")+"</p>"+
-      "<p>"+T("Miete: {0}, Stand {1}. Netto, ohne Nebenkosten; alle bestehenden Mietverhältnisse inklusive Genossenschaften.",esc(T(R_.src)),R_.period)+"</p>"+
+      "<p>"+T("Miete: {0}, Stand {1}. Netto, ohne Nebenkosten; alle bestehenden Mietverhältnisse inklusive Genossenschaften.",esc(T(R_.src)),R_.period)+(rIx(RYR())!==1?" "+T("Für den Vergleich auf {0} hochgerechnet mit dem BFS-Mietpreisindex ({1}); der Preis ist mit dem BFS-Immobilienpreisindex auf denselben Stand indexiert.",IXQ(),pctS(rIx(RYR()))):"")+"</p>"+
       "<p>"+T("Bestehende Mieten sind tiefer als Mieten bei Neuvermietung, und der Kaufpreis gilt für Wohnungen jeder Grösse. Darum sind die Jahre absolut zu hoch – aussagekräftig ist der Vergleich zwischen Gemeinden: Je mehr Jahresmieten, desto teurer ist Kaufen im Verhältnis zum Mieten. Die Zahl ist keine Amortisationszeit und keine Rendite.")+"</p></details>";
     h+="</div>"}
   /* 3: Preis pro m² Wohnfläche (build_m2.py) */
@@ -1358,13 +1388,13 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
   const ph=m=>m.ph?"style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"":"";
   const tx=x=>tlab(x.b,x.t,M,true)+(mdest(M)!=="hb"&&!atDest(x.b,M)&&x.t!=null?" "+T("nach {0}",tdest(M)):"");
   const row=x=>"<li><div class='row' data-b='"+x.b+"' role='button' tabindex='0'><div class='ph' "+ph(x.m)+"></div><div class='rb'><div class='rn'>"+esc(x.m.n)+"</div>"+
-    "<div class='rp'>"+TL[q.type]+" "+(x.pr?kchf(x.pr.v)+" <span class='rm'>("+T("Median {0}",x.pr.y)+")</span>"+(S.sort==="m2"&&q.type==="etw"&&m2Now(x.m)?"<br><b style='white-space:nowrap'>CHF "+num0(m2Now(x.m).v)+"/m²</b> <span class='rm'>("+T(m2Now(x.m).o.k==="city"?"gemessen":"Schätzung")+")</span>":""):"– <span class='rm'>"+T("Keine bestätigten Daten verfügbar")+"</span>")+"</div>"+
+    "<div class='rp'>"+TL[q.type]+" "+(x.pr?pNow(x.pr)+" <span class='rm'>("+pSub(x.pr)+")</span>"+(S.sort==="m2"&&q.type==="etw"&&m2Now(x.m)?"<br><b style='white-space:nowrap'>CHF "+num0(m2Now(x.m).v)+"/m²</b> <span class='rm'>("+T(m2Now(x.m).o.k==="city"?"gemessen":"Schätzung")+")</span>":""):"– <span class='rm'>"+T("Keine bestätigten Daten verfügbar")+"</span>")+"</div>"+
     "<div class='rm'>"+tx(x)+" · "+T("Steuerfuss")+" "+(x.m.tax!=null?x.m.tax+" %":"–")+(x.m.g&&x.m.g[q.type]?" · <span style='white-space:nowrap'>"+(x.m.g[q.type].pa>=0?"↗ +":"↘ ")+x.m.g[q.type].pa.toLocaleString(LOC())+"&nbsp;"+T("%/Jahr")+"</span>":"")+"</div></div>"+
     "<button class='heart' data-h='"+x.b+"' aria-label='"+T(S.saved.includes(x.b)?"Von der Merkliste entfernen":"Merken")+"'>"+(S.saved.includes(x.b)?"♥":"♡")+"</button></div></li>";
   const card=(x,i)=>{const g=x.m.g&&x.m.g[q.type],sv=S.saved.includes(x.b),tp=tier("price",x.b,q.type,M),tt=tier("time",x.b,q.type,M),tx_=tier("tax",x.b,q.type,M),tg=tier("growth",x.b,q.type,M);
     return "<li><article class='row fcard' data-b='"+x.b+"'><div class='fph'"+(x.m.ph?" data-bg=\""+esc(x.m.ph.src)+"\"":"")+"><span class='fnum'>"+(i+1)+" / "+rows.length+"</span>"+mini([x.b])+
       (x.m.ph?"<span class='credit'>"+T("Foto:")+" "+esc(x.m.ph.by||"Wikimedia Commons")+", "+esc(x.m.ph.lic||"")+"</span>":"")+"</div>"+
-      "<div class='fbody'><div class='rn'>"+esc(x.m.n)+"</div><div class='rp'>"+TL[q.type]+" "+kchf(x.pr.v)+" <span class='rm'>("+T("Median {0}",x.pr.y)+")</span> "+tbg(tp)+"</div>"+
+      "<div class='fbody'><div class='rn'>"+esc(x.m.n)+"</div><div class='rp'>"+TL[q.type]+" "+pNow(x.pr)+" <span class='rm'>("+pSub(x.pr)+")</span> "+tbg(tp)+"</div>"+
       "<div class='fkv'><div class='k"+tcl(tt)+"'><small>"+(q.mode==="car"?"🚗 "+T("Auto"):"🚆 "+T("ÖV"))+(mdest(M)!=="hb"?" → "+esc(tdest(M)):"")+"</small><b>"+tlab(x.b,x.t,M)+"</b>"+tbg(tt)+"</div>"+
       "<div class='k"+tcl(tx_)+"'><small>"+T("Steuerfuss")+"</small><b>"+(x.m.tax!=null?x.m.tax+" %":"–")+"</b>"+tbg(tx_)+"</div>"+
       "<div class='k"+tcl(tg)+"'><small>"+T("Preis seit 2008")+"</small><b class='rm'>"+(g?(g.pa>=0?"+":"")+g.pa.toLocaleString(LOC())+"&nbsp;"+T("%/Jahr"):"–")+"</b>"+tbg(tg)+"</div></div>"+
@@ -1377,7 +1407,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
      :"<div class='empty card'><b>"+T("Keine Gemeinde passt.")+"</b><p>"+(R.tooDear?T("{0} Gemeinden in Reichweite sind teurer als {1}.",R.tooDear,kchf(R.P))+" ":"")+T(R.filtered?"Lockere die Filter oben (Reisezeit, Steuerfuss, Preisanstieg) oder ändere Budget oder Objektart.":"Ziehe die Reisezeit nach rechts oder ändere Budget oder Objektart.")+"</p></div>")+
     (R.noPrice.length?"<div class='card'><p class='rm' style='margin:0'>"+T("{0} Gemeinden in Reichweite haben keinen aktuellen bestätigten Medianpreis (seit {1} zu wenige Verkäufe).",R.noPrice.length,RECENT)+"</p>"+
       "<button class='link' id='np'>"+T(S.showNoPrice?"Ausblenden":"Trotzdem anzeigen")+"</button>"+(S.showNoPrice?"<ul class='list'>"+np.map(row).join("")+"</ul>":"")+"</div>":"")+
-    "<p class='note'>"+T("Preise: Median der tatsächlichen Verkäufe ({0}, jede Grösse), Statistisches Amt Kanton Zürich. ÖV: schnellste Verbindung nach Zürich HB mit Abfahrt 7–8 Uhr, abgefragt an zwei Dienstagen im Abstand von zwei Wochen; angezeigt wird der kürzere Wert. Das ist ein günstiger Fall, nicht die typische Reisezeit. Auto: Fahrzeit ohne Verkehr (OpenStreetMap-Routing), zu Stosszeiten länger. Preisanstieg: durchschnittliche Veränderung pro Jahr zwischen dem Durchschnitt 2013–2015 und 2023–2025 der veröffentlichten Mediane (nur wo je mindestens zwei Jahre vorliegen). Sortierung nach veröffentlichten Werten – keine Bewertung.",TLP[q.type])+"</p>";
+    "<p class='note'>"+T("Preise: Median der tatsächlichen Verkäufe ({0}, jede Grösse), Statistisches Amt Kanton Zürich. ÖV: schnellste Verbindung nach Zürich HB mit Abfahrt 7–8 Uhr, abgefragt an zwei Dienstagen im Abstand von zwei Wochen; angezeigt wird der kürzere Wert. Das ist ein günstiger Fall, nicht die typische Reisezeit. Auto: Fahrzeit ohne Verkehr (OpenStreetMap-Routing), zu Stosszeiten länger. Preisanstieg: durchschnittliche Veränderung pro Jahr zwischen dem Durchschnitt 2008–2010 und 2023–2025 der veröffentlichten Mediane (je drei Jahre; ein einzelnes fehlendes Jahr wird aus den Nachbarjahren geschätzt). Sortierung nach veröffentlichten Werten – keine Bewertung.",TLP[q.type])+"</p>";
   if($("sort")){$("sort").value=S.sort;$("sort").onchange=e=>{S.sort=e.target.value;save();listResults();toast(e.target.selectedOptions[0].text+".")}}
   if($("vw"))$("vw").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.view=b.dataset.v;save();listResults();const f=document.querySelector(".feed .fcard,#lres .list");if(f)f.scrollIntoView({block:"start"})};
   if($("np"))$("np").onclick=()=>{S.showNoPrice=!S.showNoPrice;save();listResults()};
@@ -1421,11 +1451,11 @@ function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",3);const q=Object.assi
   const cell=(v)=>"<td>"+v+"</td>";
   $("view").innerHTML="<h2>"+T("Deine Favoriten")+"</h2><p class='lead' style='margin-bottom:.6rem'>"+T("Vergleiche deine Favoriten und öffne eine Gemeinde, um sie zu erkunden.")+"</p>"+
     "<div class='card favmap'>"+mini(items.map(x=>x.b),"fmap")+"</div>"+
-    "<div class='card cmp'><table><thead><tr><th></th><th>"+T("Median")+"</th><th>"+(q.mode==="car"?"🚗":"🚆")+(mdest(M)!=="hb"?" "+esc(tdest(M)):"")+"</th><th>"+T("Steuern")+"</th><th>"+T("seit 2008")+"</th><th></th></tr></thead><tbody>"+
+    "<div class='card cmp'><table><thead><tr><th></th><th>"+T(IXQ()?"Preis":"Median")+"</th><th>"+(q.mode==="car"?"🚗":"🚆")+(mdest(M)!=="hb"?" "+esc(tdest(M)):"")+"</th><th>"+T("Steuern")+"</th><th>"+T("seit 2008")+"</th><th></th></tr></thead><tbody>"+
     items.map(x=>{const g=x.m.g&&x.m.g[q.type];const tc=(k,v)=>"<td class='c"+tcl(tier(k,x.b,q.type,M))+"'>"+v+"</td>";
       return "<tr data-b='"+x.b+"'><th>"+esc(x.m.n)+"</th>"+tc("price",x.pr?kchf(x.pr.v).replace("CHF ",""):"–")+tc("time",atDest(x.b,M)?"–":x.t!=null?T("{0} Min.",x.t):"–")+
       tc("tax",x.m.tax!=null?x.m.tax+" %":"–")+tc("growth",g?(g.pa>=0?"+":"")+g.pa.toLocaleString(LOC())+" %":"–")+"<td><button class='heart' data-h='"+x.b+"' aria-label='"+T("Von der Merkliste entfernen")+"'>♥</button></td></tr>"}).join("")+
-    "</tbody></table><p class='hint'>"+T("Median: {0}, CHF. Seit 2008: Preisanstieg pro Jahr, Ø 2008–2010 bis Ø 2023–2025.",TL[q.type])+(P?" "+T("Dein geschätzter Maximalpreis: {0}",kchf(P)):"")+"</p></div>"+
+    "</tbody></table><p class='hint'>"+T(IXQ()?"Preis: {0}, CHF. Seit 2008: Preisanstieg pro Jahr, Ø 2008–2010 bis Ø 2023–2025.":"Median: {0}, CHF. Seit 2008: Preisanstieg pro Jahr, Ø 2008–2010 bis Ø 2023–2025.",TL[q.type])+(IXQ()?" "+T("Preise indexiert auf {0} (BFS-Immobilienpreisindex).",IXQ()):"")+(P?" "+T("Dein geschätzter Maximalpreis: {0}",kchf(P)):"")+"</p></div>"+
     "<div class='btns'><button class='sec' id='fmore'>"+T(S.q?"Weiter entdecken":"Passende Gemeinden finden")+"</button></div>";
   $("view").querySelectorAll(".cmp tbody tr").forEach(r=>r.onclick=e=>{if(e.target.closest(".heart")){toggleSave(r.dataset.b);vFav();return}go("gemeinde/"+r.dataset.b)});
   $("fmore").onclick=()=>go(S.q?"liste":"suche")}
@@ -1521,14 +1551,14 @@ function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateDat
 
 /* ---------------- Gemeindedetail ---------------- */
 /* Balken mit Skala: y-Achse ab 0 in CHF, ein Balken pro Jahr 2008–2025, fehlende Jahre markiert */
-function priceChart(s){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);const vals=ys.map(y=>s[y]||null).filter(Boolean);
+function priceChart(s,pr){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);const PJ=pr&&pr.ix!==1&&IXQ()?pr:null,vals=ys.map(y=>s[y]||null).filter(Boolean).concat(PJ?[PJ.v]:[]);
   if(!vals.length)return "<p>"+NA_()+"</p>";
   /* viewBox = tatsächliche Breite (Seitenrand 2×36 px), damit 12 px Schrift auch auf schmalen Handys 12 px bleibt */
   const FS=12,W=Math.max(240,Math.min(340,(window.innerWidth||340)-72)),H=206,L=58,R=6,B=24,mx=Math.max(...vals);
   const win=w=>{const r=gWin(s,w);return r?r.v:null},   // gleiche Fensterregel wie Rangliste
    
     a0=win([2008,2009,2010]),a1=win([2023,2024,2025]),TM=a0&&a1?2*FS+14:10;const step=[250e3,500e3,1e6,2e6].find(st=>mx/st<=4)||1e6,top=Math.ceil(mx/step)*step;
-  const X=i=>L+i*(W-L-R)/ys.length,bw=(W-L-R)/ys.length-3,Y=v=>TM+(H-TM-B)*(1-v/top);
+  const NS=ys.length+(PJ?1:0),X=i=>L+i*(W-L-R)/NS,bw=(W-L-R)/NS-3,Y=v=>TM+(H-TM-B)*(1-v/top);
   const fmt=v=>v>=1e6?(v/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+" "+T("Mio."):Math.round(v/1000)+"k";
   let g="";for(let v=0;v<=top+1;v+=step)g+="<line x1='"+L+"' x2='"+(W-R)+"' y1='"+Y(v)+"' y2='"+Y(v)+"' class='gl'/><text x='"+(L-6)+"' y='"+(Y(v)+4)+"' text-anchor='end' class='ax'>"+fmt(v)+"</text>";
   const bars=ys.map((y,i)=>s[y]?"<rect data-y='"+y+"' data-v='"+s[y]+"' x='"+X(i)+"' y='"+Y(s[y])+"' width='"+bw+"' height='"+(Y(0)-Y(s[y]))+"' rx='2'/>":"<rect data-y='"+y+"' class='miss' x='"+X(i)+"' y='"+(Y(0)-6)+"' width='"+bw+"' height='6' rx='1'/>").join("");
@@ -1548,9 +1578,13 @@ function priceChart(s){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);const v
     if(ax1>zx0-4&&Math.abs(yA-yZ)<FS+3){if(yA<=yZ)yA=Math.max(FS,yZ-FS-3);else yZ=Math.max(FS,yA-FS-3);if(Math.abs(yA-yZ)<FS+3)(yA<=yZ?yZ=yA+FS+3:yA=yZ+FS+3)}
     const A=seg(2008,a0,tA,"start",yA),Z=seg(2023,a1,tZ,"end",yZ);
     av=A.band+Z.band;gl=A.line+Z.line}
-  const xl=[2008,2012,2016,2020,2025].map(y=>{const e=y===2025;return "<text x='"+(X(ys.indexOf(y))+(e?bw+1:bw/2))+"' y='"+(H-6)+"' text-anchor='"+(e?"end":"middle")+"' class='ax'>"+y+"</text>"}).join("");
+  /* Hochgerechneter Balken (heller): letzter Verkaufsmedian indexiert auf das neuste IMPI-Quartal */
+  const pj=PJ?"<rect class='proj' data-y='"+esc(IXQ())+"' data-p='"+PJ.v+"' x='"+X(ys.length)+"' y='"+Y(PJ.v)+"' width='"+bw+"' height='"+(Y(0)-Y(PJ.v))+"' rx='2'/>":"";
+  const xl=(PJ?[2008,2012,2016,2020]:[2008,2012,2016,2020,2025]).map(y=>{const e=y===2025;return "<text x='"+(X(ys.indexOf(y))+(e?bw+1:bw/2))+"' y='"+(H-6)+"' text-anchor='"+(e?"end":"middle")+"' class='ax'>"+y+"</text>"}).join("")+
+    (PJ?"<text x='"+(X(ys.length)+bw+1)+"' y='"+(H-6)+"' text-anchor='end' class='ax'>"+esc(IXQ())+"</text>":"");
   const last=Math.max(...Object.keys(s).map(Number).filter(y=>y<=2025));
-  return "<svg class='pchart' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+T("Medianpreis pro Jahr in CHF")+"'>"+g+av+bars+gl+xl+"</svg>"+(a0&&a1?"<p class='hint'>"+T("Gestrichelt: Durchschnitt 2008–2010 und 2023–2025 – daraus wird die Preisentwicklung pro Jahr berechnet, gleich wie bei «Wo hat sich Kaufen gelohnt?».")+"</p>":"")+
+  return "<svg class='pchart' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+T("Medianpreis pro Jahr in CHF")+"'>"+g+av+bars+pj+gl+xl+"</svg>"+(a0&&a1?"<p class='hint'>"+T("Gestrichelt: Durchschnitt 2008–2010 und 2023–2025 – daraus wird die Preisentwicklung pro Jahr berechnet, gleich wie bei «Wo hat sich Kaufen gelohnt?».")+"</p>":"")+
+    (PJ?"<p class='hint'>"+T("Heller Balken: Median {0} auf {1} indexiert (BFS-Immobilienpreisindex), noch keine Verkaufszahlen.",PJ.y,IXQ())+"</p>":"")+
     "<p class='hint' id='pv'>"+T("Tippe auf einen Balken für den Wert. Zuletzt {0}: Median {1}.",last,kchf(s[last]))+"</p>"+
     "<p class='hint'>"+T("Kleine graue Markierung: Jahr mit zu wenigen Verkäufen, kein veröffentlichter Wert. Jeder Balken ist der Median aller Verkäufe dieses Jahres – die Mischung der verkauften Objekte ändert sich, darum schwanken einzelne Jahre.")+"</p>"}
 /* Lage im Kanton: kleine Karte mit der Gemeinde hervorgehoben, Zürich HB als Punkt, Luftlinie und Himmelsrichtung */
@@ -1570,27 +1604,30 @@ function locWire(b){const M=DATA.meta.map,me=document.querySelector(".loc .me");
 function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=lastAny(m,t),P=S.q?maxPrice(S.q.eq,S.q.inc):null;
   const fromFav=STACK[STACK.length-2]==="favoriten";
   setTop(fromFav?"favoriten":S.q?"liste":"",fromFav?"Favoriten":S.q?"Liste":"Start",S.q||S.saved.length?(fromFav?3:2):0);
-  const hist=priceChart(m[t]||{});
+  const hist=priceChart(m[t]||{},pr);
   const sv=S.saved.includes(b);
   $("view").innerHTML=(m.ph?"<div class='dimg' style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"><span class='credit'>"+T("Foto:")+" <a href='"+esc(m.ph.page)+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>, "+esc(m.ph.lic||"")+"</span></div>":"")+
     "<div style='display:flex;align-items:center;gap:8px'><h2 style='flex:1'>"+esc(m.n)+"</h2><button class='heart' id='sv' aria-label='"+T(sv?"Von der Merkliste entfernen":"Merken")+"'>"+(sv?"♥":"♡")+"</button></div>"+
-    (P&&pr?"<p class='rm' style='margin:0 0 6px'>"+(pr.v<=P?"✓ "+T("Median unter deinem geschätzten Maximalpreis von {0}",kchf(P)):T("Median über deinem geschätzten Maximalpreis von {0}",kchf(P)))+"</p>":"")+
+    (P&&pr?"<p class='rm' style='margin:0 0 6px'>"+(pr.v<=P?"✓ "+T(pr.ix!==1?"Preis (indexiert) unter deinem geschätzten Maximalpreis von {0}":"Median unter deinem geschätzten Maximalpreis von {0}",kchf(P)):T(pr.ix!==1?"Preis (indexiert) über deinem geschätzten Maximalpreis von {0}":"Median über deinem geschätzten Maximalpreis von {0}",kchf(P)))+"</p>":"")+
     glance(b,t)+
     locator(b)+
     "<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+hist+"</div>"+
     (t==="etw"?yieldCard(b):"")+
     "<details class='card more'><summary>"+T("Alle Zahlen, Erklärungen und Quellen")+"</summary>"+
     "<div class='kv'>"+
-      "<div class='wide"+tcl(tier("price",b,t,"pt"))+"'><small>"+T("Medianpreis {0}",TL[t])+" "+tbg(tier("price",b,t,"pt"))+"</small>"+(pr?"<b>"+kchf(pr.v)+"</b><span>"+T("Verkäufe {0}, jede Grösse und jedes Alter",pr.y)+"</span>"+pscale(b,t):"<b style='font-size:1rem'>"+NA_()+"</b>"+(la?"<span>"+T("Letzter veröffentlichter Wert: {0} ({1})",kchf(la.v),la.y)+"</span>":""))+"</div>"+
+      "<div class='wide"+tcl(tier("price",b,t,"pt"))+"'><small>"+T("Medianpreis {0}",TL[t])+" "+tbg(tier("price",b,t,"pt"))+"</small>"+(pr?"<b>"+pNow(pr)+"</b>"+(pr.ix!==1?"<span>"+T("Indexiert auf {0}: Verkaufsmedian {1} {2}, angepasst um {3} gemäss BFS-Immobilienpreisindex ({4}).",IXQ(),pr.y,kchf(pr.v0),(pr.ix>=1?"+":"")+(Math.round((pr.ix-1)*1000)/10).toLocaleString(LOC())+" %",TLP[t]+", "+T(DATA.meta.impi.types[m.it]))+"</span>":"<span>"+T("Verkäufe {0}, jede Grösse und jedes Alter",pr.y)+"</span>")+
+        "<span>"+T("Basis sind tatsächliche Verkäufe (jede Grösse und jedes Alter). Angebots- und Bewertungspreise liegen oft rund 10–20 % höher; die Indexierung gleicht nur die Marktentwicklung seit dem Verkaufsjahr aus.")+"</span>"+
+        (PNOTE[b]&&PNOTE[b][t]?"<span class='pnote'>⚠ "+T("Hinweis: Aktuelle Marktangaben liegen hier rund {0} % über dem Verkaufsmedian {1}, deutlich mehr als in den meisten Gemeinden. Der Median beruht womöglich auf einer untypischen Auswahl von Verkäufen.",PNOTE[b][t],pr.y)+"</span>":"")+pscale(b,t):"<b style='font-size:1rem'>"+NA_()+"</b>"+(la?"<span>"+T("Letzter veröffentlichter Wert: {0} ({1})",kchf(la.v),la.y)+"</span>":""))+"</div>"+
       "<div class='"+tcl(tier("time",b,t,"pt"))+"'><small>🚆 "+T("ÖV nach Zürich HB")+"</small>"+tbg(tier("time",b,t,"pt"))+(isCity(b)?"<b>–</b><span>"+T("in der Stadt")+"</span>":m.pt?"<b>"+T("{0} Min.",m.pt.min)+"</b><span>"+(m.pt.ph?T("{0} Verbindungen pro Stunde",m.pt.ph):"")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
       "<div class='"+tcl(tier("time",b,t,"car"))+"'><small>🚗 "+T("Auto nach Zürich HB")+"</small>"+tbg(tier("time",b,t,"car"))+(isCity(b)?"<b>–</b><span>"+T("in der Stadt")+"</span>":m.car!=null?"<b>"+T("{0} Min.",m.car)+"</b><span>"+T("ohne Verkehr")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+workTimes(b)+
-      "<div class='wide"+tcl(tier("growth",b,t,"pt"))+"'><small>"+T("Preisentwicklung {0} seit 2008",TL[t])+" "+tbg(tier("growth",b,t,"pt"))+"</small>"+(m.g&&m.g[t]?"<b>"+T("{0} % pro Jahr",(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString(LOC()))+"</b><span>"+T("insgesamt {0} % · Ø 2013–2015 → Ø 2023–2025 der veröffentlichten Mediane",(m.g[t].tot>=0?"+":"")+m.g[t].tot)+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b><span>"+T("zu wenige Jahre mit veröffentlichtem Median")+"</span>")+"</div>"+
+      "<div class='wide"+tcl(tier("growth",b,t,"pt"))+"'><small>"+T("Preisentwicklung {0} seit 2008",TL[t])+" "+tbg(tier("growth",b,t,"pt"))+"</small>"+(m.g&&m.g[t]?"<b>"+T("{0} % pro Jahr",(m.g[t].pa>=0?"+":"")+m.g[t].pa.toLocaleString(LOC()))+"</b><span>"+T("insgesamt {0} % · Ø 2008–2010 → Ø 2023–2025 der veröffentlichten Mediane",(m.g[t].tot>=0?"+":"")+m.g[t].tot)+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b><span>"+T("zu wenige Jahre mit veröffentlichtem Median")+"</span>")+"</div>"+
       "<div class='wide"+tcl(tier("tax",b,t,"pt"))+"'><small>"+T("Steuerfuss {0}",DATA.meta.taxYear)+" "+tbg(tier("tax",b,t,"pt"))+"</small>"+(m.tax!=null?"<b>"+m.tax+" %</b><span>"+T("Gemeinde, ohne Kirche")+"</span>":"<b style='font-size:1rem'>"+NA_()+"</b>")+"</div>"+
     "</div><p class='hint'>"+T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel).")+"</p>"+
     ratios(b,t,pr)+
 
     "<div class='card'><b>"+T("Quellen")+"</b><ul class='src'>"+
       "<li>"+T("Preise: {0}, {1}–{2}. Der Median ist der mittlere Verkaufspreis: Die Hälfte der Objekte war günstiger, die Hälfte teurer.",esc(T(DATA.meta.src.prices)),DATA.meta.priceYears[0],DATA.meta.priceYears[1])+"</li>"+
+      (DATA.meta.impi?"<li>"+T("Indexierung: {0}, Stand {1} (Mittel der letzten zwei Quartale).",esc(T(DATA.meta.impi.src)),IXQ())+"</li>":"")+
       "<li>"+T("Steuerfuss: {0}, {1}.",esc(T(DATA.meta.src.tax)),DATA.meta.taxYear)+"</li>"+
       "<li>"+T("Auto: {0}. Zu Stosszeiten länger.",esc(T(DATA.meta.src.car)))+"</li>"+(DATA.meta.work&&DATA.meta.work.date?"<li>"+T("Weitere Arbeitsorte: gleiche Methode, ÖV abgefragt für den {0}.",new Date(DATA.meta.work.date).toLocaleDateString(LOC()))+"</li>":"")+"<li>"+T("ÖV: {0} (abgefragt für den {1})",esc(T(DATA.meta.src.transit)),new Date(DATA.meta.transit.date).toLocaleDateString(LOC()))+(m.pt&&m.pt.stop?T(", ab Haltestelle {0}",esc(m.pt.stop)):"")+".</li>"+
       "<li>"+T("Daten aktualisiert am {0}.",new Date(DATA.meta.updated).toLocaleDateString(LOC()))+"</li></ul></div></details>"+
@@ -1600,7 +1637,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
   locWire(b);newsMuni(b);yieldWire();
   $("sv").onclick=()=>{toggleSave(b);vDetail(b)};
   const pc=document.querySelector(".pchart");if(pc)pc.onclick=e=>{const r=e.target.closest("[data-y]");if(!r)return;pc.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));r.classList.add("on");
-    $("pv").textContent=r.dataset.v?T("{0}: Median {1}",r.dataset.y,kchf(+r.dataset.v)):T("{0}: keine bestätigten Daten (zu wenige Verkäufe)",r.dataset.y)};
+    $("pv").textContent=r.dataset.p?T("{0}: ≈ {1} (indexiert)",r.dataset.y,kchf(+r.dataset.p)):r.dataset.v?T("{0}: Median {1}",r.dataset.y,kchf(+r.dataset.v)):T("{0}: keine bestätigten Daten (zu wenige Verkäufe)",r.dataset.y)};
   $("bl").onclick=()=>S.q?back("liste"):go("suche");
   if($("chg2"))$("chg2").onclick=()=>go("suche")}
 
