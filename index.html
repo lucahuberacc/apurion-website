@@ -320,7 +320,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .ybn{font-size:.86rem;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ybn small{display:inline-block;width:1.7em;color:var(--muted);font-weight:500;font-size:.75rem}
 .ybt{display:flex;height:14px;border-radius:7px;background:var(--field);overflow:hidden}.ybt i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 /* gleiche Farben wie die Kaufen-/Mieten-Linien darüber: Preise = Akzentblau, Mieten = Grau */
-.ybt .g,.ylg i.g{background:var(--accent)}.ybt .y,.ylg i.y{background:var(--muted)}
+.ybt .g,.ylg i.g{background:var(--accent)}.ybt .y,.ylg i.y{background:var(--muted)}.ybr.est .ybt .y,.ylg i.y.e{background:repeating-linear-gradient(135deg,var(--muted) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--muted)}
 .ybr b{font-size:.86rem;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}.ybr em{font-style:normal;font-size:.7rem;font-weight:650;text-align:right}.ybr em.up{color:var(--t1i)}.ybr em.dn{color:var(--t3i)}
 .ybt i{flex:none}.ybt.x{position:relative}.ybt.x::after{content:"";position:absolute;top:0;bottom:0;left:var(--z);width:2px;margin-left:-1px;background:var(--ink)}.ybt .z{background:transparent}.ybt .n,.ylg i.n{background:repeating-linear-gradient(135deg,#D73027 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #D73027}
 .ybr.on .ybn{color:var(--accent)}.ybr.off{opacity:0;pointer-events:none;visibility:hidden;transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s,visibility 0s .4s}
@@ -691,27 +691,30 @@ function yScaleNote(y){const s=yScale(y);
 function yBars(D,o){o=o||{};const lim=Math.min(o.lim||D.length,D.length),r0={};if(o.since)yieldAt(o.since).forEach((d,i)=>r0[d.b]=i);
   return "<div class='yb' data-lim='"+lim+"' style='height:"+(lim*YRH)+"px'>"+D.map((d,i)=>yRow(d,i,lim,o.hl,r0,o.y)).join("")+"</div>"}
 function yRow(d,i,lim,hl,r0,y){const w=yW(d,y||HY1),dr=r0&&r0[d.b]!=null?r0[d.b]-i:0;
-  return "<button type='button' class='ybr"+(d.b===hl?" on":"")+(i<lim?"":" off")+"' data-b='"+d.b+"' style='transform:translateY("+(i*YRH)+"px)'"+(i<lim?"":" tabindex='-1'")+">"+
+  return "<button type='button' class='ybr"+(d.e?" est":"")+(d.b===hl?" on":"")+(i<lim?"":" off")+"' data-b='"+d.b+"' style='transform:translateY("+(i*YRH)+"px)'"+(i<lim?"":" tabindex='-1'")+">"+
     "<span class='ybn'><small>"+(i+1)+"</small>"+esc(d.n)+"</span><span class='ybt"+(w.x?" x":"")+"' style='--z:"+w.x+"'><i class='z' style='width:"+w.z+"'></i><i class='n' style='width:"+w.n+"'></i><i class='g' style='width:"+w.g+"'></i><i class='y' style='width:"+w.y+"'></i></span>"+
-    "<b>"+pct1(d.t)+"</b><em class='"+(dr>0?"up":dr<0?"dn":"")+"'>"+(dr>0?"▲"+dr:dr<0?"▼"+(-dr):"")+"</em></button>"}
+    "<b>"+yPct(d)+"</b><em class='"+(dr>0?"up":dr<0?"dn":"")+"'>"+(dr>0?"▲"+dr:dr<0?"▼"+(-dr):"")+"</em></button>"}
 /* bestehende Zeilen nachführen (statt neu zeichnen), damit die Übergänge laufen */
 function yBarsUpdate(el,D,lim,since,y){const r0={};if(since)yieldAt(since).forEach((d,i)=>r0[d.b]=i);
   const seen=new Set();D.forEach((d,i)=>{seen.add(d.b);let r=el.querySelector(".ybr[data-b='"+d.b+"']");
     if(!r){const t=document.createElement("div");t.innerHTML=yRow(d,i,lim,null,r0,y);r=t.firstChild;el.appendChild(r)}
     r.style.transform="translateY("+(i*YRH)+"px)";r.classList.toggle("off",i>=lim);r.tabIndex=i<lim?0:-1;
     r.querySelector("small").textContent=i+1;const w=yW(d,y||HY1),bt=r.querySelector(".ybt");bt.classList.toggle("x",!!w.x);bt.style.setProperty("--z",w.x||"0%");["z","n","g","y"].forEach(k=>r.querySelector("."+k).style.width=w[k]);
-    r.querySelector("b").textContent=pct1(d.t);const dr=r0[d.b]!=null?r0[d.b]-i:0,e=r.querySelector("em");e.className=dr>0?"up":dr<0?"dn":"";e.textContent=dr>0?"▲"+dr:dr<0?"▼"+(-dr):""});
+    r.classList.toggle("est",!!d.e);r.querySelector("b").textContent=yPct(d);const dr=r0[d.b]!=null?r0[d.b]-i:0,e=r.querySelector("em");e.className=dr>0?"up":dr<0?"dn":"";e.textContent=dr>0?"▲"+dr:dr<0?"▼"+(-dr):""});
   el.querySelectorAll(".ybr").forEach(r=>{if(!seen.has(r.dataset.b)){r.classList.add("off");r.tabIndex=-1}});el.style.height=Math.min(lim,D.length)*YRH+"px"}
 /* Zeitbezug vor dem ersten Wert: welches Preisfenster, welcher Mietstand, was fehlt (Prüfung ChatGPT 12.12.2026) */
 const yRentP=()=>{const p=DATA.meta.rent&&DATA.meta.rent.period||"";const m=p.match(/(\d{4})$/);return m?m[1]:p};
 function yPer(y){return (y<=2010?T("Basis Ø 2008–2010, Preisanstieg noch nicht messbar."):T("Preisanstieg Ø 2008–2010 → Ø {0}–{1}.",y-2,y))+" "+
   T("Mietstand {0} (BFS), für alle Jahre gleich.",yRentP())+" "+T("Ohne Finanzierung, Steuern, Kauf- und Verkaufskosten.")}
-const yLegend=()=>"<div class='ylg'><span><i class='g'></i>"+T("Preisanstieg pro Jahr")+"</span><span><i class='y'></i>"+T("ersparte Miete minus 1 % Unterhalt")+"</span></div>";
+const yPct=d=>(d.e?"≈":"")+pct1(d.t);   // ≈ = Miete geschätzt (keine BFS-Angabe)
+const yLegend=()=>"<div class='ylg'><span><i class='g'></i>"+T("Preisanstieg pro Jahr")+"</span><span><i class='y'></i>"+T("ersparte Miete minus 1 % Unterhalt")+"</span>"+(yieldAt(HY1).some(d=>d.e)?"<span><i class='y e'></i>"+T("≈ Miete geschätzt")+"</span>":"")+"</div>";
+/* Herkunft der geschätzten Miete für Gemeindeseite und «So wird gerechnet» */
+function yEstText(e){return e.k==="nb"?T("Miete geschätzt: keine BFS-Angabe, übernommen von {0} ({1} km entfernt, ähnliche ÖV-Zeit nach Zürich HB und ähnlicher Steuerfuss).",(DATA.m[e.from]||{}).n||"",e.km.toLocaleString(LOC())):T("Miete geschätzt: keine BFS-Angabe und keine vergleichbare Gemeinde mit BFS-Miete in 5 km, darum aus dem Preisniveau geschätzt (CHF {0} pro Monat, 4 Zimmer).",num0(e.r4))}
 function yieldWire(){document.querySelectorAll(".yb").forEach(el=>el.onclick=e=>{const r=e.target.closest(".ybr");if(r&&!r.classList.contains("off"))go("gemeinde/"+r.dataset.b)})}
 function yieldCard(b){const D=yieldData(),i=D.findIndex(d=>d.b===b);if(i<0)return "";const d=D[i];
   return "<div class='card'><b>"+T("Ersparte Miete und Preisanstieg")+"</b><p class='hint' style='margin:2px 0 6px'>"+yPer(HY1)+"</p>"+
-    "<div class='ykv'><div><small>"+T("Ersparte Miete")+"</small><b>"+pct1(d.y)+"</b></div><div><small>"+T("Unterhalt")+"</small><b>−1.0 %</b></div><div><small>"+T("Preisanstieg seit 2008")+"</small><b>"+pct1(d.g)+"</b></div><div class='ysum'><small>"+T("Zusammen pro Jahr")+"</small><b>"+pct1(d.t)+"</b></div></div>"+
-    "<p class='rm' style='margin:6px 0 0'>"+T("Rang {0} von {1} Gemeinden mit Mietangabe.",i+1,D.length)+" <button class='link' type='button' onclick=\"go('rendite')\">"+T("Alle vergleichen")+"</button></p></div>"}
+    "<div class='ykv'><div><small>"+T(d.e?"Ersparte Miete (geschätzt)":"Ersparte Miete")+"</small><b>"+(d.e?"≈":"")+pct1(d.y)+"</b></div><div><small>"+T("Unterhalt")+"</small><b>−1.0 %</b></div><div><small>"+T("Preisanstieg seit 2008")+"</small><b>"+pct1(d.g)+"</b></div><div class='ysum'><small>"+T("Zusammen pro Jahr")+"</small><b>"+pct1(d.t)+"</b></div></div>"+
+    (d.e?"<p class='hint' style='margin:6px 0 0'>"+yEstText(d.e)+"</p>":"")+"<p class='rm' style='margin:6px 0 0'>"+T("Rang {0} von {1} Gemeinden.",i+1,D.length)+" <button class='link' type='button' onclick=\"go('rendite')\">"+T("Alle vergleichen")+"</button></p></div>"}
 function vYield(ys,how){setTop("","Start");const y=/^\d{4}$/.test(ys||"")?Math.max(HYS,Math.min(HY1,+ys)):HY1,D=yieldAt(y);
   /* Lücken: Fenster mit nur 2 von 3 veröffentlichten Jahresmedianen (Prüfung ChatGPT 12.12.2026, z. B. Rüti 2013) */
   const gap=D.filter(d=>d.nb<3||(y>2010&&d.nz<3)).map(d=>esc(d.n)+" ("+[d.nb<3?"2008–2010":"",y>2010&&d.nz<3?(y-2)+"–"+y:""].filter(Boolean).join(", ")+")");
@@ -726,7 +729,7 @@ function vYield(ys,how){setTop("","Start");const y=/^\d{4}$/.test(ys||"")?Math.m
     "<p>"+T("Jedes Fenster braucht mindestens 2 von 3 veröffentlichten Jahresmedianen; gemittelt werden die Jahresmediane, nicht alle Verkäufe zusammen.")+" "+(gap.length?T("Nur 2 von 3 Jahren: {0}.",gap.join("; ")):T("Alle Fenster vollständig (3 von 3 Jahren)."))+"</p>"+
     "<p>"+T("Für frühere Jahre gilt ebenfalls der Mietstand {0}, weil Gemeindemieten früherer Jahre fehlen. Verglichen werden Bestandsmieten von 4-Zimmer-Wohnungen mit Kaufpreisen von Wohnungen jeder Grösse; ob die Prozente dadurch zu hoch oder zu tief sind, ist offen. Je nach Jahr wechseln Grösse und Ausstattung der verkauften Wohnungen, das kann die Rangfolge verändern.",yRentP())+"</p>"+
     "<p>"+T("Nicht berücksichtigt: Zinsen, Steuern, Eigenmietwert, Kauf- und Verkaufskosten. Rückblick, keine Prognose, keine Anlageberatung.")+"</p>"+
-    "<p>"+T("Nur Gemeinden, für die das BFS Mieten ausweist ({0}).",D.length)+"</p></details>";
+    "<p>"+T("{0} Gemeinden mit BFS-Miete, {1} mit geschätzter Miete (≈). Geschätzt wird so: Miete der Gemeinde mit BFS-Miete, die bei ÖV-Zeit nach Zürich HB und Steuerfuss am ähnlichsten ist – aber nur, wenn sie höchstens 5 km entfernt liegt. Sonst aus dem Preisniveau: Miete der {2} BFS-Gemeinden im Verhältnis zum Medianpreis (Regression). Getestet an den BFS-Gemeinden weichen solche Schätzungen im Mittel rund 4–5 % ab.",D.filter(d=>!d.e).length,D.filter(d=>d.e).length,(DATA.meta.rentE||{}).n||"")+"</p>"+(D.some(d=>d.e)?"<p>"+T("Geschätzt: {0}.",D.filter(d=>d.e).map(d=>esc(d.n)+" ("+(d.e.k==="nb"?T("wie {0}",esc((DATA.m[d.e.from]||{}).n||"")):T("Preisniveau"))+")").join(", "))+"</p>":"")+"</details>";
   yieldWire();if(how){const dt=$("yhow");if(dt)requestAnimationFrame(()=>dt.scrollIntoView({block:"start"}))}}
 
 /* ---------------- Karte: alle Gemeinden nach Preis, Preisveränderung, Steuerfuss und ÖV nach Zürich HB ----------------
@@ -856,10 +859,10 @@ function featureBlock(label,art,title,meta,to){return "<section class='fsec'><di
    Skala, Rangpfeile und Kennzahlen beziehen sich weiterhin auf 2013–2025 (HYY0). */
 const HYS=2008,HYY0=2013;let HYD={},HYR=null;
 function yieldAt(y){y=Math.max(HYS,Math.min(HY1,y));if(HYD[y])return HYD[y];const out=[];
-  for(const[b,m]of Object.entries(DATA.m)){if(!m.rent||!m.rent.r4||!m.etw)continue;
+  for(const[b,m]of Object.entries(DATA.m)){const e=m.rent&&m.rent.r4?null:m.rentE&&m.rentE.r4?m.rentE:null,r4=e?e.r4:m.rent&&m.rent.r4;if(!r4||!m.etw)continue;   // ohne BFS-Miete: geschätzte Miete (build_demo.py, m.rentE)
     const av=ys=>{const v=ys.map(z=>m.etw[z]).filter(Boolean);return v.length>=2?v.reduce((a,c)=>a+c,0)/v.length:null},a=av([2008,2009,2010]),z=y<=2010?a:av([y-2,y-1,y]);if(!a||!z)continue;   // bis 2010 = Basisperiode: Preis = Ø 2008–2010
     const cnt=ys=>ys.filter(q=>m.etw[q]).length,nb=cnt([2008,2009,2010]),nz=y<=2010?nb:cnt([y-2,y-1,y]);   // wie viele Jahresmediane im Fenster
-    const g=y-1>2009?100*(Math.pow(z/a,1/(y-1-2009))-1):0,yl=1200*m.rent.r4/z;out.push({b,n:m.n,y:yl,g,t:yl-1+g,nb,nz})}
+    const g=y-1>2009?100*(Math.pow(z/a,1/(y-1-2009))-1):0,yl=1200*r4/z;out.push({b,n:m.n,y:yl,g,t:yl-1+g,nb,nz,e})}
   return HYD[y]=out.sort((p,q)=>q.t-p.t)}
 function yieldRange(){if(HYR)return HYR;let xs=[],gs=[];for(let y=HYY0+1;y<=HY1;y++)yieldAt(y).forEach(d=>{xs.push(d.y);gs.push(d.g)});
   return HYR={x0:Math.floor(Math.min(...xs)*2)/2,x1:Math.ceil(Math.max(...xs)*2)/2,y0:Math.floor(Math.min(...gs)),y1:Math.ceil(Math.max(...gs))}}

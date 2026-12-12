@@ -131,5 +131,60 @@ try:
     meta["m2"] = dict(mj["calib"], updated=mj["updated"], src=mj["source"])
 except FileNotFoundError:
     print("no m2.json yet")
+# Geschätzte Miete 4 Zimmer für Gemeinden ohne BFS-Mietangabe (Entscheid Luca 12.12.2026), nur für «Wo hat sich Kaufen gelohnt?»:
+# 1) nächste Gemeinde mit BFS-Miete nach ÖV-Zeit bis Zürich HB und Steuerfuss (je in Standardabweichungen) – nur wenn sie
+#    höchstens 5 km entfernt liegt (Abstand der Gemeindemittelpunkte); 2) sonst aus dem Preisniveau (log-lineare Regression der
+#    BFS-Mieten auf das Mittel der Wohnungsmediane der letzten drei Jahre). Getrennt als m.rentE gespeichert, damit echte Werte
+#    nirgends mit Schätzungen vermischt werden. Kreuzvalidierung auf den BFS-Gemeinden (12.12.2026): Nachbar ~5 %, Preisniveau ~4 % Abweichung.
+import math
+RENT_KM = 5.0
+def _centre(g):
+    pts = [p for poly in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]) for p in poly[0]]
+    return sum(p[1] for p in pts) / len(pts), sum(p[0] for p in pts) / len(pts)
+cen = {f["id"]: _centre(f["geometry"]) for f in d["geo"]["features"]}
+def _km(a, b):
+    (la1, lo1), (la2, lo2) = cen[a], cen[b]
+    return 6371 * math.hypot(math.radians(lo2 - lo1) * math.cos(math.radians((la1 + la2) / 2)), math.radians(la2 - la1))
+def _lvl(m):
+    s = m.get("etw") or {}
+    if not s:
+        return None
+    y = max(int(k) for k in s)
+    v = [s.get(str(z)) for z in (y, y - 1, y - 2) if s.get(str(z))]
+    return sum(v) / len(v) if len(v) >= 2 else None
+known = [b for b, m in out.items() if (m.get("rent") or {}).get("r4")]
+if len(known) >= 10:
+    def _sd(k):
+        v = [m[k] for m in out.values() if m.get(k) is not None]
+        mu = sum(v) / len(v)
+        return math.sqrt(sum((x - mu) ** 2 for x in v) / len(v)) or 1
+    ptv = [m["pt"]["min"] for m in out.values() if m.get("pt")]
+    mu = sum(ptv) / len(ptv); sd_pt = math.sqrt(sum((x - mu) ** 2 for x in ptv) / len(ptv)) or 1
+    sd_tax = _sd("tax")
+    xs = [(math.log(_lvl(out[b])), math.log(out[b]["rent"]["r4"])) for b in known if _lvl(out[b])]
+    mx, my = sum(x for x, _ in xs) / len(xs), sum(y for _, y in xs) / len(xs)
+    slope = sum((x - mx) * (y - my) for x, y in xs) / sum((x - mx) ** 2 for x, _ in xs)
+    nest = {"nb": 0, "px": 0}
+    for b, m in out.items():
+        if b in known or not m.get("etw"):
+            continue
+        best = None
+        if m.get("pt") and m.get("tax") is not None:
+            for c in known:
+                k = out[c]
+                if not k.get("pt") or k.get("tax") is None:
+                    continue
+                dd = ((m["pt"]["min"] - k["pt"]["min"]) / sd_pt) ** 2 + ((m["tax"] - k["tax"]) / sd_tax) ** 2
+                if best is None or dd < best[0]:
+                    best = (dd, c)
+        if best and b in cen and best[1] in cen and _km(b, best[1]) <= RENT_KM:
+            m["rentE"] = {"r4": out[best[1]]["rent"]["r4"], "k": "nb", "from": best[1], "km": round(_km(b, best[1]), 1)}
+        elif _lvl(m):
+            m["rentE"] = {"r4": round(math.exp(my + slope * (math.log(_lvl(m)) - mx)), -1), "k": "px"}
+        else:
+            continue
+        nest[m["rentE"]["k"]] += 1
+    meta["rentE"] = {"km": RENT_KM, "n": len(xs), "slope": round(slope, 3)}
+    print("rent estimates:", nest)
 json.dump({"meta": meta, "m": out, "shapes": shapes}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "municipalities")
