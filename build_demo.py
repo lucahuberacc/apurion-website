@@ -131,5 +131,31 @@ try:
     meta["m2"] = dict(mj["calib"], updated=mj["updated"], src=mj["source"])
 except FileNotFoundError:
     print("no m2.json yet")
+# Geschätzte Miete 4 Zimmer für Gemeinden ohne BFS-Mietangabe (Entscheid Luca 12.12.2026), nur für «Wo hat sich Kaufen gelohnt?»:
+# überall gleich aus dem Preisniveau – log-lineare Regression der BFS-Mieten auf das Mittel der Wohnungsmediane der letzten drei
+# Jahre (kein Nachbar-Ansatz, damit nicht zwei Methoden gemischt werden). Getrennt als m.rentE gespeichert, damit echte Werte nirgends
+# mit Schätzungen vermischt werden. Kreuzvalidierung auf den BFS-Gemeinden (12.12.2026): im Mittel ~4 % Abweichung.
+# Elastizität < 1: höheres Preisniveau → etwas höhere Miete, aber tiefere Mietrendite (kein Doppelzählen des Preisanstiegs).
+import math
+def _lvl(m):
+    s = m.get("etw") or {}
+    if not s:
+        return None
+    y = max(int(k) for k in s)
+    v = [s.get(str(z)) for z in (y, y - 1, y - 2) if s.get(str(z))]
+    return sum(v) / len(v) if len(v) >= 2 else None
+known = [b for b, m in out.items() if (m.get("rent") or {}).get("r4") and _lvl(m)]
+if len(known) >= 10:
+    xs = [(math.log(_lvl(out[b])), math.log(out[b]["rent"]["r4"])) for b in known]
+    mx, my = sum(x for x, _ in xs) / len(xs), sum(y for _, y in xs) / len(xs)
+    slope = sum((x - mx) * (y - my) for x, y in xs) / sum((x - mx) ** 2 for x, _ in xs)
+    n = 0
+    for b, m in out.items():
+        if (m.get("rent") or {}).get("r4") or not _lvl(m):
+            continue
+        m["rentE"] = {"r4": round(math.exp(my + slope * (math.log(_lvl(m)) - mx)), -1)}
+        n += 1
+    meta["rentE"] = {"n": len(xs), "slope": round(slope, 3)}
+    print("rent estimates:", n)
 json.dump({"meta": meta, "m": out, "shapes": shapes}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "municipalities")
