@@ -332,7 +332,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 /* Verlust auch ohne sichtbaren Balken erkennbar (kleine Verluste verschwinden sonst unter der Nulllinie) */
 .ybr.neg b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0;background:repeating-linear-gradient(135deg,#D73027 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px #D73027}
 .yax{margin:2px 0 0}
-@media (max-width:479px){.ybr{height:42px;grid-template-columns:minmax(0,1fr) auto 2.2em;grid-template-rows:22px 12px;row-gap:4px;align-items:center}.ybt{grid-column:1/-1;grid-row:2;height:12px}}
+@media (max-width:582px){.ybr{height:42px;grid-template-columns:minmax(0,1fr) auto 2.2em;grid-template-rows:22px 12px;row-gap:4px;align-items:center}.ybt{grid-column:1/-1;grid-row:2;height:12px}}
 </style>
 </head>
 <body>
@@ -696,9 +696,11 @@ const pct1=v=>(v>=0?"":"−")+Math.abs(v).toLocaleString(LOC(),{minimumFractionD
    Verluste wurden auf null gesetzt). Skala: in der Einzelansicht je Jahr (yScale), auf der Zeitachse der Startseite eine feste
    Skala über alle Jahre 2013–2025 (yScaleSeq).
    Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt; ist der Gesamtwert negativ, zeigt ein Balken links der Null den Verlust. */
-/* Zeilenhöhe: schmal (< 480 px) Name und Zahl oben, Balken darunter über die ganze Breite (Prüfung ChatGPT 13.12.2026:
-   bei 320 px war die Balkenspur 0 px breit, bei 390 px nur rund 55 px) */
-const YMQ=matchMedia("(max-width:479px)"),YSC={};let YRH=YMQ.matches?46:38;
+/* Zeilenhöhe: schmal (≤ 582 px) Name und Zahl oben, Balken darunter über die ganze Breite (Prüfung ChatGPT 13.12.2026:
+   bei 320 px war die Balkenspur 0 px breit, bei 390 px nur rund 55 px). Grenze 582 statt 480 px (Prüfung ChatGPT 13.12.2026 08:04):
+   Neben dem Namen bleiben der Spur rund Breite − 262 px; erst ab 583 px Fensterbreite sind das mindestens die 248 px,
+   die bei 320 px unter dem Namen zur Verfügung stehen (bei 480 px waren es nur 146 px). Muss zur CSS-Regel oben passen. */
+const YMQ=matchMedia("(max-width:582px)"),YSC={};let YRH=YMQ.matches?46:38;
 const yPlace=()=>document.querySelectorAll(".yb").forEach(el=>{el.querySelectorAll(".ybr").forEach(r=>r.style.transform="translateY("+(+r.dataset.i*YRH)+"px)");el.style.height=(+el.dataset.lim*YRH)+"px"});
 (YMQ.addEventListener?YMQ.addEventListener("change",e=>{YRH=e.matches?46:38;yPlace()}):YMQ.addListener(e=>{YRH=e.matches?46:38;yPlace()}));
 const yExt=y=>y>=2011&&y<HYY0;
