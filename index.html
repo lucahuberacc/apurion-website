@@ -1039,7 +1039,7 @@ function kScale(c){if(c.sc)return c.sc;if(c.unit==="chf"){c.sc={col:hcol,leg:hle
 function kVal(c,b,y){const d=c.v[b];return d==null?null:(c.years?(d[y]??null):d)}
 function kRender(k){const el=$("cm-"+k);if(!el||!KC)return;const c=KC.c[k];if(!c){el.innerHTML="<p class='hinfo'>"+T("Keine Daten.")+"</p>";return}
   if(c.years&&KY[k]==null)KY[k]=c.years[1];const sc=kScale(c),y=KY[k];
-  const src={ag:T("Modellschätzung von apurion für den Median einer Wohnung, nicht an gemessenen Aargauer Verkaufspreisen geprüft. Grundlagen: Gebäude- und Wohnungsregister, BFS-Regionalporträts, Steuerdaten (ESTV), Bodenpreise ZH und BL; trainiert auf Zürcher Verkaufspreisen. Gleiche Farbskala wie Zürich."),
+  const src={ag:T("Modellschätzung von apurion für den Median einer Wohnung, nicht an gemessenen Aargauer Verkaufspreisen geprüft. Grundlagen: Gebäude- und Wohnungsregister, BFS-Regionalporträts, Steuerdaten (ESTV), Fahrzeiten; trainiert auf Zürcher Verkaufspreisen. Gleiche Farbskala wie Zürich."),
     bl:T("Durchschnittlicher Preis für Wohnbauland pro m² bei Verkäufen zwischen Privaten. Nicht jede Gemeinde hat jedes Jahr Verkäufe. Eigene Farbskala, nicht mit Zürich vergleichbar."),
     ge:T("Veröffentlichter Medianpreis pro m² für Wohnungen im freien Markt. Kleine Gemeinden werden in Gruppen ausgewiesen und zeigen den Wert ihrer Gruppe. Eigene Farbskala, nicht mit Zürich vergleichbar."),
     tg:T("Amtlich geschätzter Landpreis in Einfamilienhauszonen pro m² (Mitte der amtlichen Spanne), keine Verkaufspreise. Eigene Farbskala, nicht mit Zürich vergleichbar.")}[k];
