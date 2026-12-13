@@ -23,13 +23,13 @@ jobs:
       - name: Install numpy (value model)
         run: pip install numpy==2.1.3
       - name: Download and prepare open data
-        run: python update-data.py && python build_demo.py
+        run: python update-data.py && python build_demo.py && python build_seo.py
       - name: Commit if data changed
         run: |
-          if [ -n "$(git status --porcelain data)" ]; then
+          if [ -n "$(git status --porcelain data de sitemap.xml)" ]; then
             git config user.name "apurion-data-bot"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data
+            git add data de sitemap.xml
             git commit -m "Update open data"
             git push
           else

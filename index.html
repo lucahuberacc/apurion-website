@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?</title>
-<meta name="description" content="Finde Zürcher Gemeinden, die zu deinem Budget und deinem Arbeitsweg passen – mit offiziellen Verkaufspreisen, Steuerfüssen und ÖV-Reisezeiten.">
+<meta name="description" content="Finde Zürcher Gemeinden, die zu deinem Budget und deinem Arbeitsweg passen – mit offiziellen Verkaufspreisen seit 2008, Steuerfüssen und ÖV-Reisezeiten. Dazu Karten für Aargau, Basel-Landschaft, Genf und Thurgau.">
+<link rel="canonical" href="https://apurion.com/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="apurion"><meta property="og:locale" content="de_CH">
+<meta property="og:title" content="apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?"><meta property="og:description" content="Finde Zürcher Gemeinden, die zu deinem Budget und deinem Arbeitsweg passen – mit offiziellen Verkaufspreisen seit 2008, Steuerfüssen und ÖV-Reisezeiten. Dazu Karten für Aargau, Basel-Landschaft, Genf und Thurgau.">
+<meta property="og:url" content="https://apurion.com/"><meta property="og:image" content="https://apurion.com/icons/icon-512.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://apurion.com/#org","name":"apurion","url":"https://apurion.com/","logo":"https://apurion.com/icons/icon-512.png","email":"info@apurion.com"},{"@type":"WebSite","@id":"https://apurion.com/#site","name":"apurion","url":"https://apurion.com/","inLanguage":["de","fr","it","en","es"],"publisher":{"@id":"https://apurion.com/#org"}}]}</script>
 <meta name="theme-color" content="#F5F5F7">
 <script>/* dunkel, wenn das Gerät dunkel eingestellt ist oder es draussen dunkel ist (20–7 Uhr) */
 (function(){const m=matchMedia("(prefers-color-scheme: dark)"),set=()=>{const h=new Date().getHours();const d=m.matches||h>=20||h<7;document.documentElement.classList.toggle("dark",d);
@@ -344,8 +349,8 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 <div class="wrap">
   <div class="lang" id="lang" hidden></div>
   <header class="top" id="top"></header>
-  <main id="view" aria-live="polite"><div class="spin"></div><p style="text-align:center;color:var(--muted)">Daten werden geladen…</p></main>
-  <footer id="foot"></footer>
+  <main id="view" aria-live="polite"><div class="spin"></div><p style="text-align:center;color:var(--muted)">Daten werden geladen…</p><noscript><p style="text-align:center">apurion zeigt die Median-Verkaufspreise von Wohnungen und Häusern in allen Zürcher Gemeinden, mit Steuerfuss und ÖV-Zeit nach Zürich HB. <a href="/de/immobilienpreise/">Immobilienpreise aller Zürcher Gemeinden</a></p></noscript></main>
+  <footer id="foot">© 2026 apurion · <a href="/de/immobilienpreise/">Immobilienpreise aller Zürcher Gemeinden</a></footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="/demo-i18n.js"></script>
@@ -1796,7 +1801,7 @@ function setLang(l,keepPos){
   let anchor=null,y=window.scrollY;if(keepPos){const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh"))||100;
     let best=1e9;document.querySelectorAll(".fcard").forEach(c=>{const d=Math.abs(c.getBoundingClientRect().top-hh);if(d<best&&d<innerHeight/2){best=d;anchor=c.dataset.b}})}
   LANG=l;document.documentElement.lang=l;document.title=T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?");
-  $("foot").innerHTML="© 2026 apurion · <a href='mailto:info@apurion.com'>info@apurion.com</a> · <button class='flang' id='fl'>"+LANGS[LANG]+"</button> · <a href='/app.html'>"+T("Vollversion (in Entwicklung)")+"</a>";
+  $("foot").innerHTML="© 2026 apurion · <a href='/de/immobilienpreise/'>"+T("Immobilienpreise aller Zürcher Gemeinden")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a> · <button class='flang' id='fl'>"+LANGS[LANG]+"</button> · <a href='/app.html'>"+T("Vollversion (in Entwicklung)")+"</a>";
   $("fl").onclick=()=>langBar(true);
   if(!DATA)return;route();
   if(keepPos){const c=anchor&&document.querySelector(".fcard[data-b='"+anchor+"']");
