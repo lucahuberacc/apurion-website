@@ -1,0 +1,29 @@
+# Meldet die URLs aus sitemap.xml an IndexNow (Bing, Yandex, Seznam, Naver; Bing speist auch ChatGPT-Suche und Copilot).
+# Kein Konto nötig: der Schlüssel liegt öffentlich unter /ca3ccf85a6426e30b131a841a6ca3156.txt. Google nutzt IndexNow nicht, findet die Sitemap aber über robots.txt.
+name: IndexNow
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["sitemap.xml"]
+  schedule:
+    - cron: "37 5 4 * *"   # 4. jedes Monats, nach dem Daten-Update vom 3.
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait for GitHub Pages
+        if: github.event_name == 'push'
+        run: sleep 180
+      - name: Submit sitemap URLs
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request
+          key = "ca3ccf85a6426e30b131a841a6ca3156"
+          urls = re.findall(r"<loc>([^<]+)</loc>", open("sitemap.xml").read())
+          body = json.dumps({"host": "apurion.com", "key": key, "keyLocation": f"https://apurion.com/{key}.txt", "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body, headers={"Content-Type": "application/json; charset=utf-8"})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              print("IndexNow", r.status, len(urls), "URLs")
+          PY
