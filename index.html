@@ -693,8 +693,8 @@ const pct1=v=>(v>=0?"":"−")+Math.abs(v).toLocaleString(LOC(),{minimumFractionD
    Zeilen sind absolut positioniert; beim Jahreswechsel gleiten sie an ihren neuen Rang (CSS-Übergang), die Balken wachsen mit –
    so sieht man die Veränderung. Pfeil = Rangänderung gegenüber der Rangliste 2013.
    Balkenlänge = Gesamtwert ab einem Nullpunkt (Prüfung ChatGPT 12.12.2026: 2011 waren Balken trotz 28,7 % vs. 16,4 % gleich lang,
-   Verluste wurden auf null gesetzt). Zwei feste Skalen: 2008–2010 und 2013–2025 gemeinsam; 2011–2012 erweitert (Preisanstieg erst
-   über 1–2 Jahre gemessen, Werte bis rund 29 % und unter null) – eine einzige Skala würde die Balken ab 2013 auf ein Fünftel stauchen.
+   Verluste wurden auf null gesetzt). Skala: in der Einzelansicht je Jahr (yScale), auf der Zeitachse der Startseite eine feste
+   Skala über alle Jahre 2013–2025 (yScaleSeq).
    Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt; ist der Gesamtwert negativ, zeigt ein Balken links der Null den Verlust. */
 /* Zeilenhöhe: schmal (< 480 px) Name und Zahl oben, Balken darunter über die ganze Breite (Prüfung ChatGPT 13.12.2026:
    bei 320 px war die Balkenspur 0 px breit, bei 390 px nur rund 55 px) */
@@ -922,12 +922,15 @@ function heroYield(){if(yieldAt(HY1).length<6)return "";
     "<p class='hint' id='hyp' style='margin:2px 0 4px'></p><p class='hint' id='hyn' hidden style='margin:2px 0 4px'></p><p class='hint yax' id='hyax'></p><div id='hyc'></div>"+yLegend(yScaleSeq().lo<0)+"<p class='hint' id='hysc' style='margin:2px 0 0'></p>"+
     "<div class='btns' style='justify-content:space-between;margin:4px 0 0'><button class='link' type='button' id='hymore'></button><button class='link' type='button' id='hyhow' data-go='rendite'>"+T("So wird gerechnet")+" ›</button></div></div>"}
 const HYLIM=8;let hyAll=false;
-function heroYieldPaint(y){const c=$("hyc");if(!c)return;const yy=Math.max(HYS,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
+/* Hinweis für Kartenjahre vor {HYS} immer nach dem tatsächlichen Kartenjahr setzen, vor der vorzeitigen Rückkehr (Prüfung ChatGPT 13.12.2026:
+   2013 → 2008 liess ihn unsichtbar, 2025 → 2008 → 2013 liess ihn stehen) */
+function heroYieldNote(y){const n=$("hyn");if(!n)return;n.hidden=y>=HYS;n.textContent=y>=HYS?"":T("Karte {0} · Die Rangliste beginnt {1}. Angezeigt werden die Werte für {1}.",y,HYS)+" "+T("Gewählter Auswertungsbeginn: Der Preistrend soll auf mehreren Jahresmedianen seit 2008 beruhen.")}
+function heroYieldPaint(y){const c=$("hyc");if(!c)return;heroYieldNote(y);const yy=Math.max(HYS,y);if(heroYieldPaint.y===yy&&c.firstChild)return;heroYieldPaint.y=yy;
   const D=yieldAt(yy),lim=hyAll?D.length:HYLIM,el=c.querySelector(".yb"),since=yy>YR0?YR0:null;   // Rangpfeile gegenüber Rangliste 2013
   const S_=yScaleSeq();if(!el){c.innerHTML=yBars(D,{lim,since,y:yy,s:S_});yieldWire()}else yBarsUpdate(el,D,lim,since,yy,S_);
   const ax=$("hyax");if(ax)ax.textContent=yScaleNote(S_);
   const sc=$("hysc");if(sc)sc.textContent=(ySeNote(D)?ySeNote(D)+" ":"")+(since?" "+yRankNote():"")+(D.some(d=>d.f.length||d.o.length)?" "+yDqNote():"")+(D.some(d=>d.g<0)?" "+T("Bei Preisrückgang ist der Mietbalken um den Rückgang gekürzt."):"");
-  $("hyy").textContent=String(yy);const hp=$("hyp");if(hp)hp.textContent=yPer(yy);const hw=$("hyhow");if(hw)hw.dataset.go="rendite/"+yy+"/so";const n=$("hyn");if(n){n.hidden=y>=HYS;n.textContent=T("Die Rangliste beginnt {0}: Erst dann sind Ø 2011–2013 und die Basis Ø 2008–2010 zwei getrennte Zeitfenster. Davor wäre der Preisanstieg über nur 1–2 Jahre gemessen und stark schwankend.",HYS)}
+  $("hyy").textContent=String(yy);const hp=$("hyp");if(hp)hp.textContent=yPer(yy);const hw=$("hyhow");if(hw)hw.dataset.go="rendite/"+yy+"/so";
   const mb=$("hymore");mb.textContent=hyAll?T("Weniger zeigen"):T("Alle {0} Gemeinden zeigen",D.length);
   mb.onclick=()=>{hyAll=!hyAll;heroYieldPaint.y=null;heroYieldPaint(HY)}}
 function homeFeed(){const ent=Object.entries(DATA.m);
