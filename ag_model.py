@@ -22,7 +22,7 @@ the official Basel-Landschaft flat prices per district (data/bl_apartments.csv).
 is kept from the previous file (land route, unchanged).
 Usage: python3 ag_model.py   (reads and writes only files in data/, no network)
 """
-import csv, json, math, os
+import copy, csv, json, math, os
 from datetime import date
 import numpy as np
 
@@ -50,6 +50,37 @@ def inputs(v):
             "lzs": math.log(0.5 + min(km(v["lon"], v["lat"], *p) for p in LAKE_ZH)),
             "linc": math.log(v["incMed"]), "ldens": math.log(max(v.get("density") or 50, 50)),
             "sfh": v["sfhShare"], "year": (v["medYear"] - 1980) / 20, "new": v["newShare"]}
+
+
+def regional_centres(feats):
+    """Car minutes to the nearest centre, with Aarau and Baden counted as centres too (Luca, 14.12.2026).
+    features_ch.json only knows the big centres (Zürich, Winterthur, Basel, Luzern ...), so Aarau was "40 min from
+    the centre" although it is one. Drive times to Aarau and Baden come from data/car_times.json (OSRM, Zurich and
+    Aargau municipalities), the same source and definition as carCentre. Applied to Zurich (training) and Aargau alike."""
+    try:
+        ct = json.load(open(D("car_times.json")))
+    except FileNotFoundError:
+        return 0
+    n = 0
+    for b, v in feats.items():
+        t = ct.get(b) or {}
+        reg = [t[c] for c in ("Aarau", "Baden") if t.get(c) is not None]
+        if v.get("carCentre") is not None and reg and min(reg) < v["carCentre"]:
+            v["carCentre"] = min(reg); n += 1
+    return n
+
+
+def impi_factor(ref):
+    """BFS IMPI, Switzerland: mean of the two latest quarters / mean of the reference year, for houses and flats.
+    Same rule as the Zurich prices in the app (pIx in index.html), but with the national series because the BFS
+    municipality type is not in the repo for Aargau (type series differ by about ±1–2 %)."""
+    ij = json.load(open(D("impi.json")))
+    qs = list(ij["q"]); last = [ij["q"][k] for k in qs[-2:]]
+    yr = [v for k, v in ij["q"].items() if k.endswith(ref)]
+    if len(yr) < 4:
+        return ij["latest"], {"efh": 1.0, "egw": 1.0}
+    f = {t: (sum(x[t][0] for x in last) / 2) / (sum(x[t][0] for x in yr) / 4) for t in ("efh", "egw")}
+    return ij["latest"], {t: round(v, 4) for t, v in f.items()}
 
 
 def usable(v):
@@ -102,11 +133,15 @@ def main():
     m2 = json.load(open(D("m2.json")))["m"]
     zh = json.load(open(D("zh.json")))["prices"]
     old = json.load(open(D("ag_estimates.json")))
+    as_of, ix = impi_factor(REF)
 
     t_m2 = pooled({b: v["m2"] for b, v in m2.items() if v.get("k") == "mun"})
     t_efh = pooled({b: s for b, s in zh["efh"].items() if b != "261"})
     f_m2, sd_m2, n_m2 = fit(t_m2, feats)
-    f_efh, sd_efh, n_efh = fit(t_efh, feats)
+    # houses only: with the regional centres the Aargau flats overshoot the reference prices (Aarau about +30 %),
+    # while houses were the part that was too low (check 14.12.2026). Flats keep the big-centre definition.
+    feats_h = copy.deepcopy(feats); n_reg = regional_centres(feats_h)
+    f_efh, sd_efh, n_efh = fit(t_efh, feats_h)
 
     # median flat size (m²) from GWR-type inputs, fitted on the Zurich sale statistics
     scols = ["sfh", "ldens", "year", "linc", "new"]
@@ -133,28 +168,41 @@ def main():
     bl_ratio = math.exp(float(np.mean(bl_log)))
 
     ag = sorted((b for b, v in feats.items() if v["canton"] == "ag" and usable(v)), key=int)
-    l_etw = f_m2(mat(ag, feats)) + lsize(ag); l_efh = f_efh(mat(ag, feats))
+    l_etw = f_m2(mat(ag, feats)) + lsize(ag); # Houses: distance to Lake Zurich is capped at the largest distance in the Zurich training data (Luca, 14.12.2026).
+    # Beyond it the term only extrapolates the "far from Zurich" discount; in the Fricktal (60 km) that cut houses by a
+    # third although Basel is 20 minutes away (Basel already counts as a centre via carCentre). Flats keep the raw
+    # distance: their out-of-canton check (Basel-Landschaft) already matches at 1.00.
+    zs_i = COLS.index("lzs")
+    zs_cap = max(inputs(feats_h[b])["lzs"] for b in t_efh if b in feats_h and usable(feats_h[b]))
+    X_h = mat(ag, feats_h); X_h[:, zs_i] = np.minimum(X_h[:, zs_i], zs_cap)
+    l_efh = f_efh(X_h)
     s_etw = math.sqrt(sd_m2 ** 2 + sd_size ** 2 + CROSS_SD ** 2); s_efh = math.sqrt(sd_efh ** 2 + CROSS_SD ** 2)
     r10 = lambda x: int(round(x / 10000.0) * 10000)
-    rng = lambda l, s: [r10(math.exp(l)), r10(math.exp(l - Z80 * s)), r10(math.exp(l + Z80 * s))]
+    rng = lambda l, s, f: [r10(f * math.exp(l)), r10(f * math.exp(l - Z80 * s)), r10(f * math.exp(l + Z80 * s))]
     est = {}
     for b, le, lh in zip(ag, l_etw, l_efh):
-        est[b] = {"etw": rng(le, s_etw), "efh": rng(lh, s_efh)}
+        est[b] = {"etw": rng(le, s_etw, ix["egw"]), "efh": rng(lh, s_efh, ix["efh"])}
         if (old["est"].get(b) or {}).get("land") is not None:
             est[b]["land"] = old["est"][b]["land"]
     missing = sorted(set(old["est"]) - set(est), key=int)
     for b in missing:                      # no inputs: keep the previous estimate rather than drop the municipality
-        est[b] = old["est"][b]
+        e = dict(old["est"][b])
+        if not old.get("asOf"):            # previous file was at the reference-year level: index once
+            for k, t in (("etw", "egw"), ("efh", "efh")):
+                if e.get(k):
+                    e[k] = [r10(x * ix[t]) for x in e[k]]
+        est[b] = e
 
     level = (f"Level from Zurich median sale prices (pooled {YEARS[0]}–{YEARS[-1]}, {REF} level), transferred with the "
-             f"model; out-of-canton check: Basel-Landschaft official flat prices per district = {bl_ratio:.2f} x model "
+             f"model, then indexed to {as_of} with the BFS IMPI (Switzerland; houses x{ix['efh']:.3f}, flats x{ix['egw']:.3f}); "
+             f"out-of-canton check: Basel-Landschaft official flat prices per district = {bl_ratio:.2f} x model "
              f"(2023–2025, 5 districts, no correction applied). Building land: land route, unchanged.")
     method = (f"Flats: ridge on ln CHF/m² with jobs reachable, car time to the nearest centre, distance to Lake Zurich, "
               f"median taxable income (ESTV) and population density (n={n_m2} Zurich municipalities, leave-one-out "
-              f"sd {100 * sd_m2:.0f} %), times modelled median flat size; houses: same inputs on total price (n={n_efh}, "
+              f"sd {100 * sd_m2:.0f} %), times modelled median flat size; houses: same inputs on total price, with Aarau and Baden also counted as centres and the Lake Zurich distance capped at the Zurich range ({math.exp(zs_cap) - 0.5:.0f} km) (n={n_efh}, "
               f"leave-one-out sd {100 * sd_efh:.0f} %); 80 % range for the median incl. {CROSS_SD:.2f} log-sd "
               f"cross-canton uncertainty")
-    out = {"generated": date.today().isoformat(), "level": level, "method": method,
+    out = {"generated": date.today().isoformat(), "asOf": as_of, "ix": ix, "level": level, "method": method,
            "model": {"inputs": COLS, "lambda": LAM, "years": [YEARS[0], YEARS[-1]], "ref": REF,
                      "etw_m2": {"n": n_m2, "looSd": round(sd_m2, 3), "coef": [round(float(c), 4) for c in f_m2.c]},
                      "efh": {"n": n_efh, "looSd": round(sd_efh, 3), "coef": [round(float(c), 4) for c in f_efh.c]},
@@ -167,11 +215,13 @@ def main():
     for b, i in agj["info"].items():
         if b in est:
             i["etw"], i["efh"] = est[b]["etw"], est[b]["efh"]
-    agj["level"], agj["method"], agj["updated"] = level, method, date.today().isoformat()
+    agj["level"], agj["method"], agj["updated"], agj["asOf"] = level, method, date.today().isoformat(), as_of
     json.dump(agj, open(D("ag.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 
     print(f"flats CHF/m²: n={n_m2}, LOO sd {100 * sd_m2:.1f} %; size: n={len(sb)}, sd {100 * sd_size:.1f} %; "
           f"houses: n={n_efh}, LOO sd {100 * sd_efh:.1f} %; BL official/model {bl_ratio:.3f}")
+    print(f"regional centres: carCentre shortened for {n_reg} municipalities; houses: Lake Zurich distance capped at "
+          f"{math.exp(zs_cap) - 0.5:.1f} km; indexed to {as_of}: {ix}")
     print(f"Aargau: {len(ag)} modelled, kept previous: {missing or 'none'}")
 
 
