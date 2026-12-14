@@ -285,7 +285,9 @@ table.wt{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95rem;fon
 .hcurve{display:block;width:100%;height:auto;margin:10px 0 2px}.hcurve .hl{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}.hcurve .ha{fill:var(--accent2);opacity:.8}.hcurve .hd{fill:var(--accent)}
 .hmapw{margin:4px 0 12px}.hmt{margin-bottom:8px}
 .tmap{position:relative;height:300px;border-radius:14px;overflow:hidden;background:var(--field);isolation:isolate}
-.tlsrc{margin:4px 0 0}.tlsrc summary{cursor:pointer;margin:0;list-style-position:inside}
+.fnr{font-family:inherit;font-size:.62em;font-weight:600;line-height:1;vertical-align:super;color:var(--accent);background:none;border:0;padding:0 0 0 2px;margin:0;cursor:pointer}
+.fns{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}.fns ol{margin:0;padding-left:1.3rem;font-size:.8rem;line-height:1.45;color:var(--muted)}
+.fns li{margin:0 0 .9rem;border-radius:8px;transition:background-color .6s}.fns p{margin:0 0 .3rem}.fns p:empty{display:none}.fns li.fnhi{background:var(--card);box-shadow:0 0 0 6px var(--card)}
 .tmap img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .tmap .tring{position:absolute;border:2px solid var(--accent);border-radius:50%;background:color-mix(in srgb,var(--accent) 7%,transparent);pointer-events:none;box-sizing:border-box}
 .tmap .tdot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#8E8E93;border:1.5px solid #fff;pointer-events:none}
@@ -415,6 +417,7 @@ const STACK=[];
 function go(h,replace){if(replace)location.replace("#"+h);else location.hash=h}
 function back(parent){if(STACK.length>1)history.back();else go(parent,true)}
 window.addEventListener("hashchange",route);
+document.addEventListener("click",e=>{const b=e.target.closest(".fnr");if(!b)return;const n=$("fn"+b.dataset.fn);if(n){n.scrollIntoView({behavior:"smooth",block:"center"});n.classList.remove("fnhi");void n.offsetWidth;n.classList.add("fnhi");clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove("fnhi"),1600)}});
 function route(){const h=location.hash.replace(/^#\/?/,"");
   if(STACK[STACK.length-2]===h)STACK.pop();else if(STACK[STACK.length-1]!==h)STACK.push(h);
   if(!DATA)return;document.documentElement.classList.remove("snap","pvs","pvjs");window.scrollTo(0,0);
@@ -927,6 +930,9 @@ function vStart(){setTop(null);const L=lastSearch();
     "<section class='pv pv3'>"+howCards(false,true)+"</section>"+
     "<section class='pv pv4'><div id='hfeed'>"+homeFeed()+"</div></section>"+
     "<section class='pv pv5'><section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
+    "<section class='fns' aria-label='"+T("Anmerkungen")+"'><ol>"+
+    "<li id='fn1'><p id='tlx'></p><p>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p><p id='tln'>"+tlNote()+"</p></li>"+
+    "<li id='fn2'><p id='hyp'></p><p id='hyax'></p><p id='hysc'></p><p id='krh'></p></li></ol></section>"+
     "<details class='about'><summary>"+T("Über die Daten")+"</summary>"+
     "<p class='motto'><b>apurion</b> – <i lang='en'>Assessing Property Using Reliable Information, Openly and Neutrally</i></p>"+
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
@@ -995,8 +1001,8 @@ function yieldAt(y){y=Math.max(HYS,Math.min(yLast(),y));if(HYD[y])return HYD[y];
 function yieldRange(){if(HYR)return HYR;let xs=[],gs=[];for(let y=HYY0+1;y<=HY1;y++)yieldAt(y).forEach(d=>{xs.push(d.y);gs.push(d.g)});
   return HYR={x0:Math.floor(Math.min(...xs)*2)/2,x1:Math.ceil(Math.max(...xs)*2)/2,y0:Math.floor(Math.min(...gs)),y1:Math.ceil(Math.max(...gs))}}
 function heroYield(){if(yieldAt(HY1).length<6)return "";
-  return "<div class='hyld'><div class='hyh'><b>"+T("Wo hat sich Kaufen gelohnt?")+"</b><span class='hyy' id='hyy'></span></div>"+
-    "<p class='hint' id='hyp' style='margin:2px 0 4px'></p><p class='hint' id='hyn' hidden style='margin:2px 0 4px'></p><p class='hint yax' id='hyax'></p><div id='hyc'></div>"+yLegend(yScaleSeq().lo<0)+"<p class='hint' id='hysc' style='margin:2px 0 0'></p>"+
+  return "<div class='hyld'><div class='hyh'><b>"+T("Wo sich Kaufen lohnte")+"<button type='button' class='fnr' data-fn='2' aria-label='"+T("Anmerkung {0}",2)+"'>2</button></b><span class='hyy' id='hyy'></span></div>"+
+    "<p class='hint' id='hyn' hidden style='margin:2px 0 4px'></p><div id='hyc'></div>"+yLegend(yScaleSeq().lo<0)+
     "<div class='btns' style='justify-content:space-between;margin:4px 0 0'><button class='link' type='button' id='hymore'></button><button class='link' type='button' id='hyprov' hidden></button><button class='link' type='button' id='hyhow' data-go='rendite'>"+T("So wird gerechnet")+" ›</button></div></div>"}
 const HYLIM=8;let hyAll=false;
 /* Hinweis für Kartenjahre vor {HYS} immer nach dem tatsächlichen Kartenjahr setzen, vor der vorzeitigen Rückkehr (Prüfung ChatGPT 13.12.2026:
@@ -1074,21 +1080,21 @@ function heroZH(){const M=DATA.meta.map;
    "<p class='hinfo' id='hi'>"+T("Tippe auf eine Gemeinde, um sie zu öffnen.")+"</p>"+
    "</div>"}
 /* Kaufen vs. Mieten (ganze Schweiz) als eigene Karte unter der Rangliste; Ziehen wählt das Jahr der Karte oben */
-function tlTitle(){return KI?T("Kaufen und Mieten seit {0}, ganze Schweiz",HY0):T("Kaufen im Kanton Zürich und Mieten seit {0}",HY0)}
+function tlTitle(){return KI?T("Schweiz: Kaufen vs. Mieten seit {0}",HY0):T("Kaufen vs. Mieten seit {0}",HY0)}
 function tlNote(){if(!KI&&RZH)return T("Wohnungen: Verkaufspreise im Kanton Zürich, Median über die Gemeinden, je Gemeinde gemessen an ihrem Ø 2008–2010. Mieten: durchschnittliche Nettomiete von 4-Zimmer-Wohnungen im Kanton Zürich, laufende Mietverhältnisse (BFS, Strukturerhebung), bis {0}; 2008–2009 geschätzt (gestrichelt).",Math.max(...Object.keys(RZH.v).map(Number)));
   return KI?T("Angebotspreise Eigentumswohnungen und Angebotsmieten (Wüest Partner, via SNB).")
   :T("Wohnungen: Verkaufspreise im Kanton Zürich, Median über die Gemeinden, je Gemeinde gemessen an ihrem Ø 2008–2010. Mieten: Angebotsmieten Schweiz (Wüest Partner, via SNB) – eine Zürcher Mietreihe gibt es in den Daten noch nicht.")}
-function tlRefresh(){const c=document.querySelector(".tlsec");if(!c)return;TLS=null;tlPaint.k=null;c.querySelector("#tlt").textContent=tlTitle();c.querySelector("#tln").textContent=tlNote();c.querySelector(".htl").innerHTML=tlSvg();tlWire();tlPaint(KI?HY1:HY)}
+function tlRefresh(){const c=document.querySelector(".tlsec");if(!c)return;TLS=null;tlPaint.k=null;c.querySelector("#tlt").textContent=tlTitle();if($("tln"))$("tln").textContent=tlNote();c.querySelector(".htl").innerHTML=tlSvg();tlWire();tlPaint(KI?HY1:HY)}
 function tlCard(){const sv=tlSvg();if(!sv)return "";
-  return "<section class='card tlsec'><b id='tlt'>"+tlTitle()+"</b><div class='htl'>"+sv+"</div><div class='ileg' id='hil'></div><p class='hint' id='tlx' style='margin:4px 0 0'></p><p class='hint' style='margin:4px 0 0'>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p>"+
-    "<details class='tlsrc'><summary class='hint'>"+T("Quellen")+"</summary><p class='hint' id='tln' style='margin:2px 0 0'>"+tlNote()+"</p></details></section>"}
+  return "<section class='card tlsec'><b id='tlt'>"+tlTitle()+"</b><button type='button' class='fnr' data-fn='1' aria-label='"+T("Anmerkung {0}",1)+"'>1</button><div class='htl'>"+sv+"</div><div class='ileg' id='hil'></div>"+
+    "</section>"}
 /* ---------------- Kantone zum Wischen ----------------
    ZH ist Standard, danach die übrigen Kantone alphabetisch. Jeder Kanton zeigt seine eigene Kennzahl aus seiner eigenen Quelle
    (Daten: data/cantons.json, erzeugt von build_cantons.py). Nur Aargau nutzt die Zürcher Farbskala, weil dort dieselbe Grösse
    (Median einer Wohnung) geschätzt wird; BL, GE, TG haben eine eigene Skala pro m². */
 const KT=["zh","ag","bl","ge","tg"],KTN={zh:"Zürich",ag:"Aargau",bl:"Basel-Landschaft",ge:"Genf",tg:"Thurgau"};
 let KC=null,KI=0;const KY={};
-function kTitle(i){return T(["Wie haben sich die Eigenheimpreise im Kanton Zürich entwickelt?","Was kostet eine Wohnung im Aargau? Eine Schätzung","Wie haben sich die Baulandpreise in Basel-Landschaft entwickelt?","Wie haben sich die Wohnungspreise pro m² in Genf entwickelt?","Wie haben sich die amtlichen Landwerte im Thurgau entwickelt?"][i])}
+function kTitle(i){return T(["Eigenheimpreise Zürich","Wohnungspreise Aargau (geschätzt)","Baulandpreise Basel-Landschaft","Wohnungspreise Genf","Landwerte Thurgau"][i])}
 function kSwipe(zh){return "<div class='ktabs' role='tablist' aria-label='"+T("Kanton wählen")+"'>"+KT.map((k,i)=>"<button type='button' role='tab' id='kt-"+k+"' data-i='"+i+"' aria-controls='ks-"+k+"' aria-selected='"+(i===KI)+"' title='"+esc(T(KTN[k]))+"'>"+k.toUpperCase()+"</button>").join("")+"</div>"+
   "<div class='ktrack' id='ktr'>"+KT.map((k,i)=>"<div class='kslide' role='tabpanel' id='ks-"+k+"' aria-labelledby='kt-"+k+"'>"+(i?"<div class='cmap' id='cm-"+k+"'><div class='spin sm'></div></div>":zh)+"</div>").join("")+"</div>"+
   "<div class='kdots' aria-hidden='true'>"+KT.map((k,i)=>"<i"+(i===KI?" class='on'":"")+"></i>").join("")+"</div>"}
@@ -1161,8 +1167,9 @@ function kLabels(sv,k){if(!sv)return;kLabelsLoad().then(L=>{if(!L||!L[k]||!sv.is
    Mieten pro Gemeinde, darum dort: Veränderung pro Jahr der jeweiligen Kennzahl (BL, GE, TG) bzw. Preisniveau als Schätzung (AG). */
 let kRankAll=false;
 function kRankShow(i){homeCanton(i);if(tlRefresh.k!==i){tlRefresh.k=i;tlRefresh()}const sec=$("ysec");if(!sec)return;kRankAll=false;
+  ["hyp","hyax","hysc","krh"].forEach(id=>{const e=$(id);if(e)e.textContent=""});
   if(i===0){const ok=yieldAt(HY1).length>=6;sec.hidden=!ok;if(!ok)return;if(!$("hyc")){sec.innerHTML=heroYield();heroYieldPaint.y=null;heroYieldPaint(HY);yieldWire()}return}
-  sec.hidden=false;sec.innerHTML="<div class='hyld'><div class='hyh'><b id='krt'></b><span class='hyy' id='kry'></span></div><p class='ystory' id='krs'></p><ul class='krk' id='krl'></ul><p class='hint' id='krh' style='margin:4px 0 0'></p>"+
+  sec.hidden=false;sec.innerHTML="<div class='hyld'><div class='hyh'><b><span id='krt'></span><button type='button' class='fnr' data-fn='2' aria-label='"+T("Anmerkung {0}",2)+"'>2</button></b><span class='hyy' id='kry'></span></div><p class='ystory' id='krs'></p><ul class='krk' id='krl'></ul>"+
     "<div class='btns' style='margin:4px 0 0'><button class='link' type='button' id='krm'></button></div></div>";
   kRankPaint(KT[i])}
 function kRankData(k){const c=KC.c[k];
@@ -1174,7 +1181,7 @@ function kRankData(k){const c=KC.c[k];
     rows[key]={b,n:gname||c.names[b],grp:!!gname,v:100*(Math.pow(z/a,1/(Y-1-(y0+1)))-1),go:!gname}}
   return Object.values(rows).sort((p,q)=>q.v-p.v)}
 function kRankPaint(k){const l=$("krl");if(!l||!KC)return;const c=KC.c[k],D=kRankData(k),Y=KY[k],y0=c.years&&c.years[0];
-  $("krt").textContent=T({ag:"Wo ist eine Wohnung am günstigsten? Schätzung",bl:"Wo ist Bauland am stärksten teurer geworden?",ge:"Wo sind Wohnungen pro m² am stärksten teurer geworden?",tg:"Wo sind die amtlichen Landwerte am stärksten gestiegen?"}[k]);
+  $("krt").textContent=T({ag:"Die günstigsten Gemeinden (geschätzt)",bl:"Wo Bauland am meisten zulegte",ge:"Wo Wohnungen am meisten zulegten",tg:"Wo Landwerte am meisten zulegten"}[k]);
   $("kry").textContent=c.years?String(Y):"";
   if(D.early){l.innerHTML="";$("krs").textContent=T("Für eine Veränderung braucht es mindestens fünf Jahre. Wähle auf der Karte {0} oder später.",D.early);$("krh").textContent="";$("krm").hidden=true;return}
   const lim=kRankAll?D.length:8,pc=v=>(v>=0?"+":"")+v.toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
