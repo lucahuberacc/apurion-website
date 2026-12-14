@@ -168,7 +168,14 @@ def main():
     bl_ratio = math.exp(float(np.mean(bl_log)))
 
     ag = sorted((b for b, v in feats.items() if v["canton"] == "ag" and usable(v)), key=int)
-    l_etw = f_m2(mat(ag, feats)) + lsize(ag); l_efh = f_efh(mat(ag, feats_h))
+    l_etw = f_m2(mat(ag, feats)) + lsize(ag); # Houses: distance to Lake Zurich is capped at the largest distance in the Zurich training data (Luca, 14.12.2026).
+    # Beyond it the term only extrapolates the "far from Zurich" discount; in the Fricktal (60 km) that cut houses by a
+    # third although Basel is 20 minutes away (Basel already counts as a centre via carCentre). Flats keep the raw
+    # distance: their out-of-canton check (Basel-Landschaft) already matches at 1.00.
+    zs_i = COLS.index("lzs")
+    zs_cap = max(inputs(feats_h[b])["lzs"] for b in t_efh if b in feats_h and usable(feats_h[b]))
+    X_h = mat(ag, feats_h); X_h[:, zs_i] = np.minimum(X_h[:, zs_i], zs_cap)
+    l_efh = f_efh(X_h)
     s_etw = math.sqrt(sd_m2 ** 2 + sd_size ** 2 + CROSS_SD ** 2); s_efh = math.sqrt(sd_efh ** 2 + CROSS_SD ** 2)
     r10 = lambda x: int(round(x / 10000.0) * 10000)
     rng = lambda l, s, f: [r10(f * math.exp(l)), r10(f * math.exp(l - Z80 * s)), r10(f * math.exp(l + Z80 * s))]
@@ -192,7 +199,7 @@ def main():
              f"(2023–2025, 5 districts, no correction applied). Building land: land route, unchanged.")
     method = (f"Flats: ridge on ln CHF/m² with jobs reachable, car time to the nearest centre, distance to Lake Zurich, "
               f"median taxable income (ESTV) and population density (n={n_m2} Zurich municipalities, leave-one-out "
-              f"sd {100 * sd_m2:.0f} %), times modelled median flat size; houses: same inputs on total price, with Aarau and Baden also counted as centres (n={n_efh}, "
+              f"sd {100 * sd_m2:.0f} %), times modelled median flat size; houses: same inputs on total price, with Aarau and Baden also counted as centres and the Lake Zurich distance capped at the Zurich range ({math.exp(zs_cap) - 0.5:.0f} km) (n={n_efh}, "
               f"leave-one-out sd {100 * sd_efh:.0f} %); 80 % range for the median incl. {CROSS_SD:.2f} log-sd "
               f"cross-canton uncertainty")
     out = {"generated": date.today().isoformat(), "asOf": as_of, "ix": ix, "level": level, "method": method,
@@ -213,7 +220,8 @@ def main():
 
     print(f"flats CHF/m²: n={n_m2}, LOO sd {100 * sd_m2:.1f} %; size: n={len(sb)}, sd {100 * sd_size:.1f} %; "
           f"houses: n={n_efh}, LOO sd {100 * sd_efh:.1f} %; BL official/model {bl_ratio:.3f}")
-    print(f"regional centres: carCentre shortened for {n_reg} municipalities; indexed to {as_of}: {ix}")
+    print(f"regional centres: carCentre shortened for {n_reg} municipalities; houses: Lake Zurich distance capped at "
+          f"{math.exp(zs_cap) - 0.5:.1f} km; indexed to {as_of}: {ix}")
     print(f"Aargau: {len(ag)} modelled, kept previous: {missing or 'none'}")
 
 
