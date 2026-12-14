@@ -1666,7 +1666,7 @@ function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateDat
   const RT=rateTicker(R);
   box.querySelector(".spin").outerHTML=
     (FL.length||RT?"<div class='nfin'><p class='nsub'>"+T("Zinsen und Markt")+"</p>"+RT+"<ul class='nl'>"+FL.slice(0,3).map(fItem).join("")+"</ul>"+
-      (FL.length?"<p class='hint'>"+T("Quelle: {0}. Stand {1}.","<a href='"+esc(F.srcUrl)+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>",new Date(F.updated).toLocaleDateString(LOC()))+"</p>":"")+"</div>":"")+
+      (FL.length?"<p class='hint'>"+T("Quelle: {0}. Stand {1}.",(FL.slice(0,3).some(i=>i.s==="SNB")?"<a href='"+esc(F.srcUrl)+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>":"")+(FL.slice(0,3).some(i=>i.s==="SNB")&&FL.slice(0,3).some(i=>i.s!=="SNB")?", ":"")+(FL.slice(0,3).some(i=>i.s!=="SNB")?T("Bundesamt für Statistik"):""),new Date(F.updated).toLocaleDateString(LOC()))+"</p>":"")+"</div>":"")+
     (L.length?"<div class='nzh'><p class='nsub'>"+T("Neue Wohnbauprojekte: grössere Vorhaben aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p>"+
       "<ul class='nl' id='nlc'>"+L.slice(0,3).map(i=>nItem(i,true)).join("")+"</ul>"+
       (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)+"</div>":"");

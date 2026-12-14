@@ -16,7 +16,17 @@ KEEP = re.compile(r"lagebeurteilung|leitzins|geldpolitik|finanzstabilit|hypothek
                   r"monetary policy|policy rate|financial stability|mortgage|real estate|residential|"
                   r"politique monétaire|situation économique et monétaire|taux directeur|stabilité financière|hypothéc|immobili|logement", re.I)
 DAYS = 60
-NS = {"dc": "http://purl.org/dc/elements/1.1/", "atom": "http://www.w3.org/2005/Atom"}
+# Von Hand gesetzte Top-Storys anderer amtlicher Quellen (Luca, 14.12.2026: BFS-Handänderungsstatistik über der SNB).
+# Sie bleiben, solange sie jünger als DAYS sind; die Startseite zeigt ohnehin nur die letzten 14 Tage.
+PINNED = {
+    "de": [{"d": "2026-12-14", "t": "Kaufen oder erben? Im Kanton Zürich wird fast jede dritte Immobilie vererbt",
+            "u": "https://apurion.com/de/kaufen-oder-erben-2025/", "s": "BFS"}],
+    "en": [{"d": "2026-12-14", "t": "Buy or inherit? In Zurich, almost one in three properties is inherited",
+            "u": "https://apurion.com/de/kaufen-oder-erben-2025/", "s": "BFS"}],
+    "fr": [{"d": "2026-12-14", "t": "Acheter ou hériter ? À Zurich, près d'un bien immobilier sur trois est hérité",
+            "u": "https://apurion.com/de/kaufen-oder-erben-2025/", "s": "OFS"}],
+}
+NS ={"dc": "http://purl.org/dc/elements/1.1/", "atom": "http://www.w3.org/2005/Atom"}
 
 
 def allowed(url):
@@ -74,7 +84,11 @@ def main(today=None):
             print(lang, len(items[lang]), "relevant", [r["d"] + " " + r["t"][:60] for r in items[lang][:3]])
         except Exception as e:
             print("feed failed", lang, e)
-            items[lang] = old.get(lang, [])
+            items[lang] = [r for r in old.get(lang, []) if r.get("s") == "SNB"]
+    for lang, pins in PINNED.items():
+        keep = [p for p in pins if (today - dt.date.fromisoformat(p["d"])).days <= DAYS]
+        urls = {p["u"] for p in keep}
+        items[lang] = sorted(keep + [r for r in items.get(lang, []) if r["u"] not in urls], key=lambda r: r["d"], reverse=True)
     json.dump({"updated": today.isoformat(), "src": "Schweizerische Nationalbank, Medienmitteilungen (RSS)",
                "srcUrl": "https://www.snb.ch/en/services-events/digital-services/rss-calendar-feeds", "items": items},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
