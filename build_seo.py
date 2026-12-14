@@ -88,11 +88,12 @@ def page(title, desc, canon, body, ld, updated):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <style>{CSS}</style>
+<script data-goatcounter="https://apurion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <main>
 {body}
-<footer>Datenstand {E(updated)} · © 2026 apurion · <a href="{BASE}">Alle Zürcher Gemeinden</a> · <a href="/">Startseite</a> · <a href="mailto:info@apurion.com">info@apurion.com</a><br>Keine Finanzberatung. Zahlen ohne Gewähr; massgebend sind die genannten Quellen.</footer>
+<footer>Datenstand {E(updated)} · © 2026 apurion · <a href="{BASE}">Alle Zürcher Gemeinden</a> · <a href="/">Startseite</a> · <a href="mailto:info@apurion.com">info@apurion.com</a><br>Keine Finanzberatung. Zahlen ohne Gewähr; massgebend sind die genannten Quellen. Besuche werden anonym und ohne Cookies gezählt (GoatCounter).</footer>
 </main>
 </body>
 </html>
