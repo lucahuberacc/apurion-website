@@ -99,6 +99,80 @@ def page(title, desc, canon, body, ld, updated):
 """
 
 
+STATIM_PATH = "/de/kaufen-oder-erben-2025/"
+
+
+def pct(a, b):
+    return f"{100 * a / b:.0f} %"
+
+
+def statim_page():
+    """Kaufen oder erben? – BFS-Handänderungsstatistik (STATIM), erste Ausgabe 14.12.2026 (Luca, 14.12.2026: Top-Story).
+    Zahlen aus data/statim.json; nur Werte aus der BFS-Mitteilung, keine eigenen Schätzungen."""
+    p = os.path.join(HERE, "data", "statim.json")
+    if not os.path.exists(p):
+        return None
+    d = json.load(open(p, encoding="utf-8"))
+    c, ser, sh, ap = d["ch2025"], d["erbschaftCH"], d["erbAnteilKanton2025"], set(d.get("approx", []))
+    yrs = sorted(ser, key=int)
+    y0, y1 = yrs[0], yrs[-1]
+    prov = d.get("provisional")
+    canon = SITE + STATIM_PATH
+    mx = max(ser.values())
+    rows = "".join(f"<tr><td>{y}{' <small>provisorisch</small>' if y == prov else ''}</td><td>{num(ser[y])}</td>"
+                   f"<td>{'' if y == y0 else ('%+.1f %%' % (100 * (ser[y] / ser[str(int(y) - 1)] - 1)))}</td></tr>" for y in reversed(yrs))
+    krows = "".join(f"<tr><td>{'<b>' + E(k) + '</b>' if k == 'Zürich' else E(k)}</td><td>{'≈ ' if k in ap else ''}{v} %</td></tr>"
+                    for k, v in sorted(sh.items(), key=lambda kv: -kv[1]))
+    obj = d.get("erbAnteilObjekt2025") or {}
+    title = f"Kaufen oder erben? Jede vierte Immobilie wird vererbt ({y1}) | apurion"
+    desc = (f"{y1} wechselten in der Schweiz {num(c['total'])} Gebäude und Stockwerkeinheiten den Besitzer: {num(c['kauf'])} Käufe, "
+            f"{num(c['erbschaft'])} Erbschaften. Im Kanton Zürich ist fast jede dritte Handänderung eine Erbschaft. Neue BFS-Statistik.")
+    body = f"""<nav class="bc"><a href="/">apurion</a> › Kaufen oder erben?</nav>
+<h1>Kaufen oder erben? Jede vierte Immobilie in der Schweiz wird vererbt</h1>
+<p class="lead">{y1} wechselten in der Schweiz <b>{num(c['total'])}</b> Gebäude und Stockwerkeinheiten den Besitzer. <b>{num(c['kauf'])}</b> davon wurden gekauft ({pct(c['kauf'], c['total'])}), <b>{num(c['erbschaft'])}</b> vererbt ({pct(c['erbschaft'], c['total'])}). Das zeigt die neue Immobilien-Handänderungsstatistik des Bundesamts für Statistik, die am 14. Dezember 2026 zum ersten Mal erschienen ist.</p>
+<div class="card"><dl>
+<dt>Handänderungen {y1}</dt><dd>{num(c['total'])}</dd>
+<dt>Kauf</dt><dd>{num(c['kauf'])} · {pct(c['kauf'], c['total'])}</dd>
+<dt>Erbschaft</dt><dd>{num(c['erbschaft'])} · {pct(c['erbschaft'], c['total'])}</dd>
+<dt>Schenkung und Tausch</dt><dd>{num(c['schenkungTausch'])} · {pct(c['schenkungTausch'], c['total'])}</dd>
+<dt>Erbschaften {y1} gegenüber {y0}</dt><dd>{'%+.0f %%' % (100 * (ser[y1] / ser[y0] - 1))}</dd>
+</dl></div>
+<h2>Kanton Zürich: fast jede dritte Handänderung ist eine Erbschaft</h2>
+<p>Im Kanton Zürich waren {y1} <b>{sh.get('Zürich')} %</b> der Handänderungen Erbschaften – deutlich mehr als im Schweizer Schnitt. Am höchsten ist der Anteil in Zug und Graubünden, am tiefsten in Nidwalden und im Wallis, wo besonders viel gekauft wird.{(' Bei Einfamilienhäusern liegt der Erbanteil schweizweit bei ' + str(obj['Einfamilienhaus']) + ' %, bei Stockwerkeigentum bei ' + str(obj['Stockwerkeigentum']) + ' %.') if obj.get('Einfamilienhaus') and obj.get('Stockwerkeigentum') else ''}</p>
+<div class="card tw"><table><thead><tr><th>Kanton</th><th>Anteil Erbschaften {y1}</th></tr></thead><tbody>{krows}</tbody></table>
+<p><small>Anteil an allen Handänderungen. Hier nur Kantone, deren Wert in der ersten Veröffentlichung genannt wurde; ≈ = gerundet («jede dritte»).</small></p></div>
+<p>Für Kaufinteressierte heisst das: Ein grosser Teil der Häuser und Wohnungen wechselt den Besitzer, ohne dass er zum Verkauf steht. Was auf den Markt kommt, ist entsprechend knapper.</p>
+<p><a class="cta" href="{BASE}">Immobilienpreise aller Zürcher Gemeinden</a><a class="cta sec" href="/#suche">Passende Gemeinden finden</a></p>
+<h2>Vererbte Objekte pro Jahr, Schweiz</h2>
+<div class="card tw"><table><thead><tr><th>Jahr</th><th>Vererbte Objekte</th><th>gegenüber Vorjahr</th></tr></thead><tbody>{rows}</tbody></table>
+<p><small>Gebäude und Stockwerkeinheiten. {prov} provisorisch: Datenstand Ende April; einzelne Grundbuchämter hatten noch nicht alle Geschäfte erfasst, die Zahl kann noch steigen.</small></p></div>
+<h2>Was gezählt wird</h2>
+<ul>
+<li>Grundlage sind die Daten aller kantonalen Grundbuchämter, als Zeitreihe ab {y0}.</li>
+<li>Erbschaft umfasst Erbteilung, Vermächtnis und Erbvorbezug (z. B. Eltern übertragen das Haus zu Lebzeiten an die Kinder).</li>
+<li>Gezählt werden nur bebaute Grundstücke; die Statistik enthält Anzahlen, keine Preise.</li>
+</ul>
+<h2>Quellen</h2>
+<ul>
+<li>Bundesamt für Statistik: <a href="{E(d['srcUrl'])}">Immobilien-Handänderungsstatistik {y1}</a>, Medienmitteilung vom 14.12.2026; Daten: <a href="{E(d['dataUrl'])}">Immobilien-Handänderungen nach Kanton, Objekttyp und Transaktionstyp, {y0}–{y1}</a>. Nutzung: {E(d.get('licence', ''))}.</li>
+<li>Immobilienpreise der Zürcher Gemeinden: Statistisches Amt des Kantons Zürich, Handänderungsstatistik (<a href="{SRC_PRICES}">opendata.swiss</a>).</li>
+</ul>"""
+    org = {"@type": "Organization", "name": "apurion", "url": SITE + "/"}
+    ld = {"@context": "https://schema.org", "@graph": [
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "apurion", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Kaufen oder erben?", "item": canon}]},
+        {"@type": "Article", "headline": f"Kaufen oder erben? Jede vierte Immobilie in der Schweiz wird vererbt ({y1})",
+         "description": desc, "url": canon, "inLanguage": "de", "datePublished": d["updated"], "dateModified": d["updated"],
+         "author": org, "publisher": org, "isBasedOn": d["srcUrl"], "citation": d["dataUrl"],
+         "about": [{"@type": "Thing", "name": "Immobilien-Handänderungen"}, {"@type": "Thing", "name": "Erbschaft"}],
+         "spatialCoverage": {"@type": "Place", "name": "Schweiz"}}]}
+    out = os.path.join(HERE, STATIM_PATH.strip("/"))
+    os.makedirs(out, exist_ok=True)
+    open(os.path.join(out, "index.html"), "w").write(page(title, desc, canon, body, ld, d["updated"]))
+    return canon, d["updated"]
+
+
 def main():
     demo = json.load(open(os.path.join(HERE, "data", "demo.json")))
     zh = json.load(open(os.path.join(HERE, "data", "zh.json")))
@@ -207,7 +281,11 @@ def main():
           "dateModified": updated, "publisher": org}
     open(os.path.join(HERE, "de", "immobilienpreise", "index.html"), "w").write(page(title, desc, SITE + BASE, body, ld, updated))
 
-    sm = [(SITE + "/", updated), (SITE + BASE, updated)] + [(u, updated) for u in sorted(urls)]
+    sm = [(SITE + "/", updated), (SITE + BASE, updated)]
+    st = statim_page()
+    if st:
+        sm.append(st)
+    sm += [(u, updated) for u in sorted(urls)]
     with open(os.path.join(HERE, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u, d in sm:
