@@ -33,7 +33,11 @@ REF = "2025"
 LAM = 5.0                 # ridge penalty on standardised inputs
 CROSS_SD = 0.06           # extra log-sd for the transfer to another canton (BL check: se about 0.04)
 Z80 = 1.2816
-COLS = ["ljobs", "lcar", "lzs", "linc", "ldens"]
+COLS = ["ljobs", "lcar", "lzs", "linc", "ldens", "shore"]
+# Lakeshore (any lake): 1 at the shore, falling linearly to 0 at SHORE_KM from the dwelling-weighted centre (Luca, 14.12.2026,
+# Hallwilersee). Unlike the dropped "km to any lake" it only reaches shore villages: Reinach/Menziken (2.6 km) get nothing.
+# Zurich fit: flats leave-one-out 11.6 % -> 10.9 %, houses 15.8 % unchanged.
+SHORE_KM = 2.5
 # Lake Zurich shoreline (approximate points, lon/lat); distance check against features.json zsKm: r = 0.97
 LAKE_ZH = [(8.545, 47.366), (8.553, 47.34), (8.565, 47.30), (8.60, 47.262), (8.66, 47.235), (8.71, 47.215),
            (8.78, 47.205), (8.82, 47.222), (8.76, 47.235), (8.72, 47.245), (8.66, 47.265), (8.62, 47.29),
@@ -49,11 +53,13 @@ def inputs(v):
     return {"ljobs": math.log(v["jobsReach"]), "lcar": math.log(max(v["carCentre"], 3)),
             "lzs": math.log(0.5 + min(km(v["lon"], v["lat"], *p) for p in LAKE_ZH)),
             "linc": math.log(v["incMed"]), "ldens": math.log(max(v.get("density") or 50, 50)),
+            "shore": max(0.0, 1 - (v["lakeKm"] if v.get("lakeKm") is not None else 99) / SHORE_KM),
             "sfh": v["sfhShare"], "year": (v["medYear"] - 1980) / 20, "new": v["newShare"]}
 
 
 def regional_centres(feats):
-    """Car minutes to the nearest centre, with Aarau and Baden counted as centres too (Luca, 14.12.2026).
+    """Car minutes to the nearest centre, with Aarau, Baden and Zug counted as centres too (Luca, 14.12.2026;
+    Luzern is already one of the big centres).
     features_ch.json only knows the big centres (Zürich, Winterthur, Basel, Luzern ...), so Aarau was "40 min from
     the centre" although it is one. Drive times to Aarau and Baden come from data/car_times.json (OSRM, Zurich and
     Aargau municipalities), the same source and definition as carCentre. Applied to Zurich (training) and Aargau alike."""
@@ -64,7 +70,7 @@ def regional_centres(feats):
     n = 0
     for b, v in feats.items():
         t = ct.get(b) or {}
-        reg = [t[c] for c in ("Aarau", "Baden") if t.get(c) is not None]
+        reg = [t[c] for c in ("Aarau", "Baden", "Zug") if t.get(c) is not None]
         if v.get("carCentre") is not None and reg and min(reg) < v["carCentre"]:
             v["carCentre"] = min(reg); n += 1
     return n
@@ -198,8 +204,8 @@ def main():
              f"out-of-canton check: Basel-Landschaft official flat prices per district = {bl_ratio:.2f} x model "
              f"(2023–2025, 5 districts, no correction applied). Building land: land route, unchanged.")
     method = (f"Flats: ridge on ln CHF/m² with jobs reachable, car time to the nearest centre, distance to Lake Zurich, "
-              f"median taxable income (ESTV) and population density (n={n_m2} Zurich municipalities, leave-one-out "
-              f"sd {100 * sd_m2:.0f} %), times modelled median flat size; houses: same inputs on total price, with Aarau and Baden also counted as centres and the Lake Zurich distance capped at the Zurich range ({math.exp(zs_cap) - 0.5:.0f} km) (n={n_efh}, "
+              f"median taxable income (ESTV), population density and lakeshore (any lake, within {SHORE_KM} km) (n={n_m2} Zurich municipalities, leave-one-out "
+              f"sd {100 * sd_m2:.0f} %), times modelled median flat size; houses: same inputs on total price, with Aarau, Baden and Zug also counted as centres and the Lake Zurich distance capped at the Zurich range ({math.exp(zs_cap) - 0.5:.0f} km) (n={n_efh}, "
               f"leave-one-out sd {100 * sd_efh:.0f} %); 80 % range for the median incl. {CROSS_SD:.2f} log-sd "
               f"cross-canton uncertainty")
     out = {"generated": date.today().isoformat(), "asOf": as_of, "ix": ix, "level": level, "method": method,
