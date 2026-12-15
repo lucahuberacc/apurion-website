@@ -926,7 +926,7 @@ function gsWire(){const inp=$("gsq"),box=$("gss");if(!inp)return;let tm=null;
   box.onclick=e=>{const b=e.target.closest("button[data-b]");if(!b)return;box.innerHTML="";go("gemeinde/"+b.dataset.b)}}
 function vStart(){setTop(null);const L=lastSearch();
   $("view").innerHTML="<section class='pv pv1' aria-labelledby='htitle'><div class='pvhd'><h1 class='htitle' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h1>"+
-    "<p class='pvsub'>"+T("Alle Gemeinden auf einen Blick, Jahr für Jahr.")+"</p>"+
+    "<p class='pvsub'>"+T("Immobilienpreise verstehen. Unabhängig. Transparent.")+"</p>"+
     "<div class='hact' id='hact'><div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+(!S.q&&!L?"<button class='sec' data-go='karte'>"+T("Karte öffnen")+"</button>":"")+"</div>"+
