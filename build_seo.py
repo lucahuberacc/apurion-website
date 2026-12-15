@@ -287,6 +287,10 @@ def main():
     if st:
         sm.append(st)
     sm += [(u, updated) for u in sorted(urls)]
+    art = os.path.join(HERE, "de", "analysen", "articles.json")  # written by tools/build_insights.py
+    if os.path.exists(art):
+        sm.append((SITE + "/de/analysen/", updated))
+        sm += [(a["url"], a["date"]) for a in json.load(open(art))]
     with open(os.path.join(HERE, "sitemap.xml"), "w") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u, d in sm:
