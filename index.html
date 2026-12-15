@@ -833,8 +833,15 @@ function mShort(){const L=MS.l,ty=T(MS.t==="efh"?"Häuser":"Wohnungen");
   return L==="preis"?T("Median {0}",ty):L==="veraenderung"?T("{0}, pro Jahr seit 2008",ty):L==="steuern"?T("Steuerfuss {0}",DATA.meta.taxYear):L==="reisezeit"?T("Minuten nach Zürich HB"):T("pro Stunde nach Zürich HB")}
 function mGrey(){return T(MS.l==="preis"||MS.l==="veraenderung"?"zu wenige Verkäufe":MS.l==="steuern"?"keine Angabe":"Zürich selbst oder keine Haltestelle")}
 function mSrc(){const s=DATA.meta.src||{};return MS.l==="steuern"?s.tax:MS.l==="reisezeit"||MS.l==="verbindungen"?s.transit:s.prices}
-function vMap(id){if(MS.y==null)MS.y=HY1;if(id&&ML.some(x=>x[0]===id))MS.l=id;setTop(null);const M=DATA.meta.map,yrs=[];for(let y=HY0;y<=HY1;y++)yrs.push(y);
-  $("view").innerHTML="<h2>"+T("Karte")+"</h2><p class='lead' style='margin-bottom:.8rem'>"+T("Alle Gemeinden im Kanton Zürich im Vergleich. Tippe auf eine Gemeinde für den Wert.")+"</p>"+
+function mTabs(){return "<div class='ktabs mkt' role='tablist' aria-label='"+T("Kanton wählen")+"'>"+KT.map((k,i)=>"<button type='button' role='tab' data-k='"+k+"' aria-selected='"+(i===KI)+"' title='"+esc(T(KTN[k]))+"'>"+k.toUpperCase()+"</button>").join("")+"</div>"}
+function mTabsWire(){const t=$("view").querySelector(".mkt");if(t)t.onclick=e=>{const b=e.target.closest("button[data-k]");if(b&&b.dataset.k!==KT[KI])go("karte/"+b.dataset.k,true)}}
+function vKMap(k){setTop(null);
+  $("view").innerHTML="<h2>"+T("Karte")+"</h2><p class='lead' style='margin-bottom:.8rem'>"+T("Alle Gemeinden im Kanton {0}. Tippe auf eine Gemeinde für Details.",T(KTN[k]))+"</p>"+mTabs()+
+    "<div class='cmap' id='cm-"+k+"'><div class='spin sm'></div></div>";
+  mTabsWire();kLoad()}
+function vMap(id){if(KT.includes(id))KI=KT.indexOf(id);else if(id&&ML.some(x=>x[0]===id))KI=0;kKeep();if(KI)return vKMap(KT[KI]);
+  if(MS.y==null)MS.y=Math.max(HY0,Math.min(HY1,Math.round(HY)));if(id&&ML.some(x=>x[0]===id))MS.l=id;setTop(null);const M=DATA.meta.map,yrs=[];for(let y=HY0;y<=HY1;y++)yrs.push(y);
+  $("view").innerHTML="<h2>"+T("Karte")+"</h2><p class='lead' style='margin-bottom:.8rem'>"+T("Alle Gemeinden im Kanton Zürich im Vergleich. Tippe auf eine Gemeinde für den Wert.")+"</p>"+mTabs()+
     "<div class='seg mlay' id='mlay' role='group' aria-label='"+T("Was zeigt die Karte?")+"'>"+ML.map(([k,l])=>"<button type='button' data-l='"+k+"' aria-pressed='"+(MS.l===k)+"'>"+T(l)+"</button>").join("")+"</div>"+
     "<div class='mctl' id='mctl'><div class='seg' id='mtyp' role='group' aria-label='"+T("Art")+"'><button type='button' data-t='etw' aria-pressed='"+(MS.t==="etw")+"'>"+T("Wohnungen")+"</button><button type='button' data-t='efh' aria-pressed='"+(MS.t==="efh")+"'>"+T("Häuser")+"</button></div>"+
     "</div>"+
@@ -844,7 +851,7 @@ function vMap(id){if(MS.y==null)MS.y=HY1;if(id&&ML.some(x=>x[0]===id))MS.l=id;se
     "<div class='hctl' id='myrw'><input type='range' id='myr' min='"+HY0+"' max='"+HY1+"' step='1' value='"+MS.y+"' aria-label='"+T("Jahr")+"'></div><div class='kyax' id='myax'><span>"+HY0+"</span><span>"+HY1+"</span></div></div>"+
     "<p class='ksrc' id='msrc'></p>"+
     "<p class='hint'>"+T("Weitere Ebenen wie Lebenskosten, Steuervorteil, Rendite und Bautätigkeit gibt es vorerst in der")+" <a href='/app.html'>"+T("Vollversion")+"</a>.</p>";
-  const sv=$("view").querySelector(".mmap svg");
+  const sv=$("view").querySelector(".mmap svg");mTabsWire();
   $("mlay").onclick=e=>{const b=e.target.closest("button[data-l]");if(!b)return;MS.l=b.dataset.l;history.replaceState(null,"","#karte/"+MS.l);mPaint()};
   $("mtyp").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;MS.t=b.dataset.t;mPaint()};
   $("myr").oninput=e=>{MS.y=+e.target.value;mPaint()};
@@ -1093,7 +1100,9 @@ function tlCard(){const sv=tlSvg();if(!sv)return "";
    (Daten: data/cantons.json, erzeugt von build_cantons.py). Nur Aargau nutzt die Zürcher Farbskala, weil dort dieselbe Grösse
    (Median einer Wohnung) geschätzt wird; BL, GE, TG haben eine eigene Skala pro m². */
 const KT=["zh","ag","bl","ge","tg"],KTN={zh:"Zürich",ag:"Aargau",bl:"Basel-Landschaft",ge:"Genf",tg:"Thurgau"};
-let KC=null,KI=0;const KY={};
+let KC=null,KI=(()=>{try{const i=KT.indexOf(sessionStorage.getItem("apurion.canton"));return i>0?i:0}catch(e){return 0}})();const KY={};
+/* Ein Kanton für alle Tabs (Wunsch Luca 15.12.2026): Entdecken und Karte zeigen denselben Kanton; gilt für die Sitzung. */
+function kKeep(){try{sessionStorage.setItem("apurion.canton",KT[KI])}catch(e){}}
 function kTitle(i){return T(["Eigenheimpreise Zürich","Wohnungspreise Aargau (geschätzt)","Baulandpreise Basel-Landschaft","Wohnungspreise Genf","Landwerte Thurgau"][i])}
 function kSwipe(zh){return "<div class='ktabs' role='tablist' aria-label='"+T("Kanton wählen")+"'>"+KT.map((k,i)=>"<button type='button' role='tab' id='kt-"+k+"' data-i='"+i+"' aria-controls='ks-"+k+"' aria-selected='"+(i===KI)+"' title='"+esc(T(KTN[k]))+"'>"+k.toUpperCase()+"</button>").join("")+"</div>"+
   "<div class='ktrack' id='ktr'>"+KT.map((k,i)=>"<div class='kslide' role='tabpanel' id='ks-"+k+"' aria-labelledby='kt-"+k+"'>"+(i?"<div class='cmap' id='cm-"+k+"'><div class='spin sm'></div></div>":zh)+"</div>").join("")+"</div>"+
@@ -1140,7 +1149,7 @@ function kEnsure(){KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el&&!el.queryS
 function kLoad(){if(KC){kEnsure();return Promise.resolve(KC)}if(kLoad.p)return kLoad.p;kLoad.p=fetch("data/cantons.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{KC=d;KT.slice(1).forEach(kRender);return d}).catch(()=>{kLoad.p=null;KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el)el.innerHTML="<p class='hinfo'>"+T("Die Daten konnten nicht geladen werden.")+"</p>"})});return kLoad.p}
 function kSet(i,scroll){i=Math.max(0,Math.min(KT.length-1,i));const tr=$("ktr");if(!tr)return;
   if(scroll)tr.scrollTo({left:i*tr.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-  if(i===KI&&!scroll)return;KI=i;
+  if(i===KI&&!scroll)return;KI=i;kKeep();
   document.querySelectorAll(".ktabs button").forEach((b,j)=>b.setAttribute("aria-selected",j===i));document.querySelectorAll(".kdots i").forEach((d,j)=>d.classList.toggle("on",j===i));
   const t=$("htitle");if(t)t.textContent=kTitle(i);const tb=$("kt-"+KT[i]);if(tb&&tb.scrollIntoView&&tb.parentNode.scrollWidth>tb.parentNode.clientWidth)tb.parentNode.scrollTo({left:tb.offsetLeft-20,behavior:"smooth"});
   if(i>0){heroStop();kLoad().then(()=>{if(KI===i)kRankShow(i)})}else kRankShow(0)}
