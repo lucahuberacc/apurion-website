@@ -226,7 +226,7 @@ def article_gap(demo):
 <li>Seit 2013 steigen Wohnungspreise im günstigsten und im teuersten Viertel der Zürcher Gemeinden fast gleich schnell: {pct(q0['g13'])} und {pct(q3['g13'])} pro Jahr.</li>
 <li>Darum bleibt das Verhältnis gleich: Teure Gemeinden kosten {f'{ratio1:.1f}'}-mal so viel wie günstige, wie schon 2008–2010 ({f'{ratio0:.1f}'}-mal).</li>
 <li>In Franken wächst der Abstand: von {chf(gap0)} auf {chf(gap1)} für eine typische Wohnung.</li>
-<li>Die Reisezeit nach Zürich HB sagt nichts darüber, wie stark die Preise gestiegen sind.</li>
+<li>Die Reisezeit nach Zürich HB erklärt kaum, wie stark die Preise seit 2013 gestiegen sind.</li>
 </ul></section>
 
 <h2>Die These vom Aufholen</h2>
@@ -250,13 +250,13 @@ def article_gap(demo):
 <p>Zum günstigsten Viertel gehören etwa {E(cheap)}. Zum teuersten etwa {E(dear)}.</p>
 
 <h2>Auch die Nähe zu Zürich erklärt das Wachstum nicht</h2>
-<p>Eine zweite verbreitete Annahme: Gemeinden mit kurzer Fahrt nach Zürich würden stärker zulegen. Auch das zeigen die Daten nicht. Zwischen der ÖV-Reisezeit nach Zürich HB und dem Preisanstieg seit 2013 gibt es praktisch keinen Zusammenhang (Korrelation {f'{d["rpt"]:.2f}'} über {d['npt']} Gemeinden)³. Die Reisezeit bestimmt, wie teuer eine Gemeinde ist, aber nicht, wie schnell sie teurer wird.</p>
+<p>Eine zweite verbreitete Annahme: Gemeinden mit kurzer Fahrt nach Zürich würden stärker zulegen. Die Daten zeigen dafür nur einen schwachen Hinweis. Gemeinden mit kürzerer ÖV-Fahrt nach Zürich HB sind seit 2013 im Schnitt leicht stärker gewachsen, der Zusammenhang ist aber schwach und statistisch nicht gesichert (Korrelation {f'{d["rpt"]:.2f}'} über {d['npt']} Gemeinden)³. Die Reisezeit bestimmt vor allem, wie teuer eine Gemeinde ist, kaum, wie schnell sie teurer wird.</p>
 
-<figure><p class="ft">Reisezeit und Preisanstieg: kein Muster</p>{svg_scatter(d)}
+<figure><p class="ft">Reisezeit und Preisanstieg: kaum ein Muster</p>{svg_scatter(d)}
 <figcaption>Jeder Punkt ist eine Gemeinde. Senkrecht: Preisanstieg für Wohnungen pro Jahr, Trendlinie 2013–2025. Waagrecht: schnellste ÖV-Verbindung nach Zürich HB, Abfahrt 07–08 Uhr an einem Dienstag. Quellen: Statistisches Amt des Kantons Zürich; transport.opendata.ch; Auswertung apurion.</figcaption></figure>
 
 <h2>Was das für die Wahl der Gemeinde heisst</h2>
-<p>Die Daten sprechen dagegen, eine Gemeinde vor allem wegen eines erhofften Aufholeffekts zu wählen. Ein günstiger Preis ist ein guter Grund, wenn Lage, Arbeitsweg und Steuern zum eigenen Leben passen. Als Wette auf überdurchschnittliche Wertsteigerung taugt er nach den letzten zwölf Jahren nicht. Umgekehrt sind teure Gemeinden nicht automatisch «ausgereizt»: Sie sind im gleichen Tempo weitergewachsen.</p>
+<p>Seit 2013 zeigen die Daten keinen Aufholeffekt: Günstige und teure Gemeinden wuchsen gleich schnell. Ein Preisvorteil blieb in Prozent erhalten und wurde in Franken grösser. Für die Wahl einer Gemeinde zählen darum vor allem Lage, Arbeitsweg, Steuern und Budget; ein künftiger Aufholeffekt lässt sich aus diesen Zahlen nicht ableiten.</p>
 <p>Wie es weitergeht, sagen diese Zahlen nicht. Sie beschreiben die Vergangenheit, und Zinsen, Bautätigkeit und Zuwanderung können das Muster ändern.</p>
 <p><a class="cta" href="/#finden">Passende Gemeinde finden</a><a class="cta" style="background:none;color:var(--ac);border:1.5px solid var(--ac)" href="/de/immobilienpreise/">Alle Gemeinden</a></p>
 
@@ -264,9 +264,9 @@ def article_gap(demo):
 <ol class="fn">
 <li>Statistisches Amt des Kantons Zürich, Handänderungsstatistik: Median der Verkaufspreise von Wohnungen im Stockwerkeigentum pro Gemeinde und Jahr, nur Jahre mit genügend Verkäufen (opendata.swiss). Datenstand {E(demo['meta']['updated'])}. Preise nominal, nicht teuerungsbereinigt. Einbezogen sind Gemeinden mit mindestens zwei Jahreswerten 2008–2010 und 2023–2025 und mit Werten in mindestens zwei Dritteln der Jahre 2008–2025 und 2013–2025 ({d['n']} von 160).</li>
 <li>Wachstum = Steigung einer log-linearen Trendlinie durch die Jahresmediane, gleich wie auf apurion.com. Gruppen nach dem Mittel 2008–2010; Gruppenwerte sind Mediane der Gemeinden. Korrelation zwischen Preisniveau 2008–2010 (log) und Wachstum: {f'{d["r08"]:.2f}'} für 2008–2025, {f'{d["r13"]:.2f}'} für 2013–2025. Ein Median bildet auch ab, welche Wohnungen verkauft wurden (Grösse, Alter, Neubau), nicht nur die Preisentwicklung gleicher Wohnungen.</li>
-<li>ÖV: schnellste Verbindung ab der Gemeinde nach Zürich HB, Abfahrt 07:00–08:00 an einem Dienstag (transport.opendata.ch, Fahrplan {E(demo['meta']['transit']['date'])}). Pearson-Korrelation, ohne Gemeinden ohne Reisezeit.</li>
+<li>ÖV: schnellste Verbindung ab der Gemeinde nach Zürich HB, Abfahrt 07:00–08:00 an einem Dienstag (transport.opendata.ch, Fahrplan {E(demo['meta']['transit']['date'])}). Pearson-Korrelation mit dem Wachstum 2013–2025, ohne Gemeinden ohne Reisezeit; bei {d['npt']} Gemeinden ist ein Wert dieser Grösse statistisch nicht signifikant (p > 0.1).</li>
 </ol>
-<p class="mu" style="font-size:.85rem;color:var(--mu)">Diese Analyse ist keine Anlage- oder Finanzberatung. Sie beschreibt vergangene Preise und ist keine Prognose.</p>"""
+<p class="mu" style="font-size:.85rem;color:var(--mu)">Diese Analyse beschreibt vergangene Preise und ist keine Prognose. Sie ist keine Anlage-, Hypothekar- oder Steuerberatung.</p>"""
     ld = {"@context": "https://schema.org", "@graph": [
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "apurion", "item": SITE + "/"},
