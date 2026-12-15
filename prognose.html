@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>apurion – Prognose Preise und Mieten</title>
+<meta name="description" content="Prognose von Wohnungs- und Hauspreisen sowie Mieten pro Gemeinde bis 2031, mit Szenarien und Bandbreite. Nur amtliche und offene Daten.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="robots" content="noindex">
+<script>/* dunkel wie auf der Startseite: Gerät dunkel oder 20–7 Uhr */
+(function(){const m=matchMedia("(prefers-color-scheme: dark)"),set=()=>{const h=new Date().getHours();const d=m.matches||h>=20||h<7;document.documentElement.classList.toggle("dark",d);
+ const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?"#000000":"#F5F5F7"};set();m.addEventListener&&m.addEventListener("change",set);setInterval(set,300000)})();</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+:root{--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:#E3E3E8;--accent:#0066CC;--accent2:#E8F1FC;--na:#E4E4E9;
+ --u0:#EEF1F5;--u1:#DDEBFB;--u2:#BFD9F7;--u3:#7FB2EC;--u4:#2F7FD6;--u5:#0A4F9E;color-scheme:light}
+html.dark{--bg:#000000;--card:#1C1C1E;--ink:#F5F5F7;--muted:#A1A1A6;--line:#2C2C2E;--accent:#2997FF;--accent2:#10263D;--na:#3A3A3C;
+ --u0:#22262C;--u1:#14304F;--u2:#1B4572;--u3:#2A659F;--u4:#4A93DA;--u5:#8CC4FF;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.logo{display:flex;align-items:center;text-decoration:none;--lgm:#0066CC;--lgt:#1D1D1F}html.dark .logo{--lgm:#2997FF;--lgt:#F5F5F7}.logo .lg{height:26px;width:auto;display:block}
+.sp{flex:1}
+select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+main{max-width:1100px;margin:0 auto;padding:4px 16px 40px}
+h1{font-size:1.9rem;line-height:1.12;letter-spacing:-.025em;margin:.5rem 0 .4rem}
+h2{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .5rem}
+.lead{color:var(--muted);font-size:1.02rem;margin:0 0 1rem}
+.beta{display:inline-block;font-size:.72rem;font-weight:650;color:var(--accent);background:var(--accent2);border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px;letter-spacing:0}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px}
+.grid{display:grid;gap:14px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.grid .card{margin-bottom:0}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+#q{font:inherit;flex:1 1 200px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%;box-sizing:border-box;background:var(--bg);border-radius:12px;padding:3px}
+.seg button{font:inherit;font-size:.92rem;min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.note{font-size:.86rem;line-height:1.4;color:var(--muted);margin:6px 0 10px}.note.warn{font-size:.78rem;color:var(--muted);margin:2px 0 6px}.note.warn p{color:var(--ink);font-size:.84rem}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 8px}
+@media(max-width:420px){.kpis{gap:6px}.kpis div{padding:8px 7px}.kpis b{font-size:.98rem!important}.kpis small,.kpis span{font-size:.72rem!important}.kpis span{white-space:nowrap}.kpis small{line-height:1.25;min-height:2.5em}}.kpis small.tg{display:inline-block;white-space:nowrap}
+.kpis div{background:var(--bg);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;min-height:72px}.kpis small{display:block;color:var(--muted);font-size:.78rem}.kpis b{font-size:1.1rem;display:block;white-space:nowrap;font-variant-numeric:tabular-nums;margin:2px 0}.kpis span{font-size:.8rem;color:var(--muted)}
+.tg{display:inline-block;align-self:flex-start;font-size:.72rem;color:#7a5b00;background:#fff3cd;border-radius:8px;padding:1px 6px;margin-top:3px}html.dark .tg{background:#3A3010;color:#F2D27A}a{color:var(--accent)}
+.chart{width:100%}.chart .ax{fill:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}.legend i.l{display:inline-block;width:18px;height:0;border-top:2.6px solid var(--accent);vertical-align:middle;margin-right:5px}
+.legend i.band{height:10px;border:0;background:var(--accent);opacity:.18}.legend i.low{border-top:2px dotted var(--muted)}.legend i.high{border-top:2px dashed var(--u3)}html.dark .legend i.high{border-top-color:var(--u5)}.legend i.hist{width:8px;height:8px;border:0;border-radius:50%;background:var(--muted)}
+.drv{list-style:none;margin:0;padding:0}.drv li{padding:8px 0;border-top:1px solid var(--line)}.drv li:first-child{border-top:0}.drv .src{color:var(--muted)}
+.st{font-size:.72rem;border-radius:8px;padding:1px 6px;margin-left:2px}.stok{background:#E3F4E7;color:#1E6B34}.stas{background:#FFF3CD;color:#7A5B00}.stnc{background:#F3E1E1;color:#8A2B2B}
+html.dark .stok{background:#16351F;color:#9AE3AE}html.dark .stas{background:#3A3010;color:#F2D27A}html.dark .stnc{background:#3A1A1A;color:#F0A8A8}
+details.note summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}details.note summary::-webkit-details-marker{display:none}details.note summary::after{content:" ›";color:var(--accent);font-weight:600}details[open].note summary::after{content:" ⌄"}details.note p{margin:8px 0 0}
+.fnr{color:var(--accent);text-decoration:none;font-size:.85em;display:inline-block;min-width:24px;padding:8px 6px;margin:-8px -4px;text-align:center}
+#lang,.seg button{min-height:44px}.foot a{display:inline-block;padding:12px 0}
+h1{font-size:2.1rem}.card h2{font-size:1.15rem}
+.own{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.own label{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}.own b{font-variant-numeric:tabular-nums}.own input{width:100%;height:44px;margin:0;accent-color:var(--accent)}.own p{margin:0;font-size:.86rem;color:var(--muted)}.legend i.own{border-top:2px solid var(--ink)}.dec{font-size:.9rem;margin:0 0 8px}
+.fns{font-size:.8rem;color:var(--muted);padding-left:20px}.foot{font-size:.9rem}
+</style>
+<script data-goatcounter="https://apurion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="top">
+ <a class="logo" href="/" aria-label="apurion"><svg class="lg" viewBox="0 0 904 196" aria-hidden="true" focusable="false"><g transform="translate(0 51)"><g transform="translate(8.4 2.5) scale(0.95)" fill="var(--lgm)"><path fill-rule="evenodd" d="M22.5386 68.6659L69.0661 16.6646A19.5 19.5 0 1 1 106.9339 16.6646L153.4614 68.6659A19.5 19.5 0 1 1 137.0661 83.3354L92.8441 33.9108A6.5 6.5 0 0 0 83.1559 33.9108L38.9339 83.3354A19.5 19.5 0 1 1 22.5386 68.6659Z"/><circle cx="88" cy="79" r="14.4"/></g><g transform="translate(209 0)" fill="var(--lgt)"><path fill-rule="evenodd" transform="translate(0 0)" d="M104 0V100H83V86C76 96.2 64.3 102.1 49.5 102.1C21.4 102.1 0 79.8 0 50C0 20.2 21.4-2.1 49.5-2.1C64.2-2.1 76.1 3.8 83 14V0ZM22.3 50C22.3 68.6 35.3 82 52.4 82C70.3 82 82.6 68.1 82.6 50C82.6 31.9 70.3 18 52.4 18C35.3 18 22.3 31.4 22.3 50Z"/><path fill-rule="evenodd" transform="translate(123 0)" d="M0 0H21V14C28 3.8 39.8-2.1 54.5-2.1C82.6-2.1 104 20.2 104 50C104 79.8 82.6 102.1 54.5 102.1C40.5 102.1 29.3 96.8 22 87.6V136H0ZM21.4 50C21.4 68.1 33.7 82 51.6 82C68.7 82 81.7 68.6 81.7 50C81.7 31.4 68.7 18 51.6 18C33.7 18 21.4 31.9 21.4 50Z"/><path fill-rule="evenodd" transform="translate(241 0)" d="M0 0H22V55.6C22 72.6 30.4 82 45 82C60.7 82 71.2 70.4 71.2 52.2V0H93.2V100H72.2V86C65.1 96.9 53.9 102.1 40.2 102.1C15 102.1 0 85.6 0 58.5Z"/><path fill-rule="evenodd" transform="translate(353 0)" d="M0 0H21V17.9C27.1 5.7 38.7-1.3 54.1-1.3H59.3V20.8H52.4C33.4 20.8 22 32.3 22 53.7V100H0Z"/><path fill-rule="evenodd" transform="translate(427 0)" d="M0 0H22V100H0Z"/><path fill-rule="evenodd" transform="translate(464 0)" d="M0 50C0 20.5 22.5-2.1 52.8-2.1C83.1-2.1 105.6 20.5 105.6 50C105.6 79.5 83.1 102.1 52.8 102.1C22.5 102.1 0 79.5 0 50ZM22.3 50C22.3 68.2 34.7 82.2 52.8 82.2C70.9 82.2 83.3 68.2 83.3 50C83.3 31.8 70.9 17.8 52.8 17.8C34.7 17.8 22.3 31.8 22.3 50Z"/><path fill-rule="evenodd" transform="translate(585 0)" d="M0 0H21V14C28.1 3.1 39.3-2.1 53-2.1C78.2-2.1 93.2 14.4 93.2 41.5V100H71.2V44.4C71.2 27.4 62.8 18 48.2 18C32.5 18 22 29.6 22 47.8V100H0Z"/><circle cx="438" cy="-29" r="13.7"/></g></g></svg></a>
+ <span class="sp"></span>
+ <select id="lang" aria-label="Sprache">
+  <option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option>
+ </select>
+</header>
+<main>
+ <h1><span data-t="title"></span><span class="beta" data-t="beta"></span></h1>
+ <p class="lead" data-t="lead"></p>
+ <div class="card">
+  <div class="row">
+   <input id="q" list="ml" autocomplete="off" aria-label="Gemeinde" placeholder="Gemeinde">
+   <datalist id="ml"></datalist>
+   <div class="seg" role="group"><button type="button" data-ty="etw" class="on" data-t="flat"></button><button type="button" data-ty="efh" data-t="house"></button><button type="button" data-ty="rent" data-t="rent"></button></div>
+  </div>
+  <details class="note warn"><summary><span data-t="discShort"></span> <span id="asof"></span></summary><p data-t="disc"></p></details>
+  <div class="kpis" id="kpis"></div>
+  <div id="chart" class="chart" role="img"></div>
+  <div class="legend"><span><i class="l base"></i><span data-t="sBase"></span></span><span><i class="l band"></i><span data-t="sBand"></span></span><span><i class="l low"></i><span data-t="sLow"></span></span><span><i class="l high"></i><span data-t="sHigh"></span></span><span><i class="l hist"></i><span data-t="hist"></span></span><span id="lgown" hidden><i class="l own"></i><span data-t="ownL"></span></span></div>
+  <div class="own"><label for="gc"><span data-t="own"></span><b id="gcv"></b></label><input type="range" id="gc" min="-4" max="8" step="0.5"><p id="gco" aria-live="polite"></p></div>
+ </div>
+ <div class="card">
+  <h2 data-t="drvTitle"></h2>
+  <p class="dec" id="dec"></p>
+  <ul class="drv" id="drv"></ul>
+ </div>
+ <ol class="fns" id="fns"></ol>
+ <p class="foot"><a href="/" data-t="back"></a></p>
+</main>
+<script>
+const T={
+de:{bt1b:"Die Basisregel (80 %) wurde erst nach diesem Rückblick gewählt; mit der vorher festgelegten 60-%-Regel lag der Fehler bei {0} bzw. {1}.",dec0:"Bis 2031 im Basisszenario: {0}.",dec:"Bis 2031 im Basisszenario: Markt {0}, Projekte {1}.",ownHint:"Regler ziehen, um eigene Annahmen zu rechnen.",ownOut:"2031: {0} ({1} gegenüber heute)",ownL:"Eigenes Szenario",own:"Eigenes Szenario: Markt pro Jahr",notbt:"nicht im Rückblick",uRent:"CHF/Monat",uMio:"Mio. CHF",title:"Prognose",beta:"Beta",lead:"Wohin sich Preise und Mieten deiner Gemeinde bis 2031 bewegen könnten. Drei Szenarien auf Basis amtlicher Daten.",discShort:"Modellschätzung, keine Beratung ·",
+ flat:"Wohnung",house:"Haus",rent:"Miete",hTitle:"Hinweis:",
+ disc:"Diese Prognosen sind Modellschätzungen von apurion, keine Vorhersagen. Sie beruhen auf amtlichen und offenen Daten sowie auf Annahmen, etwa zu Bahnprojekten, Steuern, Bevölkerung und Bautätigkeit. Die Bänder zeigen eine Bandbreite, keine Grenzen; die tatsächliche Entwicklung kann deutlich abweichen. Vergangene Werte sind keine Prognose für die Zukunft. Die Angaben sind keine Anlage-, Hypothekar- oder Steuerberatung und keine Kauf- oder Verkaufsempfehlung. apurion übernimmt keine Gewähr für Richtigkeit und Vollständigkeit. Lass dich vor einem Entscheid fachlich beraten.",
+ asof:"Datenstand {0}",sBase:"Basis",sBand:"Bandbreite (Ziel 80 %)",sLow:"Abkühlung",sHigh:"Wie bisher",hist:"Bezahlte Preise (Median)",
+ now:"Heute (Modell)",y31:"2031 Basis",band31:"Bandbreite 2031",chg:"{0} pro Jahr",est:"Schätzung",thin:"wenig Verkäufe",
+ drvTitle:"Was wirkt",drvNone:"Für diese Gemeinde ist kein grösseres Projekt angekündigt. Die Prognose folgt dem Markt ähnlicher Gemeinden.",
+ effect:"Wirkung bis 2031: {0}",btTitle:"Wie gut war das Modell früher?",
+ bt1:"Rückblick (Zürich, Daten bis 2019, Ziel 2023–2025): Die volle Preisprognose lag bei Wohnungen im Mittel {0} daneben ({1} Gemeinden, {2} innerhalb ±10 %), bei Häusern {3} ({4} Gemeinden, {5} innerhalb ±10 %). Sie lag fast überall zu tief, weil der Markt stärker stieg als die Basisregel (+{6} statt +{7} pro Jahr). Die Lage der Gemeinde allein traf auf {8} bzw. {9} genau, rund 40 % besser als der letzte Verkaufsmedian.",
+ bt2:"Bandbreite: Nur mit Wissen von 2016 kalibriert, hätte das 80-%-Band 2019 bloss {0} (Wohnungen) bzw. {1} (Häuser) der Gemeinden getroffen. Darum rechnet das Band jetzt das grösste Marktverfehlen seit 2015 ein; damit lägen {2} bzw. {3} im Band (nicht unabhängig geprüft). Gemeinden mit dem Vermerk «nicht im Rückblick» hatten zu wenige Verkäufe für den Test.",
+ bt3:"Getestet und nicht verwendet (Wirkung auf 2016 geschätzt, auf 2019 geprüft): eigener Preistrend der Gemeinde, Zeitreihenmodell AR(1) für den Markt, Steuerfuss-Niveau und -Änderung, Verhältnis Preis zu Miete, Rückkehr zum Mittel und für den Markt der Hypothekarzins (SNB, 10 Jahre fest; rollierend 2015–2019 geprüft, Wirkung nicht belegt). Keiner dieser Faktoren verkleinerte den Fehler stabil.",
+ status:{"geprüft":"geprüft","nicht geprüft":"nicht geprüft","Annahme":"Annahme"},project:"Projekt",timing:"Zeitplan",eff:"Wirkung",
+ f1:"«Heute» ist ein Modellwert: die Lage der Gemeinde aus den Verkäufen der letzten acht Jahre, hochgerechnet mit dem BFS-Immobilienpreisindex auf den Datenstand. Er glättet Ausreisser einzelner Jahre; acht Jahre trafen im Rückblick besser als fünf (Wahl auf 2016, geprüft auf 2019). Prognose = Marktpfad pro Gemeindetyp × diese Lage × angekündigte Projekte.",
+ f2:"Szenarien: Basis = 80 % des Wachstums 2017–2025 pro Jahr (die frühere 60-%-Regel lag 2016 und 2019 zu tief; Banken erwarten für 2026 rund +3 %); Abkühlung = −3 % 2027, −1 % 2028, danach +1 % pro Jahr; Wie bisher = Wachstum 2017–2025. Annahme. Bei Häusern lag die Basisregel im Rückblick eher zu tief; das langfristige Mittel traf dort besser (nur 5 Prüfjahre).",
+ f3:"Bandbreite: Streuung der Gemeindelage im Rückblick plus Marktschwankung und das grösste Verfehlen der Marktregel seit 2015; wächst mit dem Zeithorizont. Gemeinden mit wenig Verkäufen: 25 % breiter (Annahme). Aargau: zusätzlich die Unsicherheit der Preisschätzung, nicht an Verkäufen geprüft.",
+ f4:"Mieten: 4-Zimmer-Miete (BFS-Strukturerhebung oder apurion-Schätzung) × BFS-Mietpreisindex; Basis +1,5 %, tief +0,5 %, hoch +3 % pro Jahr. Annahme.",
+ f5:"Quellen: Statistisches Amt Kanton Zürich (Handänderungen, Steuerfüsse), BFS (IMPI, Mietpreisindex, Strukturerhebung), SBB/BAV (STEP 2035). Bahnprojekte: Wirkung ist eine Annahme, Zeitplan gemäss Planung.",
+ back:"Zur Startseite",nodata:"Für diese Gemeinde gibt es zu wenig Daten für eine Prognose.",perYear:"pro Jahr"},
+fr:{bt1b:"La règle de base (80 %) a été choisie après cette rétrospective ; avec la règle de 60 % fixée auparavant, l'erreur était de {0} resp. {1}.",dec0:"D'ici 2031, scénario de base : {0}.",dec:"D'ici 2031, scénario de base : marché {0}, projets {1}.",ownHint:"Déplace le curseur pour calculer tes propres hypothèses.",ownOut:"2031 : {0} ({1} par rapport à aujourd'hui)",ownL:"Ton scénario",own:"Ton scénario : marché par an",notbt:"non testée",uRent:"CHF/mois",uMio:"mio CHF",title:"Prévision",beta:"Bêta",lead:"Où les prix et les loyers de ta commune pourraient aller d'ici 2031. Trois scénarios fondés sur des données officielles.",discShort:"Estimation du modèle, pas un conseil ·",
+ flat:"Appartement",house:"Maison",rent:"Loyer",hTitle:"Remarque :",
+ disc:"Ces prévisions sont des estimations du modèle d'apurion, pas des certitudes. Elles reposent sur des données officielles et ouvertes et sur des hypothèses (projets ferroviaires, impôts, population, construction). Les bandes indiquent une fourchette, pas des limites ; l'évolution réelle peut s'en écarter nettement. Les valeurs passées ne préjugent pas de l'avenir. Ce n'est ni un conseil en placement, hypothécaire ou fiscal, ni une recommandation d'achat ou de vente. apurion ne garantit ni l'exactitude ni l'exhaustivité. Avant de décider, demande conseil à un professionnel.",
+ asof:"Données : {0}",sBase:"Base",sBand:"Fourchette (objectif 80 %)",sLow:"Refroidissement",sHigh:"Comme avant",hist:"Prix payés (médiane)",
+ now:"Actuel (modèle)",y31:"2031 base",band31:"Fourchette 2031",chg:"{0} par an",est:"Estimation",thin:"peu de ventes",
+ drvTitle:"Ce qui compte",drvNone:"Aucun grand projet n'est annoncé pour cette commune. La prévision suit le marché des communes similaires.",
+ effect:"Effet d'ici 2031 : {0}",btTitle:"Le modèle, avec le recul ?",
+ bt1:"Rétrospective (Zurich, données jusqu'en 2019, cible 2023–2025) : la prévision complète s'écartait en moyenne de {0} pour les appartements ({1} communes, {2} à ±10 %) et de {3} pour les maisons ({4} communes, {5} à ±10 %). Elle était presque partout trop basse, car le marché a progressé plus que la règle de base (+{6} au lieu de +{7} par an). La position de la commune seule était juste à {8} resp. {9} près, environ 40 % mieux que la dernière médiane.",
+ bt2:"Fourchette : calibrée avec les seules données de 2016, la bande de 80 % n'aurait couvert en 2019 que {0} (appartements) resp. {1} (maisons) des communes. Elle intègre donc désormais le plus grand écart du marché depuis 2015 ; ainsi {2} resp. {3} seraient dans la bande (non vérifié de façon indépendante). Les communes marquées « non testée » avaient trop peu de ventes pour le test.",
+ bt3:"Testés mais non retenus (effet estimé sur 2016, vérifié sur 2019) : tendance propre de la commune, modèle de série temporelle AR(1) pour le marché, niveau et variation du taux d'impôt, rapport prix/loyer, retour à la moyenne et, pour le marché, le taux hypothécaire (BNS, fixe 10 ans ; testé de 2015 à 2019, effet non démontré). Aucun n'a réduit l'erreur de façon stable.",
+ status:{"geprüft":"vérifié","nicht geprüft":"non vérifié","Annahme":"hypothèse"},project:"Projet",timing:"Calendrier",eff:"Effet",
+ f1:"« Actuel » est une valeur du modèle : la position de la commune d'après les ventes des huit dernières années, actualisée avec l'indice des prix de l'immobilier de l'OFS. Elle lisse les années atypiques ; huit ans ont mieux fonctionné que cinq dans la rétrospective (choix sur 2016, vérifié sur 2019). Prévision = trajectoire du marché par type de commune × cette position × projets annoncés.",
+ f2:"Scénarios : base = 80 % de la croissance 2017–2025 par an (l'ancienne règle de 60 % était trop basse en 2016 et 2019 ; les banques attendent env. +3 % pour 2026) ; refroidissement = −3 % 2027, −1 % 2028, puis +1 % par an ; comme avant = croissance 2017–2025. Hypothèse. Pour les maisons, la règle de base était plutôt trop basse dans la rétrospective ; la moyenne de long terme y était plus juste (5 années de test seulement).",
+ f3:"Fourchette : dispersion de la position des communes dans la rétrospective, plus la variation du marché et le plus grand écart de la règle de marché depuis 2015 ; s'élargit avec l'horizon. Communes avec peu de ventes : 25 % plus large (hypothèse). Argovie : plus l'incertitude de l'estimation, non validée sur des ventes.",
+ f4:"Loyers : loyer 4 pièces × indice des loyers OFS ; base +1,5 %, bas +0,5 %, haut +3 % par an. Hypothèse.",
+ f5:"Sources : Office statistique du canton de Zurich, OFS, CFF/OFT (PRODES 2035).",back:"Accueil",nodata:"Trop peu de données pour cette commune.",perYear:"par an"},
+it:{bt1b:"La regola di base (80 %) è stata scelta dopo questa retrospettiva; con la regola del 60 % fissata prima, l'errore era del {0} risp. {1}.",dec0:"Fino al 2031, scenario base: {0}.",dec:"Fino al 2031, scenario base: mercato {0}, progetti {1}.",ownHint:"Sposta il cursore per calcolare le tue ipotesi.",ownOut:"2031: {0} ({1} rispetto a oggi)",ownL:"Il tuo scenario",own:"Il tuo scenario: mercato all'anno",notbt:"non testato",uRent:"CHF/mese",uMio:"mio CHF",title:"Previsione",beta:"Beta",lead:"Dove potrebbero andare prezzi e affitti del tuo comune fino al 2031. Tre scenari basati su dati ufficiali.",discShort:"Stima del modello, nessuna consulenza ·",
+ flat:"Appartamento",house:"Casa",rent:"Affitto",hTitle:"Nota:",
+ disc:"Queste previsioni sono stime del modello di apurion, non certezze. Si basano su dati ufficiali e aperti e su ipotesi (progetti ferroviari, imposte, popolazione, attività edilizia). Le bande indicano un intervallo, non dei limiti; l'andamento reale può discostarsene molto. I valori passati non sono una previsione per il futuro. Non è consulenza d'investimento, ipotecaria o fiscale né una raccomandazione di acquisto o vendita. apurion non garantisce esattezza e completezza. Prima di decidere, chiedi una consulenza professionale.",
+ asof:"Dati: {0}",sBase:"Base",sBand:"Forchetta (obiettivo 80 %)",sLow:"Raffreddamento",sHigh:"Come finora",hist:"Prezzi pagati (mediana)",
+ now:"Oggi (modello)",y31:"2031 base",band31:"Forchetta 2031",chg:"{0} all'anno",est:"Stima",thin:"poche vendite",
+ drvTitle:"Cosa conta",drvNone:"Per questo comune non è annunciato alcun grande progetto. La previsione segue il mercato di comuni simili.",
+ effect:"Effetto fino al 2031: {0}",btTitle:"Quanto era preciso il modello?",
+ bt1:"Retrospettiva (Zurigo, dati fino al 2019, obiettivo 2023–2025): la previsione completa si scostava in media del {0} per gli appartamenti ({1} comuni, {2} entro ±10 %) e del {3} per le case ({4} comuni, {5} entro ±10 %). Era quasi ovunque troppo bassa, perché il mercato è cresciuto più della regola di base (+{6} invece di +{7} all'anno). La sola posizione del comune era precisa al {8} risp. {9}, circa il 40 % meglio dell'ultima mediana.",
+ bt2:"Forchetta: calibrata solo con i dati del 2016, la banda dell'80 % avrebbe coperto nel 2019 solo il {0} (appartamenti) risp. il {1} (case) dei comuni. Per questo ora include il più grande scostamento del mercato dal 2015; così {2} risp. {3} sarebbero nella banda (non verificato in modo indipendente). I comuni con la nota «non testato» avevano troppo poche vendite per il test.",
+ bt3:"Testati e non usati (effetto stimato sul 2016, verificato sul 2019): tendenza propria del comune, modello di serie temporale AR(1) per il mercato, livello e variazione del moltiplicatore d'imposta, rapporto prezzo/affitto, ritorno alla media e, per il mercato, il tasso ipotecario (BNS, fisso 10 anni; testato dal 2015 al 2019, effetto non dimostrato). Nessuno ha ridotto l'errore in modo stabile.",
+ status:{"geprüft":"verificato","nicht geprüft":"non verificato","Annahme":"ipotesi"},project:"Progetto",timing:"Calendario",eff:"Effetto",
+ f1:"«Oggi» è un valore del modello: la posizione del comune in base alle vendite degli ultimi otto anni, aggiornata con l'indice dei prezzi immobiliari dell'UST. Attenua gli anni anomali; otto anni hanno funzionato meglio di cinque nella retrospettiva (scelta sul 2016, verificata sul 2019). Previsione = percorso del mercato per tipo di comune × questa posizione × progetti annunciati.",
+ f2:"Scenari: base = 80 % della crescita 2017–2025 all'anno (la vecchia regola del 60 % era troppo bassa nel 2016 e nel 2019; le banche prevedono circa +3 % per il 2026); raffreddamento = −3 % 2027, −1 % 2028, poi +1 % all'anno; come finora = crescita 2017–2025. Ipotesi. Per le case la regola di base era piuttosto troppo bassa nella retrospettiva; la media di lungo periodo era più precisa (solo 5 anni di test).",
+ f3:"Forchetta: dispersione della posizione dei comuni nella retrospettiva, più la variazione del mercato e il maggiore scostamento della regola di mercato dal 2015; si allarga con l'orizzonte. Comuni con poche vendite: 25 % più larga (ipotesi). Argovia: più l'incertezza della stima, non validata su vendite.",
+ f4:"Affitti: affitto 4 locali × indice degli affitti UST; base +1,5 %, basso +0,5 %, alto +3 % all'anno. Ipotesi.",
+ f5:"Fonti: Ufficio di statistica del Cantone di Zurigo, UST, FFS/UFT (PROSSIF 2035).",back:"Pagina iniziale",nodata:"Dati insufficienti per questo comune.",perYear:"all'anno"},
+en:{bt1b:"The base rule (80 %) was chosen after this look-back; with the 60 % rule fixed beforehand the error was {0} and {1}.",dec0:"To 2031 in the base scenario: {0}.",dec:"To 2031 in the base scenario: market {0}, projects {1}.",ownHint:"Drag the slider to try your own assumptions.",ownOut:"2031: {0} ({1} vs today)",ownL:"Your scenario",own:"Your scenario: market per year",notbt:"not back-tested",uRent:"CHF/month",uMio:"CHF m",title:"Forecast",beta:"Beta",lead:"Where prices and rents in your municipality could go by 2031. Three scenarios based on official data.",discShort:"Model estimate, not advice ·",
+ flat:"Flat",house:"House",rent:"Rent",hTitle:"Note:",
+ disc:"These forecasts are apurion model estimates, not predictions. They rest on official and open data and on assumptions about rail projects, taxes, population and construction. The bands show a range, not limits; actual developments can differ markedly. Past values are no forecast of the future. This is not investment, mortgage or tax advice and no recommendation to buy or sell. apurion gives no warranty of accuracy or completeness. Get professional advice before you decide.",
+ asof:"Data as of {0}",sBase:"Base",sBand:"Range (target 80 %)",sLow:"Cooling",sHigh:"As before",hist:"Prices paid (median)",
+ now:"Today (model)",y31:"2031 base",band31:"Range 2031",chg:"{0} a year",est:"estimate",thin:"few sales",
+ drvTitle:"What moves it",drvNone:"No major project is announced for this municipality. The forecast follows the market of similar municipalities.",
+ effect:"Effect by 2031: {0}",btTitle:"How good was the model in the past?",
+ bt1:"Look-back (Zurich, data up to 2019, target 2023–2025): the full price forecast was off by {0} on average for flats ({1} municipalities, {2} within ±10 %) and by {3} for houses ({4} municipalities, {5} within ±10 %). It was too low almost everywhere because the market rose faster than the base rule (+{6} instead of +{7} a year). The municipality's position alone was within {8} and {9}, about 40 % better than the last sale median.",
+ bt2:"Range: calibrated with 2016 knowledge only, the 80 % band would have covered just {0} (flats) and {1} (houses) of municipalities in 2019. So the band now includes the largest market miss since 2015; with it {2} and {3} would fall inside (not independently tested). Municipalities marked “not back-tested” had too few sales for the test.",
+ bt3:"Tested and not used (effect estimated on 2016, checked on 2019): the municipality's own price trend, an AR(1) time-series model for the market, tax rate level and change, price-to-rent ratio, mean reversion and, for the market, the mortgage rate (SNB, 10-year fixed; tested on rolling origins 2015–2019, effect not shown). None reduced the error consistently.",
+ status:{"geprüft":"checked","nicht geprüft":"not checked","Annahme":"assumption"},project:"Project",timing:"Timing",eff:"Effect",
+ f1:"“Today” is a model value: the municipality's position from the sales of the last eight years, brought to the data date with the BFS property price index. It smooths out odd years; eight years beat five in the look-back (chosen on 2016, checked on 2019). Forecast = market path per municipality type × this position × announced projects.",
+ f2:"Scenarios: base = 80 % of the 2017–2025 growth per year (the earlier 60 % rule was too low in 2016 and 2019; banks expect about +3 % for 2026); cooling = −3 % 2027, −1 % 2028, then +1 % a year; as before = 2017–2025 growth. Assumption. For houses the base rule tended to be too low in the look-back; the long-run average did better there (only 5 test years).",
+ f3:"Range: spread of municipal positions in the look-back plus market variation and the largest miss of the market rule since 2015; widens with the horizon. Municipalities with few sales: 25 % wider (assumption). Aargau: plus the uncertainty of the price estimate, not validated against sales.",
+ f4:"Rents: 4-room rent × BFS rent index; base +1.5 %, low +0.5 %, high +3 % a year. Assumption.",
+ f5:"Sources: Statistical Office of the Canton of Zurich, BFS, SBB/FOT (STEP 2035).",back:"Home",nodata:"Too little data for this municipality.",perYear:"per year"}};
+T.es=T.en;
+const $=id=>document.getElementById(id);
+let L=(()=>{let l="de";try{l=localStorage.getItem("apurion.lang")||""}catch(e){}if(!l)l=(navigator.language||"de").slice(0,2);return T[l]?l:"de"})();
+const t=(k,...a)=>{let s=(T[L][k]??T.de[k]??k);a.forEach((v,i)=>s=s.split("{"+i+"}").join(v));return s};
+const LOC=()=>({de:"de-CH",fr:"fr-CH",it:"it-CH",en:"en-GB",es:"es-ES"})[L]||"de-CH";
+const chf=v=>v==null?"–":(v>=1e6?(v/1e6).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+(L==="de"?" Mio.":" mio"):"CHF "+Math.round(v).toLocaleString(LOC()));
+const mio=v=>(v/1e6).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2});
+const rng=(a,b)=>b>=1e6?mio(a)+"–"+mio(b)+(L==="de"?" Mio.":" mio"):Math.round(a).toLocaleString(LOC())+"–"+Math.round(b).toLocaleString(LOC());
+const pct=v=>(v>=0?"+":"−")+Math.abs(v*100).toLocaleString(LOC(),{maximumFractionDigits:1})+"\u00a0%";
+let F=null,cur=null,ty="etw",gc=null;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function applyLang(){document.documentElement.lang=L;$("lang").value=L;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+ fns();if(F)render()}
+function fns(){const x=["f1","f2","f3","f4","f5"].map(k=>esc(t(k)));if(F&&F.backtest){const b=F.backtest,mk=F.backtestMarket,p=v=>(v*100).toLocaleString(LOC(),{maximumFractionDigits:1})+" %",e=v=>p(Math.exp(v)-1),fw=b.etw.full,fh=b.efh.full;
+ x.splice(3,0,esc(t("bt1",e(fw.mae),fw.n,p(fw.within10),e(fh.mae),fh.n,p(fh.within10),p(mk.etw.actualPerYear),p(mk.etw.basePerYear),e(b.etw.relative.mae),e(b.efh.relative.mae)))+" "+esc(t("bt1b",e(fw.maeRule06),e(fh.maeRule06)))+" "+
+  esc(t("bt2",p(fw.coverage80Formula2016),p(fh.coverage80Formula2016),p(fw.coverage80PublishedBandInSample),p(fh.coverage80PublishedBandInSample)))+" "+esc(t("bt3")))}
+ $("fns").innerHTML=x.map((h,i)=>"<li id='fn"+(i+1)+"'>"+h+"</li>").join("")}
+function series(m){if(ty==="rent")return m.rent?{now:m.rent.now,base:m.rent.base,low:m.rent.low,high:m.rent.high,band:null,hist:null,est:m.rent.est,gBase:m.rent.gBase}:null;return m[ty]||null}
+const ownPath=s=>gc==null?null:s.base.map((v,i)=>v*Math.pow((1+gc)/(1+s.gBase),i));
+function chart(s){const W=Math.max(320,Math.min(760,$("chart").clientWidth||640)),H=Math.round(Math.max(200,Math.min(W<480?250:300,innerHeight*0.55))),P={l:46,r:10,t:22,b:28},Y=F.years,hy=s.hist?Object.keys(s.hist).map(Number).sort((a,b)=>a-b):[];
+ const x0=hy.length?Math.min(hy[0],2019):2021,x1=Y[Y.length-1];
+ const op=ownPath(s);const vals=[...(s.band||[]).flat(),...s.low,...s.high,...(op||[]),...hy.map(y=>s.hist[y])].filter(v=>v);let lo=Math.min(...vals)*0.95,hi=Math.max(...vals)*1.03;
+ const X=y=>P.l+(y-x0)/(x1-x0)*(W-P.l-P.r),Yv=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
+ const line=(ys,vs,c,dash,w)=>"<polyline fill='none' stroke='"+c+"' stroke-width='"+(w||2)+"'"+(dash?" stroke-dasharray='"+dash+"'":"")+" points='"+ys.map((y,i)=>X(y).toFixed(1)+","+Yv(vs[i]).toFixed(1)).join(" ")+"'/>";
+ let g="";const raw=(hi-lo)/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),stp=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw);lo=Math.floor(lo/stp)*stp;hi=Math.ceil(hi/stp)*stp;for(let v=lo;v<=hi+stp/2;v+=stp){g+="<line x1='"+P.l+"' x2='"+(W-P.r)+"' y1='"+Yv(v)+"' y2='"+Yv(v)+"' stroke='var(--line)'/><text x='"+(P.l-6)+"' y='"+(Yv(v)+4)+"' text-anchor='end' class='ax'>"+(ty==="rent"?Math.round(v).toLocaleString(LOC()):(v/1e6).toLocaleString(LOC(),{maximumFractionDigits:2}))+"</text>"}
+ const xs=W<480?4:2;for(let y=x1;y>=x0;y-=xs)g+="<text x='"+X(y)+"' y='"+(H-8)+"' text-anchor='"+(y===x1?"end":"middle")+"' class='ax'>"+y+"</text>";
+ g+="<line x1='"+X(2026)+"' x2='"+X(2026)+"' y1='"+P.t+"' y2='"+(H-P.b)+"' stroke='var(--muted)' stroke-dasharray='2 4'/>";
+ if(s.band){const up=Y.map((y,i)=>X(y).toFixed(1)+","+Yv(s.band[i][1]).toFixed(1)),dn=Y.map((y,i)=>X(y).toFixed(1)+","+Yv(s.band[i][0]).toFixed(1)).reverse();g+="<polygon points='"+up.concat(dn).join(" ")+"' fill='var(--accent)' fill-opacity='.10'/>"}
+ g+=line(Y,s.low,"var(--muted)","2 3",1.6)+line(Y,s.high,document.documentElement.classList.contains("dark")?"var(--u5)":"var(--u3)","5 4",1.6)+line(Y,s.base,"var(--accent)",null,2.6)+(op?line(Y,op,"var(--ink)",null,1.8):"");
+ if(hy.length)g+=hy.map(y=>"<circle cx='"+X(y)+"' cy='"+Yv(s.hist[y])+"' r='3.2' fill='var(--muted)'/>").join("");
+ g+="<text x='"+P.l+"' y='"+(P.t-2)+"' class='ax'>"+esc(ty==="rent"?t("uRent"):t("uMio"))+"</text>";$("chart").innerHTML="<svg viewBox='0 0 "+W+" "+H+"' width='100%' preserveAspectRatio='xMidYMid meet'>"+g+"</svg>";
+ $("chart").setAttribute("aria-label",t("y31")+": "+chf(s.base[s.base.length-1]))}
+function render(){const m=F.m[cur];if(!m)return;const s=series(m);$("lgown").hidden=gc==null;
+ if(!s){$("kpis").innerHTML="<p>"+esc(t("nodata"))+"</p>";$("chart").innerHTML="";$("drv").innerHTML="";return}
+ const n=s.base.length-1,g=Math.pow(s.base[n]/s.base[0],1/n)-1,
+  tag=(m.c==="ag"||s.est)?"<small class='tg'>"+esc(t("est"))+"</small>":(s.thin?"<small class='tg'>"+esc(t("thin"))+"</small>":(ty!=="rent"&&s.bt===false?"<small class='tg'>"+esc(t("notbt"))+"</small>":"")),
+  U=esc(ty==="rent"?t("uRent"):t("uMio")),num=v=>ty==="rent"?Math.round(v).toLocaleString(LOC()):mio(v),tile=(l,b,u)=>"<div><small>"+esc(l)+"</small><b>"+b+"</b><span>"+u+"</span></div>";
+ $("kpis").innerHTML=tile(t("now"),num(s.now),U+(tag?"<br>"+tag:""))+tile(t("y31"),num(s.base[n]),esc(t("chg",pct(g))))+
+  (s.band?tile(t("band31"),num(s.band[n][0])+"–"+num(s.band[n][1]),U):tile(t("sLow")+" / "+t("sHigh"),num(s.low[n])+"–"+num(s.high[n]),U));
+ chart(s);
+ const gv=gc==null?s.gBase:gc;$("gc").value=Math.round(gv*200)/2;$("gcv").textContent=pct(gv);
+ const op=ownPath(s);$("gco").textContent=op?t("ownOut",ty==="rent"?Math.round(op[n]).toLocaleString(LOC())+" "+t("uRent"):mio(op[n])+" "+t("uMio"),pct(op[n]/s.now-1)):t("ownHint");
+ const dsum=F.drivers.filter(d=>((m.etw||m.efh||{}).drivers||[]).includes(d.id)).reduce((a,d)=>a+d.effect*Math.min(1,Math.max(0,(2031-d.start)/(d.open-d.start))),0),dv=ty==="rent"?0:dsum;
+ $("dec").textContent=dv?t("dec",pct(s.base[n]/s.now/Math.exp(dv)-1),pct(Math.exp(dv)-1)):t("dec0",pct(s.base[n]/s.now-1));
+ const ds=(m.etw||m.efh||{}).drivers||[],D=F.drivers.filter(d=>ds.includes(d.id));const st=v=>{const k=Object.keys(T.de.status).find(k=>String(v).startsWith(k))||"Annahme";return "<span class='st st"+(k==="geprüft"?"ok":k==="Annahme"?"as":"nc")+"'>"+esc(T[L].status[k]||k)+"</span>"};
+ $("drv").innerHTML=(D.length?D.map(d=>"<li><b>"+esc(d.name)+"</b> · "+esc(t("effect",pct(d.effect*Math.min(1,(2031-d.start)/(d.open-d.start)))))+"<br><small>"+esc(t("project"))+" "+st(d.status.project)+" · "+esc(t("timing"))+" "+d.open+" "+st(d.status.timing)+" · "+esc(t("eff"))+" "+pct(d.effect)+" "+st(d.status.effect)+"</small><br><small class='src'>"+esc(d.src)+"</small></li>").join(""):"<li>"+esc(t("drvNone"))+"</li>");
+ }
+function bt(){fns()}
+const N=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s*\(ag\)$/,"");
+function pick(v,loose){const q=N(v);if(!q)return;const E=Object.entries(F.m);let e=E.find(([b,m])=>N(m.n)===q);
+ if(!e&&loose){const c=E.filter(([b,m])=>N(m.n).startsWith(q));if(c.length===1)e=c[0]}
+ if(e){cur=e[0];gc=null;render();try{location.replace("#"+cur)}catch(_){}}}
+fetch("data/forecast.json").then(r=>r.json()).then(d=>{F=d;$("asof").textContent=t("asof",d.asOf);
+ $("ml").innerHTML=Object.values(d.m).map(m=>"<option value='"+esc(m.n+(m.c==="ag"?" (AG)":""))+"'>").join("");
+ const h=location.hash.slice(1);cur=F.m[h]?h:"261";$("q").value=F.m[cur].n;bt();render()});
+$("q").addEventListener("change",e=>pick(e.target.value,true));$("q").addEventListener("input",e=>pick(e.target.value));$("q").addEventListener("keydown",e=>{if(e.key==="Enter")pick(e.target.value,true)});
+$("gc").addEventListener("input",e=>{gc=+e.target.value/100;render()});
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ty=b.dataset.ty;gc=null;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));render()}));
+$("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("apurion.lang",L)}catch(_){}applyLang();if(F){$("asof").textContent=t("asof",F.asOf);bt()}});
+applyLang();
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(F)render()},150)});
+</script>
+</body>
+</html>
