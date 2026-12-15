@@ -48,8 +48,9 @@ h2{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .5rem}
 .drv{list-style:none;margin:0;padding:0}.drv li{padding:8px 0;border-top:1px solid var(--line)}.drv li:first-child{border-top:0}.drv .src{color:var(--muted)}
 .st{font-size:.72rem;border-radius:8px;padding:1px 6px;margin-left:2px}.stok{background:#E3F4E7;color:#1E6B34}.stas{background:#FFF3CD;color:#7A5B00}.stnc{background:#F3E1E1;color:#8A2B2B}
 html.dark .stok{background:#16351F;color:#9AE3AE}html.dark .stas{background:#3A3010;color:#F2D27A}html.dark .stnc{background:#3A1A1A;color:#F0A8A8}
-details.note summary{cursor:pointer;list-style:none;min-height:24px}details.note summary::-webkit-details-marker{display:none}details.note summary::after{content:" ›";color:var(--accent);font-weight:600}details[open].note summary::after{content:" ⌄"}details.note p{margin:8px 0 0}
-.fnr{color:var(--accent);text-decoration:none;font-size:.85em}
+details.note summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}details.note summary::-webkit-details-marker{display:none}details.note summary::after{content:" ›";color:var(--accent);font-weight:600}details[open].note summary::after{content:" ⌄"}details.note p{margin:8px 0 0}
+.fnr{color:var(--accent);text-decoration:none;font-size:.85em;display:inline-block;min-width:24px;padding:8px 6px;margin:-8px -4px;text-align:center}
+#lang,.seg button{min-height:44px}.foot a{display:inline-block;padding:12px 0}
 h1{font-size:2.1rem}.card h2{font-size:1.15rem}
 .fns{font-size:.8rem;color:var(--muted);padding-left:20px}.foot{font-size:.9rem}
 </style>
@@ -168,7 +169,7 @@ function fns(){const x=["f1","f2","f3","f4","f5"].map(k=>esc(t(k)));if(F&&F.back
  x.splice(3,0,esc(t("bt1",p(Math.exp(b.etw.model.mae)-1),p(Math.exp(b.efh.model.mae)-1),p(b.etw.coverage80),p(b.efh.coverage80)))+" "+esc(t("bt2",p(mk.etw.basePerYear),p(mk.etw.actualPerYear))))}
  $("fns").innerHTML=x.map((h,i)=>"<li id='fn"+(i+1)+"'>"+h+"</li>").join("")}
 function series(m){if(ty==="rent")return m.rent?{now:m.rent.now,base:m.rent.base,low:m.rent.low,high:m.rent.high,band:null,hist:null,est:m.rent.est}:null;return m[ty]||null}
-function chart(s){const W=Math.max(320,Math.min(760,$("chart").clientWidth||640)),H=W<480?250:300,P={l:46,r:10,t:22,b:28},Y=F.years,hy=s.hist?Object.keys(s.hist).map(Number).sort((a,b)=>a-b):[];
+function chart(s){const W=Math.max(320,Math.min(760,$("chart").clientWidth||640)),H=Math.round(Math.max(200,Math.min(W<480?250:300,innerHeight*0.55))),P={l:46,r:10,t:22,b:28},Y=F.years,hy=s.hist?Object.keys(s.hist).map(Number).sort((a,b)=>a-b):[];
  const x0=hy.length?Math.min(hy[0],2019):2021,x1=Y[Y.length-1];
  const vals=[...(s.band||[]).flat(),...s.low,...s.high,...hy.map(y=>s.hist[y])].filter(v=>v);let lo=Math.min(...vals)*0.95,hi=Math.max(...vals)*1.03;
  const X=y=>P.l+(y-x0)/(x1-x0)*(W-P.l-P.r),Yv=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
@@ -190,13 +191,16 @@ function render(){const m=F.m[cur];if(!m)return;const s=series(m);
  const ds=(m.etw||m.efh||{}).drivers||[],D=F.drivers.filter(d=>ds.includes(d.id));const st=v=>{const k=Object.keys(T.de.status).find(k=>String(v).startsWith(k))||"Annahme";return "<span class='st st"+(k==="geprüft"?"ok":k==="Annahme"?"as":"nc")+"'>"+esc(T[L].status[k]||k)+"</span>"};
  $("drv").innerHTML=(D.length?D.map(d=>"<li><b>"+esc(d.name)+"</b> · "+esc(t("effect",pct(d.effect*Math.min(1,(2031-d.start)/(d.open-d.start)))))+"<br><small>"+esc(t("project"))+" "+st(d.status.project)+" · "+esc(t("timing"))+" "+d.open+" "+st(d.status.timing)+" · "+esc(t("eff"))+" "+pct(d.effect)+" "+st(d.status.effect)+"</small><br><small class='src'>"+esc(d.src)+"</small></li>").join(""):"<li>"+esc(t("drvNone"))+"</li>")+
   "<li><small>"+esc(t("bt3"))+"</small></li>";
- try{history.replaceState(null,"","#"+cur)}catch(e){}}
+ }
 function bt(){fns()}
-function pick(v){const e=Object.entries(F.m).find(([b,m])=>m.n===v||(m.n+" (AG)")===v);if(e){cur=e[0];render()}}
+const N=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim().replace(/\s*\(ag\)$/,"");
+function pick(v,loose){const q=N(v);if(!q)return;const E=Object.entries(F.m);let e=E.find(([b,m])=>N(m.n)===q);
+ if(!e&&loose){const c=E.filter(([b,m])=>N(m.n).startsWith(q));if(c.length===1)e=c[0]}
+ if(e){cur=e[0];render();try{location.replace("#"+cur)}catch(_){}}}
 fetch("data/forecast.json").then(r=>r.json()).then(d=>{F=d;$("asof").textContent=t("asof",d.asOf);
  $("ml").innerHTML=Object.values(d.m).map(m=>"<option value='"+esc(m.n+(m.c==="ag"?" (AG)":""))+"'>").join("");
  const h=location.hash.slice(1);cur=F.m[h]?h:"261";$("q").value=F.m[cur].n;bt();render()});
-$("q").addEventListener("change",e=>pick(e.target.value));$("q").addEventListener("input",e=>pick(e.target.value));
+$("q").addEventListener("change",e=>pick(e.target.value,true));$("q").addEventListener("input",e=>pick(e.target.value));$("q").addEventListener("keydown",e=>{if(e.key==="Enter")pick(e.target.value,true)});
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ty=b.dataset.ty;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));render()}));
 $("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("apurion.lang",L)}catch(_){}applyLang();if(F){$("asof").textContent=t("asof",F.asOf);bt()}});
 applyLang();
