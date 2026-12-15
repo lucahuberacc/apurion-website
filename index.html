@@ -110,7 +110,7 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:.4rem 0 .3rem}
 label.q{display:block;font-weight:650;margin:0 0 8px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .mlay{margin:0 0 8px}.seg.mlay button{flex:1 1 auto;min-width:0;padding:8px 10px;min-height:40px;font-size:.85rem}.mctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}.mctl .seg{flex:1 1 200px}.mctl [hidden],.mmap [hidden],.mbase[hidden]{display:none!important}.mbase{display:flex;align-items:center;gap:6px;font-size:.9rem}.mbase select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;padding:0 8px;font:inherit}.mlb{display:flex;justify-content:space-between}.mlb span{position:static!important;transform:none!important}.mmap path.sel{stroke:var(--ink,#111);stroke-width:2.4px}
-.seg button{flex:1;min-width:64px;border:1.5px solid var(--line);background:var(--card);border-radius:980px;padding:10px 8px;font-weight:500;cursor:pointer;min-height:44px}
+.seg button{flex:1 0 64px;min-width:min-content;border:1.5px solid var(--line);background:var(--card);border-radius:980px;padding:10px 8px;font-weight:500;cursor:pointer;min-height:44px}
 .seg button[aria-pressed=true]{border-color:var(--accent);background:var(--accent2);color:var(--accent)}
 .field{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:12px;padding:4px 12px}
 .field span{color:var(--muted);font-weight:600}.field input{flex:1;border:0;background:none;padding:10px 0;font-size:1.15rem;font-weight:650;min-width:0;outline:none}
@@ -1625,10 +1625,14 @@ function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+" <a href='"+N.mapUrl+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a></p>"}
 /* Gekürzte Meldungen: sichtbare Schaltfläche «Mehr anzeigen» mit aria-expanded, damit das Aufklappen auch per Tastatur geht (Prüfung ChatGPT 13.12.2026) */
 let ntSeq=0;
-function ntSet(p,open){p.classList.toggle("open",open);const b=p.nextElementSibling;if(b&&b.classList.contains("ntm")){b.setAttribute("aria-expanded",open?"true":"false");b.textContent=T(open?"Weniger anzeigen":"Mehr anzeigen");if(!open)b.hidden=p.scrollHeight<=p.clientHeight+1}}
+/* Stabiler Name «Mehr anzeigen» + Zustand nur über aria-expanded (Pfeil ▾/▴ rein visuell); zugänglicher Name = Schaltertext + Kopfzeile der Meldung (Art, Datum, Gemeinde), damit gleichnamige Schalter unterscheidbar sind (Prüfung ChatGPT 14.12.2026) */
+function ntSet(p,open){p.classList.toggle("open",open);const b=p.nextElementSibling;if(b&&b.classList.contains("ntm")){b.setAttribute("aria-expanded",open?"true":"false");const a=b.querySelector(".ntc");if(a)a.textContent=open?"▴":"▾";if(!open)b.hidden=p.scrollHeight<=p.clientHeight+1}}
 function ntMark(){document.querySelectorAll(".nl .nt").forEach(p=>{let b=p.nextElementSibling;const has=b&&b.classList.contains("ntm");
   if(p.classList.contains("open"))return;const cut=p.scrollHeight>p.clientHeight+1;
-  if(!has){if(!cut)return;if(!p.id)p.id="nt"+(++ntSeq);b=document.createElement("button");b.type="button";b.className="ntm";b.setAttribute("aria-controls",p.id);p.after(b);ntSet(p,false)}
+  if(!has){if(!cut)return;if(!p.id)p.id="nt"+(++ntSeq);b=document.createElement("button");b.type="button";b.className="ntm";b.id=p.id+"b";b.setAttribute("aria-controls",p.id);
+    b.innerHTML="<span id='"+p.id+"l'>"+esc(T("Mehr anzeigen"))+"</span> <span class='ntc' aria-hidden='true'>▾</span>";
+    const nb=p.closest(".nb"),nh=nb&&nb.querySelector(".nh");if(nh){if(!nh.id)nh.id=p.id+"h";b.setAttribute("aria-labelledby",p.id+"l "+nh.id)}
+    p.after(b);ntSet(p,false)}
   else b.hidden=!cut})}
 let ntRaf=0;const ntQ=()=>{if(!ntRaf)ntRaf=requestAnimationFrame(()=>{ntRaf=0;ntMark()})};
 new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches(".nl,.ni,.nt")||n.querySelector&&n.querySelector(".nt")))))ntQ()}).observe(document.documentElement,{childList:true,subtree:true});
