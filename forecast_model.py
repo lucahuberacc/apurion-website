@@ -189,6 +189,7 @@ def main():
         q10, q90 = min(quant(cal[t]["relErrs"]), quant([r["err"] for r in rows]), key=lambda q: q[0] - q[1])
         sd_rel = (q90 - q10) / (2 * Z80)
         fe = [r["err"] for r in full]
+        fe06 = [r["err"] for r in backtest_full(P, 2019, [2023, 2024, 2025], share=0.6)[0]]   # rule fixed before the holdout
         hold[t] = {"origin": 2019, "target": "2023–2025 (Mittel)", "nMunicipalities": len(P),
                    "relative": {**summary(rows), "naiveLastMedian": summary(rows, "naive_err"),
                                 "skillVsLastMedian": round(1 - mae_m / mae_n, 3), "skillCI90": [round(boots[25], 3), round(boots[474], 3)],
@@ -197,6 +198,8 @@ def main():
                    "full": {"n": len(fe), "mae": round(st.mean(abs(x) for x in fe), 4), "bias": round(st.mean(fe), 4),
                             "within10": round(st.mean(abs(math.exp(x) - 1) <= 0.10 for x in fe), 3),
                             "marketRulePerYear": round(g19, 4),
+                            "maeRule06": round(st.mean(abs(x) for x in fe06), 4), "within10Rule06": round(st.mean(abs(math.exp(x) - 1) <= 0.10 for x in fe06), 3),
+                            "shareNote": "BASE_SHARE 0.8 wurde nach Kenntnis dieses Rückblicks gewählt; maeRule06 = vorher festgelegte 0.6-Regel",
                             "coverage80OutOfSample": round(st.mean(flo16 <= x <= fhi16 for x in fe), 3),
                             "note": "Volle Preisprognose (Markt + Lage), Index nur bis 2019 geschätzt, Band aus Ursprung 2016"},
                    "thin": summary(thin) if thin else None, "dense": summary(dense) if dense else None,
@@ -261,7 +264,7 @@ def main():
             used.append("tax")
         return f, used
 
-    # market part of the backtest: what the base rule (60 % of the past 8-year growth) would have said in 2016 and 2019
+    # market part of the backtest: what the base rule (BASE_SHARE of the past 8-year growth) would have said in 2016 and 2019
     mk = {}
     for t in ("etw", "efh"):
         full = idx[t]; mk[t] = {}
