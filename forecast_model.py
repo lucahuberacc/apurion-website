@@ -102,7 +102,8 @@ def level_drift(rel, upto, win=None, since=2008):
     win = win or LEVEL_WIN
     lv = [v for y, v in rel.items() if upto - win < y <= upto]
     tr = [(y, v) for y, v in rel.items() if since <= y <= upto]
-    if len(lv) < 2 or len(tr) < 5:
+    n5 = sum(1 for y in rel if upto - 5 < y <= upto)
+    if n5 < 2 or len(lv) < 2 or len(tr) < 5:   # eligibility stays: >= 2 years with sales in the last 5 (window only averages)
         return None
     slope, my, mx = lin([y for y, _ in tr], [v for _, v in tr])
     return {"lvl": st.mean(lv), "lvlYear": st.mean([y for y, v in rel.items() if upto - win < y <= upto]),
@@ -335,7 +336,7 @@ def main():
             s = zh["prices"][t].get(b) or {}
             rel = rel_series(s, idx[t])
             f = level_drift(rel, 2025)
-            if not f or f["n"] == 0:   # no sale in the last 5 years: too little data for a forecast (QA 15.12.2026)
+            if not f:
                 continue
             # level at Q3 2026: relative level x canton index 2025 (plus the shrunk drift from the window centre to 2025),
             # then the BFS IMPI of the municipality type from the 2025 mean to the mean of the two latest quarters
