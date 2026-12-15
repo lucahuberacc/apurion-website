@@ -383,9 +383,36 @@ def main():
             "priceToRent": lambda b, o, f: (f["lvl"] - math.log(rent_of(b))) if rent_of(b) else None,
             "meanReversion": lambda b, o, f: f["lvl"]}
     cov_res = {k: {t: cov_test(t, fx) for t in ("etw", "efh")} for k, fx in covs.items()}
+    # market driver test: 10-year fixed mortgage rate (SNB zikrepro, data/rates.json). Rolling origins 2015-2019, rates held
+    # flat after the origin (a forecast cannot know them); candidate = base rule + b x last rate change, b fitted up to origin.
+    rate_test = None
+    try:
+        f10 = json.load(open(D("rates.json")))["series"]["fix10"]
+        RY = {y: st.mean(v for k, v in f10.items() if k.startswith(str(y))) for y in range(2008, 2026)}
+        rate_test = {}
+        for t in ("etw", "efh"):
+            full, rows = idx[t], []
+            for o in range(2015, 2020):
+                ix = fe_index(zh["prices"][t], range(2007, o + 1))
+                g = {y: math.log(ix[str(y)] / ix[str(y - 1)]) for y in range(2010, o + 1)}
+                b, _, _ = lin([RY[y - 1] - RY[y - 2] for y in g], list(g.values()))
+                rule = BASE_SHARE * ((ix[str(o)] / ix[str(o - 8)]) ** (1 / 8) - 1)
+                act = (full[str(o + 5)] / full[str(o - 1)]) ** (1 / 6) - 1
+                rows.append({"origin": o, "slope": round(b, 4), "errRule": round(act - rule, 4), "errRate": round(act - rule - b * (RY[o] - RY[o - 1]) / 6, 4)})
+            mr = st.mean(abs(r["errRule"]) for r in rows); mx = st.mean(abs(r["errRate"]) for r in rows)
+            rate_test[t] = {"maeRule": round(mr, 4), "maeWithRate": round(mx, 4), "rows": rows,
+                            "signOk": all(r["slope"] < 0 for r in rows)}
+        rate_test["result"] = ("hilft" if all(rate_test[t]["maeWithRate"] < 0.9 * rate_test[t]["maeRule"] and rate_test[t]["signOk"] for t in ("etw", "efh"))
+                               else "kein stabiler Mehrwert")
+        wrong = {t: sum(r["slope"] >= 0 for r in rate_test[t]["rows"]) for t in ("etw", "efh")}
+        rate_test["note"] = ("Hypothekarzins 10 J. fest (SNB). Falsches Vorzeichen (höherer Zins -> mehr Wachstum) in "
+                             f"{wrong['etw']} von 5 Ursprüngen bei Wohnungen, {wrong['efh']} von 5 bei Häusern; Fehler {rate_test['etw']['maeRule']:.4f} -> {rate_test['etw']['maeWithRate']:.4f} (Wohnungen), {rate_test['efh']['maeRule']:.4f} -> {rate_test['efh']['maeWithRate']:.4f} (Häuser)")
+    except (OSError, KeyError, ValueError) as e:
+        rate_test = {"result": "nicht getestet", "error": repr(e)[:80]}
     tested = {"ownTrend": {"result": "verschlechtert", "tuneMae": {t: {str(k): v for k, v in tune[t].items()} for t in tune},
                            "note": "Eigener Preistrend der Gemeinde (Drift λ), getestet Ursprung 2016 → 2020–22: λ = 0 am besten"},
               "taxChange": {"result": "kein messbarer Effekt" if not tax_el else "verwendet", **tax_info},
+              "mortgageRate": rate_test,
               **{k: {"result": "hilft" if all(v and v["helps"] for v in r.values()) else "kein stabiler Mehrwert", **r} for k, r in cov_res.items()}}
     out = {"generated": date.today().isoformat(), "asOf": ij["latest"], "years": YEARS_F, "seed": 42,
            "method": {"lambda": lam, "tune": {t: {str(k): v for k, v in tune[t].items()} for t in tune}, "minObs": MIN_OBS,
@@ -406,6 +433,7 @@ def main():
     print("tax", tax_info, "market avg", {t: [round(x, 3) for x in avg[t]] for t in avg}, "mkt sd", mkt_sd)
     print("market backtest", mk)
     print("covariates", json.dumps(cov_res))
+    print("rate test", json.dumps({t: {k: v for k, v in rate_test[t].items() if k != "rows"} for t in ("etw", "efh")}), rate_test["result"])
     print("municipalities", len(res))
 
 
