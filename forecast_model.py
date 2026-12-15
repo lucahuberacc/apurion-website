@@ -320,6 +320,7 @@ def main():
                 sd = math.sqrt((rel_sd[t] * math.sqrt(h / 6)) ** 2 + msd(t, h)) * (1.25 if thin else 1.0)
                 band.append([round(o["base"][i] * math.exp(-Z80 * sd), -3), round(o["base"][i] * math.exp(Z80 * sd), -3)])
             o["band"] = band
+            o["gBase"] = round(scenarios(avg[t][it])["base"][0], 4)
             o["drivers"] = drv(b, 2031)[1]
             o["hist"] = {y: v for y, v in s.items() if v and int(y) >= 2013}
             r[t] = o
@@ -328,7 +329,7 @@ def main():
             rix = (meta.get("impi", {}).get("rent") or {})
             fac = rix.get("now", 0) / rix.get("dec", {}).get("2023", 1) if rix.get("dec", {}).get("2023") else 1.0
             r0 = rent * fac
-            r["rent"] = {"now": round(r0, -1), "est": not (m.get("rent") or {}).get("r4"),
+            r["rent"] = {"now": round(r0, -1), "est": not (m.get("rent") or {}).get("r4"), "gBase": RENT["base"],
                          **{sc: [round(r0 * (1 + g) ** (y - 2026), -1) for y in YEARS_F] for sc, g in RENT.items()}}
         res[b] = r
     # ---------------- Aargau (no municipal history: drift 0, extra uncertainty)
@@ -350,13 +351,39 @@ def main():
                 h = y - 2026
                 sd = math.sqrt(s_model ** 2 + (rel_sd[t] * math.sqrt(h / 6)) ** 2 + msd(t, h))
                 o["band"].append([round(o["base"][k] * math.exp(-Z80 * sd), -3), round(o["base"][k] * math.exp(Z80 * sd), -3)])
+            o["gBase"] = round(scenarios(avg[t][0])["base"][0], 4)
             o["drivers"] = []
             r[t] = o
         res[b] = r
 
+    # candidate inputs for the municipal position: fit the slope on origin 2016 (-> 2020-22), apply it to origin 2019 (-> 2023-25)
+    def cov_test(t, fx):
+        P = zh["prices"][t]
+        def data(o, tg):
+            out = []
+            for r in backtest(P, idx[t], o, tg, lam):
+                x = fx(r["b"], o, level_drift(rel_series(P[r["b"]], idx[t]), o))
+                if x is not None:
+                    out.append((x, r["err"]))
+            return out
+        d16, d19 = data(2016, [2020, 2021, 2022]), data(2019, [2023, 2024, 2025])
+        if len(d16) < 15 or len(d19) < 15:
+            return None
+        b16, _, _ = lin([x for x, _ in d16], [e for _, e in d16]); b19, _, _ = lin([x for x, _ in d19], [e for _, e in d19])
+        m19 = st.mean(x for x, _ in d19)
+        before = st.mean(abs(e) for _, e in d19); after = st.mean(abs(e - b16 * (x - m19)) for x, e in d19)
+        return {"n2016": len(d16), "n2019": len(d19), "slope2016": round(b16, 4), "slope2019": round(b19, 4),
+                "mae2019": round(before, 4), "mae2019With": round(after, 4), "helps": after < before * 0.98 and b16 * b19 > 0}
+    def rent_of(b):
+        return ((demo["m"].get(b) or {}).get("rent") or {}).get("r4")   # BFS rent only (estimates come from prices: circular)
+    covs = {"taxLevel": lambda b, o, f: (tax.get(b) or {}).get(str(o)),
+            "priceToRent": lambda b, o, f: (f["lvl"] - math.log(rent_of(b))) if rent_of(b) else None,
+            "meanReversion": lambda b, o, f: f["lvl"]}
+    cov_res = {k: {t: cov_test(t, fx) for t in ("etw", "efh")} for k, fx in covs.items()}
     tested = {"ownTrend": {"result": "verschlechtert", "tuneMae": {t: {str(k): v for k, v in tune[t].items()} for t in tune},
                            "note": "Eigener Preistrend der Gemeinde (Drift λ), getestet Ursprung 2016 → 2020–22: λ = 0 am besten"},
-              "taxChange": {"result": "kein messbarer Effekt" if not tax_el else "verwendet", **tax_info}}
+              "taxChange": {"result": "kein messbarer Effekt" if not tax_el else "verwendet", **tax_info},
+              **{k: {"result": "hilft" if all(v and v["helps"] for v in r.values()) else "kein stabiler Mehrwert", **r} for k, r in cov_res.items()}}
     out = {"generated": date.today().isoformat(), "asOf": ij["latest"], "years": YEARS_F, "seed": 42,
            "method": {"lambda": lam, "tune": {t: {str(k): v for k, v in tune[t].items()} for t in tune}, "minObs": MIN_OBS,
                       "marketAvg2017_2025": {t: [round(x, 4) for x in avg[t]] for t in avg},
@@ -375,6 +402,7 @@ def main():
         print(t, "relative", {k: v for k, v in h["relative"].items()}, "full", h["full"], "thin", h["thin"], "relSd6y", h["relSd6y"])
     print("tax", tax_info, "market avg", {t: [round(x, 3) for x in avg[t]] for t in avg}, "mkt sd", mkt_sd)
     print("market backtest", mk)
+    print("covariates", json.dumps(cov_res))
     print("municipalities", len(res))
 
 
