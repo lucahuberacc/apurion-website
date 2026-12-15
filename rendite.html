@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>apurion – Kaufen oder mieten</title>
+<meta name="description" content="Kaufen oder mieten pro Gemeinde: Hypothek, Tragbarkeit, Barwertvergleich und Szenarien auf Basis der apurion-Prognose. Modellrechnung, keine Beratung.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="robots" content="noindex">
+<script>/* dunkel wie auf der Startseite: Gerät dunkel oder 20–7 Uhr */
+(function(){const m=matchMedia("(prefers-color-scheme: dark)"),set=()=>{const h=new Date().getHours();const d=m.matches||h>=20||h<7;document.documentElement.classList.toggle("dark",d);
+ const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?"#000000":"#F5F5F7"};set();m.addEventListener&&m.addEventListener("change",set);setInterval(set,300000)})();</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+:root{--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:#E3E3E8;--accent:#0066CC;--accent2:#E8F1FC;--na:#E4E4E9;
+ --u0:#EEF1F5;--u1:#DDEBFB;--u2:#BFD9F7;--u3:#7FB2EC;--u4:#2F7FD6;--u5:#0A4F9E;color-scheme:light}
+html.dark{--bg:#000000;--card:#1C1C1E;--ink:#F5F5F7;--muted:#A1A1A6;--line:#2C2C2E;--accent:#2997FF;--accent2:#10263D;--na:#3A3A3C;
+ --u0:#22262C;--u1:#14304F;--u2:#1B4572;--u3:#2A659F;--u4:#4A93DA;--u5:#8CC4FF;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.logo{display:flex;align-items:center;text-decoration:none;--lgm:#0066CC;--lgt:#1D1D1F}html.dark .logo{--lgm:#2997FF;--lgt:#F5F5F7}.logo .lg{height:26px;width:auto;display:block}
+.sp{flex:1}
+select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+main{max-width:1100px;margin:0 auto;padding:4px 16px 40px}
+h1{font-size:1.9rem;line-height:1.12;letter-spacing:-.025em;margin:.5rem 0 .4rem}
+h2{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .5rem}
+.lead{color:var(--muted);font-size:1.02rem;margin:0 0 1rem}
+.beta{display:inline-block;font-size:.72rem;font-weight:650;color:var(--accent);background:var(--accent2);border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px;letter-spacing:0}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px}
+.grid{display:grid;gap:14px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.grid .card{margin-bottom:0}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+#q{font:inherit;flex:1 1 200px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%;box-sizing:border-box;background:var(--bg);border-radius:12px;padding:3px}
+.seg button{font:inherit;font-size:.92rem;min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.note{font-size:.86rem;line-height:1.4;color:var(--muted);margin:6px 0 10px}.note.warn{font-size:.78rem;color:var(--muted);margin:2px 0 6px}.note.warn p{color:var(--ink);font-size:.84rem}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 8px}
+@media(max-width:420px){.kpis{gap:6px}.kpis div{padding:8px 7px}.kpis b{font-size:.98rem!important}.kpis small,.kpis span{font-size:.72rem!important}.kpis span{white-space:nowrap}.kpis small{line-height:1.25;min-height:2.5em}}.kpis small.tg{display:inline-block;white-space:nowrap}
+.kpis div{background:var(--bg);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;min-height:72px}.kpis small{display:block;color:var(--muted);font-size:.78rem}.kpis b{font-size:1.1rem;display:block;white-space:nowrap;font-variant-numeric:tabular-nums;margin:2px 0}.kpis span{font-size:.8rem;color:var(--muted)}
+.tg{display:inline-block;align-self:flex-start;font-size:.72rem;color:#7a5b00;background:#fff3cd;border-radius:8px;padding:1px 6px;margin-top:3px}html.dark .tg{background:#3A3010;color:#F2D27A}a{color:var(--accent)}
+.chart{width:100%}.chart .ax{fill:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}.legend i.l{display:inline-block;width:18px;height:0;border-top:2.6px solid var(--accent);vertical-align:middle;margin-right:5px}
+.legend i.band{height:10px;border:0;background:var(--accent);opacity:.18}.legend i.low{border-top:2px dotted var(--muted)}.legend i.high{border-top:2px dashed var(--u3)}html.dark .legend i.high{border-top-color:var(--u5)}.legend i.hist{width:8px;height:8px;border:0;border-radius:50%;background:var(--muted)}
+.drv{list-style:none;margin:0;padding:0}.drv li{padding:8px 0;border-top:1px solid var(--line)}.drv li:first-child{border-top:0}.drv .src{color:var(--muted)}
+.st{font-size:.72rem;border-radius:8px;padding:1px 6px;margin-left:2px}.stok{background:#E3F4E7;color:#1E6B34}.stas{background:#FFF3CD;color:#7A5B00}.stnc{background:#F3E1E1;color:#8A2B2B}
+html.dark .stok{background:#16351F;color:#9AE3AE}html.dark .stas{background:#3A3010;color:#F2D27A}html.dark .stnc{background:#3A1A1A;color:#F0A8A8}
+details.note summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}details.note summary::-webkit-details-marker{display:none}details.note summary::after{content:" ›";color:var(--accent);font-weight:600}details[open].note summary::after{content:" ⌄"}details.note p{margin:8px 0 0}
+.fnr{color:var(--accent);text-decoration:none;font-size:.85em;display:inline-block;min-width:24px;padding:8px 6px;margin:-8px -4px;text-align:center}
+#lang,.seg button{min-height:44px}.foot a{display:inline-block;padding:12px 0}
+h1{font-size:2.1rem}.card h2{font-size:1.15rem}
+.own{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.own label{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}.own b{font-variant-numeric:tabular-nums}.own input{width:100%;height:44px;margin:0;accent-color:var(--accent)}.own p{margin:0;font-size:.86rem;color:var(--muted)}.legend i.own{border-top:2px solid var(--ink)}.dec{font-size:.9rem;margin:0 0 8px}
+.fns{font-size:.8rem;color:var(--muted);padding-left:20px}.foot{font-size:.9rem}
+.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:6px 0}
+.ins label{display:flex;flex-direction:column;font-size:.78rem;color:var(--muted);gap:3px}
+.ins input{font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;width:100%;font-variant-numeric:tabular-nums}
+details.more summary,details.inv>summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600;font-size:.92rem}
+details.more summary::-webkit-details-marker,details.inv>summary::-webkit-details-marker{display:none}details.more summary::after{content:" ›";margin-left:4px}details[open].more summary::after{content:" ⌄"}
+details.inv>summary{flex-direction:column;align-items:flex-start;color:var(--ink);font-weight:400}details.inv>summary h2{margin:0}details.inv>summary span{font-size:.86rem;color:var(--muted)}details.inv>summary h2::after{content:" ›";color:var(--accent)}details[open].inv>summary h2::after{content:" ⌄"}
+.hint,.cn{font-size:.78rem;color:var(--muted);margin:6px 0 0}.sum{font-size:.92rem;margin:8px 0 0}
+.wn{font-size:.84rem;background:#FFF3CD;color:#7A5B00;border-radius:10px;padding:6px 10px;margin:0 0 8px}html.dark .wn{background:#3A3010;color:#F2D27A}
+.legend i.val{border-top:2.6px solid var(--accent)}.legend i.debt{border-top:2px dashed var(--muted)}.legend i.eqa{height:10px;border:0;background:var(--accent);opacity:.18}
+.tb{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums;margin:6px 0}.tb th{font-size:.74rem;color:var(--muted);font-weight:500;text-align:right;padding:4px 0}.tb th:first-child,.tb td:first-child{text-align:left}.tb td{text-align:right;padding:8px 0;border-top:1px solid var(--line)}
+h3{font-size:1rem;margin:14px 0 6px}
+.rk{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;font-size:.84rem;padding:6px 0;border-top:1px solid var(--line);align-items:center;font-variant-numeric:tabular-nums}.rk.hd{border:0;font-size:.74rem;color:var(--muted)}.rk .nv{grid-column:span 2;color:var(--muted)}
+#segT{grid-template-columns:repeat(2,1fr)}.kpis span{white-space:normal!important;line-height:1.25}
+.bar{display:block;height:4px;background:var(--bg);border-radius:2px;margin-top:3px}.bar i{display:block;height:4px;border-radius:2px}
+details.note summary{display:block;padding:12px 0}details.note summary::after{content:"\00a0›"!important}
+</style>
+</style>
+<script data-goatcounter="https://apurion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="top">
+ <a class="logo" href="/" aria-label="apurion"><svg class="lg" viewBox="0 0 904 196" aria-hidden="true" focusable="false"><g transform="translate(0 51)"><g transform="translate(8.4 2.5) scale(0.95)" fill="var(--lgm)"><path fill-rule="evenodd" d="M22.5386 68.6659L69.0661 16.6646A19.5 19.5 0 1 1 106.9339 16.6646L153.4614 68.6659A19.5 19.5 0 1 1 137.0661 83.3354L92.8441 33.9108A6.5 6.5 0 0 0 83.1559 33.9108L38.9339 83.3354A19.5 19.5 0 1 1 22.5386 68.6659Z"/><circle cx="88" cy="79" r="14.4"/></g><g transform="translate(209 0)" fill="var(--lgt)"><path fill-rule="evenodd" transform="translate(0 0)" d="M104 0V100H83V86C76 96.2 64.3 102.1 49.5 102.1C21.4 102.1 0 79.8 0 50C0 20.2 21.4-2.1 49.5-2.1C64.2-2.1 76.1 3.8 83 14V0ZM22.3 50C22.3 68.6 35.3 82 52.4 82C70.3 82 82.6 68.1 82.6 50C82.6 31.9 70.3 18 52.4 18C35.3 18 22.3 31.4 22.3 50Z"/><path fill-rule="evenodd" transform="translate(123 0)" d="M0 0H21V14C28 3.8 39.8-2.1 54.5-2.1C82.6-2.1 104 20.2 104 50C104 79.8 82.6 102.1 54.5 102.1C40.5 102.1 29.3 96.8 22 87.6V136H0ZM21.4 50C21.4 68.1 33.7 82 51.6 82C68.7 82 81.7 68.6 81.7 50C81.7 31.4 68.7 18 51.6 18C33.7 18 21.4 31.9 21.4 50Z"/><path fill-rule="evenodd" transform="translate(241 0)" d="M0 0H22V55.6C22 72.6 30.4 82 45 82C60.7 82 71.2 70.4 71.2 52.2V0H93.2V100H72.2V86C65.1 96.9 53.9 102.1 40.2 102.1C15 102.1 0 85.6 0 58.5Z"/><path fill-rule="evenodd" transform="translate(353 0)" d="M0 0H21V17.9C27.1 5.7 38.7-1.3 54.1-1.3H59.3V20.8H52.4C33.4 20.8 22 32.3 22 53.7V100H0Z"/><path fill-rule="evenodd" transform="translate(427 0)" d="M0 0H22V100H0Z"/><path fill-rule="evenodd" transform="translate(464 0)" d="M0 50C0 20.5 22.5-2.1 52.8-2.1C83.1-2.1 105.6 20.5 105.6 50C105.6 79.5 83.1 102.1 52.8 102.1C22.5 102.1 0 79.5 0 50ZM22.3 50C22.3 68.2 34.7 82.2 52.8 82.2C70.9 82.2 83.3 68.2 83.3 50C83.3 31.8 70.9 17.8 52.8 17.8C34.7 17.8 22.3 31.8 22.3 50Z"/><path fill-rule="evenodd" transform="translate(585 0)" d="M0 0H21V14C28.1 3.1 39.3-2.1 53-2.1C78.2-2.1 93.2 14.4 93.2 41.5V100H71.2V44.4C71.2 27.4 62.8 18 48.2 18C32.5 18 22 29.6 22 47.8V100H0Z"/><circle cx="438" cy="-29" r="13.7"/></g></g></svg></a>
+ <span class="sp"></span>
+ <select id="lang" aria-label="Sprache">
+  <option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option>
+ </select>
+</header>
+<main>
+ <h1><span data-t="title"></span><span class="beta" data-t="beta"></span></h1>
+ <p class="lead" data-t="lead"></p>
+ <div class="card">
+  <div class="row">
+   <input id="q" list="ml" autocomplete="off" aria-label="Gemeinde" placeholder="Gemeinde">
+   <datalist id="ml"></datalist>
+   <div class="seg" role="group" id="segT"><button type="button" data-ty="etw" class="on" data-t="flat"></button><button type="button" data-ty="efh" data-t="house"></button></div>
+  </div>
+  <details class="note warn"><summary><span data-t="discShort"></span></summary><p data-t="disc"></p></details>
+  <div class="ins">
+   <label><span data-t="iPrice"></span><input id="iPrice" type="number" inputmode="numeric" step="10000" min="100000"></label>
+   <label><span data-t="iEq"></span><input id="iEq" type="number" inputmode="decimal" step="1" min="0" max="100"></label>
+   <label><span data-t="iHard"></span><input id="iHard" type="number" inputmode="decimal" step="1" min="0" max="100"></label>
+   <label><span data-t="iInc"></span><input id="iInc" type="number" inputmode="numeric" step="5000" min="0"></label>
+  </div>
+  <details class="more"><summary data-t="more"></summary>
+   <div class="ins">
+    <label><span data-t="iRate"></span><input id="iRate" type="number" inputmode="decimal" step="0.05" min="0" max="10"></label>
+    <label><span data-t="iMaint"></span><input id="iMaint" type="number" inputmode="decimal" step="0.1" min="0" max="5"></label>
+    <label><span data-t="iBuy"></span><input id="iBuy" type="number" inputmode="decimal" step="0.1" min="0" max="10"></label>
+    <label><span data-t="iRent"></span><input id="iRent" type="number" inputmode="numeric" step="50" min="0"></label>
+    <label><span data-t="iAlt"></span><input id="iAlt" type="number" inputmode="decimal" step="0.1" min="0" max="10"></label>
+    <label><span data-t="iH"></span><input id="iH" type="number" inputmode="numeric" step="1" min="3" max="25"></label>
+   </div>
+   <p class="hint" data-t="moreHint"></p>
+  </details>
+ </div>
+
+ <div class="card">
+  <h2 data-t="c1"></h2>
+  <div class="kpis" id="k1"></div>
+  <div id="w1"></div>
+  <div id="ch1" class="chart" role="img"></div>
+  <div class="legend"><span><i class="l val"></i><span data-t="lVal"></span></span><span><i class="l debt"></i><span data-t="lDebt"></span></span><span><i class="l eqa"></i><span data-t="lEqA"></span></span></div>
+  <p class="cn" data-t="n1"></p>
+ </div>
+
+ <div class="card">
+  <h2 data-t="c2"></h2>
+  <div class="kpis" id="k2"></div>
+  <div id="ch2" class="chart" role="img"></div>
+  <div class="legend"><span><i class="l base"></i><span data-t="sBase"></span></span><span><i class="l low"></i><span data-t="sLow"></span></span><span><i class="l high"></i><span data-t="sHigh"></span></span></div>
+  <p class="sum" id="s2"></p>
+  <p class="cn" data-t="n2"></p>
+ </div>
+
+ <details class="card inv"><summary><h2 data-t="c3"></h2><span data-t="c3s"></span></summary>
+  <table class="tb" id="t3"></table>
+  <p class="sum" id="s3"></p>
+  <h3 data-t="riskT"></h3>
+  <div id="r3"></div>
+  <p class="cn" data-t="n3"></p>
+ </details>
+
+ <ol class="fns" id="fns"></ol>
+ <p class="foot"><a href="/prognose.html" data-t="toFc"></a> · <a href="/" data-t="back"></a></p>
+</main>
+<script>
+const T={
+de:{title:"Kaufen oder mieten",beta:"Beta",lead:"Was ein Eigenheim in deiner Gemeinde kostet, wie sich die Hypothek entwickelt und wie es neben der Miete abschneidet. Mit deinen Annahmen.",
+ flat:"Wohnung",house:"Haus",discShort:"Modellrechnung mit deinen Annahmen, keine Anlage-, Hypothekar- oder Steuerberatung",
+ disc:"Diese Seite rechnet mit deinen Eingaben und mit Standardwerten, die als Annahme markiert sind. Hypothek, Tragbarkeit, Cashflows, Barwerte und Renditen sind Modellwerte, keine Zusagen. Die Werte für SMI und Bundesobligationen sind Annahmen und dienen nur dem Vergleich; sie sind keine Empfehlung für ein Finanzinstrument. Vergangene Werte sind keine Prognose. Banken prüfen die Tragbarkeit individuell. Die Angaben sind keine Anlage-, Hypothekar- oder Steuerberatung und keine Kauf-, Verkaufs- oder Anlageempfehlung. apurion übernimmt keine Gewähr. Lass dich vor einem Entscheid fachlich beraten.",
+ iPrice:"Kaufpreis (CHF)",iEq:"Eigenmittel (%)",iHard:"davon ohne Pensionskasse (%)",iInc:"Bruttoeinkommen pro Jahr (CHF)",more:"Weitere Annahmen",
+ iRate:"Hypothekarzins (%)",iMaint:"Unterhalt pro Jahr (% des Werts)",iBuy:"Kaufnebenkosten (%)",iRent:"Miete pro Monat (CHF)",iAlt:"Diskontsatz / Ertrag der Alternative (%)",iH:"Zeitraum (Jahre)",
+ moreHint:"Vorgaben (Annahme): Zins = SNB-Durchschnitt Festhypothek 10 Jahre ({0}); Miete = 4-Zimmer-Wohnung der Gemeinde aus der Prognose, für ein Haus eher höher; Unterhalt 1 %, Kaufnebenkosten 1 %, Diskontsatz 2 %. Eingaben bleiben auf deinem Gerät.",
+ c1:"Finanzierung",kMort:"Hypothek",kCost:"Kosten pro Monat",kAff:"Tragbarkeit",kInc:"Nötiges Einkommen",perYear:"pro Jahr",perMonth:"Zins, Amortisation, Unterhalt",affNote:"Faustregel ≤\u00a033\u00a0%",
+ wEq:"Banken verlangen meist mindestens 20 % Eigenmittel.",wHard:"Mindestens 10 % des Preises müssen meist ohne Pensionskasse finanziert sein.",wAff:"Über 33 %: Banken rechnen mit 5 % Zins und 1 % Unterhalt; so wäre die Finanzierung nach der Faustregel nicht tragbar.",
+ lVal:"Wert (Basisszenario)",lDebt:"Hypothek",lEqA:"Dein Anteil",
+ n1:"Vereinfachtes Modell, keine Hypothekarberatung. Banken rechnen individuell. ¹",
+ c2:"Kaufen vs. mieten",sBase:"Basis",sLow:"Abkühlung",sHigh:"Wie bisher",cheapBuy:"günstiger: Kaufen",cheapRent:"günstiger: Mieten",
+ s2buy:"Unter diesen Annahmen ist Kaufen im Basisszenario ab Jahr {0} günstiger als Mieten (Barwert).",s2rent:"Unter diesen Annahmen ist Mieten im Basisszenario über {0} Jahre günstiger als Kaufen (Barwert).",
+ s2mix:" In der Abkühlung: {0}. Wie bisher: {1}.",yAxis2:"Vorteil Kaufen (Barwert, CHF)",
+ n2:"Barwert aller Zahlungen bis zum Ende des Zeitraums, inklusive Verkaufswert abzüglich Hypothek. Steuern und Verkaufskosten nicht berücksichtigt. Modell, keine Beratung. ²",
+ c3:"Für Anlegerinnen und Anleger",c3s:"Szenariowerte bei Vermietung, Schwankung im Vergleich",
+ thS:"Szenario",thU:"Objekt ohne Hypothek",thL:"Eigenkapital mit Hypothek",perYearS:"pro Jahr",
+ s3:"Die Hypothek verstärkt beide Richtungen: Im Szenario Abkühlung ergibt sich auf dem Eigenkapital {0} pro Jahr, im Szenario Wie bisher {1}.",
+ riskT:"Bisher: Entwicklung und Schwankung pro Jahr",rTown:"Gemeinde, {0} (2010–2025)",rCant:"Kanton Zürich, {0} (2010–2025)",rSmi:"Aktien Schweiz, {0}",rBond:"Bundesobligationen, {0}",
+ rRet:"Entwicklung",rVol:"Schwankung",noVol:"Zu wenige Verkäufe für eine Schwankung.",
+ n3:"Szenariowerte, keine Prognose einer Rendite. Vergleichswerte sind historisch und keine Empfehlung für ein Finanzinstrument. ³",
+ f1:"Hypothek = Preis − Eigenmittel. Der Teil über 65 % des Preises wird in 15 Jahren linear amortisiert. Tragbarkeit nach bankenüblicher Faustregel (Annahme): 5 % kalkulatorischer Zins + 1 % Unterhalt + Amortisation ≤ 33 % des Bruttoeinkommens. Monatliche Kosten mit deinem Zins.",
+ f2:"Kaufen: Eigenmittel und Kaufnebenkosten am Anfang, jedes Jahr Zins, Amortisation und Unterhalt, am Ende Wert minus Hypothek. Mieten: Miete jedes Jahr; die Eigenmittel bleiben zum Diskontsatz angelegt. Alles abgezinst mit dem Diskontsatz. Wert und Miete folgen den drei Szenarien der Prognose, danach mit dem letzten Jahreswachstum weiter. Zins konstant (Annahme).",
+ f3:"Objekt: Mieteinnahmen minus Unterhalt und 5 % für Leerstand und Verwaltung (Annahme), plus Wertänderung; als jährlicher interner Zinsfuss. Eigenkapital: dasselbe nach Zins und Amortisation. Schwankung der Gemeinde: Standardabweichung der jährlichen Änderung des gleitenden 3-Jahres-Mittels der amtlichen Medianpreise; glättet und unterschätzt daher Schwankungen (Annahme).",
+ f4:"Quellen: apurion-Prognose (amtliche Medianpreise Kanton Zürich, BFS-Immobilienpreisindex, BFS-Mieten), SNB (Hypothekarzinsen{0}).",
+ toFc:"Zur Prognose",back:"Zur Startseite",nodata:"Für diese Gemeinde gibt es zu wenig Daten.",yr:"Jahr",mio:"Mio. CHF",chf:"CHF"},
+fr:{title:"Acheter ou louer",beta:"Bêta",lead:"Ce que coûte un logement dans ta commune, comment évolue l'hypothèque et comment il se compare au loyer. Avec tes hypothèses.",
+ flat:"Appartement",house:"Maison",discShort:"Calcul de modèle selon tes hypothèses, pas un conseil en placement, hypothécaire ou fiscal",
+ disc:"Cette page calcule avec tes données et avec des valeurs par défaut marquées comme hypothèses. Hypothèque, capacité financière, flux de trésorerie, valeurs actuelles et rendements sont des valeurs de modèle, pas des promesses. Les valeurs du SMI et des obligations de la Confédération sont des hypothèses, uniquement pour comparaison ; ce n'est pas une recommandation d'un instrument financier. Les valeurs passées ne préjugent pas de l'avenir. Les banques évaluent la capacité financière au cas par cas. Ce n'est ni un conseil en placement, hypothécaire ou fiscal, ni une recommandation d'achat, de vente ou de placement. apurion n'offre aucune garantie. Avant de décider, demande conseil à un professionnel.",
+ iPrice:"Prix d'achat (CHF)",iEq:"Fonds propres (%)",iHard:"dont hors 2e pilier (%)",iInc:"Revenu brut annuel (CHF)",more:"Autres hypothèses",
+ iRate:"Taux hypothécaire (%)",iMaint:"Entretien par an (% de la valeur)",iBuy:"Frais d'achat (%)",iRent:"Loyer mensuel (CHF)",iAlt:"Taux d'actualisation / rendement alternatif (%)",iH:"Durée (ans)",
+ moreHint:"Valeurs par défaut (hypothèse) : taux = moyenne BNS hypothèque fixe 10 ans ({0}) ; loyer = appartement de 4 pièces de la commune selon la prévision, plus élevé pour une maison ; entretien 1 %, frais d'achat 1 %, actualisation 2 %. Tes données restent sur ton appareil.",
+ c1:"Financement",kMort:"Hypothèque",kCost:"Coûts par mois",kAff:"Capacité",kInc:"Revenu nécessaire",perYear:"par an",perMonth:"intérêts, amortissement, entretien",affNote:"règle ≤\u00a033\u00a0%",
+ wEq:"Les banques exigent en général au moins 20 % de fonds propres.",wHard:"Au moins 10 % du prix doivent en général venir d'autres sources que le 2e pilier.",wAff:"Plus de 33 % : les banques calculent avec 5 % d'intérêt et 1 % d'entretien ; selon cette règle, le financement ne serait pas supportable.",
+ lVal:"Valeur (scénario de base)",lDebt:"Hypothèque",lEqA:"Ta part",
+ n1:"Modèle simplifié, pas un conseil hypothécaire. Les banques calculent au cas par cas. ¹",
+ c2:"Acheter ou louer",sBase:"Base",sLow:"Refroidissement",sHigh:"Comme avant",cheapBuy:"moins cher : acheter",cheapRent:"moins cher : louer",
+ s2buy:"Avec ces hypothèses, acheter devient moins cher que louer dès l'année {0} dans le scénario de base (valeur actuelle).",s2rent:"Avec ces hypothèses, louer reste moins cher qu'acheter sur {0} ans dans le scénario de base (valeur actuelle).",
+ s2mix:" Refroidissement : {0}. Comme avant : {1}.",yAxis2:"Avantage achat (valeur actuelle, CHF)",
+ n2:"Valeur actuelle de tous les paiements jusqu'à la fin de la période, y compris la valeur de revente moins l'hypothèque. Impôts et frais de vente non pris en compte. Modèle, pas un conseil. ²",
+ c3:"Pour les investisseurs",c3s:"Valeurs de scénario en location, fluctuation en comparaison",
+ thS:"Scénario",thU:"Bien sans hypothèque",thL:"Fonds propres avec hypothèque",perYearS:"par an",
+ s3:"L'hypothèque amplifie les deux directions : en refroidissement, les fonds propres donnent {0} par an ; comme avant, {1}.",
+ riskT:"Passé : évolution et fluctuation par an",rTown:"Commune, {0} (2010–2025)",rCant:"Canton de Zurich, {0} (2010–2025)",rSmi:"Actions suisses, {0}",rBond:"Obligations de la Confédération, {0}",
+ rRet:"Évolution",rVol:"Fluctuation",noVol:"Trop peu de ventes pour une fluctuation.",
+ n3:"Valeurs de scénario, pas une prévision de rendement. Les comparaisons sont historiques et ne recommandent aucun instrument financier. ³",
+ f1:"Hypothèque = prix − fonds propres. La part au-delà de 65 % du prix est amortie linéairement en 15 ans. Capacité selon la règle bancaire usuelle (hypothèse) : 5 % d'intérêt théorique + 1 % d'entretien + amortissement ≤ 33 % du revenu brut. Coûts mensuels avec ton taux.",
+ f2:"Acheter : fonds propres et frais d'achat au début, chaque année intérêts, amortissement et entretien, à la fin valeur moins hypothèque. Louer : loyer chaque année ; les fonds propres restent placés au taux d'actualisation. Tout est actualisé. Valeur et loyer suivent les trois scénarios de la prévision, puis la dernière croissance annuelle. Taux constant (hypothèse).",
+ f3:"Bien : loyers moins entretien et 5 % pour vacance et gestion (hypothèse), plus variation de valeur ; taux de rendement interne annuel. Fonds propres : idem après intérêts et amortissement. Fluctuation : écart-type de la variation annuelle de la moyenne mobile sur 3 ans des prix médians officiels ; elle lisse et sous-estime donc les fluctuations (hypothèse).",
+ f4:"Sources : prévision apurion (prix médians officiels du canton de Zurich, indice OFS des prix de l'immobilier, loyers OFS), BNS (taux hypothécaires{0}).",
+ toFc:"Vers la prévision",back:"Accueil",nodata:"Trop peu de données pour cette commune.",yr:"Année",mio:"mio CHF",chf:"CHF"},
+it:{title:"Comprare o affittare",beta:"Beta",lead:"Quanto costa un'abitazione nel tuo comune, come evolve l'ipoteca e come si confronta con l'affitto. Con le tue ipotesi.",
+ flat:"Appartamento",house:"Casa",discShort:"Calcolo di modello con le tue ipotesi, non consulenza d'investimento, ipotecaria o fiscale",
+ disc:"Questa pagina calcola con i tuoi dati e con valori predefiniti indicati come ipotesi. Ipoteca, sostenibilità, flussi di cassa, valori attuali e rendimenti sono valori di modello, non promesse. I valori dello SMI e delle obbligazioni della Confederazione sono ipotesi, solo per confronto; non sono una raccomandazione di uno strumento finanziario. I valori passati non sono una previsione. Le banche valutano la sostenibilità caso per caso. Non è consulenza d'investimento, ipotecaria o fiscale né una raccomandazione di acquisto, vendita o investimento. apurion non fornisce alcuna garanzia. Prima di decidere, chiedi una consulenza professionale.",
+ iPrice:"Prezzo d'acquisto (CHF)",iEq:"Fondi propri (%)",iHard:"di cui senza 2° pilastro (%)",iInc:"Reddito lordo annuo (CHF)",more:"Altre ipotesi",
+ iRate:"Tasso ipotecario (%)",iMaint:"Manutenzione annua (% del valore)",iBuy:"Spese d'acquisto (%)",iRent:"Affitto mensile (CHF)",iAlt:"Tasso di sconto / rendimento alternativo (%)",iH:"Periodo (anni)",
+ moreHint:"Valori predefiniti (ipotesi): tasso = media BNS ipoteca fissa 10 anni ({0}); affitto = appartamento di 4 locali del comune dalla previsione, più alto per una casa; manutenzione 1 %, spese d'acquisto 1 %, sconto 2 %. I tuoi dati restano sul tuo dispositivo.",
+ c1:"Finanziamento",kMort:"Ipoteca",kCost:"Costi al mese",kAff:"Sostenibilità",kInc:"Reddito necessario",perYear:"all'anno",perMonth:"interessi, ammortamento, manutenzione",affNote:"regola ≤\u00a033\u00a0%",
+ wEq:"Le banche chiedono di solito almeno il 20 % di fondi propri.",wHard:"Di solito almeno il 10 % del prezzo deve provenire da fonti diverse dal 2° pilastro.",wAff:"Oltre il 33 %: le banche calcolano con il 5 % di interesse e l'1 % di manutenzione; secondo questa regola il finanziamento non sarebbe sostenibile.",
+ lVal:"Valore (scenario base)",lDebt:"Ipoteca",lEqA:"La tua quota",
+ n1:"Modello semplificato, non consulenza ipotecaria. Le banche calcolano caso per caso. ¹",
+ c2:"Comprare o affittare",sBase:"Base",sLow:"Raffreddamento",sHigh:"Come finora",cheapBuy:"più conveniente: comprare",cheapRent:"più conveniente: affittare",
+ s2buy:"Con queste ipotesi, nello scenario base comprare diventa più conveniente dell'affitto dall'anno {0} (valore attuale).",s2rent:"Con queste ipotesi, nello scenario base affittare resta più conveniente per {0} anni (valore attuale).",
+ s2mix:" Raffreddamento: {0}. Come finora: {1}.",yAxis2:"Vantaggio acquisto (valore attuale, CHF)",
+ n2:"Valore attuale di tutti i pagamenti fino alla fine del periodo, incluso il valore di vendita meno l'ipoteca. Imposte e costi di vendita non considerati. Modello, non consulenza. ²",
+ c3:"Per investitori",c3s:"Valori di scenario in locazione, oscillazione a confronto",
+ thS:"Scenario",thU:"Immobile senza ipoteca",thL:"Fondi propri con ipoteca",perYearS:"all'anno",
+ s3:"L'ipoteca amplifica entrambe le direzioni: nel raffreddamento i fondi propri danno {0} all'anno, come finora {1}.",
+ riskT:"Finora: andamento e oscillazione all'anno",rTown:"Comune, {0} (2010–2025)",rCant:"Canton Zurigo, {0} (2010–2025)",rSmi:"Azioni svizzere, {0}",rBond:"Obbligazioni della Confederazione, {0}",
+ rRet:"Andamento",rVol:"Oscillazione",noVol:"Troppe poche vendite per un'oscillazione.",
+ n3:"Valori di scenario, non una previsione di rendimento. I confronti sono storici e non raccomandano alcuno strumento finanziario. ³",
+ f1:"Ipoteca = prezzo − fondi propri. La parte oltre il 65 % del prezzo è ammortizzata linearmente in 15 anni. Sostenibilità secondo la regola bancaria usuale (ipotesi): 5 % di interesse teorico + 1 % di manutenzione + ammortamento ≤ 33 % del reddito lordo. Costi mensili con il tuo tasso.",
+ f2:"Comprare: fondi propri e spese d'acquisto all'inizio, ogni anno interessi, ammortamento e manutenzione, alla fine valore meno ipoteca. Affittare: affitto ogni anno; i fondi propri restano investiti al tasso di sconto. Tutto è scontato. Valore e affitto seguono i tre scenari della previsione, poi l'ultima crescita annua. Tasso costante (ipotesi).",
+ f3:"Immobile: affitti meno manutenzione e 5 % per sfitto e gestione (ipotesi), più variazione di valore; tasso interno di rendimento annuo. Fondi propri: idem dopo interessi e ammortamento. Oscillazione: deviazione standard della variazione annua della media mobile a 3 anni dei prezzi mediani ufficiali; attenua e quindi sottostima le oscillazioni (ipotesi).",
+ f4:"Fonti: previsione apurion (prezzi mediani ufficiali Canton Zurigo, indice UST dei prezzi immobiliari, affitti UST), BNS (tassi ipotecari{0}).",
+ toFc:"Alla previsione",back:"Pagina iniziale",nodata:"Troppi pochi dati per questo comune.",yr:"Anno",mio:"mio CHF",chf:"CHF"},
+en:{title:"Buy or rent",beta:"Beta",lead:"What a home in your municipality costs, how the mortgage develops and how it compares with renting. With your assumptions.",
+ flat:"Flat",house:"House",discShort:"Model calculation with your assumptions, not investment, mortgage or tax advice",
+ disc:"This page calculates with your inputs and with default values marked as assumptions. Mortgage, affordability, cash flows, present values and returns are model values, not promises. The SMI and Confederation bond figures are assumptions for comparison only; they are not a recommendation of any financial instrument. Past values are not a forecast. Banks assess affordability individually. This is not investment, mortgage or tax advice and not a recommendation to buy, sell or invest. apurion gives no warranty. Get professional advice before deciding.",
+ iPrice:"Purchase price (CHF)",iEq:"Equity (%)",iHard:"of which not from pension fund (%)",iInc:"Gross income per year (CHF)",more:"More assumptions",
+ iRate:"Mortgage rate (%)",iMaint:"Upkeep per year (% of value)",iBuy:"Purchase costs (%)",iRent:"Rent per month (CHF)",iAlt:"Discount rate / alternative return (%)",iH:"Period (years)",
+ moreHint:"Defaults (assumption): rate = SNB average 10-year fixed mortgage ({0}); rent = 4-room flat in the municipality from the forecast, higher for a house; upkeep 1 %, purchase costs 1 %, discount rate 2 %. Your inputs stay on your device.",
+ c1:"Financing",kMort:"Mortgage",kCost:"Cost per month",kAff:"Affordability",kInc:"Income needed",perYear:"a year",perMonth:"interest, amortisation, upkeep",affNote:"rule ≤\u00a033\u00a0%",
+ wEq:"Banks usually require at least 20 % equity.",wHard:"At least 10 % of the price usually has to come from sources other than the pension fund.",wAff:"Above 33 %: banks calculate with 5 % interest and 1 % upkeep; by this rule the financing would not be affordable.",
+ lVal:"Value (base scenario)",lDebt:"Mortgage",lEqA:"Your share",
+ n1:"Simplified model, not mortgage advice. Banks calculate individually. ¹",
+ c2:"Buy vs rent",sBase:"Base",sLow:"Cooling",sHigh:"As before",cheapBuy:"cheaper: buying",cheapRent:"cheaper: renting",
+ s2buy:"With these assumptions, buying becomes cheaper than renting from year {0} in the base scenario (present value).",s2rent:"With these assumptions, renting stays cheaper than buying over {0} years in the base scenario (present value).",
+ s2mix:" Cooling: {0}. As before: {1}.",yAxis2:"Buying advantage (present value, CHF)",
+ n2:"Present value of all payments to the end of the period, including sale value minus mortgage. Taxes and selling costs not included. Model, not advice. ²",
+ c3:"For investors",c3s:"Scenario values when letting, fluctuation compared",
+ thS:"Scenario",thU:"Property without mortgage",thL:"Equity with mortgage",perYearS:"a year",
+ s3:"The mortgage amplifies both directions: in the cooling scenario equity returns {0} a year, as before {1}.",
+ riskT:"So far: change and fluctuation per year",rTown:"Municipality, {0} (2010–2025)",rCant:"Canton of Zurich, {0} (2010–2025)",rSmi:"Swiss equities, {0}",rBond:"Confederation bonds, {0}",
+ rRet:"Change",rVol:"Fluctuation",noVol:"Too few sales for a fluctuation figure.",
+ n3:"Scenario values, not a forecast of returns. Comparisons are historical and do not recommend any financial instrument. ³",
+ f1:"Mortgage = price − equity. The part above 65 % of the price is amortised linearly over 15 years. Affordability by the usual bank rule (assumption): 5 % notional interest + 1 % upkeep + amortisation ≤ 33 % of gross income. Monthly cost with your rate.",
+ f2:"Buying: equity and purchase costs at the start, every year interest, amortisation and upkeep, at the end value minus mortgage. Renting: rent every year; equity stays invested at the discount rate. Everything discounted at the discount rate. Value and rent follow the forecast's three scenarios, then the last yearly growth. Rate constant (assumption).",
+ f3:"Property: rent minus upkeep and 5 % for vacancy and management (assumption), plus value change; as an annual internal rate of return. Equity: the same after interest and amortisation. Municipal fluctuation: standard deviation of the yearly change of the 3-year moving average of official median prices; it smooths and so understates fluctuation (assumption).",
+ f4:"Sources: apurion forecast (official median prices Canton of Zurich, BFS property price index, BFS rents), SNB (mortgage rates{0}).",
+ toFc:"To the forecast",back:"Home",nodata:"Too little data for this municipality.",yr:"Year",mio:"CHF m",chf:"CHF"}};
+T.es=T.en;
+const $=id=>document.getElementById(id);
+let L=(()=>{let l="de";try{l=localStorage.getItem("apurion.lang")||""}catch(e){}if(!l)l=(navigator.language||"de").slice(0,2);return T[l]?l:"de"})();
+const t=(k,...a)=>{let s=(T[L][k]??T.de[k]??k);a.forEach((v,i)=>s=s.split("{"+i+"}").join(v));return s};
+const LOC=()=>({de:"de-CH",fr:"fr-CH",it:"it-CH",en:"en-GB",es:"es-ES"})[L]||"de-CH";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>Math.round(v).toLocaleString(LOC());
+const k0=v=>Math.round(v/1000).toLocaleString(LOC())+"k";
+const pct=(v,d=1)=>(v>=0?"+":"−")+Math.abs(v*100).toLocaleString(LOC(),{maximumFractionDigits:d})+" %";
+const pc0=(v,d=1)=>(v*100).toLocaleString(LOC(),{maximumFractionDigits:d})+" %";
+const SC=["base","low","high"],SCN={base:"sBase",low:"sLow",high:"sHigh"};
+const RENTG={base:.015,low:.005,high:.03};
+let F=null,I=null,cur=null,ty="etw";
+const IDS=["iPrice","iEq","iHard","iInc","iRate","iMaint","iBuy","iRent","iAlt","iH"];
+const v=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:0};
+function defaults(){const m=F.m[cur],s=m&&m[ty];if(!s)return;$("iPrice").value=Math.round(s.now/10000)*10000;
+ $("iRent").value=m.rent?Math.round(m.rent.now/10)*10:"";$("iEq").value=20;$("iHard").value=10;
+ if(!$("iRate").value)$("iRate").value=(I.rate.fix10.rate).toFixed(2);["iMaint","iBuy"].forEach(k=>{if(!$(k).value)$(k).value=1});if(!$("iAlt").value)$("iAlt").value=2;if(!$("iH").value)$("iH").value=10}
+function grow(a,P,H){const o=[P];for(let i=1;i<=H;i++){const g=i<a.length?a[i]/a[i-1]:a[a.length-1]/a[a.length-2];o.push(o[i-1]*g)}return o}
+function sim(sc){const m=F.m[cur],s=m[ty],P=v("iPrice"),H=Math.max(3,Math.min(25,Math.round(v("iH")))),E=P*v("iEq")/100,D0=Math.max(0,P-E),D2=Math.max(0,D0-0.65*P),am=D2/15,r=v("iRate")/100,mt=v("iMaint")/100,kn=P*v("iBuy")/100,d=v("iAlt")/100,R0=v("iRent");
+ const V=grow(s[sc],P,H),R=m.rent&&m.rent[sc]?grow(m.rent[sc],R0,H):Array.from({length:H+1},(_,i)=>R0*Math.pow(1+RENTG[sc],i));
+ const debt=[D0],cash=[0],intr=[0],amo=[0],mnt=[0];for(let y=1;y<=H;y++){intr.push(debt[y-1]*r);amo.push(y<=15?Math.min(am,debt[y-1]-(D0-D2)):0);mnt.push(mt*V[y-1]);cash.push(intr[y]+amo[y]+mnt[y]);debt.push(debt[y-1]-amo[y])}
+ const diff=[];let pvC=0,pvR=0;for(let h=1;h<=H;h++){const df=Math.pow(1+d,h);pvC+=cash[h]/df;pvR+=12*R[h-1]/df;diff.push((-E-kn-pvC+(V[h]-debt[h])/df)+pvR)}
+ const netR=y=>12*R[y-1]*0.95-mnt[y];
+ const irr=cf=>{let lo=-0.95,hi=1;const npv=x=>cf.reduce((a,c,i)=>a+c/Math.pow(1+x,i),0);if(npv(lo)*npv(hi)>0)return null;for(let i=0;i<80;i++){const mid=(lo+hi)/2;(npv(lo)*npv(mid)<=0)?hi=mid:lo=mid}return (lo+hi)/2};
+ const cfU=[-P-kn],cfL=[-E-kn];for(let y=1;y<=H;y++){cfU.push(netR(y)+(y===H?V[H]:0));cfL.push(netR(y)-intr[y]-amo[y]+(y===H?V[H]-debt[H]:0))}
+ return {P,H,E,D0,am,kn,V,R,debt,cash,diff,irrU:irr(cfU),irrL:irr(cfL)}}
+function tile(l,b,u){return "<div><small>"+esc(l)+"</small><b>"+b+"</b><span>"+u+"</span></div>"}
+function axes(W,H,P,x0,x1,lo,hi,fmt,X,Yv){let g="";const raw=(hi-lo)/4,mag=Math.pow(10,Math.floor(Math.log10(raw||1))),stp=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw);
+ for(let y=Math.ceil(lo/stp)*stp;y<=hi+1e-9;y+=stp)g+="<line x1='"+P.l+"' x2='"+(W-P.r)+"' y1='"+Yv(y)+"' y2='"+Yv(y)+"' stroke='var(--line)'/><text x='"+(P.l-6)+"' y='"+(Yv(y)+4)+"' text-anchor='end' class='ax'>"+fmt(y)+"</text>";
+ const xs=(x1-x0)>12?5:(W<480?2:1);for(let x=x0;x<=x1;x+=xs)g+="<text x='"+X(x)+"' y='"+(H-8)+"' text-anchor='"+(x===x0?"start":x+xs>x1?"end":"middle")+"' class='ax'>"+(2026+x)+"</text>";return g}
+function frame(id){const W=Math.max(300,Math.min(760,$(id).clientWidth||640)),H=Math.round(Math.max(190,Math.min(W<480?230:280,innerHeight*0.5)));return{W,H,P:{l:52,r:10,t:26,b:26}}}
+function nice(lo,hi){const raw=(hi-lo)/4,mag=Math.pow(10,Math.floor(Math.log10(raw||1))),stp=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw);return [Math.floor(lo/stp)*stp,Math.ceil(hi/stp)*stp]}
+const dark=()=>document.documentElement.classList.contains("dark");
+function chart1(b){const {W,H,P}=frame("ch1"),n=b.H;let [lo,hi]=nice(0,Math.max(...b.V)*1.02);const X=x=>P.l+x/n*(W-P.l-P.r),Yv=y=>P.t+(hi-y)/(hi-lo)*(H-P.t-P.b);
+ const fm=y=>(y/1e6).toLocaleString(LOC(),{maximumFractionDigits:2});let g=axes(W,H,P,0,n,lo,hi,fm,X,Yv);
+ const pts=(a)=>a.map((y,i)=>X(i).toFixed(1)+","+Yv(y).toFixed(1));
+ g+="<polygon points='"+pts(b.V).concat(pts(b.debt).reverse()).join(" ")+"' fill='var(--accent)' fill-opacity='.14'/>";
+ g+="<polyline fill='none' stroke='var(--accent)' stroke-width='2.6' points='"+pts(b.V).join(" ")+"'/><polyline fill='none' stroke='var(--muted)' stroke-width='2' stroke-dasharray='5 4' points='"+pts(b.debt).join(" ")+"'/>";
+ g+="<text x='"+P.l+"' y='"+(P.t-12)+"' class='ax'>"+esc(t("mio"))+"</text>";
+ $("ch1").innerHTML="<svg viewBox='0 0 "+W+" "+H+"' width='100%'>"+g+"</svg>"}
+function chart2(S){const {W,H,P}=frame("ch2"),n=S.base.H;const all=SC.flatMap(k=>S[k].diff).concat([0]);let [lo,hi]=nice(Math.min(...all),Math.max(...all));
+ const X=x=>P.l+x/n*(W-P.l-P.r),Yv=y=>P.t+(hi-y)/(hi-lo)*(H-P.t-P.b);let g=axes(W,H,P,0,n,lo,hi,y=>(y<0?"−":"")+(Math.abs(y)>=1e6?(Math.abs(y)/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+"M":y===0?"0":Math.round(Math.abs(y)/1000)+"k"),X,Yv);
+ g+="<line x1='"+P.l+"' x2='"+(W-P.r)+"' y1='"+Yv(0)+"' y2='"+Yv(0)+"' stroke='var(--ink)' stroke-opacity='.5'/>";
+ const st={base:["var(--accent)",null,2.6],low:["var(--muted)","2 3",1.8],high:[dark()?"var(--u5)":"var(--u3)","5 4",1.8]};
+ SC.forEach(k=>{const [c,da,w]=st[k];g+="<polyline fill='none' stroke='"+c+"' stroke-width='"+w+"'"+(da?" stroke-dasharray='"+da+"'":"")+" points='"+S[k].diff.map((y,i)=>X(i+1).toFixed(1)+","+Yv(y).toFixed(1)).join(" ")+"'/>"});
+ g+="<text x='"+P.l+"' y='"+(P.t-12)+"' class='ax'>"+esc(t("yAxis2"))+"</text>";$("ch2").innerHTML="<svg viewBox='0 0 "+W+" "+H+"' width='100%'>"+g+"</svg>"}
+function be(d){const i=d.findIndex((x,j)=>x>0&&d.slice(j).every(y=>y>0));return i<0?null:i+1}
+function render(){const m=F.m[cur];if(!m||!m[ty]){$("k1").innerHTML="<p>"+esc(t("nodata"))+"</p>";return}
+ const S={};SC.forEach(k=>S[k]=sim(k));const b=S.base,P=b.P,inc=v("iInc");
+ const calc=0.05*b.D0+0.01*P+b.am,aff=inc>0?calc/inc:null,m1=b.cash[1]/12;
+ $("k1").innerHTML=tile(t("kMort"),num(b.D0),esc(t("chf")))+tile(t("kCost"),num(m1),esc(t("perMonth")))+(aff!=null?tile(t("kAff"),pc0(aff,0),esc(t("affNote"))):tile(t("kInc"),num(calc/0.33),esc(t("chf")+" "+t("perYear"))));
+ const w=[];if(v("iEq")<20)w.push(t("wEq"));if(v("iHard")<10)w.push(t("wHard"));if(aff!=null&&aff>0.33)w.push(t("wAff"));$("w1").innerHTML=w.map(x=>"<p class='wn'>"+esc(x)+"</p>").join("");
+ chart1(b);
+ const n=b.H,last=k=>S[k].diff[n-1];
+ $("k2").innerHTML=SC.map(k=>tile(t(SCN[k]),num(Math.round(Math.abs(last(k))/1000)*1000),esc(t(last(k)>=0?"cheapBuy":"cheapRent")))).join("");
+ chart2(S);
+ const yb=be(b.diff);const sumTxt=k=>{const y=be(S[k].diff);return y?(L==="de"?"Kaufen ab Jahr "+y:L==="fr"?"acheter dès l'année "+y:L==="it"?"comprare dall'anno "+y:"buying from year "+y):(L==="de"?"Mieten über "+n+" Jahre":L==="fr"?"louer sur "+n+" ans":L==="it"?"affittare per "+n+" anni":"renting over "+n+" years")};
+ $("s2").textContent=(yb?t("s2buy",yb):t("s2rent",n))+t("s2mix",sumTxt("low"),sumTxt("high"));
+ const ir=x=>x==null?"–":pct(x);
+ $("t3").innerHTML="<tr><th>"+esc(t("thS"))+"</th><th>"+esc(t("thU"))+"</th><th>"+esc(t("thL"))+"</th></tr>"+SC.map(k=>"<tr><td>"+esc(t(SCN[k]))+"</td><td>"+ir(S[k].irrU)+"</td><td>"+ir(S[k].irrL)+"</td></tr>").join("");
+ $("s3").textContent=t("s3",ir(S.low.irrL),ir(S.high.irrL));
+ const tn=ty==="etw"?t("flat"):t("house"),iv=(I.m[cur]||{})[ty],cv=I.canton[ty],B=I.bench||{};
+ const rows=[[t("rTown",esc(m.n)+", "+tn),iv]];rows.push([t("rCant",tn),cv]);if(B.smi)rows.push([t("rSmi",B.smi.period),B.smi]);if(B.bond)rows.push([t("rBond",B.bond.period),B.bond]);
+ const mx=Math.max(...rows.filter(r=>r[1]).map(r=>Math.max(Math.abs(r[1].mean),r[1].sd)),0.01);
+ const bar=(x,c)=>"<span class='bar'><i style='width:"+Math.min(100,Math.abs(x)/mx*100).toFixed(1)+"%;background:"+c+"'></i></span>";
+ $("r3").innerHTML="<div class='rk hd'><span></span><span>"+esc(t("rRet"))+"</span><span>"+esc(t("rVol"))+"</span></div>"+rows.map(([l,x])=>"<div class='rk'><span>"+esc(l)+"</span>"+(x?"<span>"+pct(x.mean)+bar(x.mean,"var(--accent)")+"</span><span>"+pc0(x.sd)+bar(x.sd,"var(--muted)")+"</span>":"<span class='nv'>"+esc(t("noVol"))+"</span><span></span>")+"</div>").join("");
+ save()}
+function save(){try{const o={};IDS.forEach(k=>o[k]=$(k).value);sessionStorage.setItem("apurion.rendite",JSON.stringify(o))}catch(e){}}
+function fns(){const src=I?" "+I.rate.fix10.month:"";const x=["f1","f2","f3"].map(k=>esc(t(k)));x.push(esc(t("f4",src))+(I&&I.bench&&I.bench.src?" "+esc(I.bench.src):""));$("fns").innerHTML=x.map((h,i)=>"<li id='fn"+(i+1)+"'>"+h+"</li>").join("")}
+function applyLang(){document.documentElement.lang=L;$("lang").value=L;document.querySelectorAll("[data-t]").forEach(e=>{if(e.dataset.t==="moreHint"&&I)e.textContent=t("moreHint",I.rate.fix10.rate.toLocaleString(LOC())+" %, "+I.rate.fix10.month);else e.textContent=t(e.dataset.t)});fns();if(F&&I)render()}
+const N=x=>String(x).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim().replace(/\s*\(ag\)$/,"");
+function pick(val,loose){const q=N(val);if(!q)return;const E=Object.entries(F.m);let e=E.find(([b,m])=>N(m.n)===q);if(!e&&loose){const c=E.filter(([b,m])=>N(m.n).startsWith(q));if(c.length===1)e=c[0]}
+ if(e){cur=e[0];defaults();render();try{location.replace("#"+cur)}catch(_){}}}
+Promise.all([fetch("data/forecast.json").then(r=>r.json()),fetch("data/invest.json").then(r=>r.json())]).then(([f,i])=>{F=f;I=i;
+ $("ml").innerHTML=Object.values(f.m).map(m=>"<option value='"+esc(m.n+(m.c==="ag"?" (AG)":""))+"'>").join("");
+ const h=location.hash.slice(1);cur=F.m[h]?h:"261";$("q").value=F.m[cur].n;defaults();
+ try{const o=JSON.parse(sessionStorage.getItem("apurion.rendite")||"null");if(o&&!h)IDS.forEach(k=>{if(o[k]!=null&&o[k]!=="")$(k).value=o[k]})}catch(e){}
+ applyLang()});
+$("q").addEventListener("change",e=>pick(e.target.value,true));$("q").addEventListener("input",e=>pick(e.target.value));$("q").addEventListener("keydown",e=>{if(e.key==="Enter")pick(e.target.value,true)});
+IDS.forEach(k=>$(k).addEventListener("input",()=>{if(F&&I)render()}));
+document.querySelectorAll("#segT button").forEach(b=>b.addEventListener("click",()=>{ty=b.dataset.ty;document.querySelectorAll("#segT button").forEach(x=>x.classList.toggle("on",x===b));defaults();render()}));
+$("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("apurion.lang",L)}catch(_){}applyLang()});
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(F&&I)render()},150)});
+</script>
+</body>
+</html>
