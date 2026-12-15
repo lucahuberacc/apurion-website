@@ -200,6 +200,7 @@ $("q").addEventListener("change",e=>pick(e.target.value));$("q").addEventListene
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ty=b.dataset.ty;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));render()}));
 $("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("apurion.lang",L)}catch(_){}applyLang();if(F){$("asof").textContent=t("asof",F.asOf);bt()}});
 applyLang();
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(F)render()},150)});
 </script>
 </body>
 </html>
