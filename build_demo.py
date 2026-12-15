@@ -179,6 +179,10 @@ try:
     meta["impi"] = {"src": ij["src"], "url": ij["url"], "latest": ij["latest"], "types": ij["types"],
                     "now": {t: avg(last2, t) for t in ("efh", "egw")},
                     "yr": {y: {t: avg(L, t) for t in ("efh", "egw")} for y, L in yr.items() if len(L) == 4}}
+    # Laufendes Jahr, noch unvollständig (z. B. Q1–Q3 2026): nur für die vorläufige Rangliste (Wunsch Luca 13.12.2026)
+    yc = max(yr, key=int)
+    if len(yr[yc]) < 4:
+        meta["impi"]["ytd"] = {"y": yc, "n": len(yr[yc]), **{t: avg(yr[yc], t) for t in ("efh", "egw")}}
     mp = ij.get("mpi") or {}
     if mp:   # Mietpreisindex: Mittel der Monate der zwei neusten IMPI-Quartale (gleicher Stand wie die Preise) und Dezemberwerte je Jahr
         mons = [f"{k[3:]}-{(int(k[1]) - 1) * 3 + i:02d}" for k in qs[-2:] for i in (1, 2, 3)]

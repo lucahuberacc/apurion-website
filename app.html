@@ -429,6 +429,7 @@ const I18N=(()=>{
 .langpick select{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
 body.app.compact .langpick{top:6px}
 </style>
+<script data-goatcounter="https://apurion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
 <header>
@@ -1919,7 +1920,7 @@ function agPopup(bfs){
   const row=(lab,e)=>e?"<div style='margin-top:8px'><b>"+lab+"</b> ≈ "+kchf(e[0])+"<span class='agm'> · model range (not validated in Aargau): "+kchf(e[1])+"–"+kchf(e[2])+"</span>"+agBar(e,max)+"</div>":"";
   return "<div style='min-width:220px;max-width:280px'><div style='font-size:15px'><b>"+n+"</b> <span class='agm'>· Aargau</span></div>"+
     "<div style='display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;background:#fff3cd;color:#7a5b00;font-size:11.5px'>Estimate – not a measured price</div>"+
-    "<div class='agm' style='margin-top:6px;font-size:12px;line-height:1.35'>Median sale price: half of all homes sold cost less, half more – any size, age or condition. Large or new homes usually cost more.</div>"+
+    "<div class='agm' style='margin-top:6px;font-size:12px;line-height:1.35'>Median sale price: half of all homes sold cost less, half more – any size, age or condition. Large or new homes usually cost more."+(AG.asOf?" <span>Indexed to</span> <span translate='no'>"+esc(AG.asOf)+"</span> <span>(BFS property price index)</span>.":"")+"</div>"+
     row("Apartment",i.etw)+row("House",i.efh)+(i[agType()]?"<div style='margin-top:8px'>"+splitBar(i[agType()][0],agType())+"</div>":"")+
     (i.land?"<div style='font-size:12px'>🟩 Building land ≈ CHF "+i.land.toLocaleString("de-CH")+"/m² (estimate)</div>":"")+
     "<div style='margin-top:8px;font-size:12px;line-height:1.5'>"+(i.zh!=null?"🚆 "+i.zh+" min"+(carMin(bfs,"Zürich HB")!=null?" · 🚗 "+carMin(bfs,"Zürich HB")+" min":"")+" to Zürich HB"+(i.zhph?" <span class='agm'>("+i.zhph+" connections/h)</span>":"")+"<br>":"")+
