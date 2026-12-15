@@ -403,7 +403,7 @@ def main():
             rate_test[t] = {"maeRule": round(mr, 4), "maeWithRate": round(mx, 4), "rows": rows,
                             "signOk": all(r["slope"] < 0 for r in rows)}
         rate_test["result"] = ("hilft" if all(rate_test[t]["maeWithRate"] < 0.9 * rate_test[t]["maeRule"] and rate_test[t]["signOk"] for t in ("etw", "efh"))
-                               else "kein stabiler Mehrwert")
+                               else "nicht belegt")
         wrong = {t: sum(r["slope"] >= 0 for r in rate_test[t]["rows"]) for t in ("etw", "efh")}
         rate_test["note"] = ("Hypothekarzins 10 J. fest (SNB). Falsches Vorzeichen (höherer Zins -> mehr Wachstum) in "
                              f"{wrong['etw']} von 5 Ursprüngen bei Wohnungen, {wrong['efh']} von 5 bei Häusern; Fehler {rate_test['etw']['maeRule']:.4f} -> {rate_test['etw']['maeWithRate']:.4f} (Wohnungen), {rate_test['efh']['maeRule']:.4f} -> {rate_test['efh']['maeWithRate']:.4f} (Häuser)")
