@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>apurion – Marktlage</title>
+<meta name="description" content="Marktlage Wohnen Schweiz: Zinsen, Teuerung, Preise, Mieten, Leerstand und Neubau im Vergleich zum langjährigen Mittel. Amtliche Daten von SNB und BFS.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="robots" content="noindex">
+<script>/* dunkel wie auf der Startseite: Gerät dunkel oder 20–7 Uhr */
+(function(){const m=matchMedia("(prefers-color-scheme: dark)"),set=()=>{const h=new Date().getHours();const d=m.matches||h>=20||h<7;document.documentElement.classList.toggle("dark",d);
+ const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?"#000000":"#F5F5F7"};set();m.addEventListener&&m.addEventListener("change",set);setInterval(set,300000)})();</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+:root{--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:#E3E3E8;--accent:#0066CC;--accent2:#E8F1FC;--na:#E4E4E9;
+ --u0:#EEF1F5;--u1:#DDEBFB;--u2:#BFD9F7;--u3:#7FB2EC;--u4:#2F7FD6;--u5:#0A4F9E;color-scheme:light}
+html.dark{--bg:#000000;--card:#1C1C1E;--ink:#F5F5F7;--muted:#A1A1A6;--line:#2C2C2E;--accent:#2997FF;--accent2:#10263D;--na:#3A3A3C;
+ --u0:#22262C;--u1:#14304F;--u2:#1B4572;--u3:#2A659F;--u4:#4A93DA;--u5:#8CC4FF;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.logo{display:flex;align-items:center;text-decoration:none;--lgm:#0066CC;--lgt:#1D1D1F}html.dark .logo{--lgm:#2997FF;--lgt:#F5F5F7}.logo .lg{height:26px;width:auto;display:block}
+.sp{flex:1}
+select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+main{max-width:1100px;margin:0 auto;padding:4px 16px 40px}
+h1{font-size:1.9rem;line-height:1.12;letter-spacing:-.025em;margin:.5rem 0 .4rem}
+h2{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .5rem}
+.lead{color:var(--muted);font-size:1.02rem;margin:0 0 1rem}
+.beta{display:inline-block;font-size:.72rem;font-weight:650;color:var(--accent);background:var(--accent2);border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px;letter-spacing:0}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px}
+.grid{display:grid;gap:14px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.grid .card{margin-bottom:0}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+#q{font:inherit;flex:1 1 200px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%;box-sizing:border-box;background:var(--bg);border-radius:12px;padding:3px}
+.seg button{font:inherit;font-size:.92rem;min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.note{font-size:.86rem;line-height:1.4;color:var(--muted);margin:6px 0 10px}.note.warn{font-size:.78rem;color:var(--muted);margin:2px 0 6px}.note.warn p{color:var(--ink);font-size:.84rem}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 8px}
+@media(max-width:420px){.kpis{gap:6px}.kpis div{padding:8px 7px}.kpis b{font-size:.98rem!important}.kpis small,.kpis span{font-size:.72rem!important}.kpis span{white-space:nowrap}.kpis small{line-height:1.25;min-height:2.5em}}.kpis small.tg{display:inline-block;white-space:nowrap}
+.kpis div{background:var(--bg);border-radius:14px;padding:8px 10px;display:flex;flex-direction:column;min-height:72px}.kpis small{display:block;color:var(--muted);font-size:.78rem}.kpis b{font-size:1.1rem;display:block;white-space:nowrap;font-variant-numeric:tabular-nums;margin:2px 0}.kpis span{font-size:.8rem;color:var(--muted)}
+.tg{display:inline-block;align-self:flex-start;font-size:.72rem;color:#7a5b00;background:#fff3cd;border-radius:8px;padding:1px 6px;margin-top:3px}html.dark .tg{background:#3A3010;color:#F2D27A}a{color:var(--accent)}
+.chart{width:100%}.chart .ax{fill:var(--muted);font-size:11px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.8rem;color:var(--muted)}.legend i.l{display:inline-block;width:18px;height:0;border-top:2.6px solid var(--accent);vertical-align:middle;margin-right:5px}
+.legend i.band{height:10px;border:0;background:var(--accent);opacity:.18}.legend i.low{border-top:2px dotted var(--muted)}.legend i.high{border-top:2px dashed var(--u3)}html.dark .legend i.high{border-top-color:var(--u5)}.legend i.hist{width:8px;height:8px;border:0;border-radius:50%;background:var(--muted)}
+.drv{list-style:none;margin:0;padding:0}.drv li{padding:8px 0;border-top:1px solid var(--line)}.drv li:first-child{border-top:0}.drv .src{color:var(--muted)}
+.st{font-size:.72rem;border-radius:8px;padding:1px 6px;margin-left:2px}.stok{background:#E3F4E7;color:#1E6B34}.stas{background:#FFF3CD;color:#7A5B00}.stnc{background:#F3E1E1;color:#8A2B2B}
+html.dark .stok{background:#16351F;color:#9AE3AE}html.dark .stas{background:#3A3010;color:#F2D27A}html.dark .stnc{background:#3A1A1A;color:#F0A8A8}
+details.note summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;flex-wrap:wrap;gap:0 4px}details.note summary::-webkit-details-marker{display:none}details.note summary::after{content:" ›";color:var(--accent);font-weight:600}details[open].note summary::after{content:" ⌄"}details.note p{margin:8px 0 0}
+.fnr{color:var(--accent);text-decoration:none;font-size:.85em;display:inline-block;min-width:24px;padding:8px 6px;margin:-8px -4px;text-align:center}
+#lang,.seg button{min-height:44px}.foot a{display:inline-block;padding:12px 0}
+h1{font-size:2.1rem}.card h2{font-size:1.15rem}
+.own{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.own label{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}.own b{font-variant-numeric:tabular-nums}.own input{width:100%;height:44px;margin:0;accent-color:var(--accent)}.own p{margin:0;font-size:.86rem;color:var(--muted)}.legend i.own{border-top:2px solid var(--ink)}.dec{font-size:.9rem;margin:0 0 8px}
+.fns{font-size:.8rem;color:var(--muted);padding-left:20px}.foot{font-size:.9rem}
+.hm{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-variant-numeric:tabular-nums}
+.hr{display:grid;grid-template-columns:minmax(92px,1.6fr) repeat(var(--n),minmax(0,1fr)) minmax(0,1.2fr);gap:3px;align-items:center}
+.hr.hd span{font-size:.7rem;color:var(--muted);text-align:center}.rl{font-size:.78rem;line-height:1.15;padding-right:4px}
+.c{display:block;height:28px;border-radius:6px;background:transparent;box-shadow:inset 0 0 0 1px var(--line)}.c.nw{outline:2px solid var(--ink);outline-offset:-2px}
+.c0{background:#2F6DB5}.c1{background:#9CC0E8}.c2{background:#E3E3E8}.c3{background:#F2C14E}.c4{background:#C97A00}
+html.dark .c0{background:#4A8FE0}html.dark .c1{background:#27507F}html.dark .c2{background:#3A3A3C}html.dark .c3{background:#7A5B10}html.dark .c4{background:#E0A030}
+.lg5{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.76rem;color:var(--muted);margin-top:8px}.lg5 i.c{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.rows{list-style:none;padding:0;margin:0}.rows li{padding:10px 0;border-top:1px solid var(--line);font-size:.9rem}.rows li:first-child{border-top:0}.rows li span{color:var(--muted);font-size:.84rem}
+.dot{display:inline-block!important;width:10px;height:10px;border-radius:50%;vertical-align:0}.lk{padding-left:18px;margin:6px 0 0}.lk li{padding:6px 0}.cn{font-size:.8rem;color:var(--muted);margin:0}
+details.note summary{display:block;padding:12px 0}details.note summary::after{content:"\00a0›"!important}
+</style>
+</style>
+<script data-goatcounter="https://apurion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header class="top">
+ <a class="logo" href="/" aria-label="apurion"><svg class="lg" viewBox="0 0 904 196" aria-hidden="true" focusable="false"><g transform="translate(0 51)"><g transform="translate(8.4 2.5) scale(0.95)" fill="var(--lgm)"><path fill-rule="evenodd" d="M22.5386 68.6659L69.0661 16.6646A19.5 19.5 0 1 1 106.9339 16.6646L153.4614 68.6659A19.5 19.5 0 1 1 137.0661 83.3354L92.8441 33.9108A6.5 6.5 0 0 0 83.1559 33.9108L38.9339 83.3354A19.5 19.5 0 1 1 22.5386 68.6659Z"/><circle cx="88" cy="79" r="14.4"/></g><g transform="translate(209 0)" fill="var(--lgt)"><path fill-rule="evenodd" transform="translate(0 0)" d="M104 0V100H83V86C76 96.2 64.3 102.1 49.5 102.1C21.4 102.1 0 79.8 0 50C0 20.2 21.4-2.1 49.5-2.1C64.2-2.1 76.1 3.8 83 14V0ZM22.3 50C22.3 68.6 35.3 82 52.4 82C70.3 82 82.6 68.1 82.6 50C82.6 31.9 70.3 18 52.4 18C35.3 18 22.3 31.4 22.3 50Z"/><path fill-rule="evenodd" transform="translate(123 0)" d="M0 0H21V14C28 3.8 39.8-2.1 54.5-2.1C82.6-2.1 104 20.2 104 50C104 79.8 82.6 102.1 54.5 102.1C40.5 102.1 29.3 96.8 22 87.6V136H0ZM21.4 50C21.4 68.1 33.7 82 51.6 82C68.7 82 81.7 68.6 81.7 50C81.7 31.4 68.7 18 51.6 18C33.7 18 21.4 31.9 21.4 50Z"/><path fill-rule="evenodd" transform="translate(241 0)" d="M0 0H22V55.6C22 72.6 30.4 82 45 82C60.7 82 71.2 70.4 71.2 52.2V0H93.2V100H72.2V86C65.1 96.9 53.9 102.1 40.2 102.1C15 102.1 0 85.6 0 58.5Z"/><path fill-rule="evenodd" transform="translate(353 0)" d="M0 0H21V17.9C27.1 5.7 38.7-1.3 54.1-1.3H59.3V20.8H52.4C33.4 20.8 22 32.3 22 53.7V100H0Z"/><path fill-rule="evenodd" transform="translate(427 0)" d="M0 0H22V100H0Z"/><path fill-rule="evenodd" transform="translate(464 0)" d="M0 50C0 20.5 22.5-2.1 52.8-2.1C83.1-2.1 105.6 20.5 105.6 50C105.6 79.5 83.1 102.1 52.8 102.1C22.5 102.1 0 79.5 0 50ZM22.3 50C22.3 68.2 34.7 82.2 52.8 82.2C70.9 82.2 83.3 68.2 83.3 50C83.3 31.8 70.9 17.8 52.8 17.8C34.7 17.8 22.3 31.8 22.3 50Z"/><path fill-rule="evenodd" transform="translate(585 0)" d="M0 0H21V14C28.1 3.1 39.3-2.1 53-2.1C78.2-2.1 93.2 14.4 93.2 41.5V100H71.2V44.4C71.2 27.4 62.8 18 48.2 18C32.5 18 22 29.6 22 47.8V100H0Z"/><circle cx="438" cy="-29" r="13.7"/></g></g></svg></a>
+ <span class="sp"></span>
+ <select id="lang" aria-label="Sprache">
+  <option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option>
+ </select>
+</header>
+<main>
+ <h1><span data-t="title"></span><span class="beta" data-t="beta"></span></h1>
+ <p class="lead" data-t="lead"></p>
+ <div class="card">
+  <details class="note warn"><summary><span data-t="discShort"></span></summary><p data-t="disc"></p></details>
+  <div class="hm" id="hm" role="table"></div>
+  <div class="lg5" id="lg5"></div>
+ </div>
+ <div class="card">
+  <h2 data-t="nowT"></h2>
+  <ul class="rows" id="rows"></ul>
+ </div>
+ <div class="card">
+  <h2 data-t="moreT"></h2>
+  <p class="cn" data-t="moreN"></p>
+  <ul class="lk" id="lk"></ul>
+ </div>
+ <ol class="fns" id="fns"></ol>
+ <p class="foot"><a href="/prognose.html" data-t="toFc"></a> · <a href="/" data-t="back"></a></p>
+</main>
+<script>
+const T={
+de:{title:"Marktlage",beta:"Beta",lead:"Wo der Wohnungsmarkt heute im Vergleich zu den letzten zwanzig Jahren steht. Nur amtliche Daten.",
+ discShort:"Einordnung mit amtlichen Daten, keine Prognose und keine Beratung",
+ disc:"Diese Übersicht ordnet amtliche Indikatoren (SNB, BFS) im Vergleich zu ihrem eigenen langjährigen Mittel ein. Die Farben zeigen nur, ob ein Wert über oder unter diesem Mittel liegt; sie sind keine Bewertung, keine Prognose und kein Kauf- oder Verkaufssignal. Die Angaben sind keine Anlage-, Hypothekar- oder Steuerberatung. apurion übernimmt keine Gewähr. Lass dich vor einem Entscheid fachlich beraten.",
+ now:"Aktuell",c:["deutlich unter Mittel","unter Mittel","nahe am Mittel","über Mittel","deutlich über Mittel"],
+ nowT:"Kurz eingeordnet",moreT:"Weitere Einschätzungen",moreN:"Externe Quellen, nur verlinkt. apurion übernimmt keine Werte daraus.",
+ r:{fix10:["Hypothekarzins 10 J.","Festhypothek 10 Jahre, Neugeschäft"],saron:["SARON","Geldmarktzins, nahe am SNB-Leitzins"],cpi:["Teuerung","Konsumentenpreise gegenüber Vorjahr"],
+  price:["Preise Wohneigentum","Veränderung gegenüber Vorjahr"],rent:["Mieten","Veränderung gegenüber Vorjahr"],value:["Preis zu Miete","Preisindex ÷ Mietindex, 2005 = 100"],
+  vacCH:["Leerstand Schweiz","Leerwohnungsziffer"],vacZH:["Leerstand Zürich","Leerwohnungsziffer Kanton"],build:["Neubau","neu erstellte Wohnungen pro Jahr"]},
+ line:"{0}: {1} ({2}) – {3}. Mittel seit {4}: {5}.",
+ f1:"Farbe: Abstand zum Mittel der eigenen Werte seit 2005 (Neubau seit 2012, Hypothekarzins seit 2008), gemessen in Standardabweichungen: unter −1, −1 bis −0,33, ±0,33, 0,33 bis 1, über 1. «Aktuell» ist der neueste unterjährige Wert, falls vorhanden.",
+ f2:"Preise: SNB-Datenportal, Transaktionspreisindex Eigentumswohnungen; aktuell BFS-Immobilienpreisindex (Eigentumswohnungen, gegenüber Vorjahresquartal). Mieten: SNB-Datenportal, Angebotsmietpreisindex; aktuell BFS-Mietpreisindex (Bestandsmieten). Diese Reihen messen Verschiedenes; der Vergleich ist eine Annahme.",
+ f3:"Quellen und Stand: {0}",toFc:"Zur Prognose",back:"Zur Startseite"},
+fr:{title:"Situation du marché",beta:"Bêta",lead:"Où se situe le marché du logement aujourd'hui par rapport aux vingt dernières années. Données officielles uniquement.",
+ discShort:"Mise en perspective avec des données officielles, pas une prévision ni un conseil",
+ disc:"Cette vue situe des indicateurs officiels (BNS, OFS) par rapport à leur propre moyenne de long terme. Les couleurs indiquent seulement si une valeur est au-dessus ou au-dessous de cette moyenne ; ce n'est ni une évaluation, ni une prévision, ni un signal d'achat ou de vente. Ce n'est pas un conseil en placement, hypothécaire ou fiscal. apurion n'offre aucune garantie. Avant de décider, demande conseil à un professionnel.",
+ now:"Actuel",c:["nettement sous la moyenne","sous la moyenne","proche de la moyenne","au-dessus de la moyenne","nettement au-dessus"],
+ nowT:"En bref",moreT:"Autres analyses",moreN:"Sources externes, en lien seulement. apurion n'en reprend aucune valeur.",
+ r:{fix10:["Taux hypothécaire 10 ans","hypothèque fixe 10 ans, nouvelles affaires"],saron:["SARON","taux du marché monétaire, proche du taux directeur"],cpi:["Renchérissement","prix à la consommation sur un an"],
+  price:["Prix propriété","variation sur un an"],rent:["Loyers","variation sur un an"],value:["Prix / loyer","indice des prix ÷ indice des loyers, 2005 = 100"],
+  vacCH:["Logements vacants Suisse","taux de vacance"],vacZH:["Logements vacants Zurich","taux de vacance du canton"],build:["Construction","logements neufs par an"]},
+ line:"{0} : {1} ({2}) – {3}. Moyenne depuis {4} : {5}.",
+ f1:"Couleur : écart à la moyenne des propres valeurs depuis 2005 (construction depuis 2012, taux hypothécaire depuis 2008), en écarts-types : sous −1, −1 à −0,33, ±0,33, 0,33 à 1, au-dessus de 1. « Actuel » est la valeur infra-annuelle la plus récente, si disponible.",
+ f2:"Prix : portail de données de la BNS, indice des prix de transaction des PPE ; actuel : indice OFS des prix de l'immobilier. Loyers : BNS, indice des loyers proposés ; actuel : indice OFS des loyers (baux en cours). Ces séries mesurent des choses différentes ; la comparaison est une hypothèse.",
+ f3:"Sources et état : {0}",toFc:"Vers la prévision",back:"Accueil"},
+it:{title:"Situazione del mercato",beta:"Beta",lead:"Dove si trova oggi il mercato dell'abitazione rispetto agli ultimi vent'anni. Solo dati ufficiali.",
+ discShort:"Inquadramento con dati ufficiali, nessuna previsione né consulenza",
+ disc:"Questa panoramica colloca indicatori ufficiali (BNS, UST) rispetto alla loro media di lungo periodo. I colori mostrano solo se un valore è sopra o sotto tale media; non sono una valutazione, una previsione né un segnale di acquisto o vendita. Non è consulenza d'investimento, ipotecaria o fiscale. apurion non fornisce alcuna garanzia. Prima di decidere, chiedi una consulenza professionale.",
+ now:"Attuale",c:["nettamente sotto la media","sotto la media","vicino alla media","sopra la media","nettamente sopra"],
+ nowT:"In breve",moreT:"Altre analisi",moreN:"Fonti esterne, solo come link. apurion non ne riprende alcun valore.",
+ r:{fix10:["Tasso ipotecario 10 anni","ipoteca fissa 10 anni, nuove operazioni"],saron:["SARON","tasso del mercato monetario, vicino al tasso guida"],cpi:["Rincaro","prezzi al consumo su un anno"],
+  price:["Prezzi proprietà","variazione su un anno"],rent:["Affitti","variazione su un anno"],value:["Prezzo / affitto","indice prezzi ÷ indice affitti, 2005 = 100"],
+  vacCH:["Abitazioni vuote Svizzera","tasso di abitazioni vuote"],vacZH:["Abitazioni vuote Zurigo","tasso del cantone"],build:["Nuove costruzioni","abitazioni nuove all'anno"]},
+ line:"{0}: {1} ({2}) – {3}. Media dal {4}: {5}.",
+ f1:"Colore: distanza dalla media dei propri valori dal 2005 (nuove costruzioni dal 2012, tasso ipotecario dal 2008), in deviazioni standard: sotto −1, da −1 a −0,33, ±0,33, da 0,33 a 1, sopra 1. «Attuale» è il valore infrannuale più recente, se disponibile.",
+ f2:"Prezzi: portale dati BNS, indice dei prezzi di transazione PPP; attuale: indice UST dei prezzi immobiliari. Affitti: BNS, indice degli affitti offerti; attuale: indice UST degli affitti (contratti in corso). Le serie misurano cose diverse; il confronto è un'ipotesi.",
+ f3:"Fonti e stato: {0}",toFc:"Alla previsione",back:"Pagina iniziale"},
+en:{title:"Market situation",beta:"Beta",lead:"Where the housing market stands today compared with the last twenty years. Official data only.",
+ discShort:"Context from official data, not a forecast and not advice",
+ disc:"This overview places official indicators (SNB, BFS) against their own long-run average. Colours only show whether a value is above or below that average; they are not an assessment, a forecast or a buy or sell signal. This is not investment, mortgage or tax advice. apurion gives no warranty. Get professional advice before deciding.",
+ now:"Now",c:["well below average","below average","near average","above average","well above average"],
+ nowT:"In short",moreT:"Other views",moreN:"External sources, linked only. apurion copies no values from them.",
+ r:{fix10:["Mortgage rate 10 y","10-year fixed mortgage, new business"],saron:["SARON","money-market rate, close to the SNB policy rate"],cpi:["Inflation","consumer prices vs a year earlier"],
+  price:["Home prices","change vs a year earlier"],rent:["Rents","change vs a year earlier"],value:["Price to rent","price index ÷ rent index, 2005 = 100"],
+  vacCH:["Vacancy Switzerland","vacancy rate"],vacZH:["Vacancy Zurich","cantonal vacancy rate"],build:["New building","new dwellings per year"]},
+ line:"{0}: {1} ({2}) – {3}. Average since {4}: {5}.",
+ f1:"Colour: distance from the average of the row's own values since 2005 (new building since 2012, mortgage rate since 2008), in standard deviations: below −1, −1 to −0.33, ±0.33, 0.33 to 1, above 1. “Now” is the latest sub-annual value where available.",
+ f2:"Prices: SNB data portal, transaction price index for owner-occupied flats; now: BFS property price index. Rents: SNB, advertised rent index; now: BFS rent index (existing tenancies). These series measure different things; comparing them is an assumption.",
+ f3:"Sources and dates: {0}",toFc:"To the forecast",back:"Home"}};
+T.es=T.en;
+const $=id=>document.getElementById(id);
+let L=(()=>{let l="de";try{l=localStorage.getItem("apurion.lang")||""}catch(e){}if(!l)l=(navigator.language||"de").slice(0,2);return T[l]?l:"de"})();
+const t=(k,...a)=>{let s=(T[L][k]??T.de[k]??k);a.forEach((v,i)=>s=s.split("{"+i+"}").join(v));return s};
+const LOC=()=>({de:"de-CH",fr:"fr-CH",it:"it-CH",en:"en-GB",es:"es-ES"})[L]||"de-CH";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cls=z=>z==null?-1:z<=-1?0:z<-0.33?1:z<=0.33?2:z<1?3:4;
+const fmt=(r,v)=>v==null?"–":r.unit==="n"?Math.round(v).toLocaleString(LOC()):r.unit==="idx"?Math.round(v).toLocaleString(LOC()):v.toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:2})+" %";
+let M=null;
+function render(){if(!M)return;const yrs=[];for(let y=2017;y<=2026;y++)yrs.push(String(y));
+ const cols=yrs.filter(y=>M.rows.some(r=>r.values[y]!=null));
+ let h="<div class='hr hd'><span></span>"+cols.map(y=>"<span>"+"’"+y.slice(2)+"</span>").join("")+"<span>"+esc(t("now"))+"</span></div>";
+ h+=M.rows.map(r=>{const lab=(T[L].r[r.id]||T.de.r[r.id]);return "<div class='hr' role='row'><span class='rl'>"+esc(lab[0])+"</span>"+cols.map(y=>{const z=r.z[y];const c=cls(z);return "<span class='c c"+c+"' title='"+esc(lab[0]+" "+y+": "+fmt(r,r.values[y]))+"'></span>"}).join("")+"<span class='c c"+cls(r.zNow??null)+" nw' title='"+esc(r.nowLabel||"")+"'></span></div>"}).join("");
+ $("hm").style.setProperty("--n",cols.length);$("hm").innerHTML=h;
+ $("lg5").innerHTML=T[L].c.map((x,i)=>"<span><i class='c c"+i+"'></i>"+esc(x)+"</span>").join("");
+ const VN={de:" Vergleich zweier Indizes, kein Mass für Über- oder Unterbewertung (Annahme).",fr:" Comparaison de deux indices, pas une mesure de sur- ou sous-évaluation (hypothèse).",it:" Confronto tra due indici, non una misura di sopra- o sottovalutazione (ipotesi).",en:" Comparison of two indices, not a measure of over- or undervaluation (assumption)."};
+ $("rows").innerHTML=M.rows.map(r=>{const lab=(T[L].r[r.id]||T.de.r[r.id]);const ky=Object.keys(r.values);const last=ky[ky.length-1];const hasNow=r.now!=null;
+  const val=hasNow?r.now:r.values[last],lbl=hasNow?r.nowLabel:last,z=hasNow?r.zNow:r.z[last];
+  return "<li><b>"+esc(lab[0])+"</b> <span class='c c"+cls(z)+" dot'></span><br><span>"+esc(t("line",lab[1],fmt(r,val),lbl,T[L].c[cls(z)],r.from,fmt(r,r.mean))+(r.id==="value"?(VN[L]||VN.en):""))+"</span></li>"}).join("");
+ $("lk").innerHTML=M.links.map(l=>"<li><a href='"+esc(l.url)+"' rel='noopener' target='_blank'>"+esc(l.label)+"</a></li>").join("");
+ const src=M.rows.map(r=>(T[L].r[r.id]||T.de.r[r.id])[0]+": "+r.src+", "+r.date).join("; ");
+ $("fns").innerHTML=[t("f1"),t("f2"),t("f3",src)].map((x,i)=>"<li id='fn"+(i+1)+"'>"+esc(x)+"</li>").join("")}
+function applyLang(){document.documentElement.lang=L;$("lang").value=L;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));render()}
+fetch("data/macro.json").then(r=>r.json()).then(d=>{M=d;applyLang()});
+$("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("apurion.lang",L)}catch(_){}applyLang()});
+applyLang();
+</script>
+</body>
+</html>
