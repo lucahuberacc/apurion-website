@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>apurion – Was ist dir wichtig?</title>
+<meta name="description" content="Zieh Kreise statt Formulare auszufüllen: apurion ordnet die Zürcher Gemeinden live nach dem, was dir wichtig ist. Nur offizielle Daten.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="robots" content="noindex">
+<script>/* dunkel wie auf der Startseite: Gerät dunkel oder 20–7 Uhr */
+(function(){const m=matchMedia("(prefers-color-scheme: dark)"),set=()=>{const h=new Date().getHours();const d=m.matches||h>=20||h<7;document.documentElement.classList.toggle("dark",d);
+ const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?"#000000":"#F5F5F7"};set();m.addEventListener&&m.addEventListener("change",set);setInterval(set,300000)})();</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+:root{--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:#E3E3E8;--accent:#0066CC;--accent2:#E8F1FC;--na:#E4E4E9;
+ --u0:#EEF1F5;--u1:#DDEBFB;--u2:#BFD9F7;--u3:#7FB2EC;--u4:#2F7FD6;--u5:#0A4F9E;color-scheme:light}
+html.dark{--bg:#000000;--card:#1C1C1E;--ink:#F5F5F7;--muted:#A1A1A6;--line:#2C2C2E;--accent:#2997FF;--accent2:#10263D;--na:#3A3A3C;
+ --u0:#22262C;--u1:#14304F;--u2:#1B4572;--u3:#2A659F;--u4:#4A93DA;--u5:#8CC4FF;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.logo{display:flex;align-items:center;text-decoration:none;--lgm:#0066CC;--lgt:#1D1D1F}html.dark .logo{--lgm:#2997FF;--lgt:#F5F5F7}.logo .lg{height:26px;width:auto;display:block}
+.sp{flex:1}
+select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 8px}
+main{max-width:1100px;margin:0 auto;padding:4px 16px 40px}
+h1{font-size:1.9rem;line-height:1.12;letter-spacing:-.025em;margin:.5rem 0 .4rem}
+h2{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .5rem}
+.lead{color:var(--muted);font-size:1.02rem;margin:0 0 1rem}
+.beta{display:inline-block;font-size:.72rem;font-weight:650;color:var(--accent);background:var(--accent2);border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px;letter-spacing:0}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px}
+.grid{display:grid;gap:14px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.grid .card{margin-bottom:0}}
+/* Spielfeld */
+.field{position:relative;width:100%;max-width:460px;aspect-ratio:1/1;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.field svg.rings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rings .zone{fill:var(--accent2)}
+.rings .ring{fill:none;stroke:var(--accent);stroke-opacity:.25;stroke-dasharray:3 5}
+.rings text{fill:var(--muted);font-size:13px;font-weight:600;text-anchor:middle}
+.bub{position:absolute;left:0;top:0;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;
+ font-weight:650;line-height:1.1;padding:4px;cursor:grab;touch-action:none;border:2px solid transparent;
+ background:var(--bg);border-color:var(--line);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14),0 4px 14px rgba(0,0,0,.06);
+ transition:transform .18s ease,width .18s ease,height .18s ease,background .18s,color .18s,font-size .18s;will-change:transform}
+.bub.on{background:color-mix(in srgb,var(--accent) 88%,transparent);border-color:transparent;color:#fff}
+html.dark .bub.on{color:#00213F}
+.bub.drag{transition:width .12s,height .12s,font-size .12s;cursor:grabbing;z-index:3;box-shadow:0 6px 22px rgba(0,0,0,.25)}
+.bub:focus-visible{outline:none;border-color:var(--ink)}
+.bub span{display:block;max-width:100%;overflow-wrap:anywhere;hyphens:auto;-webkit-hyphens:auto}
+.hint{color:var(--muted);font-size:.86rem;text-align:center;margin:8px 0 0}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.btn{font:inherit;font-weight:600;font-size:.92rem;border-radius:999px;padding:8px 16px;cursor:pointer;border:1px solid var(--accent);background:none;color:var(--accent)}
+.btn.fill{background:var(--accent);color:#fff}html.dark .btn.fill{color:#00213F}
+.wts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;min-height:26px}
+.wt{font-size:.8rem;background:var(--accent2);color:var(--accent);border-radius:999px;padding:3px 9px;font-weight:600}
+/* Karte */
+.map{width:100%;height:auto;display:block;max-height:60vh}
+.map path{stroke:var(--card);stroke-width:1.2;cursor:pointer;transition:fill .25s}
+.map path.top{stroke:var(--ink);stroke-width:2.4}
+.map path.sel{stroke:#E8590C;stroke-width:3.4}
+.legend{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--muted);margin-top:6px;justify-content:center}
+.legend span{white-space:nowrap}.legend i{display:inline-block;flex:0 0 auto;width:22px;height:10px;border-radius:3px}
+.pick{min-height:1.4em;text-align:center;font-size:.92rem;margin-top:4px}
+/* Liste */
+ol.res{list-style:none;margin:0;padding:0}
+ol.res li{border-top:1px solid var(--line);padding:10px 2px;display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;align-items:center}
+ol.res li:first-child{border-top:0}
+ol.res .no{color:var(--muted);font-weight:650;text-align:right}
+ol.res a{color:var(--ink);font-weight:650;text-decoration:none}
+ol.res a:hover{color:var(--accent)}
+ol.res .sc{font-weight:650;font-variant-numeric:tabular-nums}
+ol.res .bar{grid-column:2/4;height:5px;border-radius:3px;background:var(--na);overflow:hidden}
+ol.res .bar i{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .25s}
+ol.res .why{grid-column:2/4;display:flex;flex-wrap:wrap;gap:5px}
+ol.res .why span{font-size:.74rem;border-radius:999px;padding:1px 8px;background:var(--accent2);color:var(--accent)}
+ol.res .why span.thin{background:var(--na);color:var(--muted)}
+ol.res li.sel{background:color-mix(in srgb,#E8590C 10%,transparent);border-radius:10px}
+.empty{color:var(--muted);text-align:center;padding:24px 8px}
+details{margin-top:6px;color:var(--muted);font-size:.86rem}
+details summary{cursor:pointer;color:var(--accent);font-weight:600}
+details li{margin:4px 0}
+.foot{color:var(--muted);font-size:.8rem;text-align:center;margin-top:20px}
+.foot a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="logo" href="/" aria-label="apurion"><svg class="lg" viewBox="0 0 904 196" aria-hidden="true" focusable="false"><g transform="translate(0 51)"><g transform="translate(8.4 2.5) scale(0.95)" fill="var(--lgm)"><path fill-rule="evenodd" d="M22.5386 68.6659L69.0661 16.6646A19.5 19.5 0 1 1 106.9339 16.6646L153.4614 68.6659A19.5 19.5 0 1 1 137.0661 83.3354L92.8441 33.9108A6.5 6.5 0 0 0 83.1559 33.9108L38.9339 83.3354A19.5 19.5 0 1 1 22.5386 68.6659Z"/><circle cx="88" cy="79" r="14.4"/></g><g transform="translate(209 0)" fill="var(--lgt)"><path fill-rule="evenodd" transform="translate(0 0)" d="M104 0V100H83V86C76 96.2 64.3 102.1 49.5 102.1C21.4 102.1 0 79.8 0 50C0 20.2 21.4-2.1 49.5-2.1C64.2-2.1 76.1 3.8 83 14V0ZM22.3 50C22.3 68.6 35.3 82 52.4 82C70.3 82 82.6 68.1 82.6 50C82.6 31.9 70.3 18 52.4 18C35.3 18 22.3 31.4 22.3 50Z"/><path fill-rule="evenodd" transform="translate(123 0)" d="M0 0H21V14C28 3.8 39.8-2.1 54.5-2.1C82.6-2.1 104 20.2 104 50C104 79.8 82.6 102.1 54.5 102.1C40.5 102.1 29.3 96.8 22 87.6V136H0ZM21.4 50C21.4 68.1 33.7 82 51.6 82C68.7 82 81.7 68.6 81.7 50C81.7 31.4 68.7 18 51.6 18C33.7 18 21.4 31.9 21.4 50Z"/><path fill-rule="evenodd" transform="translate(241 0)" d="M0 0H22V55.6C22 72.6 30.4 82 45 82C60.7 82 71.2 70.4 71.2 52.2V0H93.2V100H72.2V86C65.1 96.9 53.9 102.1 40.2 102.1C15 102.1 0 85.6 0 58.5Z"/><path fill-rule="evenodd" transform="translate(353 0)" d="M0 0H21V17.9C27.1 5.7 38.7-1.3 54.1-1.3H59.3V20.8H52.4C33.4 20.8 22 32.3 22 53.7V100H0Z"/><path fill-rule="evenodd" transform="translate(427 0)" d="M0 0H22V100H0Z"/><path fill-rule="evenodd" transform="translate(464 0)" d="M0 50C0 20.5 22.5-2.1 52.8-2.1C83.1-2.1 105.6 20.5 105.6 50C105.6 79.5 83.1 102.1 52.8 102.1C22.5 102.1 0 79.5 0 50ZM22.3 50C22.3 68.2 34.7 82.2 52.8 82.2C70.9 82.2 83.3 68.2 83.3 50C83.3 31.8 70.9 17.8 52.8 17.8C34.7 17.8 22.3 31.8 22.3 50Z"/><path fill-rule="evenodd" transform="translate(585 0)" d="M0 0H21V14C28.1 3.1 39.3-2.1 53-2.1C78.2-2.1 93.2 14.4 93.2 41.5V100H71.2V44.4C71.2 27.4 62.8 18 48.2 18C32.5 18 22 29.6 22 47.8V100H0Z"/><circle cx="438" cy="-29" r="13.7"/></g></g></svg></a>
+ <span class="sp"></span>
+ <select id="lang" aria-label="Sprache">
+  <option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option>
+ </select>
+</header>
+<main>
+ <h1><span data-t="title"></span><span class="beta" data-t="beta"></span></h1>
+ <p class="lead" data-t="lead"></p>
+ <div class="grid">
+  <section class="card">
+   <div class="field" id="field">
+    <svg class="rings" id="rings" aria-hidden="true"></svg>
+   </div>
+   <p class="hint" data-t="hint"></p>
+   <div class="wts" id="wts" aria-live="polite"></div>
+   <div class="row">
+    <button class="btn" id="reset" data-t="reset"></button>
+    <button class="btn" id="demo" data-t="example"></button>
+   </div>
+  </section>
+  <section class="card">
+   <h2 data-t="mapTitle"></h2>
+   <svg class="map" id="map" role="img"></svg>
+   <div class="legend"><span data-t="worse"></span><i style="background:var(--u0)"></i><i style="background:var(--u1)"></i><i style="background:var(--u2)"></i><i style="background:var(--u3)"></i><i style="background:var(--u4)"></i><i style="background:var(--u5)"></i><span data-t="better"></span></div>
+   <div class="pick" id="pick" aria-live="polite"></div>
+  </section>
+ </div>
+ <section class="card" style="margin-top:14px">
+  <h2 data-t="listTitle"></h2>
+  <ol class="res" id="res"></ol>
+  <div class="row"><button class="btn" id="more" data-t="more" hidden></button></div>
+  <details>
+   <summary data-t="howTitle"></summary>
+   <p data-t="how1"></p>
+   <ul id="srcs"></ul>
+   <p data-t="how2"></p>
+  </details>
+ </section>
+ <p class="foot"><a href="/" data-t="back"></a> · <span data-t="foot"></span></p>
+</main>
+<script>
+"use strict";
+/* ---------- Texte ---------- */
+const T={
+de:{title:"Was ist dir wichtig?",beta:"Prototyp",lead:"Kein Formular: Zieh die Kreise in die Mitte. Je näher an der Mitte, desto grösser und wichtiger. Die Gemeinden ordnen sich sofort neu.",
+ hint:"Kreise ziehen. Aussen = egal, Mitte = sehr wichtig. Tastatur: Kreis wählen, dann + / −.",reset:"Zurücksetzen",example:"Beispiel",
+ mapTitle:"Karte Kanton Zürich",worse:"passt weniger",better:"passt besser",listTitle:"Passende Gemeinden",more:"Mehr anzeigen",less:"Weniger anzeigen",
+ empty:"Zieh mindestens einen Kreis in den farbigen Bereich.",egal:"egal",wichtig:"sehr wichtig",thin:"wenig Daten",fit:"Passung",
+ howTitle:"So rechnen wir",how1:"Für jedes Kriterium vergleichen wir die 160 Zürcher Gemeinden untereinander (Rang statt absolute Werte). Je wichtiger ein Kreis, desto stärker zählt er. Die Passung ist der gewichtete Durchschnitt (100 = überall die beste Gemeinde). Fehlt ein Wert, zählt die Gemeinde dort als Durchschnitt.",
+ how2:"Das ist ein Prototyp: Er rechnet nur mit Daten, die bereits auf apurion sind, und ersetzt keine Beratung. Budget und Tragbarkeit prüfst du auf der Startseite.",
+ back:"Zur Startseite",foot:"Nur offizielle und offene Daten. Deine Auswahl bleibt auf deinem Gerät.",
+ c:{price:"Tiefer Preis",tax:"Tiefe Steuern",pt:"ÖV nach Zürich",car:"Auto nach Zürich",lake:"Nähe See",growth:"Wert­entwicklung",quiet:"Ruhig & grün"},
+ src:{price:"Verkaufspreise pro m² (Statistisches Amt Kanton Zürich, Handänderungen), mit SNB-Index auf das letzte Jahr hochgerechnet",tax:"Steuerfuss ohne Kirchensteuer (Statistisches Amt Kanton Zürich)",pt:"Schnellste ÖV-Verbindung nach Zürich HB, 07–08 Uhr (transport.opendata.ch)",car:"Fahrzeit nach Zürich HB ohne Verkehr (OpenStreetMap, FOSSGIS)",lake:"Distanz zum nächsten See (OpenStreetMap, swisstopo)",growth:"Preistrend Eigentumswohnungen pro Jahr (Statistisches Amt Kanton Zürich)",quiet:"Einwohner pro km² Siedlungsfläche (BFS)"}},
+fr:{title:"Qu’est-ce qui compte pour toi ?",beta:"Prototype",lead:"Pas de formulaire : fais glisser les cercles vers le centre. Plus ils sont proches du centre, plus ils sont grands et importants. Les communes se reclassent aussitôt.",
+ hint:"Fais glisser les cercles. Extérieur = sans importance, centre = très important. Clavier : choisis un cercle, puis + / −.",reset:"Réinitialiser",example:"Exemple",
+ mapTitle:"Carte du canton de Zurich",worse:"convient moins",better:"convient mieux",listTitle:"Communes qui te correspondent",more:"Afficher plus",less:"Afficher moins",
+ empty:"Fais glisser au moins un cercle dans la zone colorée.",egal:"sans importance",wichtig:"très important",thin:"peu de données",fit:"Adéquation",
+ howTitle:"Notre calcul",how1:"Pour chaque critère, nous comparons les 160 communes zurichoises entre elles (rang plutôt que valeurs absolues). Plus un cercle est important, plus il pèse. L’adéquation est la moyenne pondérée (100 = la meilleure commune partout). Si une valeur manque, la commune compte comme moyenne pour ce critère.",
+ how2:"Ceci est un prototype : il n’utilise que des données déjà présentes sur apurion et ne remplace pas un conseil. Vérifie budget et capacité financière sur la page d’accueil.",
+ back:"Page d’accueil",foot:"Uniquement des données officielles et ouvertes. Ta sélection reste sur ton appareil.",
+ c:{price:"Prix bas",tax:"Impôts bas",pt:"TP vers Zurich",car:"Voiture vers Zurich",lake:"Près d’un lac",growth:"Évolution de la valeur",quiet:"Calme & vert"},
+ src:{price:"Prix de vente par m² (Office statistique du canton de Zurich, transactions), extrapolés à la dernière année avec l’indice BNS",tax:"Coefficient fiscal sans impôt ecclésiastique (Office statistique du canton de Zurich)",pt:"Liaison TP la plus rapide vers Zurich HB, 7–8 h (transport.opendata.ch)",car:"Temps de trajet vers Zurich HB sans trafic (OpenStreetMap, FOSSGIS)",lake:"Distance au lac le plus proche (OpenStreetMap, swisstopo)",growth:"Tendance annuelle des prix des PPE (Office statistique du canton de Zurich)",quiet:"Habitants par km² de zone bâtie (OFS)"}},
+it:{title:"Che cosa conta per te?",beta:"Prototipo",lead:"Niente modulo: trascina i cerchi verso il centro. Più sono vicini al centro, più diventano grandi e importanti. I comuni si riordinano subito.",
+ hint:"Trascina i cerchi. Esterno = indifferente, centro = molto importante. Tastiera: scegli un cerchio, poi + / −.",reset:"Reimposta",example:"Esempio",
+ mapTitle:"Carta del Canton Zurigo",worse:"adatto meno",better:"adatto meglio",listTitle:"Comuni adatti",more:"Mostra di più",less:"Mostra di meno",
+ empty:"Trascina almeno un cerchio nella zona colorata.",egal:"indifferente",wichtig:"molto importante",thin:"pochi dati",fit:"Corrispondenza",
+ howTitle:"Come calcoliamo",how1:"Per ogni criterio confrontiamo tra loro i 160 comuni zurighesi (posizione invece di valori assoluti). Più un cerchio è importante, più conta. La corrispondenza è la media ponderata (100 = il comune migliore ovunque). Se manca un valore, il comune conta come media per quel criterio.",
+ how2:"Questo è un prototipo: usa solo dati già presenti su apurion e non sostituisce una consulenza. Budget e sostenibilità li verifichi sulla pagina iniziale.",
+ back:"Pagina iniziale",foot:"Solo dati ufficiali e aperti. La tua scelta resta sul tuo dispositivo.",
+ c:{price:"Prezzo basso",tax:"Imposte basse",pt:"TP verso Zurigo",car:"Auto verso Zurigo",lake:"Vicino al lago",growth:"Andamento del valore",quiet:"Tranquillo & verde"},
+ src:{price:"Prezzi di vendita al m² (Ufficio statistico del Canton Zurigo, compravendite), riportati all’ultimo anno con l’indice BNS",tax:"Moltiplicatore d’imposta senza imposta di culto (Ufficio statistico del Canton Zurigo)",pt:"Collegamento TP più rapido verso Zurigo HB, 7–8 (transport.opendata.ch)",car:"Tempo in auto verso Zurigo HB senza traffico (OpenStreetMap, FOSSGIS)",lake:"Distanza dal lago più vicino (OpenStreetMap, swisstopo)",growth:"Tendenza annua dei prezzi PPP (Ufficio statistico del Canton Zurigo)",quiet:"Abitanti per km² di superficie d’insediamento (UST)"}},
+en:{title:"What matters to you?",beta:"Prototype",lead:"No form: drag the circles towards the centre. The closer to the centre, the bigger and more important. Municipalities re-rank instantly.",
+ hint:"Drag the circles. Outside = don’t care, centre = very important. Keyboard: pick a circle, then + / −.",reset:"Reset",example:"Example",
+ mapTitle:"Map of the canton of Zurich",worse:"fits less",better:"fits better",listTitle:"Matching municipalities",more:"Show more",less:"Show less",
+ empty:"Drag at least one circle into the coloured area.",egal:"don’t care",wichtig:"very important",thin:"little data",fit:"Fit",
+ howTitle:"How we calculate",how1:"For each criterion we compare the 160 Zurich municipalities with each other (rank, not absolute values). The more important a circle, the more it counts. Fit is the weighted average (100 = best municipality on everything). If a value is missing, the municipality counts as average for that criterion.",
+ how2:"This is a prototype: it only uses data already on apurion and is not advice. Check budget and affordability on the start page.",
+ back:"Start page",foot:"Official and open data only. Your choice stays on your device.",
+ c:{price:"Low price",tax:"Low taxes",pt:"Transit to Zurich",car:"Car to Zurich",lake:"Near a lake",growth:"Value growth",quiet:"Quiet & green"},
+ src:{price:"Sale prices per m² (Statistical Office of the Canton of Zurich, transactions), projected to the latest year with the SNB index",tax:"Tax rate without church tax (Statistical Office of the Canton of Zurich)",pt:"Fastest public transport to Zurich HB, 7–8 am (transport.opendata.ch)",car:"Driving time to Zurich HB without traffic (OpenStreetMap, FOSSGIS)",lake:"Distance to the nearest lake (OpenStreetMap, swisstopo)",growth:"Yearly price trend of apartments (Statistical Office of the Canton of Zurich)",quiet:"Residents per km² of settlement area (FSO)"}},
+es:{title:"¿Qué es importante para ti?",beta:"Prototipo",lead:"Sin formulario: arrastra los círculos hacia el centro. Cuanto más cerca del centro, más grandes e importantes. Los municipios se reordenan al instante.",
+ hint:"Arrastra los círculos. Fuera = da igual, centro = muy importante. Teclado: elige un círculo y luego + / −.",reset:"Restablecer",example:"Ejemplo",
+ mapTitle:"Mapa del cantón de Zúrich",worse:"encaja menos",better:"encaja mejor",listTitle:"Municipios que encajan",more:"Mostrar más",less:"Mostrar menos",
+ empty:"Arrastra al menos un círculo a la zona de color.",egal:"da igual",wichtig:"muy importante",thin:"pocos datos",fit:"Encaje",
+ howTitle:"Cómo calculamos",how1:"Para cada criterio comparamos entre sí los 160 municipios de Zúrich (posición en lugar de valores absolutos). Cuanto más importante es un círculo, más cuenta. El encaje es la media ponderada (100 = el mejor municipio en todo). Si falta un valor, el municipio cuenta como medio en ese criterio.",
+ how2:"Esto es un prototipo: solo usa datos que ya están en apurion y no sustituye un asesoramiento. Comprueba presupuesto y viabilidad en la página de inicio.",
+ back:"Página de inicio",foot:"Solo datos oficiales y abiertos. Tu selección se queda en tu dispositivo.",
+ c:{price:"Precio bajo",tax:"Impuestos bajos",pt:"Transporte público a Zúrich",car:"Coche a Zúrich",lake:"Cerca de un lago",growth:"Evolución del valor",quiet:"Tranquilo y verde"},
+ src:{price:"Precios de venta por m² (Oficina de Estadística del cantón de Zúrich, compraventas), proyectados al último año con el índice del BNS",tax:"Tipo impositivo sin impuesto eclesiástico (Oficina de Estadística del cantón de Zúrich)",pt:"Conexión de transporte público más rápida a Zúrich HB, 7–8 h (transport.opendata.ch)",car:"Tiempo en coche a Zúrich HB sin tráfico (OpenStreetMap, FOSSGIS)",lake:"Distancia al lago más cercano (OpenStreetMap, swisstopo)",growth:"Tendencia anual de precios de pisos (Oficina de Estadística del cantón de Zúrich)",quiet:"Habitantes por km² de superficie urbanizada (OFS)"}}
+};
+let L=(()=>{let l="de";try{l=localStorage.getItem("apurion.lang")||""}catch(e){}if(!l)l=(navigator.language||"de").slice(0,2);return T[l]?l:"de"})();
+const t=k=>T[L][k]??T.de[k];
+const $=id=>document.getElementById(id);
+
+/* ---------- Kriterien: Wert holen, Richtung (true = tiefer ist besser) ---------- */
+const CRIT=[
+ {k:"price",low:true},{k:"tax",low:true},{k:"pt",low:true},{k:"car",low:true},
+ {k:"lake",low:true},{k:"growth",low:false},{k:"quiet",low:true}];
+let MUN=[],SHAPES={},MAP={w:1000,h:1261};
+
+function lastYear(o){if(!o)return null;const ys=Object.keys(o).filter(y=>o[y]!=null).sort();return ys.length?ys[ys.length-1]:null}
+function build(demo,feat){
+ const idx=(demo.meta.idx||{}).buy||{},iy=lastYear(idx),fb=(feat&&feat.byBfs)||{};
+ MUN=Object.entries(demo.m).map(([b,m])=>{
+  const f=fb[b]||{},v={};
+  const y=m.m2&&lastYear(m.m2.v);
+  if(y){let p=m.m2.v[y];if(idx[y]&&idx[iy])p=p*idx[iy]/idx[y];v.price=p}
+  if(m.tax!=null)v.tax=m.tax;
+  if(m.pt&&m.pt.min!=null)v.pt=m.pt.min;
+  if(m.car!=null)v.car=m.car;
+  if(f.lakeKm!=null)v.lake=f.lakeKm;
+  if(m.g&&m.g.etw&&m.g.etw.pa!=null)v.growth=m.g.etw.pa;
+  if(f.density!=null)v.quiet=f.density;
+  return {b,n:m.n,v,s:{}}});
+ // Rang je Kriterium -> 0..1 (1 = am besten), Gleichstände gemittelt
+ for(const c of CRIT){
+  const have=MUN.filter(m=>m.v[c.k]!=null).sort((a,b)=>c.low?a.v[c.k]-b.v[c.k]:b.v[c.k]-a.v[c.k]);
+  const n=have.length;let i=0;
+  while(i<n){let j=i;while(j+1<n&&have[j+1].v[c.k]===have[i].v[c.k])j++;
+   const r=n>1?1-((i+j)/2)/(n-1):1;for(let q=i;q<=j;q++)have[q].s[c.k]=r;i=j+1}
+ }
+ SHAPES=demo.shapes||{};MAP=demo.meta.map||MAP;
+}
+
+/* ---------- Spielfeld ---------- */
+const OUT=.80,CORE=.16,PARK=1.0;          // Radien relativ zum Feldradius R
+const field=$("field");let S=0,R=0,C=0;
+const B=CRIT.map((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/CRIT.length;return {k:c.k,x:Math.cos(a)*PARK,y:Math.sin(a)*PARK,w:0,el:null}});
+function wOf(b){const d=Math.hypot(b.x,b.y);return Math.max(0,Math.min(1,(OUT-d)/(OUT-CORE)))}
+function rad(b){return S*(.085+.06*b.w)}   // Kreisradius in px
+function measure(){S=field.clientWidth;C=S/2;R=S/2-S*.088;
+ const g=$("rings");g.setAttribute("viewBox",`0 0 ${S} ${S}`);
+ g.innerHTML=`<defs><radialGradient id="gz"><stop offset="0" stop-color="var(--accent)" stop-opacity=".28"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".06"/></radialGradient></defs>
+ <circle cx="${C}" cy="${C}" r="${R*OUT}" fill="url(#gz)"/>
+ <circle class="ring" cx="${C}" cy="${C}" r="${R*OUT}"/><circle class="ring" cx="${C}" cy="${C}" r="${R*(OUT+CORE)/2}"/><circle class="ring" cx="${C}" cy="${C}" r="${R*CORE}"/>`}
+function place(b){const r=rad(b),px=C+b.x*R,py=C+b.y*R;
+ b.el.style.width=b.el.style.height=2*r+"px";b.el.style.fontSize=Math.max(10.5,Math.min(15,r*.27))+"px";
+ b.el.style.transform=`translate(${px-r}px,${py-r}px)`;b.el.classList.toggle("on",b.w>0);
+ b.el.setAttribute("aria-valuenow",Math.round(b.w*100))}
+function relax(fixed){ // Kreise schieben sich gegenseitig weg
+ for(let it=0;it<8;it++){let moved=false;
+  for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],c=B[j];
+   let dx=(c.x-a.x)*R,dy=(c.y-a.y)*R,d=Math.hypot(dx,dy);const min=(rad(a)+rad(c))*(a.w>0&&c.w>0?.72:1)+3;
+   if(d<min){if(d<.01){dx=Math.random()-.5;dy=Math.random()-.5;d=Math.hypot(dx,dy)}
+    const push=(min-d)/R,ux=dx/d,uy=dy/d;
+    const fa=a===fixed?0:c===fixed?1:.5,fc=1-fa;
+    a.x-=ux*push*fa;a.y-=uy*push*fa;c.x+=ux*push*fc;c.y+=uy*push*fc;moved=true}}
+  for(const b of B){const d=Math.hypot(b.x,b.y);if(d>PARK){b.x*=PARK/d;b.y*=PARK/d}b.w=wOf(b)}
+  if(!moved)break}}
+function layout(fixed){relax(fixed);B.forEach(place);weightsChanged()}
+function initField(){
+ field.querySelectorAll(".bub").forEach(e=>e.remove());
+ for(const b of B){const e=document.createElement("div");e.className="bub";e.tabIndex=0;e.setAttribute("role","slider");
+  e.setAttribute("aria-valuemin","0");e.setAttribute("aria-valuemax","100");e.innerHTML="<span></span>";b.el=e;field.appendChild(e);
+  let drag=null;
+  e.addEventListener("pointerdown",ev=>{ev.preventDefault();e.setPointerCapture(ev.pointerId);e.classList.add("drag");e.focus({preventScroll:true});
+   const fr=field.getBoundingClientRect();drag={ox:(ev.clientX-fr.left-C)/R-b.x,oy:(ev.clientY-fr.top-C)/R-b.y}});
+  e.addEventListener("pointermove",ev=>{if(!drag)return;const fr=field.getBoundingClientRect();
+   b.x=(ev.clientX-fr.left-C)/R-drag.ox;b.y=(ev.clientY-fr.top-C)/R-drag.oy;const d=Math.hypot(b.x,b.y);if(d>PARK){b.x*=PARK/d;b.y*=PARK/d}
+   b.w=wOf(b);layout(b)});
+  const end=()=>{if(!drag)return;drag=null;e.classList.remove("drag");save()};
+  e.addEventListener("pointerup",end);e.addEventListener("pointercancel",end);
+  e.addEventListener("keydown",ev=>{const up=ev.key==="+"||ev.key==="ArrowUp"||ev.key==="ArrowRight",dn=ev.key==="-"||ev.key==="ArrowDown"||ev.key==="ArrowLeft";
+   if(!up&&!dn)return;ev.preventDefault();setW(b,Math.max(0,Math.min(1,b.w+(up?.2:-.2))));save()});
+ }
+ labels();measure();layout()}
+function setW(b,w){let d=Math.hypot(b.x,b.y);let ux=b.x/(d||1),uy=b.y/(d||1);if(d<.001){ux=0;uy=-1}
+ const nd=w>0?OUT-w*(OUT-CORE):PARK;b.x=ux*nd;b.y=uy*nd;b.w=wOf(b);layout(b)}
+function labels(){for(const b of B){const n=t("c")[b.k]||T.de.c[b.k];b.el.firstChild.textContent=n;b.el.setAttribute("aria-label",n)}}
+
+/* ---------- Rangliste & Karte ---------- */
+let shown=10,sel=null,raf=0;
+function weightsChanged(){
+ const wl=B.filter(b=>b.w>0).sort((a,b)=>b.w-a.w);
+ $("wts").innerHTML=wl.map(b=>`<span class="wt">${esc(t("c")[b.k])} ${Math.round(b.w*100)}</span>`).join("");
+ if(!raf)raf=requestAnimationFrame(()=>{raf=0;rank()})}
+function rank(){
+ const act=B.filter(b=>b.w>0),sw=act.reduce((s,b)=>s+b.w,0);
+ if(!MUN.length)return;
+ if(!sw){$("res").innerHTML=`<li style="display:block" class="empty">${esc(t("empty"))}</li>`;$("more").hidden=true;paint(null);return}
+ for(const m of MUN){let s=0;m.miss=[];for(const b of act){const v=m.s[b.k];if(v==null){m.miss.push(b.k);s+=b.w*.5}else s+=b.w*v}m.sc=s/sw}
+ const list=MUN.slice().sort((a,b)=>b.sc-a.sc||a.n.localeCompare(b.n));
+ const top=new Set(list.slice(0,10).map(m=>m.b));
+ const n=Math.min(shown,list.length);
+ $("res").innerHTML=list.slice(0,n).map((m,i)=>{
+  const why=act.filter(b=>m.s[b.k]!=null&&m.s[b.k]>=.75).sort((x,y)=>y.w*m.s[y.k]-x.w*m.s[x.k]).slice(0,3)
+   .map(b=>`<span>${esc(t("c")[b.k])}</span>`).join("")+(m.miss.length?`<span class="thin">${esc(t("thin"))}: ${m.miss.map(k=>esc(t("c")[k])).join(", ")}</span>`:"");
+  return `<li data-b="${m.b}"${m.b===sel?' class="sel"':""}><span class="no">${i+1}</span><a href="/#gemeinde/${m.b}">${esc(m.n)}</a><span class="sc" title="${esc(t("fit"))}">${Math.round(m.sc*100)}</span>
+   <span class="bar"><i style="width:${(m.sc*100).toFixed(1)}%"></i></span>${why?`<span class="why">${why}</span>`:""}</li>`}).join("");
+ $("more").hidden=false;$("more").textContent=t(shown>10?"less":"more");
+ paint(list,top)}
+function paint(list,top){
+ const map=$("map");const byB={};
+ if(list){const n=list.length;list.forEach((m,i)=>byB[m.b]={m,cls:Math.min(5,Math.floor((1-i/n)*6))})}
+ for(const p of map.querySelectorAll("path")){const o=byB[p.dataset.b];
+  p.style.fill=o?`var(--u${o.cls})`:"var(--na)";p.classList.toggle("top",!!(top&&top.has(p.dataset.b)));p.classList.toggle("sel",p.dataset.b===sel)}
+ showPick()}
+function showPick(){const m=MUN.find(x=>x.b===sel);const act=B.some(b=>b.w>0);
+ $("pick").innerHTML=m?`<a href="/#gemeinde/${m.b}" style="color:var(--accent);font-weight:650">${esc(m.n)}</a>${act&&m.sc!=null?` · ${esc(t("fit"))} ${Math.round(m.sc*100)}`:""}`:""}
+function drawMap(){const map=$("map");map.setAttribute("viewBox",`0 0 ${MAP.w} ${MAP.h}`);
+ map.innerHTML=Object.entries(SHAPES).map(([b,d])=>`<path data-b="${b}" d="${d}"><title>${esc((MUN.find(m=>m.b===b)||{}).n||"")}</title></path>`).join("");
+ map.addEventListener("click",ev=>{const p=ev.target.closest("path");if(!p)return;sel=sel===p.dataset.b?null:p.dataset.b;rank()})}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+/* ---------- Speichern (nur lokal) ---------- */
+const KEY="apurion.prefs";
+function save(){try{localStorage.setItem(KEY,JSON.stringify(B.map(b=>[b.k,+b.x.toFixed(3),+b.y.toFixed(3)])))}catch(e){}}
+function load(){try{const a=JSON.parse(localStorage.getItem(KEY)||"null");if(Array.isArray(a))for(const [k,x,y] of a){const b=B.find(q=>q.k===k);if(b&&isFinite(x)&&isFinite(y)){b.x=x;b.y=y}}}catch(e){}}
+function reset(){B.forEach((b,i)=>{const a=-Math.PI/2+i*2*Math.PI/B.length;b.x=Math.cos(a)*PARK;b.y=Math.sin(a)*PARK});sel=null;layout();save()}
+function example(){reset();const ex={pt:.9,tax:.55,lake:.35};for(const b of B)if(ex[b.k])setW(b,ex[b.k]);save()}
+
+/* ---------- Sprache ---------- */
+function applyLang(){document.documentElement.lang=L;$("lang").value=L;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+ document.title="apurion – "+t("title");
+ $("srcs").innerHTML=CRIT.map(c=>`<li><b>${esc(t("c")[c.k])}:</b> ${esc(t("src")[c.k])}</li>`).join("");
+ $("map").setAttribute("aria-label",t("mapTitle"));
+ if(B[0].el){labels();measure();layout()}}
+$("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("apurion.lang",L)}catch(_){}applyLang()});
+$("reset").addEventListener("click",reset);$("demo").addEventListener("click",example);
+$("more").addEventListener("click",()=>{shown=shown>10?10:40;rank()});
+$("res").addEventListener("click",ev=>{const li=ev.target.closest("li[data-b]");if(!li||ev.target.closest("a"))return;sel=sel===li.dataset.b?null:li.dataset.b;rank()});
+let rz=0;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{measure();layout()},120)});
+
+applyLang();load();initField();
+Promise.all([fetch("data/demo.json").then(r=>r.json()),fetch("data/features.json").then(r=>r.json()).catch(()=>null)])
+ .then(([d,f])=>{build(d,f);drawMap();rank()})
+ .catch(()=>{$("res").innerHTML=`<li class="empty" style="display:block">Daten konnten nicht geladen werden.</li>`});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+</script>
+</body>
+</html>
