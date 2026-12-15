@@ -7,7 +7,7 @@ Model (log scale, per municipality b and type t = flats/houses):
   price_b,t(y) = market_t(y) x relative level_b,t x drift_b,t(y) x drivers_b(y)
 
   market_t   BFS IMPI path by municipality type (base / low / high scenarios, see SCEN). Annahme.
-  level      municipality's position relative to the canton index, mean of the last five years with data
+  level      municipality's position relative to the canton index, mean of the last LEVEL_WIN years with data (8, tuned)
              (robust against single noisy medians); Aargau: model estimate (ag_estimates.json, already Q3 2026).
   drift      the municipality's own relative trend (OLS slope of ln price - ln canton index, 2008-2025),
              shrunk by LAMBDA. LAMBDA is tuned on origin 2016 (-> 2020-2022) and validated on origin 2019 (-> 2023-2025).
@@ -95,14 +95,18 @@ def fe_index(prices, years=range(2007, 2026)):
     return {str(y): math.exp(g[y] - base) * 100 for y in sorted(g)}
 
 
-def level_drift(rel, upto, win=5, since=2008):
+LEVEL_WIN = 5   # years averaged for the municipal level; tuned in main() on origin 2016 (time-series test, 15.12.2026)
+
+
+def level_drift(rel, upto, win=None, since=2008):
+    win = win or LEVEL_WIN
     lv = [v for y, v in rel.items() if upto - win < y <= upto]
     tr = [(y, v) for y, v in rel.items() if since <= y <= upto]
     if len(lv) < 2 or len(tr) < 5:
         return None
     slope, my, mx = lin([y for y, _ in tr], [v for _, v in tr])
     return {"lvl": st.mean(lv), "lvlYear": st.mean([y for y, v in rel.items() if upto - win < y <= upto]),
-            "slope": slope, "n": len(lv), "nt": len(tr)}
+            "slope": slope, "n": sum(1 for y in rel if upto - 5 < y <= upto), "nt": len(tr)}   # n: years with sales in the last 5 (thin flag)
 
 
 def backtest(prices, idx, origin, target, lam):
@@ -160,12 +164,27 @@ def main():
     tax = zh["tax"]
 
     # ---------------- backtest and tuning of LAMBDA (drift shrinkage)
+    # Time-series check (Luca, 15.12.2026): yearly relative levels behave like a stable level plus noise (pooled AR(1) of
+    # deviations from the own mean: phi ~ 0), so a longer average should beat the 5-year mean. The window is tuned on
+    # origin 2016 together with LAMBDA and validated on origin 2019 like everything else.
+    global LEVEL_WIN
     grid = [0.0, 0.25, 0.5, 0.75, 1.0]
-    tune, hold = {}, {}
+    wins = [3, 5, 8, 10, 12]
+    tune, hold, tune_win = {}, {}, {}
+    for w in wins:
+        LEVEL_WIN = w
+        tune_win[w] = {t: summary(backtest(zh["prices"][t], idx[t], 2016, [2020, 2021, 2022], 0.0))["mae"] for t in ("etw", "efh")}
+    LEVEL_WIN = min(wins, key=lambda w: tune_win[w]["etw"] + tune_win[w]["efh"])
     for t in ("etw", "efh"):
         P = zh["prices"][t]
         tune[t] = {lam: summary(backtest(P, idx[t], 2016, [2020, 2021, 2022], lam))["mae"] for lam in grid}
     lam = min(grid, key=lambda l: tune["etw"][l] + tune["efh"][l])
+    # holdout comparison of the windows (reported, not used for the choice)
+    hold_win = {}
+    for w in wins:
+        LEVEL_WIN, keep = w, LEVEL_WIN
+        hold_win[w] = {t: summary(backtest(zh["prices"][t], idx[t], 2019, [2023, 2024, 2025], lam))["mae"] for t in ("etw", "efh")}
+        LEVEL_WIN = keep
     cal = {}   # band calibration: errors of origin 2016 (-> 2020-22); tested out of sample on origin 2019 (-> 2023-25)
     for t in ("etw", "efh"):
         P = zh["prices"][t]
@@ -409,13 +428,35 @@ def main():
                              f"{wrong['etw']} von 5 Ursprüngen bei Wohnungen, {wrong['efh']} von 5 bei Häusern; Fehler {rate_test['etw']['maeRule']:.4f} -> {rate_test['etw']['maeWithRate']:.4f} (Wohnungen), {rate_test['efh']['maeRule']:.4f} -> {rate_test['efh']['maeWithRate']:.4f} (Häuser)")
     except (OSError, KeyError, ValueError) as e:
         rate_test = {"result": "nicht getestet", "error": repr(e)[:80]}
+    # market time-series test (Luca, 15.12.2026): AR(1) on yearly growth of the market index (OLS = conditional MLE) and
+    # the long-run drift vs the base rule; rolling origins 2015-2019, metric = mean growth per year over o-1 -> o+5
+    def ols2(xs, ys):
+        b, my, mx = lin(xs, ys); return my - b * mx, b
+    ts_test = {}
+    for t in ("etw", "efh"):
+        full, errs = idx[t], {"rule": [], "drift": [], "ar1": []}
+        for o in range(2015, 2020):
+            ix = fe_index(zh["prices"][t], range(2007, o + 1))
+            g = [math.log(ix[str(y)] / ix[str(y - 1)]) for y in range(2008, o + 1)]
+            act = math.log(full[str(o + 5)] / full[str(o - 1)]) / 6
+            a0, phi = ols2(g[:-1], g[1:]); last, path_ = g[-1], []
+            for _ in range(5):
+                last = a0 + phi * last; path_.append(last)
+            errs["rule"].append(act - math.log(1 + BASE_SHARE * ((ix[str(o)] / ix[str(o - 8)]) ** (1 / 8) - 1)))
+            errs["drift"].append(act - st.mean(g)); errs["ar1"].append(act - (g[-1] + sum(path_)) / 6)
+        ts_test[t] = {k: {"maePP": round(100 * st.mean(abs(x) for x in v), 2), "biasPP": round(100 * st.mean(v), 2)} for k, v in errs.items()}
+    ts_test["note"] = ("AR(1) der jährlichen Marktveränderung: phi nahe 0, kein Mehrwert gegenüber dem langfristigen Mittel. "
+                       "Das langfristige Mittel (wie bisher) traf bei Häusern besser, bei Wohnungen die Basisregel; nur 5 überlappende Ursprünge, "
+                       "Phase fallender Zinsen. Basisregel bleibt (Annahme).")
     tested = {"ownTrend": {"result": "verschlechtert", "tuneMae": {t: {str(k): v for k, v in tune[t].items()} for t in tune},
                            "note": "Eigener Preistrend der Gemeinde (Drift λ), getestet Ursprung 2016 → 2020–22: λ = 0 am besten"},
               "taxChange": {"result": "kein messbarer Effekt" if not tax_el else "verwendet", **tax_info},
-              "mortgageRate": rate_test,
+              "mortgageRate": rate_test, "marketTimeSeries": ts_test,
+              "levelWindow": {"chosen": LEVEL_WIN, "tune2016": {str(w): v for w, v in tune_win.items()}, "holdout2019": {str(w): v for w, v in hold_win.items()}},
               **{k: {"result": "hilft" if all(v and v["helps"] for v in r.values()) else "kein stabiler Mehrwert", **r} for k, r in cov_res.items()}}
     out = {"generated": date.today().isoformat(), "asOf": ij["latest"], "years": YEARS_F, "seed": 42,
-           "method": {"lambda": lam, "tune": {t: {str(k): v for k, v in tune[t].items()} for t in tune}, "minObs": MIN_OBS,
+           "method": {"lambda": lam, "levelWindow": LEVEL_WIN, "levelWindowTune2016": {str(w): v for w, v in tune_win.items()},
+                      "levelWindowHoldout2019": {str(w): v for w, v in hold_win.items()}, "tune": {t: {str(k): v for k, v in tune[t].items()} for t in tune}, "minObs": MIN_OBS,
                       "marketAvg2017_2025": {t: [round(x, 4) for x in avg[t]] for t in avg},
                       "marketSd": {t: round(v, 4) for t, v in mkt_sd.items()}, "trendSd": {t: round(v, 4) for t, v in trend_sd.items()}, "tax": tax_info},
            "backtest": hold, "backtestMarket": mk, "driversTested": tested,
@@ -427,12 +468,14 @@ def main():
            "m": res}
     json.dump(out, open(D("forecast.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     print("lambda", lam, "tune", tune)
+    print("level window", LEVEL_WIN, "tune2016", tune_win, "holdout2019", hold_win)
     for t in hold:
         h = hold[t]
         print(t, "relative", {k: v for k, v in h["relative"].items()}, "full", h["full"], "thin", h["thin"], "relSd6y", h["relSd6y"])
     print("tax", tax_info, "market avg", {t: [round(x, 3) for x in avg[t]] for t in avg}, "mkt sd", mkt_sd)
     print("market backtest", mk)
     print("covariates", json.dumps(cov_res))
+    print("market ts", json.dumps(ts_test))
     print("rate test", json.dumps({t: {k: v for k, v in rate_test[t].items() if k != "rows"} for t in ("etw", "efh")}), rate_test["result"])
     print("municipalities", len(res))
 
