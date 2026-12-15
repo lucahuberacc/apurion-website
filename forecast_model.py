@@ -12,11 +12,13 @@ Model (log scale, per municipality b and type t = flats/houses):
   drift      the municipality's own relative trend (OLS slope of ln price - ln canton index, 2008-2025),
              shrunk by LAMBDA. LAMBDA is tuned on origin 2016 (-> 2020-2022) and validated on origin 2019 (-> 2023-2025).
   drivers    announced rail projects (DRIVERS) and Steuerfuss changes (TAX_CHANGES, capitalisation TAX_ELAST).
-             Population and construction are tested in the backtest and only used if they add skill.
+             Only inputs with a test in this file are claimed as tested (own trend via LAMBDA, Steuerfuss change).
 
-Uncertainty: 80 % band = base path x exp(+-z * sqrt(rel_sd(h)^2 + market_sd^2 * h)), where rel_sd(h) is the
-empirical spread of the relative backtest error (holdout origin 2019) scaled with the horizon, and market_sd the
-year-on-year spread of the IMPI. Aargau adds the model's own cross-canton uncertainty.
+Uncertainty: 80 % band = base path x exp(+-z * sqrt(rel_sd(h)^2 + noise^2 * h + trend^2 * h^2)), where rel_sd(h) is the
+empirical 10-90 % spread of the relative backtest error (the wider of origins 2016 and 2019) scaled with the horizon,
+market noise = IMPI year-on-year spread (x sqrt h) and market trend risk = largest base-rule miss per year over rolling
+origins 2015-2019 (x h, a wrong trend persists).
+Reported coverage is out of sample: band calibrated on origin 2016, counted on origin 2019 (QA review 15.12.2026). Aargau adds the model's own cross-canton uncertainty.
 Usage: python3 forecast_model.py
 """
 import json, math, os, random, statistics as st
@@ -30,11 +32,17 @@ YEARS_F = [2026, 2027, 2028, 2029, 2030, 2031]   # 2026 = level at the latest IM
 MIN_OBS = 4          # thin-data threshold: fewer yearly medians in the level window -> "thin"
 
 # Market scenarios: yearly IMPI growth after Q3 2026 (all municipality types). Annahme, set 15.12.2026:
-#  base = 60 % of the 2017-2026 average growth (rates low but affordability stretched, supply tight),
+#  base = BASE_SHARE of the 2017-2025 average growth. 0.6 (first draft) was too low in both backtest origins
+#         (2016: +2.6 % vs +3.2 % flats, +2.3 % vs +4.1 % houses; 2019: +1.7 % vs +4.0 %, +1.9 % vs +3.8 %); the backtest
+#         optimum is ~1.0, but both origins fall in a period of falling rates. 0.8 is the compromise and is close to the
+#         public bank consensus of about +3 % for 2026 (Annahme, QA review 15.12.2026).
 #  low  = correction (-3 % 2027, -1 % 2028, then +1 %/yr), e.g. after a rate rise or a recession,
 #  high = the 2017-2026 average continues.
+BASE_SHARE = 0.8
+
+
 def scenarios(avg):
-    return {"base": [0.6 * avg] * 5, "low": [-0.03, -0.01, 0.01, 0.01, 0.01], "high": [avg] * 5}
+    return {"base": [BASE_SHARE * avg] * 5, "low": [-0.03, -0.01, 0.01, 0.01, 0.01], "high": [avg] * 5}
 
 # Rents: BFS rent index (existing tenancies), yearly growth. Annahme: base +1.5 %, low +0.5 %, high +3 %.
 RENT = {"base": 0.015, "low": 0.005, "high": 0.03}
@@ -108,8 +116,32 @@ def backtest(prices, idx, origin, target, lam):
             continue
         h = st.mean(target) - f["lvlYear"]
         pred = f["lvl"] + lam * f["slope"] * h
-        out.append({"b": b, "err": st.mean(act) - pred, "base_err": st.mean(act) - f["lvl"], "n": f["n"], "nAct": len(act)})
+        last = max(y for y in rel if y <= origin)
+        out.append({"b": b, "err": st.mean(act) - pred, "base_err": st.mean(act) - f["lvl"], "naive_err": st.mean(act) - rel[last],
+                    "n": f["n"], "nAct": len(act)})
     return out
+
+
+def backtest_full(prices, origin, target, share=BASE_SHARE):
+    """Full price forecast as it would have been made at `origin`: market index fitted on data up to `origin` only,
+    level = 5-year relative level x index(origin), market grows with the base rule (share x past 8-year growth).
+    Error = mean ln actual median over `target` minus ln forecast (market part + municipal part)."""
+    ix = fe_index(prices, range(2007, origin + 1))
+    g = share * ((ix[str(origin)] / ix[str(origin - 8)]) ** (1 / 8) - 1)
+    out = []
+    for b, s in prices.items():
+        f = level_drift(rel_series(s, ix), origin)
+        act = [math.log(s[str(y)]) for y in target if s.get(str(y))]
+        if not f or len(act) < 2:
+            continue
+        pred = f["lvl"] + math.log(ix[str(origin)]) + math.log(1 + g) * (st.mean(target) - origin)
+        out.append({"b": b, "err": st.mean(act) - pred, "n": f["n"]})
+    return out, g
+
+
+def quant(errs):
+    e = sorted(errs); n = len(e)
+    return e[int(0.1 * (n - 1))], e[int(round(0.9 * (n - 1)))]
 
 
 def summary(rows, key="err"):
@@ -134,28 +166,55 @@ def main():
         P = zh["prices"][t]
         tune[t] = {lam: summary(backtest(P, idx[t], 2016, [2020, 2021, 2022], lam))["mae"] for lam in grid}
     lam = min(grid, key=lambda l: tune["etw"][l] + tune["efh"][l])
-    bt = {}
+    cal = {}   # band calibration: errors of origin 2016 (-> 2020-22); tested out of sample on origin 2019 (-> 2023-25)
     for t in ("etw", "efh"):
-        rows = backtest(zh["prices"][t], idx[t], 2019, [2023, 2024, 2025], lam)
+        P = zh["prices"][t]
+        r16 = backtest(P, idx[t], 2016, [2020, 2021, 2022], lam)
+        f16, g16 = backtest_full(P, 2016, [2020, 2021, 2022])
+        cal[t] = {"rel": quant([r["err"] for r in r16]), "full": quant([r["err"] for r in f16]), "g": g16,
+                  "relErrs": [r["err"] for r in r16]}
+    for t in ("etw", "efh"):
+        P = zh["prices"][t]
+        rows = backtest(P, idx[t], 2019, [2023, 2024, 2025], lam)
+        full, g19 = backtest_full(P, 2019, [2023, 2024, 2025])
         thin = [r for r in rows if r["n"] < MIN_OBS]; dense = [r for r in rows if r["n"] >= MIN_OBS]
-        errs = sorted(r["err"] for r in rows)
-        q10, q90 = errs[int(0.1 * len(errs))], errs[int(0.9 * len(errs)) - 1]   # relative errors (market part removed)
-        mae_m = st.mean(abs(r["err"]) for r in rows); mae_b = st.mean(abs(r["base_err"]) for r in rows)
+        mae_m = st.mean(abs(r["err"]) for r in rows); mae_n = st.mean(abs(r["naive_err"]) for r in rows)
         boots = []
         for _ in range(500):
             sm = [random.choice(rows) for _ in rows]
-            boots.append(1 - st.mean(abs(r["err"]) for r in sm) / st.mean(abs(r["base_err"]) for r in sm))
+            boots.append(1 - st.mean(abs(r["err"]) for r in sm) / st.mean(abs(r["naive_err"]) for r in sm))
         boots.sort()
+        lo16, hi16 = cal[t]["rel"]; flo16, fhi16 = cal[t]["full"]
+        # published relative band: the wider of the two origins' 10-90 % spreads (2016 alone covered only part of 2019)
+        q10, q90 = min(quant(cal[t]["relErrs"]), quant([r["err"] for r in rows]), key=lambda q: q[0] - q[1])
         sd_rel = (q90 - q10) / (2 * Z80)
-        hold[t] = {"origin": 2019, "target": "2023–2025 (Mittel)", "model": summary(rows), "baseline_no_drift": summary(rows, "base_err"),
-                   "skill": round(1 - mae_m / mae_b, 3), "skillCI90": [round(boots[25], 3), round(boots[474], 3)],
+        fe = [r["err"] for r in full]
+        hold[t] = {"origin": 2019, "target": "2023–2025 (Mittel)", "nMunicipalities": len(P),
+                   "relative": {**summary(rows), "naiveLastMedian": summary(rows, "naive_err"),
+                                "skillVsLastMedian": round(1 - mae_m / mae_n, 3), "skillCI90": [round(boots[25], 3), round(boots[474], 3)],
+                                "coverage80OutOfSample": round(st.mean(lo16 <= r["err"] <= hi16 for r in rows), 3),
+                                "calibratedOn": "Ursprung 2016 → 2020–2022", "q10_2016": round(lo16, 4), "q90_2016": round(hi16, 4)},
+                   "full": {"n": len(fe), "mae": round(st.mean(abs(x) for x in fe), 4), "bias": round(st.mean(fe), 4),
+                            "within10": round(st.mean(abs(math.exp(x) - 1) <= 0.10 for x in fe), 3),
+                            "marketRulePerYear": round(g19, 4),
+                            "coverage80OutOfSample": round(st.mean(flo16 <= x <= fhi16 for x in fe), 3),
+                            "note": "Volle Preisprognose (Markt + Lage), Index nur bis 2019 geschätzt, Band aus Ursprung 2016"},
                    "thin": summary(thin) if thin else None, "dense": summary(dense) if dense else None,
                    "q10": round(q10, 4), "q90": round(q90, 4), "relSd6y": round(sd_rel, 4),
                    "top10": [{"bfs": r["b"], "name": demo["m"].get(r["b"], {}).get("n"), "errPct": round(100 * (math.exp(r["err"]) - 1), 1)}
-                             for r in sorted(rows, key=lambda r: -abs(r["err"]))[:10]]}
-        # coverage of the 80 % band the forecast would have given (relative part only, horizon ~6 years)
-        inside = [abs(r["err"]) <= Z80 * sd_rel for r in rows]
-        hold[t]["coverage80"] = round(sum(inside) / len(inside), 3)
+                             for r in sorted(rows, key=lambda r: -abs(r["err"]))[:10]],
+                   "bfs": sorted(r["b"] for r in rows)}
+        # out-of-sample coverage of the published band formula, everything calibrated with origin 2016:
+        # relative sd from the 2016 errors, market sd = max(yoy spread of the index up to 2016, 2016 base-rule miss per year)
+        sd16 = (hi16 - lo16) / (2 * Z80)
+        hold[t]["relative"]["coverage80Formula2016"] = round(st.mean(abs(r["err"]) <= Z80 * sd16 for r in rows), 3)
+        ix16 = fe_index(P, range(2007, 2017)); ixf = idx[t]
+        yoy16 = st.pstdev([math.log(ix16[str(y + 1)] / ix16[str(y)]) for y in range(2008, 2016)])
+        miss16 = abs((ixf["2021"] / ixf["2015"]) ** (1 / 6) - 1 - cal[t]["g"])
+        m16 = max(yoy16, miss16); h = 5
+        sdf = math.sqrt(sd16 ** 2 * h / 6 + m16 ** 2 * h)
+        hold[t]["full"]["coverage80Formula2016"] = round(st.mean(abs(x) <= Z80 * sdf for x in fe), 3)
+        hold[t]["full"]["bandHalfWidthPct2016"] = round(100 * (math.exp(Z80 * sdf) - 1), 1)
 
     # ---------------- tax capitalisation: cross-section change test (2015-17 -> 2023-25 vs Steuerfuss change 2017 -> 2025)
     xs, ys = [], []
@@ -202,16 +261,35 @@ def main():
             used.append("tax")
         return f, used
 
-    # market part of the backtest: what the base rule (60 % of the past 8-year growth) would have said in 2019
+    # market part of the backtest: what the base rule (60 % of the past 8-year growth) would have said in 2016 and 2019
     mk = {}
     for t in ("etw", "efh"):
-        ix = fe_index(zh["prices"][t], range(2007, 2020))
-        past = (ix["2019"] / ix["2011"]) ** (1 / 8) - 1
-        full = idx[t]
-        act = ((full["2024"]) / full["2018"]) ** (1 / 6) - 1   # window mean 2023-25 vs 2017-19 (centre years)
-        mk[t] = {"basePerYear": round(0.6 * past, 4), "highPerYear": round(past, 4), "actualPerYear": round(act, 4)}
-    # market uncertainty per year: the larger of the IMPI year-on-year spread and the 2019 base-rule miss per year
-    mkt_sd = {t: max(mkt_sd[t], abs(mk[t]["actualPerYear"] - mk[t]["basePerYear"])) for t in mkt_sd}
+        full = idx[t]; mk[t] = {}
+        for o in (2016, 2019):
+            ix = fe_index(zh["prices"][t], range(2007, o + 1))
+            past = (ix[str(o)] / ix[str(o - 8)]) ** (1 / 8) - 1
+            act = (full[str(o + 5)] / full[str(o - 1)]) ** (1 / 6) - 1   # window mean (o+4..o+6) vs (o-2..o), centre years
+            mk[t][str(o)] = {"basePerYear": round(BASE_SHARE * past, 4), "highPerYear": round(past, 4), "actualPerYear": round(act, 4)}
+        mk[t].update(mk[t]["2019"])   # flat keys = origin 2019 (shown on the page)
+    # market uncertainty: (1) random year-to-year noise = IMPI yoy spread (grows with sqrt(h));
+    # (2) a wrong trend = largest base-rule miss per year over rolling origins 2015-2019 (grows with h, it persists)
+    trend_sd = {}
+    for t in ("etw", "efh"):
+        full, miss = idx[t], []
+        for o in range(2015, 2020):
+            ix = fe_index(zh["prices"][t], range(2007, o + 1))
+            g = BASE_SHARE * ((ix[str(o)] / ix[str(o - 8)]) ** (1 / 8) - 1)
+            miss.append((full[str(o + 5)] / full[str(o - 1)]) ** (1 / 6) - 1 - g)
+        trend_sd[t] = max(abs(x) for x in miss)   # largest miss of 5 origins (RMS gave only 68 % / 73 % on 2019)
+        mk[t]["rollingMissPerYear"] = {str(o): round(x, 4) for o, x in zip(range(2015, 2020), miss)}
+        mk[t]["trendSd"] = round(trend_sd[t], 4)
+    def msd(t, h):
+        return mkt_sd[t] ** 2 * h + trend_sd[t] ** 2 * h * h
+    # in-sample check of the published band on the full 2019 errors (h = 5); the out-of-sample number is coverage80Formula2016
+    for t in ("etw", "efh"):
+        fe = [r["err"] for r in backtest_full(zh["prices"][t], 2019, [2023, 2024, 2025])[0]]
+        sdp = math.sqrt(hold[t]["relSd6y"] ** 2 * 5 / 6 + msd(t, 5))
+        hold[t]["full"]["coverage80PublishedBandInSample"] = round(st.mean(abs(x) <= Z80 * sdp for x in fe), 3)
     rel_sd = {t: hold[t]["relSd6y"] for t in hold}
     res = {}
     # ---------------- Zurich
@@ -229,7 +307,7 @@ def main():
             k = "egw" if t == "etw" else "efh"
             L0 = math.exp(f["lvl"] + lam * f["slope"] * (2025 - f["lvlYear"])) * idx[t]["2025"] * now[t][it] / yavg(2025, k, it)
             thin = f["n"] < MIN_OBS
-            o = {"now": round(L0, -3), "thin": thin, "nObs": f["n"], "drift": round(lam * f["slope"], 4)}
+            o = {"now": round(L0, -3), "thin": thin, "nObs": f["n"], "drift": round(lam * f["slope"], 4), "bt": b in hold[t]["bfs"]}
             for sc in ("base", "low", "high"):
                 p = path(t, it, sc); row = []
                 for i, y in enumerate(YEARS_F):
@@ -239,7 +317,7 @@ def main():
             band = []
             for i, y in enumerate(YEARS_F):
                 h = y - 2026
-                sd = math.sqrt((rel_sd[t] * math.sqrt(h / 6)) ** 2 + mkt_sd[t] ** 2 * h) * (1.25 if thin else 1.0)
+                sd = math.sqrt((rel_sd[t] * math.sqrt(h / 6)) ** 2 + msd(t, h)) * (1.25 if thin else 1.0)
                 band.append([round(o["base"][i] * math.exp(-Z80 * sd), -3), round(o["base"][i] * math.exp(Z80 * sd), -3)])
             o["band"] = band
             o["drivers"] = drv(b, 2031)[1]
@@ -263,27 +341,28 @@ def main():
                 continue
             L0, lo, hi = e[t]
             s_model = (math.log(hi) - math.log(lo)) / (2 * Z80)
-            o = {"now": L0, "thin": True, "nObs": 0, "drift": 0.0}
+            o = {"now": L0, "thin": True, "nObs": 0, "drift": 0.0, "bt": False}
             for sc in ("base", "low", "high"):
                 p = path(t, 0, sc)
                 o[sc] = [round(L0 * p[k], -3) for k in range(len(YEARS_F))]
             o["band"] = []
             for k, y in enumerate(YEARS_F):
                 h = y - 2026
-                sd = math.sqrt(s_model ** 2 + (rel_sd[t] * math.sqrt(h / 6)) ** 2 + mkt_sd[t] ** 2 * h)
+                sd = math.sqrt(s_model ** 2 + (rel_sd[t] * math.sqrt(h / 6)) ** 2 + msd(t, h))
                 o["band"].append([round(o["base"][k] * math.exp(-Z80 * sd), -3), round(o["base"][k] * math.exp(Z80 * sd), -3)])
             o["drivers"] = []
             r[t] = o
         res[b] = r
 
-    tested = {"popChg": "kein Mehrwert", "newShare": "kein Mehrwert", "taxChange4y": "kein Mehrwert", "meanReversion": "kein Mehrwert",
-              "note": "Getestet auf Ursprung 2016 (→2020–22), geprüft auf 2019 (→2023–25): keine dieser Grössen verkleinert den Fehler der relativen Lage. Darum nicht im Modell."}
+    tested = {"ownTrend": {"result": "verschlechtert", "tuneMae": {t: {str(k): v for k, v in tune[t].items()} for t in tune},
+                           "note": "Eigener Preistrend der Gemeinde (Drift λ), getestet Ursprung 2016 → 2020–22: λ = 0 am besten"},
+              "taxChange": {"result": "kein messbarer Effekt" if not tax_el else "verwendet", **tax_info}}
     out = {"generated": date.today().isoformat(), "asOf": ij["latest"], "years": YEARS_F, "seed": 42,
            "method": {"lambda": lam, "tune": {t: {str(k): v for k, v in tune[t].items()} for t in tune}, "minObs": MIN_OBS,
                       "marketAvg2017_2025": {t: [round(x, 4) for x in avg[t]] for t in avg},
-                      "marketSd": {t: round(v, 4) for t, v in mkt_sd.items()}, "tax": tax_info},
+                      "marketSd": {t: round(v, 4) for t, v in mkt_sd.items()}, "trendSd": {t: round(v, 4) for t, v in trend_sd.items()}, "tax": tax_info},
            "backtest": hold, "backtestMarket": mk, "driversTested": tested,
-           "scenarios": {"base": "Markt +60 % des Durchschnitts 2017–2025 pro Jahr", "low": "Korrektur: −3 % 2027, −1 % 2028, danach +1 %/Jahr",
+           "scenarios": {"base": "Markt +80 % des Durchschnitts 2017–2025 pro Jahr (Annahme)", "low": "Korrektur: −3 % 2027, −1 % 2028, danach +1 %/Jahr",
                          "high": "Durchschnitt 2017–2025 hält an", "rent": RENT},
            "drivers": DRIVERS, "taxChanges": TAX_CHANGES,
            "sources": {"prices": zh["source"]["prices"], "impi": ij["src"], "ag": "apurion-Modell (ag_estimates.json), Stand " + ij["latest"],
@@ -293,8 +372,7 @@ def main():
     print("lambda", lam, "tune", tune)
     for t in hold:
         h = hold[t]
-        print(t, "holdout MAE", h["model"]["mae"], "baseline", h["baseline_no_drift"]["mae"], "skill", h["skill"], h["skillCI90"],
-              "cov80", h["coverage80"], "bias", h["model"]["bias"], "thin", h["thin"], "dense", h["dense"])
+        print(t, "relative", {k: v for k, v in h["relative"].items()}, "full", h["full"], "thin", h["thin"], "relSd6y", h["relSd6y"])
     print("tax", tax_info, "market avg", {t: [round(x, 3) for x in avg[t]] for t in avg}, "mkt sd", mkt_sd)
     print("market backtest", mk)
     print("municipalities", len(res))
