@@ -179,6 +179,19 @@ def main():
         P = zh["prices"][t]
         tune[t] = {lam: summary(backtest(P, idx[t], 2016, [2020, 2021, 2022], lam))["mae"] for lam in grid}
     lam = min(grid, key=lambda l: tune["etw"][l] + tune["efh"][l])
+    # pooled AR(1) of yearly relative levels around each town's own mean (data up to 2016): the reason to test longer windows
+    phi_lv = {}
+    for t in ("etw", "efh"):
+        xs, ys = [], []
+        for b, s_ in zh["prices"][t].items():
+            ob = {y: v for y, v in rel_series(s_, idx[t]).items() if 2008 <= y <= 2016}
+            if len(ob) < 5:
+                continue
+            mu = st.mean(ob.values())
+            for y in ob:
+                if y + 1 in ob:
+                    xs.append(ob[y] - mu); ys.append(ob[y + 1] - mu)
+        phi_lv[t] = round(sum(x * y for x, y in zip(xs, ys)) / sum(x * x for x in xs), 3)
     # holdout comparison of the windows (reported, not used for the choice)
     hold_win = {}
     for w in wins:
@@ -322,7 +335,7 @@ def main():
             s = zh["prices"][t].get(b) or {}
             rel = rel_series(s, idx[t])
             f = level_drift(rel, 2025)
-            if not f:
+            if not f or f["n"] == 0:   # no sale in the last 5 years: too little data for a forecast (QA 15.12.2026)
                 continue
             # level at Q3 2026: relative level x canton index 2025 (plus the shrunk drift from the window centre to 2025),
             # then the BFS IMPI of the municipality type from the 2025 mean to the mean of the two latest quarters
@@ -452,7 +465,7 @@ def main():
                            "note": "Eigener Preistrend der Gemeinde (Drift λ), getestet Ursprung 2016 → 2020–22: λ = 0 am besten"},
               "taxChange": {"result": "kein messbarer Effekt" if not tax_el else "verwendet", **tax_info},
               "mortgageRate": rate_test, "marketTimeSeries": ts_test,
-              "levelWindow": {"chosen": LEVEL_WIN, "tune2016": {str(w): v for w, v in tune_win.items()}, "holdout2019": {str(w): v for w, v in hold_win.items()}},
+              "levelWindow": {"chosen": LEVEL_WIN, "pooledAR1phi2016": phi_lv, "note": "Fenster bei λ = 0 auf 2016 gewählt, danach λ getuned", "tune2016": {str(w): v for w, v in tune_win.items()}, "holdout2019": {str(w): v for w, v in hold_win.items()}},
               **{k: {"result": "hilft" if all(v and v["helps"] for v in r.values()) else "kein stabiler Mehrwert", **r} for k, r in cov_res.items()}}
     out = {"generated": date.today().isoformat(), "asOf": ij["latest"], "years": YEARS_F, "seed": 42,
            "method": {"lambda": lam, "levelWindow": LEVEL_WIN, "levelWindowTune2016": {str(w): v for w, v in tune_win.items()},
