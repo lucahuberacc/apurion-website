@@ -10,7 +10,9 @@ def walk(items, path=()):
     for it in items:
         yield it, path
         yield from walk(it.get("dimensionItems", []), path + (it["name"],))
-for cube in ("capchstocki", "rendoblim", "rendopar", "zimoma"):
+import sys
+CUBES = sys.argv[1:] or ["capchstocki", "rendoblim", "zimoma"]
+for cube in CUBES + ["snbbipo", "bakredinlam", "hypoforch"]:
     print("=====", cube)
     try:
         dims = json.loads(get(f"https://data.snb.ch/api/cube/{cube}/dimensions/en"))["dimensions"]
@@ -28,5 +30,6 @@ for cube in ("capchstocki", "rendoblim", "rendopar", "zimoma"):
         for k, v in ser.items():
             ye = {d[:4]: x for d, x in sorted(v.items()) if d[5:7] in ("12", "") or len(d) == 4}
             print("  series", k, "n", len(v), "first", min(v), "last", max(v), json.dumps({y: ye[y] for y in sorted(ye) if y >= "1995"}))
+            print("  recent", k, json.dumps({d: x for d, x in sorted(v.items())[-30:]}))
     except Exception as e:
         print("  failed", repr(e)[:200])
