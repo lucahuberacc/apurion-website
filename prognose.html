@@ -38,7 +38,8 @@ h2{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .5rem}
 .seg button{font:inherit;font-size:.92rem;min-height:40px;padding:6px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
 .seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
 .note{font-size:.86rem;line-height:1.4;color:var(--muted);margin:6px 0 10px}.note.warn{background:var(--accent2);color:var(--ink);border-radius:12px;padding:8px 10px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 8px}
+@media(max-width:420px){.kpis b{font-size:.98rem!important}.kpis small{font-size:.72rem!important}}
 .kpis div{background:var(--bg);border-radius:14px;padding:8px 10px}.kpis small{display:block;color:var(--muted);font-size:.78rem}.kpis b{font-size:1.1rem;display:block}.kpis span{font-size:.8rem;color:var(--muted)}
 .tg{display:inline-block;font-size:.72rem;color:#7a5b00;background:#fff3cd;border-radius:8px;padding:1px 6px}
 .chart{width:100%}.chart .ax{fill:var(--muted);font-size:11px}
@@ -47,6 +48,9 @@ h2{font-size:1.2rem;letter-spacing:-.015em;margin:0 0 .5rem}
 .drv{list-style:none;margin:0;padding:0}.drv li{padding:8px 0;border-top:1px solid var(--line)}.drv li:first-child{border-top:0}.drv .src{color:var(--muted)}
 .st{font-size:.72rem;border-radius:8px;padding:1px 6px;margin-left:2px}.stok{background:#E3F4E7;color:#1E6B34}.stas{background:#FFF3CD;color:#7A5B00}.stnc{background:#F3E1E1;color:#8A2B2B}
 html.dark .stok{background:#16351F;color:#9AE3AE}html.dark .stas{background:#3A3010;color:#F2D27A}html.dark .stnc{background:#3A1A1A;color:#F0A8A8}
+details.note summary{cursor:pointer;list-style:none;min-height:24px}details.note summary::-webkit-details-marker{display:none}details.note summary::after{content:" ›";color:var(--accent);font-weight:600}details[open].note summary::after{content:" ⌄"}details.note p{margin:8px 0 0}
+.fnr{color:var(--accent);text-decoration:none;font-size:.85em}
+h1{font-size:2.1rem}.card h2{font-size:1.15rem}
 .fns{font-size:.8rem;color:var(--muted);padding-left:20px}.foot{font-size:.9rem}
 </style>
 <script data-goatcounter="https://apurion.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
@@ -68,8 +72,7 @@ html.dark .stok{background:#16351F;color:#9AE3AE}html.dark .stas{background:#3A3
    <datalist id="ml"></datalist>
    <div class="seg" role="group"><button type="button" data-ty="etw" class="on" data-t="flat"></button><button type="button" data-ty="efh" data-t="house"></button><button type="button" data-ty="rent" data-t="rent"></button></div>
   </div>
-  <p class="note warn"><b data-t="hTitle"></b> <span data-t="disc"></span> <span id="asof"></span></p>
-  <h2 id="hname"></h2>
+  <details class="note warn"><summary><b data-t="hTitle"></b> <span data-t="discShort"></span> <span id="asof"></span></summary><p data-t="disc"></p></details>
   <div class="kpis" id="kpis"></div>
   <div id="chart" class="chart" role="img"></div>
   <div class="legend"><span><i class="l base"></i><span data-t="sBase"></span></span><span><i class="l band"></i><span data-t="sBand"></span></span><span><i class="l low"></i><span data-t="sLow"></span></span><span><i class="l high"></i><span data-t="sHigh"></span></span><span><i class="l hist"></i><span data-t="hist"></span></span></div>
@@ -78,21 +81,17 @@ html.dark .stok{background:#16351F;color:#9AE3AE}html.dark .stas{background:#3A3
   <h2 data-t="drvTitle"></h2>
   <ul class="drv" id="drv"></ul>
  </div>
- <div class="card">
-  <h2 data-t="btTitle"></h2>
-  <div id="bt"></div>
- </div>
  <ol class="fns" id="fns"></ol>
  <p class="foot"><a href="/" data-t="back"></a></p>
 </main>
 <script>
 const T={
-de:{title:"Prognose",beta:"Beta",lead:"Wohin entwickeln sich Preise und Mieten in deiner Gemeinde bis 2031? Drei Szenarien und eine Bandbreite, gerechnet nur mit amtlichen und offenen Daten.",
+de:{title:"Prognose",beta:"Beta",lead:"Preise und Mieten deiner Gemeinde bis 2031. Drei Szenarien, nur amtliche Daten.",discShort:"Modellschätzung, keine Beratung.",
  flat:"Wohnung",house:"Haus",rent:"Miete",hTitle:"Hinweis:",
  disc:"Diese Prognosen sind Modellschätzungen von apurion, keine Vorhersagen. Sie beruhen auf amtlichen und offenen Daten sowie auf Annahmen, etwa zu Bahnprojekten, Steuern, Bevölkerung und Bautätigkeit. Die Bänder zeigen eine Bandbreite, keine Grenzen; die tatsächliche Entwicklung kann deutlich abweichen. Vergangene Werte sind keine Prognose für die Zukunft. Die Angaben sind keine Anlage-, Hypothekar- oder Steuerberatung und keine Kauf- oder Verkaufsempfehlung. apurion übernimmt keine Gewähr für Richtigkeit und Vollständigkeit. Lass dich vor einem Entscheid fachlich beraten.",
  asof:"Datenstand {0}.",sBase:"Basis",sBand:"80-%-Band",sLow:"Korrektur",sHigh:"Weiter wie bisher",hist:"Verkaufsmedian (amtlich)",
- now:"Heute ({0})",y31:"2031 Basis",band31:"Bandbreite 2031",chg:"{0} pro Jahr",est:"Schätzung",thin:"wenig Verkäufe",
- drvTitle:"Was in die Prognose eingeht",drvNone:"Für diese Gemeinde ist kein angekündigtes Projekt erfasst. Sie folgt dem Markt ihres Gemeindetyps.",
+ now:"Heute",y31:"2031",band31:"Band 2031",chg:"{0}/Jahr",est:"Schätzung",thin:"wenig Verkäufe",
+ drvTitle:"Was wirkt",drvNone:"Für diese Gemeinde ist kein angekündigtes Projekt erfasst. Sie folgt dem Markt ihres Gemeindetyps.",
  effect:"Wirkung bis 2031: {0}",btTitle:"Wie gut war das Modell früher?",
  bt1:"Rückblick: Mit Daten bis 2019 hätte das Modell die Lage jeder Zürcher Gemeinde für 2023–2025 im Mittel auf {0} genau getroffen (Wohnungen) bzw. {1} (Häuser). {2} der Gemeinden lagen im 80-%-Band (Wohnungen), {3} bei Häusern.",
  bt2:"Der Markt als Ganzes ist schwerer: 2019 hätte die Basis-Regel +{0} pro Jahr erwartet, tatsächlich waren es +{1}. Darum ist das Band breit, und die Szenarien zeigen, was bei einer Wende passieren kann.",
@@ -104,12 +103,12 @@ de:{title:"Prognose",beta:"Beta",lead:"Wohin entwickeln sich Preise und Mieten i
  f4:"Mieten: 4-Zimmer-Miete (BFS-Strukturerhebung oder apurion-Schätzung) × BFS-Mietpreisindex; Basis +1,5 %, tief +0,5 %, hoch +3 % pro Jahr. Annahme.",
  f5:"Quellen: Statistisches Amt Kanton Zürich (Handänderungen, Steuerfüsse), BFS (IMPI, Mietpreisindex, Strukturerhebung), SBB/BAV (STEP 2035). Bahnprojekte: Wirkung ist eine Annahme, Zeitplan gemäss Planung.",
  back:"Zur Startseite",nodata:"Für diese Gemeinde gibt es zu wenig Daten für eine Prognose.",perYear:"pro Jahr"},
-fr:{title:"Prévision",beta:"Bêta",lead:"Comment les prix et les loyers évolueront-ils dans ta commune d'ici 2031 ? Trois scénarios et une fourchette, calculés uniquement avec des données officielles et ouvertes.",
+fr:{title:"Prévision",beta:"Bêta",lead:"Prix et loyers de ta commune jusqu'en 2031. Trois scénarios, données officielles.",discShort:"Estimation du modèle, pas un conseil.",
  flat:"Appartement",house:"Maison",rent:"Loyer",hTitle:"Remarque :",
  disc:"Ces prévisions sont des estimations du modèle d'apurion, pas des certitudes. Elles reposent sur des données officielles et ouvertes et sur des hypothèses (projets ferroviaires, impôts, population, construction). Les bandes indiquent une fourchette, pas des limites ; l'évolution réelle peut s'en écarter nettement. Les valeurs passées ne préjugent pas de l'avenir. Ce n'est ni un conseil en placement, hypothécaire ou fiscal, ni une recommandation d'achat ou de vente. apurion ne garantit ni l'exactitude ni l'exhaustivité. Avant de décider, demande conseil à un professionnel.",
  asof:"Données : {0}.",sBase:"Base",sBand:"Bande 80 %",sLow:"Correction",sHigh:"Comme avant",hist:"Prix médian (officiel)",
- now:"Aujourd'hui ({0})",y31:"2031 base",band31:"Fourchette 2031",chg:"{0} par an",est:"Estimation",thin:"peu de ventes",
- drvTitle:"Ce qui entre dans la prévision",drvNone:"Aucun projet annoncé n'est saisi pour cette commune. Elle suit le marché de son type de commune.",
+ now:"Aujourd'hui",y31:"2031",band31:"Bande 2031",chg:"{0}/an",est:"Estimation",thin:"peu de ventes",
+ drvTitle:"Ce qui compte",drvNone:"Aucun projet annoncé n'est saisi pour cette commune. Elle suit le marché de son type de commune.",
  effect:"Effet d'ici 2031 : {0}",btTitle:"Le modèle, avec le recul ?",
  bt1:"Avec les données jusqu'en 2019, le modèle aurait estimé la position de chaque commune zurichoise pour 2023–2025 à {0} près en moyenne (appartements) et {1} (maisons). {2} des communes étaient dans la bande de 80 % (appartements), {3} pour les maisons.",
  bt2:"Le marché dans son ensemble est plus difficile : en 2019, la règle de base attendait +{0} par an, en réalité ce fut +{1}. D'où une bande large et des scénarios.",
@@ -120,12 +119,12 @@ fr:{title:"Prévision",beta:"Bêta",lead:"Comment les prix et les loyers évolue
  f3:"Bande : 80 % des erreurs passées plus la variation du marché, croissante avec l'horizon. Argovie : plus l'incertitude de l'estimation des prix.",
  f4:"Loyers : loyer 4 pièces × indice des loyers OFS ; base +1,5 %, bas +0,5 %, haut +3 % par an. Hypothèse.",
  f5:"Sources : Office statistique du canton de Zurich, OFS, CFF/OFT (PRODES 2035).",back:"Accueil",nodata:"Trop peu de données pour cette commune.",perYear:"par an"},
-it:{title:"Previsione",beta:"Beta",lead:"Come evolveranno prezzi e affitti nel tuo comune fino al 2031? Tre scenari e un intervallo, calcolati solo con dati ufficiali e aperti.",
+it:{title:"Previsione",beta:"Beta",lead:"Prezzi e affitti del tuo comune fino al 2031. Tre scenari, solo dati ufficiali.",discShort:"Stima del modello, nessuna consulenza.",
  flat:"Appartamento",house:"Casa",rent:"Affitto",hTitle:"Nota:",
  disc:"Queste previsioni sono stime del modello di apurion, non certezze. Si basano su dati ufficiali e aperti e su ipotesi (progetti ferroviari, imposte, popolazione, attività edilizia). Le bande indicano un intervallo, non dei limiti; l'andamento reale può discostarsene molto. I valori passati non sono una previsione per il futuro. Non è consulenza d'investimento, ipotecaria o fiscale né una raccomandazione di acquisto o vendita. apurion non garantisce esattezza e completezza. Prima di decidere, chiedi una consulenza professionale.",
  asof:"Dati: {0}.",sBase:"Base",sBand:"Banda 80 %",sLow:"Correzione",sHigh:"Come finora",hist:"Prezzo mediano (ufficiale)",
- now:"Oggi ({0})",y31:"2031 base",band31:"Intervallo 2031",chg:"{0} all'anno",est:"Stima",thin:"poche vendite",
- drvTitle:"Cosa entra nella previsione",drvNone:"Per questo comune non è registrato alcun progetto annunciato. Segue il mercato del suo tipo di comune.",
+ now:"Oggi",y31:"2031",band31:"Banda 2031",chg:"{0}/anno",est:"Stima",thin:"poche vendite",
+ drvTitle:"Cosa conta",drvNone:"Per questo comune non è registrato alcun progetto annunciato. Segue il mercato del suo tipo di comune.",
  effect:"Effetto fino al 2031: {0}",btTitle:"Quanto era preciso il modello?",
  bt1:"Con i dati fino al 2019, il modello avrebbe stimato la posizione di ogni comune zurighese per il 2023–2025 con un errore medio di {0} (appartamenti) e {1} (case). {2} dei comuni erano nella banda dell'80 % (appartamenti), {3} per le case.",
  bt2:"Il mercato nel suo insieme è più difficile: nel 2019 la regola di base prevedeva +{0} all'anno, in realtà è stato +{1}. Per questo la banda è larga.",
@@ -136,12 +135,12 @@ it:{title:"Previsione",beta:"Beta",lead:"Come evolveranno prezzi e affitti nel t
  f3:"Banda: 80 % degli errori passati più la variazione del mercato, cresce con l'orizzonte. Argovia: più l'incertezza della stima dei prezzi.",
  f4:"Affitti: affitto 4 locali × indice degli affitti UST; base +1,5 %, basso +0,5 %, alto +3 % all'anno. Ipotesi.",
  f5:"Fonti: Ufficio di statistica del Cantone di Zurigo, UST, FFS/UFT (PROSSIF 2035).",back:"Pagina iniziale",nodata:"Dati insufficienti per questo comune.",perYear:"all'anno"},
-en:{title:"Forecast",beta:"Beta",lead:"Where are prices and rents in your municipality heading until 2031? Three scenarios and a range, using official and open data only.",
+en:{title:"Forecast",beta:"Beta",lead:"Prices and rents in your municipality to 2031. Three scenarios, official data only.",discShort:"Model estimate, not advice.",
  flat:"Flat",house:"House",rent:"Rent",hTitle:"Note:",
  disc:"These forecasts are apurion model estimates, not predictions. They rest on official and open data and on assumptions about rail projects, taxes, population and construction. The bands show a range, not limits; actual developments can differ markedly. Past values are no forecast of the future. This is not investment, mortgage or tax advice and no recommendation to buy or sell. apurion gives no warranty of accuracy or completeness. Get professional advice before you decide.",
  asof:"Data as of {0}.",sBase:"Base",sBand:"80 % band",sLow:"Correction",sHigh:"As before",hist:"Sale median (official)",
- now:"Today ({0})",y31:"2031 base",band31:"Range 2031",chg:"{0} per year",est:"estimate",thin:"few sales",
- drvTitle:"What goes into the forecast",drvNone:"No announced project is recorded for this municipality. It follows the market of its municipality type.",
+ now:"Today",y31:"2031",band31:"Band 2031",chg:"{0}/yr",est:"estimate",thin:"few sales",
+ drvTitle:"What moves it",drvNone:"No announced project is recorded for this municipality. It follows the market of its municipality type.",
  effect:"Effect by 2031: {0}",btTitle:"How good was the model in the past?",
  bt1:"With data up to 2019, the model would have placed each Zurich municipality for 2023–2025 within {0} on average (flats) and {1} (houses). {2} of municipalities fell inside the 80 % band (flats), {3} for houses.",
  bt2:"The market as a whole is harder: in 2019 the base rule expected +{0} a year, the actual was +{1}. That is why the band is wide and the scenarios show what a turn would mean.",
@@ -157,14 +156,19 @@ const $=id=>document.getElementById(id);
 let L=(()=>{let l="de";try{l=localStorage.getItem("apurion.lang")||""}catch(e){}if(!l)l=(navigator.language||"de").slice(0,2);return T[l]?l:"de"})();
 const t=(k,...a)=>{let s=(T[L][k]??T.de[k]??k);a.forEach((v,i)=>s=s.split("{"+i+"}").join(v));return s};
 const LOC=()=>({de:"de-CH",fr:"fr-CH",it:"it-CH",en:"en-GB",es:"es-ES"})[L]||"de-CH";
-const chf=v=>v==null?"–":(v>=1e6?"CHF "+(v/1e6).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+(L==="de"?" Mio.":" mio"):"CHF "+Math.round(v).toLocaleString(LOC()));
+const chf=v=>v==null?"–":(v>=1e6?(v/1e6).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+(L==="de"?" Mio.":" mio"):"CHF "+Math.round(v).toLocaleString(LOC()));
+const mio=v=>(v/1e6).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2});
+const rng=(a,b)=>b>=1e6?mio(a)+"–"+mio(b)+(L==="de"?" Mio.":" mio"):Math.round(a).toLocaleString(LOC())+"–"+Math.round(b).toLocaleString(LOC());
 const pct=v=>(v>=0?"+":"")+(v*100).toLocaleString(LOC(),{maximumFractionDigits:1})+" %";
 let F=null,cur=null,ty="etw";
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function applyLang(){document.documentElement.lang=L;$("lang").value=L;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
- $("fns").innerHTML=["f1","f2","f3","f4","f5"].map(k=>"<li>"+esc(t(k))+"</li>").join("");if(F)render()}
+ fns();if(F)render()}
+function fns(){const x=["f1","f2","f3","f4","f5"].map(k=>esc(t(k)));if(F&&F.backtest){const b=F.backtest,mk=F.backtestMarket,p=v=>(v*100).toLocaleString(LOC(),{maximumFractionDigits:1})+" %";
+ x.splice(3,0,esc(t("bt1",p(Math.exp(b.etw.model.mae)-1),p(Math.exp(b.efh.model.mae)-1),p(b.etw.coverage80),p(b.efh.coverage80)))+" "+esc(t("bt2",p(mk.etw.basePerYear),p(mk.etw.actualPerYear))))}
+ $("fns").innerHTML=x.map((h,i)=>"<li id='fn"+(i+1)+"'>"+h+"</li>").join("")}
 function series(m){if(ty==="rent")return m.rent?{now:m.rent.now,base:m.rent.base,low:m.rent.low,high:m.rent.high,band:null,hist:null,est:m.rent.est}:null;return m[ty]||null}
-function chart(s){const W=Math.max(320,Math.min(760,$("chart").clientWidth||640)),H=W<480?240:300,P={l:62,r:12,t:12,b:28},Y=F.years,hy=s.hist?Object.keys(s.hist).map(Number).sort((a,b)=>a-b):[];
+function chart(s){const W=Math.max(320,Math.min(760,$("chart").clientWidth||640)),H=W<480?250:300,P={l:46,r:10,t:22,b:28},Y=F.years,hy=s.hist?Object.keys(s.hist).map(Number).sort((a,b)=>a-b):[];
  const x0=hy.length?Math.min(hy[0],2019):2021,x1=Y[Y.length-1];
  const vals=[...(s.band||[]).flat(),...s.low,...s.high,...hy.map(y=>s.hist[y])].filter(v=>v);let lo=Math.min(...vals)*0.95,hi=Math.max(...vals)*1.03;
  const X=y=>P.l+(y-x0)/(x1-x0)*(W-P.l-P.r),Yv=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
@@ -175,20 +179,19 @@ function chart(s){const W=Math.max(320,Math.min(760,$("chart").clientWidth||640)
  if(s.band){const up=Y.map((y,i)=>X(y).toFixed(1)+","+Yv(s.band[i][1]).toFixed(1)),dn=Y.map((y,i)=>X(y).toFixed(1)+","+Yv(s.band[i][0]).toFixed(1)).reverse();g+="<polygon points='"+up.concat(dn).join(" ")+"' fill='var(--accent)' fill-opacity='.14'/>"}
  g+=line(Y,s.low,"#C0392B","5 4",1.6)+line(Y,s.high,"#1E8E3E","5 4",1.6)+line(Y,s.base,"var(--accent)",null,2.6);
  if(hy.length)g+=hy.map(y=>"<circle cx='"+X(y)+"' cy='"+Yv(s.hist[y])+"' r='3.2' fill='var(--muted)'/>").join("");
- $("chart").innerHTML="<svg viewBox='0 0 "+W+" "+H+"' width='100%' preserveAspectRatio='xMidYMid meet'>"+g+"</svg>";
+ g+="<text x='"+P.l+"' y='"+(P.t-2)+"' class='ax'>"+(ty==="rent"?"CHF / Monat":(L==="de"?"Mio. CHF":"mio CHF"))+"</text>";$("chart").innerHTML="<svg viewBox='0 0 "+W+" "+H+"' width='100%' preserveAspectRatio='xMidYMid meet'>"+g+"</svg>";
  $("chart").setAttribute("aria-label",t("y31")+": "+chf(s.base[s.base.length-1]))}
-function render(){const m=F.m[cur];if(!m)return;$("hname").textContent=m.n+(m.c==="ag"?" (AG)":"");const s=series(m);
+function render(){const m=F.m[cur];if(!m)return;const s=series(m);
  if(!s){$("kpis").innerHTML="<p>"+esc(t("nodata"))+"</p>";$("chart").innerHTML="";$("drv").innerHTML="";return}
  const n=s.base.length-1,g=Math.pow(s.base[n]/s.base[0],1/n)-1,tag=(m.c==="ag"||s.est)?" <small class='tg'>"+esc(t("est"))+"</small>":(s.thin?" <small class='tg'>"+esc(t("thin"))+"</small>":"");
- $("kpis").innerHTML="<div><small>"+esc(t("now",F.asOf))+"</small><b>"+chf(s.now)+"</b>"+tag+"</div><div><small>"+esc(t("y31"))+"</small><b>"+chf(s.base[n])+"</b><span>"+esc(t("chg",pct(g)))+"</span></div>"+
-  (s.band?"<div><small>"+esc(t("band31"))+"</small><b>"+chf(s.band[n][0])+" – "+chf(s.band[n][1])+"</b></div>":"<div><small>"+esc(t("sLow"))+" / "+esc(t("sHigh"))+"</small><b>"+chf(s.low[n])+" – "+chf(s.high[n])+"</b></div>");
+ $("kpis").innerHTML="<div><small>"+esc(t("now",F.asOf))+"</small><b>"+chf(s.now)+"</b>"+tag+"</div><div><small>"+esc(t("y31"))+" <a class='fnr' href='#fn2'>²</a></small><b>"+chf(s.base[n])+"</b><span>"+esc(t("chg",pct(g)))+"</span></div>"+
+  (s.band?"<div><small>"+esc(t("band31"))+" <a class='fnr' href='#fn3'>³</a></small><b>"+rng(s.band[n][0],s.band[n][1])+"</b></div>":"<div><small>"+esc(t("sLow"))+" / "+esc(t("sHigh"))+"</small><b>"+rng(s.low[n],s.high[n])+"</b></div>");
  chart(s);
  const ds=(m.etw||m.efh||{}).drivers||[],D=F.drivers.filter(d=>ds.includes(d.id));const st=v=>{const k=Object.keys(T.de.status).find(k=>String(v).startsWith(k))||"Annahme";return "<span class='st st"+(k==="geprüft"?"ok":k==="Annahme"?"as":"nc")+"'>"+esc(T[L].status[k]||k)+"</span>"};
  $("drv").innerHTML=(D.length?D.map(d=>"<li><b>"+esc(d.name)+"</b> · "+esc(t("effect",pct(d.effect*Math.min(1,(2031-d.start)/(d.open-d.start)))))+"<br><small>"+esc(t("project"))+" "+st(d.status.project)+" · "+esc(t("timing"))+" "+d.open+" "+st(d.status.timing)+" · "+esc(t("eff"))+" "+pct(d.effect)+" "+st(d.status.effect)+"</small><br><small class='src'>"+esc(d.src)+"</small></li>").join(""):"<li>"+esc(t("drvNone"))+"</li>")+
   "<li><small>"+esc(t("bt3"))+"</small></li>";
  try{history.replaceState(null,"","#"+cur)}catch(e){}}
-function bt(){const b=F.backtest,mk=F.backtestMarket,p=x=>(x*100).toLocaleString(LOC(),{maximumFractionDigits:1})+" %";
- $("bt").innerHTML="<p>"+esc(t("bt1",p(Math.exp(b.etw.model.mae)-1),p(Math.exp(b.efh.model.mae)-1),p(b.etw.coverage80),p(b.efh.coverage80)))+"</p><p>"+esc(t("bt2",p(mk.etw.basePerYear),p(mk.etw.actualPerYear)))+"</p>"}
+function bt(){fns()}
 function pick(v){const e=Object.entries(F.m).find(([b,m])=>m.n===v||(m.n+" (AG)")===v);if(e){cur=e[0];render()}}
 fetch("data/forecast.json").then(r=>r.json()).then(d=>{F=d;$("asof").textContent=t("asof",d.asOf);
  $("ml").innerHTML=Object.values(d.m).map(m=>"<option value='"+esc(m.n+(m.c==="ag"?" (AG)":""))+"'>").join("");
