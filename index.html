@@ -110,7 +110,7 @@ h2{font-size:1.5rem;letter-spacing:-.02em;margin:.4rem 0 .3rem}
 label.q{display:block;font-weight:650;margin:0 0 8px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .mlay{margin:0 0 8px}.seg.mlay button{flex:1 1 auto;min-width:0;padding:8px 10px;min-height:40px;font-size:.85rem}.mctl{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 10px}.mctl .seg{flex:1 1 200px}.mctl [hidden],.mmap [hidden],.mbase[hidden]{display:none!important}.mbase{display:flex;align-items:center;gap:6px;font-size:.9rem}.mbase select{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:inherit;padding:0 8px;font:inherit}.mlb{display:flex;justify-content:space-between}.mlb span{position:static!important;transform:none!important}.mmap path.sel{stroke:var(--ink,#111);stroke-width:2.4px}
-.seg button{flex:1;min-width:64px;border:1.5px solid var(--line);background:var(--card);border-radius:980px;padding:10px 8px;font-weight:500;cursor:pointer;min-height:44px}
+.seg button{flex:1 0 64px;min-width:min-content;border:1.5px solid var(--line);background:var(--card);border-radius:980px;padding:10px 8px;font-weight:500;cursor:pointer;min-height:44px}
 .seg button[aria-pressed=true]{border-color:var(--accent);background:var(--accent2);color:var(--accent)}
 .field{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:12px;padding:4px 12px}
 .field span{color:var(--muted);font-weight:600}.field input{flex:1;border:0;background:none;padding:10px 0;font-size:1.15rem;font-weight:650;min-width:0;outline:none}
@@ -291,11 +291,11 @@ table.wt{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95rem;fon
 .tmap img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .tmap .tring{position:absolute;border:2px solid var(--accent);border-radius:50%;background:color-mix(in srgb,var(--accent) 7%,transparent);pointer-events:none;box-sizing:border-box}
 .tmap .tdot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:#8E8E93;border:1.5px solid #fff;pointer-events:none}
-.tmap .tpin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fff;background:#8E8E93;color:#fff;font:700 .8rem/22px system-ui,-apple-system,sans-serif;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.tmap .tpin{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fff;background:#8E8E93;color:#1C1C1E;font:700 .8rem/22px system-ui,-apple-system,sans-serif;padding:0;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35)}
 .tmap .tpin.r{background:#FF9500}
 .tmap .thome{position:absolute;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:var(--accent);color:#fff;border:2.5px solid #fff;font:700 1.15rem/27px system-ui,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none;z-index:2}
 .tmap .tattr{position:absolute;right:6px;bottom:5px;font-size:.66rem;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.8);color:#333;z-index:2}
-.nnum{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:#8E8E93;color:#fff;font-size:.72rem;font-weight:700;text-align:center;line-height:20px;margin-right:6px}.nnum.r{background:#FF9500}
+.nnum{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:#8E8E93;color:#1C1C1E;font-size:.72rem;font-weight:700;text-align:center;line-height:20px;margin-right:6px}.nnum.r{background:#FF9500}
 .tleg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:.78rem;color:var(--muted)}.tleg span{display:inline-flex;align-items:center;gap:5px}.tleg i{display:inline-block;width:11px;height:11px;border-radius:50%;font-style:normal}.tleg .lh{width:16px;height:16px;background:var(--accent);color:#fff;font-size:.7rem;line-height:16px;text-align:center}.tleg .lr{background:#FF9500}.tleg .lo{background:#8E8E93}.tleg .lc{border:2px solid var(--accent);box-sizing:border-box;width:13px;height:13px}
 .how{margin:4px 0 22px}.how h2{font-size:1.9rem;font-weight:600;letter-spacing:-.02em;margin:6px 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .howc{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:2px 16px 4px;scroll-padding:0 16px}.howc::-webkit-scrollbar{display:none}
@@ -1634,11 +1634,27 @@ function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+" <a href='"+N.mapUrl+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a></p>"}
 /* Gekürzte Meldungen: sichtbare Schaltfläche «Mehr anzeigen» mit aria-expanded, damit das Aufklappen auch per Tastatur geht (Prüfung ChatGPT 13.12.2026) */
 let ntSeq=0;
-function ntSet(p,open){p.classList.toggle("open",open);const b=p.nextElementSibling;if(b&&b.classList.contains("ntm")){b.setAttribute("aria-expanded",open?"true":"false");b.textContent=T(open?"Weniger anzeigen":"Mehr anzeigen");if(!open)b.hidden=p.scrollHeight<=p.clientHeight+1}}
-function ntMark(){document.querySelectorAll(".nl .nt").forEach(p=>{let b=p.nextElementSibling;const has=b&&b.classList.contains("ntm");
+/* Sichtbarer Aktionstext wechselt «Mehr anzeigen»/«Weniger anzeigen», Zustand zusätzlich über aria-expanded (Pfeil ▾/▴ rein visuell).
+   Zugänglicher Name = sichtbarer Text + Kopfzeile der Meldung (Art, Datum, Gemeinde); nur bei Kollisionen ein versteckter Zusatz:
+   «Übersetzung»/«Originaltext» innerhalb derselben Meldung, danach «Meldung n» im jeweiligen Listenabschnitt (Prüfung ChatGPT 16.12.2026).
+   Zusätze werden bei jeder Sichtbarkeitsänderung (Grössenwechsel, Nachladen, Zuklappen) neu berechnet; ausgeblendete Schalter zählen nicht mit. */
+function ntSet(p,open){p.classList.toggle("open",open);const b=p.nextElementSibling;if(b&&b.classList.contains("ntm")){b.setAttribute("aria-expanded",open?"true":"false");
+  const l=b.querySelector(".ntl");if(l)l.textContent=T(open?"Weniger anzeigen":"Mehr anzeigen");const a=b.querySelector(".ntc");if(a)a.textContent=open?"▴":"▾";if(!open){const h=p.scrollHeight<=p.clientHeight+1;if(h!==b.hidden){b.hidden=h;ntUniq()}}}}
+function ntUniq(){document.querySelectorAll(".nl").forEach(ul=>{const seen={};
+  [...ul.querySelectorAll(".ntm")].forEach(b=>{const p=document.getElementById(b.getAttribute("aria-controls"));if(!p)return;
+    if(b.hidden){b.querySelector(".ntn").textContent="";return}
+    const nb=p.closest(".nb"),nh=nb&&nb.querySelector(".nh"),q=b.querySelector(".ntq"),n=b.querySelector(".ntn");
+    const two=nb&&nb.querySelectorAll(".ntm").length>1;q.textContent=two?T(p.classList.contains("norig")?"Originaltext":"Übersetzung"):"";
+    const li=p.closest(".ni"),k=(nh?nh.textContent:"")+"|"+q.textContent;(seen[k]=seen[k]||[]).push([b,n,li?[...ul.children].indexOf(li)+1:0])});
+  Object.values(seen).forEach(g=>g.forEach(([b,n,i])=>{n.textContent=g.length>1?T("Meldung {0}",i):""}))})}
+function ntMark(){let add=false;document.querySelectorAll(".nl .nt").forEach(p=>{let b=p.nextElementSibling;const has=b&&b.classList.contains("ntm");
   if(p.classList.contains("open"))return;const cut=p.scrollHeight>p.clientHeight+1;
-  if(!has){if(!cut)return;if(!p.id)p.id="nt"+(++ntSeq);b=document.createElement("button");b.type="button";b.className="ntm";b.setAttribute("aria-controls",p.id);p.after(b);ntSet(p,false)}
-  else b.hidden=!cut})}
+  if(!has){if(!cut)return;add=true;if(!p.id)p.id="nt"+(++ntSeq);b=document.createElement("button");b.type="button";b.className="ntm";b.id=p.id+"b";b.setAttribute("aria-controls",p.id);
+    b.innerHTML="<span class='ntl' id='"+p.id+"l'></span> <span class='ntc' aria-hidden='true'>▾</span><span class='ntq' id='"+p.id+"q' hidden></span><span class='ntn' id='"+p.id+"n' hidden></span>";
+    const nb=p.closest(".nb"),nh=nb&&nb.querySelector(".nh");if(nh&&!nh.id)nh.id=p.id+"h";
+    b.setAttribute("aria-labelledby",[p.id+"l",nh?nh.id:"",p.id+"q",p.id+"n"].filter(Boolean).join(" "));
+    p.after(b);ntSet(p,false)}
+  else if(b.hidden===cut){b.hidden=!cut;add=true}});if(add)ntUniq()}
 let ntRaf=0;const ntQ=()=>{if(!ntRaf)ntRaf=requestAnimationFrame(()=>{ntRaf=0;ntMark()})};
 new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches(".nl,.ni,.nt")||n.querySelector&&n.querySelector(".nt")))))ntQ()}).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener("resize",ntQ);
