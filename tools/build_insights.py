@@ -168,11 +168,14 @@ def svg_lines(d, w=380, h=250, hero=False):
         o.append(f'<text x="{L - 6}" y="{Y(v) + 4:.1f}" text-anchor="end" font-size="12" fill="{tx}">{lab}</text>')
     for y in (2008, 2013, 2019, 2025):
         o.append(f'<text x="{X(y):.1f}" y="{h - 8}" text-anchor="middle" font-size="12" fill="{tx}">{y}</text>')
-    for vals, col, lab in ((hi, c2, "Teuerstes Viertel"), (lo, c1, "Günstigstes Viertel")):
+    # Text colours are kept apart from line colours: grey --c2 (#8E8E93) is fine for a line but only 3.26:1 as text on white,
+    # so its label uses --mu (5.07:1 light, 8.16:1 dark). Blue --c1 passes as text (5.57:1 light, 6.96:1 dark).
+    t2 = c2 if hero else "var(--mu)"
+    for vals, col, tcol, lab in ((hi, c2, t2, "Teuerstes Viertel"), (lo, c1, c1, "Günstigstes Viertel")):
         pts = " ".join(f"{X(y):.1f},{Y(v):.1f}" for y, v in zip(ys, vals))
         o.append(f'<polyline points="{pts}" fill="none" stroke="{col}" stroke-width="2.6" stroke-linejoin="round"/>')
         o.append(f'<circle cx="{X(ys[-1]):.1f}" cy="{Y(vals[-1]):.1f}" r="3.5" fill="{col}"/>')
-        o.append(f'<text x="{X(ys[-1]) + 8:.1f}" y="{Y(vals[-1]) - 4:.1f}" font-size="12" font-weight="600" fill="{col}">{lab.split()[0]}</text>')
+        o.append(f'<text x="{X(ys[-1]) + 8:.1f}" y="{Y(vals[-1]) - 4:.1f}" font-size="12" font-weight="600" fill="{tcol}">{lab.split()[0]}</text>')
         o.append(f'<text x="{X(ys[-1]) + 8:.1f}" y="{Y(vals[-1]) + 11:.1f}" font-size="12" fill="{tx}">{mio(vals[-1])}</text>')
     o.append("</svg>")
     return "".join(o)
