@@ -1634,15 +1634,25 @@ function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+" <a href='"+N.mapUrl+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a></p>"}
 /* Gekürzte Meldungen: sichtbare Schaltfläche «Mehr anzeigen» mit aria-expanded, damit das Aufklappen auch per Tastatur geht (Prüfung ChatGPT 13.12.2026) */
 let ntSeq=0;
-/* Stabiler Name «Mehr anzeigen» + Zustand nur über aria-expanded (Pfeil ▾/▴ rein visuell); zugänglicher Name = Schaltertext + Kopfzeile der Meldung (Art, Datum, Gemeinde), damit gleichnamige Schalter unterscheidbar sind (Prüfung ChatGPT 14.12.2026) */
-function ntSet(p,open){p.classList.toggle("open",open);const b=p.nextElementSibling;if(b&&b.classList.contains("ntm")){b.setAttribute("aria-expanded",open?"true":"false");const a=b.querySelector(".ntc");if(a)a.textContent=open?"▴":"▾";if(!open)b.hidden=p.scrollHeight<=p.clientHeight+1}}
-function ntMark(){document.querySelectorAll(".nl .nt").forEach(p=>{let b=p.nextElementSibling;const has=b&&b.classList.contains("ntm");
+/* Sichtbarer Aktionstext wechselt «Mehr anzeigen»/«Weniger anzeigen», Zustand zusätzlich über aria-expanded (Pfeil ▾/▴ rein visuell).
+   Zugänglicher Name = sichtbarer Text + Kopfzeile der Meldung (Art, Datum, Gemeinde); nur bei Kollisionen ein versteckter Zusatz:
+   «Übersetzung»/«Originaltext» innerhalb derselben Meldung, danach «Meldung n» im jeweiligen Listenabschnitt (Prüfung ChatGPT 16.12.2026) */
+function ntSet(p,open){p.classList.toggle("open",open);const b=p.nextElementSibling;if(b&&b.classList.contains("ntm")){b.setAttribute("aria-expanded",open?"true":"false");
+  const l=b.querySelector(".ntl");if(l)l.textContent=T(open?"Weniger anzeigen":"Mehr anzeigen");const a=b.querySelector(".ntc");if(a)a.textContent=open?"▴":"▾";if(!open)b.hidden=p.scrollHeight<=p.clientHeight+1}}
+function ntUniq(){document.querySelectorAll(".nl").forEach(ul=>{const seen={};
+  [...ul.querySelectorAll(".ntm")].forEach(b=>{const p=document.getElementById(b.getAttribute("aria-controls"));if(!p)return;
+    const nb=p.closest(".nb"),nh=nb&&nb.querySelector(".nh"),q=b.querySelector(".ntq"),n=b.querySelector(".ntn");
+    const two=nb&&nb.querySelectorAll(".ntm").length>1;q.textContent=two?T(p.classList.contains("norig")?"Originaltext":"Übersetzung"):"";
+    const li=p.closest(".ni"),k=(nh?nh.textContent:"")+"|"+q.textContent;(seen[k]=seen[k]||[]).push([b,n,li?[...ul.children].indexOf(li)+1:0])});
+  Object.values(seen).forEach(g=>g.forEach(([b,n,i])=>{n.textContent=g.length>1?T("Meldung {0}",i):""}))})}
+function ntMark(){let add=false;document.querySelectorAll(".nl .nt").forEach(p=>{let b=p.nextElementSibling;const has=b&&b.classList.contains("ntm");
   if(p.classList.contains("open"))return;const cut=p.scrollHeight>p.clientHeight+1;
-  if(!has){if(!cut)return;if(!p.id)p.id="nt"+(++ntSeq);b=document.createElement("button");b.type="button";b.className="ntm";b.id=p.id+"b";b.setAttribute("aria-controls",p.id);
-    b.innerHTML="<span id='"+p.id+"l'>"+esc(T("Mehr anzeigen"))+"</span> <span class='ntc' aria-hidden='true'>▾</span>";
-    const nb=p.closest(".nb"),nh=nb&&nb.querySelector(".nh");if(nh){if(!nh.id)nh.id=p.id+"h";b.setAttribute("aria-labelledby",p.id+"l "+nh.id)}
+  if(!has){if(!cut)return;add=true;if(!p.id)p.id="nt"+(++ntSeq);b=document.createElement("button");b.type="button";b.className="ntm";b.id=p.id+"b";b.setAttribute("aria-controls",p.id);
+    b.innerHTML="<span class='ntl' id='"+p.id+"l'></span> <span class='ntc' aria-hidden='true'>▾</span><span class='ntq' id='"+p.id+"q' hidden></span><span class='ntn' id='"+p.id+"n' hidden></span>";
+    const nb=p.closest(".nb"),nh=nb&&nb.querySelector(".nh");if(nh&&!nh.id)nh.id=p.id+"h";
+    b.setAttribute("aria-labelledby",[p.id+"l",nh?nh.id:"",p.id+"q",p.id+"n"].filter(Boolean).join(" "));
     p.after(b);ntSet(p,false)}
-  else b.hidden=!cut})}
+  else b.hidden=!cut});if(add)ntUniq()}
 let ntRaf=0;const ntQ=()=>{if(!ntRaf)ntRaf=requestAnimationFrame(()=>{ntRaf=0;ntMark()})};
 new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches(".nl,.ni,.nt")||n.querySelector&&n.querySelector(".nt")))))ntQ()}).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener("resize",ntQ);
