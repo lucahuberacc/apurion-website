@@ -832,7 +832,7 @@ function spark(bfs,y,get){
   const x0=Math.min(...xs),x1=Math.max(...xs),mn=Math.min(...vs),mx=Math.max(...vs);
   const X=k=>P+(k-x0)/(x1-x0||1)*(W-2*P),Y=v=>H-14-(v-mn)/(mx-mn||1)*(H-24);
   const cur=pts.find(p=>p[0]===y);
-  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" aria-label="History"><polyline fill="none" stroke="#0f766e" stroke-width="2.5" points="'+pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'"/>'+(cur?'<circle cx="'+X(y)+'" cy="'+Y(cur[1])+'" r="5" fill="#0f766e"/>':"")+'<text x="'+P+'" y="'+(H-1)+'" font-size="10" fill="#6b6b66">'+x0+'</text><text x="'+(W-P-24)+'" y="'+(H-1)+'" font-size="10" fill="#6b6b66">'+x1+'</text></svg>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" aria-label="History"><polyline fill="none" stroke="#0f766e" stroke-width="2.5" points="'+pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'"/>'+(cur?'<circle cx="'+X(y)+'" cy="'+Y(cur[1])+'" r="5" fill="#0f766e"/>':"")+'<text x="'+P+'" y="'+(H-1)+'" font-size="10" style="fill:var(--muted)">'+x0+'</text><text x="'+(W-P-24)+'" y="'+(H-1)+'" font-size="10" style="fill:var(--muted)">'+x1+'</text></svg>';
 }
 
 function detail(bfs){
@@ -1576,8 +1576,8 @@ function buyRentChart(){
   const X=y=>l+(y-x0)/(x1-x0)*(W-l-r),Y=v=>tp+(1-(v-lo)/(hi-lo))*(H-tp-bt);
   const ln=(k,c,w)=>"<polyline fill='none' stroke='"+c+"' stroke-width='"+w+"' stroke-linejoin='round' points='"+pts.map(p=>X(p.y).toFixed(1)+","+Y(p[k]).toFixed(1)).join(" ")+"'/>";
   const L=pts[pts.length-1],F=pts[0];
-  const tick=[x0,2015,2020,x1].map((y,i,a)=>"<text x='"+X(y).toFixed(1)+"' y='"+(H-6)+"' text-anchor='"+(i===0?"start":i===a.length-1?"end":"middle")+"' font-size='10' fill='currentColor' opacity='.55'>"+y+"</text>").join("")+
-    "<text x='"+(W-r)+"' y='"+(tp-3)+"' text-anchor='end' font-size='10' fill='currentColor' opacity='.55'>"+chf(Math.round(hi/100)*100)+"</text>";
+  const tick=[x0,2015,2020,x1].map((y,i,a)=>"<text x='"+X(y).toFixed(1)+"' y='"+(H-6)+"' text-anchor='"+(i===0?"start":i===a.length-1?"end":"middle")+"' font-size='10' style='fill:var(--muted)'>"+y+"</text>").join("")+
+    "<text x='"+(W-r)+"' y='"+(tp-3)+"' text-anchor='end' font-size='10' style='fill:var(--muted)'>"+chf(Math.round(hi/100)*100)+"</text>";
   const dot=(k,c)=>"<circle cx='"+X(L.y).toFixed(1)+"' cy='"+Y(L[k]).toFixed(1)+"' r='3.5' fill='"+c+"'/>";
   const cheaper=L.buy<L.rent,d=chf(Math.round(Math.abs(L.rent-L.buy)/10)*10);
   let run=null,cur=null;pts.forEach(p=>{if(p.buy<p.rent){cur=cur?{a:cur.a,b:p.y}:{a:p.y,b:p.y};if(!run||cur.b-cur.a>run.b-run.a)run={...cur}}else cur=null});
@@ -1828,12 +1828,12 @@ function priceHist(bfs,t){
   const a=pts[0],b=pts[pts.length-1],av=arr=>arr.reduce((q,p)=>q+p[1],0)/arr.length,A=av(pts.slice(0,3)),B=av(pts.slice(-3)),
     n=(pts[pts.length-2][0])-(pts[1][0]),ch=(B/A-1)*100,pa=(Math.pow(B/A,1/(n||1))-1)*100;
   const mA=med.filter(p=>p[0]<=pts[2][0]),mB=med.filter(p=>p[0]>=pts[pts.length-3][0]),mch=mA.length&&mB.length?(av(mB)/av(mA)-1)*100:null;
-  const ticks=[x0,Math.round((x0+x1)/2),x1].map(y=>"<text x='"+X(y).toFixed(1)+"' y='"+(H-6)+"' text-anchor='middle' font-size='10' fill='currentColor' opacity='.6'>"+y+"</text>").join("");
+  const ticks=[x0,Math.round((x0+x1)/2),x1].map(y=>"<text x='"+X(y).toFixed(1)+"' y='"+(H-6)+"' text-anchor='middle' font-size='10' style='fill:var(--muted)'>"+y+"</text>").join("");
   return "<h3 style='margin:1rem 0 .3rem'>Price development since "+a[0]+"</h3>"+
     "<p style='margin:0 0 .3rem'><b class='"+(ch>=0?"up":"down")+"'>"+(ch>=0?"+":"")+ch.toFixed(0)+" %</b> from "+pts[0][0]+"–"+pts[2][0]+" to "+pts[pts.length-3][0]+"–"+b[0]+" ("+(pa>=0?"+":"")+pa.toFixed(1)+" % a year)"+
     (mch!=null?" · canton median "+(mch>=0?"+":"")+mch.toFixed(0)+" %":"")+"</p>"+
     "<svg viewBox='0 0 "+W+" "+H+"' width='100%' height='"+H+"' role='img' aria-label='Median price per year'>"+line(med,"stroke='#9ca3af' stroke-width='1.5' stroke-dasharray='4 3'")+line(pts,"stroke='#0f766e' stroke-width='2.5'")+
-    "<text x='"+l+"' y='10' font-size='10' fill='currentColor' opacity='.6'>"+kchf(hi)+"</text><text x='"+l+"' y='"+(H-bt-2)+"' font-size='10' fill='currentColor' opacity='.6'>"+kchf(lo)+"</text>"+ticks+"</svg>"+
+    "<text x='"+l+"' y='10' font-size='10' style='fill:var(--muted)'>"+kchf(hi)+"</text><text x='"+l+"' y='"+(H-bt-2)+"' font-size='10' style='fill:var(--muted)'>"+kchf(lo)+"</text>"+ticks+"</svg>"+
     "<div class='splitl'><span><i style='background:#0f766e'></i>"+name(bfs)+" ("+kchf(a[1])+" → "+kchf(b[1])+")</span><span><i style='background:#9ca3af'></i>Canton median</span></div>"+
     "<p class='sub' style='margin:.2rem 0 0'>Median sale price per year (only years with at least 15 sales). Single years can jump when unusual homes were sold, so the change compares 3-year averages.</p>"}
 
