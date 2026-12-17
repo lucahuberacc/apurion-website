@@ -1505,9 +1505,9 @@ function renderFind(){
       return"<li data-b='"+x.bfs+"' class='mcard'><span class='mthumb' style='"+(ph?"background-image:url(\""+ph.src+"\")":"")+"'></span>"+
         "<span class='mbody'><span class='mname'>"+name(x.bfs)+"</span><span class='mprice'><b>"+chf(invOn()?x.total/12:r10(x.total/12))+"</b> a month</span>"+
         "<span class='mfacts'>"+facts.slice(0,3).join(" · ")+"</span>"+(x.miss.length?"<span class='mmiss'>Misses: "+x.miss.join(", ")+"</span>":"")+"</span>"+
-        "<button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button></li>"}
+        "<button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-pressed='"+SHORT.includes(x.bfs)+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button></li>"}
     const main=f.sort==="cost"?chf(x.total/12)+"/month":S.fmt(S.f(x));
-    return"<li data-b='"+x.bfs+"'><button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button>"+
+    return"<li data-b='"+x.bfs+"'><button type='button' class='heart"+(SHORT.includes(x.bfs)?" on":"")+"' data-h='"+x.bfs+"' aria-pressed='"+SHORT.includes(x.bfs)+"' aria-label='Save "+name(x.bfs)+"'>"+(SHORT.includes(x.bfs)?"♥":"♡")+"</button>"+
       "<span class='rname'>"+name(x.bfs)+"</span> <b>"+main+"</b>"+
       "<span class='rbars'><span class='rl'>Buy</span>"+bar(x.parts,PARTS.map(p=>p[1]),"Buying: "+PARTS.map((p,i)=>p[0]+" "+chf(x.parts[i]/12)).join(", ")+" per month")+"<span class='rt'>"+chf(x.total/12)+"</span>"+
       "<span class='rl'>Rent</span>"+(invOn()?bar([x.rentY,x.tax,x.time],[RENTCOL,PARTS[2][1],PARTS[3][1]],"Renting a similar home: rent "+chf(x.rentY/12)+", tax "+chf(x.tax/12)+", commuting "+chf(x.time/12)+" per month"):bar([x.rentY,Math.max(0,x.taxD)],[RENTCOL,PARTS[2][1]],"Renting a similar home: rent "+chf(x.rentY/12)+", same tax difference "+chf(x.taxD/12)+" per month"))+"<span class='rt'>"+chf(x.rentTot/12)+"</span></span>"+
@@ -1967,7 +1967,7 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("fInv").addEventListener("change",e=>{G.goal=e.target.checked?"invest":"home";saveG();invGate();if(MODE==="simple")simpleUI();render()});
   $("advBtn").addEventListener("click",()=>{showAdv=!showAdv;$("advBtn").textContent=showAdv?"Hide advanced settings ▴":"Advanced settings ▾";render()});
   ["rankUp","rankDown"].forEach(id=>$(id).addEventListener("click",e=>{const h=e.target.closest(".heart");
-    if(h){const b=h.dataset.h;SHORT=SHORT.includes(b)?SHORT.filter(x=>x!==b):SHORT.concat(b);saveShort();if(MODE==="simple")simpleUI();render();return}
+    if(h){const b=h.dataset.h;SHORT=SHORT.includes(b)?SHORT.filter(x=>x!==b):SHORT.concat(b);saveShort();if(MODE==="simple")simpleUI();render();const nh=document.querySelector(".heart[data-h='"+b+"']");if(nh)nh.focus();return}
     const li=e.target.closest("li[data-b]");if(!li||lay()!=="find")return;
     selected=li.dataset.b;render();if(document.body.classList.contains("tabs"))openSheet();else $("detail").scrollIntoView({behavior:"smooth",block:"start"})}));
   if(D.transitMeta&&D.transitMeta.date)$("updated").textContent="Data updated: "+D.updated+". Timetable: "+D.transitMeta.date+".";
