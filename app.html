@@ -743,7 +743,7 @@ function i18nNames(){const n=[];if(D&&D.names)n.push(...Object.values(D.names));
   n.push(...Object.keys(WCITY),"Zürich HB","Genève","Basel-Landschaft","Thurgau","Aargau","Zug");I18N.setNames(n)}
 window.onLangChange=()=>{if(typeof D!=="undefined"&&D&&typeof render==="function")render()};
 
-function render(){
+function render(){persSync();
   const L=lay(),P=L==="price";PR=null;
   document.querySelectorAll(".pc").forEach(e=>e.classList.toggle("hide",!P&&!(L==="value"&&e.classList.contains("vt"))));
   document.querySelectorAll(".cc").forEach(e=>e.classList.toggle("hide",!(e.dataset.layers||"cost net").split(" ").includes(L)||(L==="find"&&e.classList.contains("adv")&&!showAdv)));
@@ -1124,7 +1124,7 @@ function applyG(){
   if(G.nlat!=null)places.push({label:G.nlabel||"Family",q:G.nq,lat:G.nlat,lon:G.nlon,mode:G.nmode,limit:G.nmax,soft:!G.nmust});
   savePlaces();placesUI();places.forEach(startPlace);
   $("fWork").value=G.work==="none"?"none":wPlace?"0":"hb";
-  $("fMax").value=Math.min(65,G.wmax);if(!invOn()&&INVSORT.includes($("fSort").value))$("fSort").value="cost";$("fMust").value=G.wmust?"hard":"soft";showRV()}
+  $("fMax").value=Math.min(65,G.wmax);if(!invOn()&&INVSORT.includes($("fSort").value))$("fSort").value="cost";$("fMust").value=G.wmust?"hard":"soft";showRV();persSync()}
 function moneyTxt(){applyG();const a=affIn(),max=affMaxPrice(a),f=findIn();
   let n=0;D.geo.features.forEach(g=>{const x=findOne(g.id,f);if(x&&x.eqOk&&x.incOk)n++});
   const byEq=a.eq/.2;
@@ -1304,8 +1304,12 @@ function wireGuide(){
       try{const p=await myPos(),m=bfsAt(p.lat,p.lon),lab=m?name(m):"my location";
         if(a==="hereW"){G.wq="Current location ("+lab+")";G.wlat=p.lat;G.wlon=p.lon}else{G.nq="Current location ("+lab+")";G.nlat=p.lat;G.nlon=p.lon;G.nlabel=lab}const ae=document.activeElement,still=had&&ae===b&&b.isConnected&&MODE==="guide"&&G.step===st0,
           inG=ae&&ae!==b&&$("guide").contains(ae),ka=inG&&ae.dataset?ae.dataset.act:null,kv=inG&&ae.dataset?ae.dataset.v:null,kid=inG?ae.id:null;
-        saveG();guideUI();
-        if(still)gRefocus($("guide"),a);else if(ka&&G.step===st0)gRefocus($("guide"),ka,kv);else if(kid&&$(kid))$(kid).focus({preventScroll:true})}
+        saveG();
+        /* step or mode changed while waiting: the new screen does not show this location, so do not redraw (focus stays where the person is) */
+        if(MODE!=="guide"||G.step!==st0)return;
+        guideUI();
+        if(still)gRefocus($("guide"),a);else if(ka)gRefocus($("guide"),ka,kv);else if(kid&&$(kid))$(kid).focus({preventScroll:true});
+        else if(inG&&!ae.isConnected)gRefocus($("guide"),null,null,true)}
       catch(err){b.textContent=locErr(err)}return}
     if(a==="share"){const sl=SHORT.filter(b=>D.names[b]).map(b=>name(b)).join(", "),t="My shortlist on apurion: "+sl;
       try{if(navigator.share)await navigator.share({title:"apurion shortlist",text:t,url:"https://apurion.com"});else{await navigator.clipboard.writeText(t+" – https://apurion.com");b.textContent="Copied"}}catch(err){}return}
@@ -1369,6 +1373,10 @@ const PERSONAS=[
   {id:"investor",t:"📈 Investor",note:"Where do CHF 300–500k of own funds work best compared with an equity fund?",
    v:{cType:"etw",cHh:"married",cKids:0,aAge:45,aInc:220000,aEq:400000,fMax:65,fMust:"soft",fSort:"adv",iYears:10,iMode:"trend",oAlt:"shares"}}];
 let PERS_ON=null;
+/* A profile stays marked only while all its values are still in the fields – whatever changed them (hand, assistant, simple view, sort buttons). */
+function persSync(){if(!PERS_ON)return;const same=(el,v)=>typeof v==="number"?parseFloat(String(el.value).replace(/[^\d.-]/g,""))===v:String(el.value)===String(v);
+  if(Object.entries(PERS_ON.v).every(([k,v])=>{const el=$(k);return !el||same(el,v)}))return;
+  PERS_ON=null;document.querySelectorAll(".personas button").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")})}
 function applyPersona(p){G.goal=p.id==="investor"?"invest":"home";saveG();invGate();for(const[k,v]of Object.entries(p.v)){const e=$(k);if(e)e.value=v}
   $("oRet").value="";$("iG").value="";
   document.querySelectorAll(".personas button").forEach(b=>{const o=b.dataset.p===p.id;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});PERS_ON=p;
@@ -1973,9 +1981,8 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("cRef").value=D.names["261"]?"261":$("cRef").value;
   ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax","fTax","fMax","fSort","cKids","aAge","aRet","aRetMax","iYears","iMode","iG","fWork","fMust","oAlt","oRet","oRent","cTraffic"].forEach(id=>$(id).addEventListener("input",render));
   $("personas").innerHTML=PERSONAS.map(p=>"<button type='button' data-p='"+p.id+"' aria-pressed='false'>"+p.t+"</button>").join("");
-  /* a profile is only a starting point: once one of its values is changed by hand, it is no longer marked as selected */
-  const persOff=e=>{if(!PERS_ON||!e.isTrusted||!(e.target.id in PERS_ON.v))return;PERS_ON=null;document.querySelectorAll(".personas button").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")})};
-  document.addEventListener("input",persOff,true);document.addEventListener("change",persOff,true);
+  /* a profile is only a starting point: see persSync() (checked on every input/change and on every render) */
+  document.addEventListener("input",persSync,true);document.addEventListener("change",persSync,true);
   $("personas").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b)applyPersona(PERSONAS.find(p=>p.id===b.dataset.p))});
   $("oAlt").addEventListener("change",()=>{$("oRet").value="";render()});
   $("iMode").addEventListener("input",()=>{$("iG").value=""});
