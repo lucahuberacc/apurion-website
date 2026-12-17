@@ -1314,7 +1314,7 @@ function wireGuide(){
     if(a==="install"&&installEvt){installEvt.prompt();installEvt=null;simpleUI();return}
     if(a==="unsave"){const xs=[...$("simpleBar").querySelectorAll("[data-act='unsave']")],ix=xs.indexOf(b),nm=name(v);
       SHORT=SHORT.filter(x=>x!==v);saveShort();simpleUI();render();
-      $("shortMsg").textContent="";setTimeout(()=>{$("shortMsg").textContent=nm+" removed from your shortlist"},50);
+      $("shortMsg").textContent="";setTimeout(()=>{const n=document.createElement("span");n.setAttribute("translate","no");n.textContent=nm;$("shortMsg").replaceChildren(document.createTextNode("Removed from your shortlist: "),n)},50);
       if(had){const ys=$("simpleBar").querySelectorAll("[data-act='unsave']"),t=ys[Math.min(ix,ys.length-1)]||$("shortHead");if(t&&t.id==="shortHead")t.tabIndex=-1;if(t)t.focus({preventScroll:true})}return}
     if(a==="expert"){if(MODE==="guide")applyG();setMode("expert");return}
     if(a==="skipall"){G.skipAll=true;G.ci=G.cards?G.cards.length:0;saveG();finishGuide();return}
