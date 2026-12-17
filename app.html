@@ -1101,7 +1101,11 @@ const ZHB={lat:47.3779,lon:8.5403};
 const person=(w,h,c)=>"<svg width='"+w+"' height='"+h+"' viewBox='0 0 40 90' aria-hidden='true'><circle cx='20' cy='12' r='11' fill='"+c+"'/><path d='M4 90V42a16 16 0 0 1 32 0v48z' fill='"+c+"'/></svg>";
 const GICON={etw:"<svg width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' aria-hidden='true'><rect x='5' y='3' width='14' height='18' rx='1'/><path d='M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M11 21v-3h2v3'/></svg>",
   efh:"<svg width='40' height='40' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.5' aria-hidden='true'><path d='M3 11l9-7 9 7'/><path d='M5 10v10h14V10'/><path d='M10 20v-5h4v5'/></svg>"};
-const chip=(act,v,label,on)=>"<button type='button' class='gchip"+(on?" on":"")+"' data-act='"+act+"' data-v='"+v+"'>"+label+"</button>";
+const chip=(act,v,label,on)=>"<button type='button' class='gchip"+(on?" on":"")+"' aria-pressed='"+!!on+"' data-act='"+act+"' data-v='"+v+"'>"+label+"</button>";
+/* after a re-render: put keyboard focus back on the same control (or the step heading) */
+function gRefocus(root,a,v,head){const q=x=>root.querySelector(x),alt={rmA:"addA",rmK:"addK",addA:"rmA",addK:"rmK"};
+  const c=head?[q("h2")]:[v!=null?q("[data-act='"+a+"'][data-v='"+String(v).replace(/'/g,"\\'")+"']"):null,q("[data-act='"+a+"']"),alt[a]?q("[data-act='"+alt[a]+"']"):null,q("h2")];
+  const t=c.find(x=>x&&!x.disabled);if(!t)return;if(t.tagName==="H2")t.tabIndex=-1;t.focus({preventScroll:true})}
 const invOn=()=>G.goal==="invest";
 const INVSORT=["net","gain","adv"];
 function invGate(){const on=invOn();document.body.classList.toggle("inv",on);if($("fInv"))$("fInv").checked=on;
@@ -1133,7 +1137,7 @@ function guideUI(){const s=G.step,el=$("guide");if(typeof updateApp==="function"
     h="<h2>Who's moving in?</h2><p class='gsub'>Tap + to add people, tap a figure to remove it.</p>"+
       "<div class='gbox'><div class='gfig'>"+fig.join("")+"</div><b>"+(G.adults>1?"2 adults":"1 adult")+(G.kids?" · "+G.kids+(G.kids>1?" children":" child"):"")+"</b></div>"+
       "<div class='g2'><button type='button' class='gbig' data-act='addA'"+(G.adults>1?" disabled":"")+">+ Adult</button><button type='button' class='gbig' data-act='addK'"+(G.kids>4?" disabled":"")+">+ Child</button></div>"+
-      "<p class='gq'>What are you looking for?</p><div class='g2'>"+["etw","efh"].map(t=>"<button type='button' class='gbig gtype"+(G.type===t?" on":"")+"' data-act='type' data-v='"+t+"'>"+GICON[t]+"<span>"+(t==="etw"?"Apartment":"House")+"</span></button>").join("")+"</div>"+
+      "<p class='gq'>What are you looking for?</p><div class='g2'>"+["etw","efh"].map(t=>"<button type='button' class='gbig gtype"+(G.type===t?" on":"")+"' aria-pressed='"+(G.type===t)+"' data-act='type' data-v='"+t+"'>"+GICON[t]+"<span>"+(t==="etw"?"Apartment":"House")+"</span></button>").join("")+"</div>"+
 
       "<button type='button' class='gnext' data-act='next'>Continue</button>"}
   if(s===2){const m=moneyTxt();
@@ -1142,14 +1146,14 @@ function guideUI(){const s=G.step,el=$("guide");if(typeof updateApp==="function"
       "<label class='gl' for='gEq'>Own funds <b id='gEqV'>"+kchf(G.eq)+"</b></label><input type='range' id='gEq' min='0' max='2000000' step='25000' value='"+G.eq+"'>"+
       "<label class='gl' for='gInc'>Household income per year (gross) <b id='gIncV'>"+kchf(G.inc)+"</b></label><input type='range' id='gInc' min='50000' max='800000' step='10000' value='"+G.inc+"'>"+
       "<p class='gq'>What is the home for?</p><div class='g2'>"+
-      "<button type='button' class='gbig gtype"+(G.goal!=="invest"?" on":"")+"' data-act='goal' data-v='home'><span>To live in</span><small>we compare what it costs you</small></button>"+
-      "<button type='button' class='gbig gtype"+(G.goal==="invest"?" on":"")+"' data-act='goal' data-v='invest'><span>Also as an investment</span><small>adds value growth, return when selling, buy vs. rent</small></button></div>"+
+      "<button type='button' class='gbig gtype"+(G.goal!=="invest"?" on":"")+"' aria-pressed='"+(G.goal!=="invest")+"' data-act='goal' data-v='home'><span>To live in</span><small>we compare what it costs you</small></button>"+
+      "<button type='button' class='gbig gtype"+(G.goal==="invest"?" on":"")+"' aria-pressed='"+(G.goal==="invest")+"' data-act='goal' data-v='invest'><span>Also as an investment</span><small>adds value growth, return when selling, buy vs. rent</small></button></div>"+
       "<button type='button' class='gnext' data-act='next'>Continue</button>"}
   if(s===3){const mode=(a,v)=>chip(a,"pt","Train &amp; bus",v==="pt")+chip(a,"car","Car",v==="car");
     const must=(a,v)=>chip(a,"1","Must",v)+chip(a,"0","Nice to have",!v);
     h="<h2>Where is your life?</h2><p class='gsub'>We only show places within reach.</p>"+
       "<p class='gq'>Where do you work?</p><div class='gchips'>"+chip("work","hb","Zürich city",G.work==="hb")+chip("work","addr","Somewhere else",G.work==="addr")+chip("work","none","I don't commute",G.work==="none")+"</div>"+
-      "<div class='gcity'><span>or in</span>"+Object.keys(WCITY).map(c=>"<button type='button' class='gcityb"+(G.work==="addr"&&G.wq===c+" (station)"?" on":"")+"' data-act='wcity' data-v='"+c+"'>"+c+"</button>").join("")+"</div>"+
+      "<div class='gcity'><span>or in</span>"+Object.keys(WCITY).map(c=>"<button type='button' class='gcityb"+(G.work==="addr"&&G.wq===c+" (station)"?" on":"")+"' aria-pressed='"+(G.work==="addr"&&G.wq===c+" (station)")+"' data-act='wcity' data-v='"+c+"'>"+c+"</button>").join("")+"</div>"+
       (G.work==="addr"?"<div class='gaddr'><input id='gWq' autocomplete='off' placeholder='Address or town of your workplace' value='"+(G.wq||"").replace(/'/g,"&#39;")+"'><button type='button' class='glink' data-act='hereW'>Use my current location</button>"+(G.wlat!=null?"<span class='pl-ok'>✓ found</span>":"")+"<div class='pl-sug hide' id='gWs'></div><p class='gpriv'>The search text and the coordinates are sent to swisstopo, OpenStreetMap routing and the Swiss timetable service (transport.opendata.ch) to find the place and the travel times. They are not sent to apurion.</p></div>":"")+
       (G.work!=="none"?"<div class='gchips'>"+mode("wmode",G.wmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+"</div><div class='gslide'><input type='range' id='gWmax' min='10' max='60' step='5' value='"+G.wmax+"' aria-label='Maximum travel time to work'><b id='gWmaxV'>"+G.wmax+" min</b>"+"</div><div class='gchips'>"+must("wmust",G.wmust)+"</div>":"")+
       "<p class='gq'>Anyone you want to live close to? <span class='sub'>optional</span></p>"+
@@ -1239,7 +1243,7 @@ function simpleUI(){const el=$("simpleBar");
   const SHORTLAB={cost:"Cheapest",rent:"vs. renting",value:"Best value",time:"Shortest trip",tax:"Lowest tax",net:"After value gain",gain:"Best return",adv:"vs. investing"};
   const opts=[...$("fSort").options].filter(o=>invOn()||!INVSORT.includes(o.value));
   el.innerHTML="<div class='gtop'><h2 class='mtitle'>Your matches</h2><button type='button' class='glink quiet' data-act='expert'>Expert</button></div>"+(G.freshShown||"")+
-    "<div class='mseg' role='group' aria-label='Sort by'>"+opts.map(o=>"<button type='button' data-sort='"+o.value+"' class='"+(o.value===$("fSort").value?"on":"")+"'>"+(SHORTLAB[o.value]||o.text)+"</button>").join("")+"</div>"+
+    "<div class='mseg' role='group' aria-label='Sort by'>"+opts.map(o=>"<button type='button' data-sort='"+o.value+"' class='"+(o.value===$("fSort").value?"on":"")+"' aria-pressed='"+(o.value===$("fSort").value)+"'>"+(SHORTLAB[o.value]||o.text)+"</button>").join("")+"</div>"+
     (G.learn?"<p class='mlearn'>"+G.learn+"</p>":"")+
     "<select id='sSort' class='hide' aria-hidden='true' tabindex='-1'>"+opts.map(o=>"<option value='"+o.value+"'>"+o.text+"</option>").join("")+"</select>"+
     "<div class='mshort'>"+
@@ -1291,12 +1295,12 @@ function installHint(){let gone=false;try{gone=localStorage.getItem("apurion.ins
   if(ios)return"<div class='ginst'><div><b>Get the app</b><br>Tap the Share button <svg width='14' height='16' viewBox='0 0 14 18' fill='none' stroke='currentColor' stroke-width='1.6' aria-hidden='true' style='vertical-align:-2px'><path d='M7 1v11M3 5l4-4 4 4M1 9v8h12V9'/></svg> in Safari, then “Add to Home Screen”.</div><button type='button' class='gx' data-act='instx' aria-label='Dismiss'>×</button></div>";
   return""}
 function wireGuide(){
-  const act=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v;
-    if(a==="wcity"){const c=WCITY[b.dataset.v];G.work="addr";G.wq=b.dataset.v+" (station)";G.wlat=c[0];G.wlon=c[1];G.wmode=G.wmode==="car"?"car":"pt";saveG();guideUI();return}
+  const act=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v,had=document.activeElement===b;
+    if(a==="wcity"){const c=WCITY[b.dataset.v];G.work="addr";G.wq=b.dataset.v+" (station)";G.wlat=c[0];G.wlon=c[1];G.wmode=G.wmode==="car"?"car":"pt";saveG();guideUI();if(had)gRefocus($("guide"),a,v);return}
     if(a==="pickW"||a==="pickN"){const l=b.dataset.l;if(a==="pickW"){G.wq=l;G.wlat=+b.dataset.lat;G.wlon=+b.dataset.lon}else{G.nq=l;G.nlat=+b.dataset.lat;G.nlon=+b.dataset.lon;const m=l.match(/\d{4}\s+(.+)$/);G.nlabel=m?m[1]:l}saveG();guideUI();return}
     if(a==="hereW"||a==="hereN"){b.textContent="Finding your location…";
       try{const p=await myPos(),m=bfsAt(p.lat,p.lon),lab=m?name(m):"my location";
-        if(a==="hereW"){G.wq="Current location ("+lab+")";G.wlat=p.lat;G.wlon=p.lon}else{G.nq="Current location ("+lab+")";G.nlat=p.lat;G.nlon=p.lon;G.nlabel=lab}saveG();guideUI()}
+        if(a==="hereW"){G.wq="Current location ("+lab+")";G.wlat=p.lat;G.wlon=p.lon}else{G.nq="Current location ("+lab+")";G.nlat=p.lat;G.nlon=p.lon;G.nlabel=lab}saveG();guideUI();if(had)gRefocus($("guide"),a)}
       catch(err){b.textContent=locErr(err)}return}
     if(a==="share"){const sl=SHORT.filter(b=>D.names[b]).map(b=>name(b)).join(", "),t="My shortlist on apurion: "+sl;
       try{if(navigator.share)await navigator.share({title:"apurion shortlist",text:t,url:"https://apurion.com"});else{await navigator.clipboard.writeText(t+" – https://apurion.com");b.textContent="Copied"}}catch(err){}return}
@@ -1311,12 +1315,13 @@ function wireGuide(){
       type:()=>G.type=v,goal:()=>G.goal=v,age:()=>G.age=+v,work:()=>{G.work=v;if(v==="addr")G.wmode=G.wmode||"car"},wmode:()=>G.wmode=v,wmax:()=>G.wmax=+v,wmust:()=>G.wmust=v==="1",
       nmode:()=>G.nmode=v,nmax:()=>G.nmax=+v,nmust:()=>G.nmust=v==="1",nclear:()=>{G.nlat=null;G.nq="";G.nlabel=""},
       back:()=>G.step=Math.max(1,G.step-1),next:()=>{G.step++;if(G.step===4)pickCards()},go:()=>{G.step=+v;if(G.step===4)pickCards()}};
-    if(set[a]){set[a]();saveG();if(MODE!=="guide")setMode("guide");else{guideUI();if(a==="next"||a==="back"||a==="go")window.scrollTo(0,0)}}};
+    if(set[a]){set[a]();saveG();if(MODE!=="guide")setMode("guide");else{const st=a==="next"||a==="back"||a==="go";guideUI();if(st){window.scrollTo(0,0);gRefocus($("guide"),a,v,true)}else if(had)gRefocus($("guide"),a,v)}}};
   $("guide").addEventListener("click",act);$("simpleBar").addEventListener("click",act);$("instBox").addEventListener("click",act);
   $("guide").addEventListener("input",e=>{if(e.target.id==="gWmax"||e.target.id==="gNmax"){const k=e.target.id==="gWmax"?"wmax":"nmax";G[k]=+e.target.value;$(e.target.id+"V").textContent=G[k]+" min";saveG();return}if(e.target.id==="gEq"||e.target.id==="gInc"){G[e.target.id==="gEq"?"eq":"inc"]=+e.target.value;saveG();
     $("gEqV").textContent=kchf(G.eq);$("gIncV").textContent=kchf(G.inc);clearTimeout(wireGuide.t);wireGuide.t=setTimeout(()=>{const m=moneyTxt();$("gMax").textContent=m.max;$("gLim").textContent=m.lim;$("gN").textContent=m.n},60)}});
   $("guide").addEventListener("focusin",e=>{const id=e.target.id;if((id==="gWq"||id==="gNq")&&!e.target.dataset.w){e.target.dataset.w=1;gSearch(e.target,$(id==="gWq"?"gWs":"gNs"),id==="gWq"?"pickW":"pickN")}});
-  $("simpleBar").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;$("fSort").value=b.dataset.sort;G.learn="";saveG();simpleUI();render()});
+  $("simpleBar").addEventListener("click",e=>{const b=e.target.closest("[data-sort]");if(!b)return;const had=document.activeElement===b,k=b.dataset.sort;$("fSort").value=k;G.learn="";saveG();simpleUI();render();
+    if(had){const n=$("simpleBar").querySelector("[data-sort='"+k+"']");if(n)n.focus({preventScroll:true})}});
   $("simpleBar").addEventListener("change",e=>{if(e.target.id==="sSort"){$("fSort").value=e.target.value;G.learn="";saveG();simpleUI();render()}});
   $("toSimple").addEventListener("click",()=>{if(G.done)setMode("simple");else{G.step=1;setMode("guide")}});
   $("tabbar").addEventListener("click",e=>{const t=e.target.closest("[data-tab]");if(!t)return;const v=t.dataset.tab;closeSheet();
@@ -1355,9 +1360,10 @@ const PERSONAS=[
    v:{cType:"etw",cHh:"married",cKids:0,aAge:58,aInc:160000,aEq:600000,fMax:45,fMust:"soft",fSort:"cost",iYears:15,iMode:"trend",oAlt:"bonds"}},
   {id:"investor",t:"📈 Investor",note:"Where do CHF 300–500k of own funds work best compared with an equity fund?",
    v:{cType:"etw",cHh:"married",cKids:0,aAge:45,aInc:220000,aEq:400000,fMax:65,fMust:"soft",fSort:"adv",iYears:10,iMode:"trend",oAlt:"shares"}}];
+let PERS_ON=null;
 function applyPersona(p){G.goal=p.id==="investor"?"invest":"home";saveG();invGate();for(const[k,v]of Object.entries(p.v)){const e=$(k);if(e)e.value=v}
   $("oRet").value="";$("iG").value="";
-  document.querySelectorAll(".personas button").forEach(b=>b.classList.toggle("on",b.dataset.p===p.id));
+  document.querySelectorAll(".personas button").forEach(b=>{const o=b.dataset.p===p.id;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});PERS_ON=p;
   $("personaNote").textContent=p.note;showRV();render()}
 
 // ---------------------------------------------------------------- Finder: everything combined
@@ -1958,7 +1964,10 @@ fetch("data/zh.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
   $("cRef").innerHTML=D.geo.features.map(f=>f.id).filter(b=>pLatest(b,"etw")!=null).sort((a,b)=>name(a).localeCompare(name(b),"de")).map(b=>"<option value='"+b+"'>"+name(b)+"</option>").join("");
   $("cRef").value=D.names["261"]?"261":$("cRef").value;
   ["cType","cHh","cInc","cWealth","cRate","cEq","cRet","cDays","cVot","cRef","aInc","aEq","aRate","aMax","fTax","fMax","fSort","cKids","aAge","aRet","aRetMax","iYears","iMode","iG","fWork","fMust","oAlt","oRet","oRent","cTraffic"].forEach(id=>$(id).addEventListener("input",render));
-  $("personas").innerHTML=PERSONAS.map(p=>"<button type='button' data-p='"+p.id+"'>"+p.t+"</button>").join("");
+  $("personas").innerHTML=PERSONAS.map(p=>"<button type='button' data-p='"+p.id+"' aria-pressed='false'>"+p.t+"</button>").join("");
+  /* a profile is only a starting point: once one of its values is changed by hand, it is no longer marked as selected */
+  const persOff=e=>{if(!PERS_ON||!e.isTrusted||!(e.target.id in PERS_ON.v))return;PERS_ON=null;document.querySelectorAll(".personas button").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")})};
+  document.addEventListener("input",persOff,true);document.addEventListener("change",persOff,true);
   $("personas").addEventListener("click",e=>{const b=e.target.closest("button[data-p]");if(b)applyPersona(PERSONAS.find(p=>p.id===b.dataset.p))});
   $("oAlt").addEventListener("change",()=>{$("oRet").value="";render()});
   $("iMode").addEventListener("input",()=>{$("iG").value=""});
