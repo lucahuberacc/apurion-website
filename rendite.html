@@ -88,7 +88,7 @@ details.note summary{display:block;padding:12px 0}details.note summary::after{co
   <div class="row">
    <input id="q" list="ml" autocomplete="off" aria-label="Gemeinde" placeholder="Gemeinde">
    <datalist id="ml"></datalist>
-   <div class="seg" role="group" id="segT"><button type="button" data-ty="etw" class="on" data-t="flat"></button><button type="button" data-ty="efh" data-t="house"></button></div>
+   <div class="seg" role="group" id="segT"><button type="button" data-ty="etw" class="on" aria-pressed="true" data-t="flat"></button><button type="button" data-ty="efh" aria-pressed="false" data-t="house"></button></div>
   </div>
   <details class="note warn"><summary><span data-t="discShort"></span></summary><p data-t="disc"></p></details>
   <div class="ins">
@@ -322,7 +322,7 @@ Promise.all([fetch("data/forecast.json").then(r=>r.json()),fetch("data/invest.js
  applyLang()});
 $("q").addEventListener("change",e=>pick(e.target.value,true));$("q").addEventListener("input",e=>pick(e.target.value));$("q").addEventListener("keydown",e=>{if(e.key==="Enter")pick(e.target.value,true)});
 IDS.forEach(k=>$(k).addEventListener("input",()=>{if(F&&I)render()}));
-document.querySelectorAll("#segT button").forEach(b=>b.addEventListener("click",()=>{ty=b.dataset.ty;document.querySelectorAll("#segT button").forEach(x=>x.classList.toggle("on",x===b));defaults();render()}));
+document.querySelectorAll("#segT button").forEach(b=>b.addEventListener("click",()=>{ty=b.dataset.ty;document.querySelectorAll("#segT button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});defaults();render()}));
 $("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("apurion.lang",L)}catch(_){}applyLang()});
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(F&&I)render()},150)});
 </script>

@@ -72,7 +72,7 @@ h1{font-size:2.1rem}.card h2{font-size:1.15rem}
   <div class="row">
    <input id="q" list="ml" autocomplete="off" aria-label="Gemeinde" placeholder="Gemeinde">
    <datalist id="ml"></datalist>
-   <div class="seg" role="group"><button type="button" data-ty="etw" class="on" data-t="flat"></button><button type="button" data-ty="efh" data-t="house"></button><button type="button" data-ty="rent" data-t="rent"></button></div>
+   <div class="seg" role="group"><button type="button" data-ty="etw" class="on" aria-pressed="true" data-t="flat"></button><button type="button" data-ty="efh" aria-pressed="false" data-t="house"></button><button type="button" data-ty="rent" aria-pressed="false" data-t="rent"></button></div>
   </div>
   <details class="note warn"><summary><span data-t="discShort"></span> <span id="asof"></span></summary><p data-t="disc"></p></details>
   <div class="kpis" id="kpis"></div>
@@ -212,7 +212,7 @@ fetch("data/forecast.json").then(r=>r.json()).then(d=>{F=d;$("asof").textContent
  const h=location.hash.slice(1);cur=F.m[h]?h:"261";$("q").value=F.m[cur].n;bt();render()});
 $("q").addEventListener("change",e=>pick(e.target.value,true));$("q").addEventListener("input",e=>pick(e.target.value));$("q").addEventListener("keydown",e=>{if(e.key==="Enter")pick(e.target.value,true)});
 $("gc").addEventListener("input",e=>{gc=+e.target.value/100;render()});
-document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ty=b.dataset.ty;gc=null;document.querySelectorAll(".seg button").forEach(x=>x.classList.toggle("on",x===b));render()}));
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{ty=b.dataset.ty;gc=null;document.querySelectorAll(".seg button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});render()}));
 $("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("apurion.lang",L)}catch(_){}applyLang();if(F){$("asof").textContent=t("asof",F.asOf);bt()}});
 applyLang();
 let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(F)render()},150)});
