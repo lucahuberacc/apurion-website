@@ -381,6 +381,7 @@ body[data-mode=simple] #updated{display:none}
 .sub{color:var(--muted)}
 .hnews{background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--shadow);border-radius:16px}
 .hnews button{color:var(--accent)!important;text-decoration:none!important}
+.srmsg{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 </style>
 <script>
 /* ---- languages: the page is written in English; text is translated in place from i18n/<lang>.json ---- */
@@ -442,6 +443,7 @@ body.app.compact .langpick{top:6px}
   <section id="home"></section>
   <section id="guide" aria-live="polite"></section>
   <section class="card" id="simpleBar"></section>
+  <p id="shortMsg" class="srmsg" role="status" aria-live="polite"></p>
   <section class="controls">
     <div class="wide"><button type="button" class="advbtn" id="toSimple">← Back to the simple view</button></div>
     <div class="wide">
@@ -1247,7 +1249,7 @@ function simpleUI(){const el=$("simpleBar");
     (G.learn?"<p class='mlearn'>"+G.learn+"</p>":"")+
     "<select id='sSort' class='hide' aria-hidden='true' tabindex='-1'>"+opts.map(o=>"<option value='"+o.value+"'>"+o.text+"</option>").join("")+"</select>"+
     "<div class='mshort'>"+
-    "<p class='gq'>Your shortlist <span class='sub'>"+(sl.length?"tap ♥ in the list to add more":"tap ♥ next to a match to save it")+"</span></p>"+
+    "<p class='gq' id='shortHead'>Your shortlist <span class='sub'>"+(sl.length?"tap ♥ in the list to add more":"tap ♥ next to a match to save it")+"</span></p>"+
     "<div class='gchips'>"+sl.map(b=>"<span class='gsave'><button type='button' class='glink' data-act='show' data-v='"+b+"'>"+name(b)+"</button><button type='button' class='gx' data-act='unsave' data-v='"+b+"' aria-label='Remove "+name(b)+"'>×</button></span>").join("")+"</div>"+
     "</div><div class='g3'>"+(sl.length?"<button type='button' class='glink mshort' data-act='share' style='min-height:44px'>Share my shortlist ↗</button>":"")+"<button type='button' class='gbig notabs' data-act='go' data-v='4'>Swipe again</button><button type='button' class='gbig notabs' data-act='go' data-v='1'>Change my answers</button></div>";
   if($("instBox"))$("instBox").innerHTML=installHint();
@@ -1298,16 +1300,22 @@ function wireGuide(){
   const act=async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,v=b.dataset.v,had=document.activeElement===b;
     if(a==="wcity"){const c=WCITY[b.dataset.v];G.work="addr";G.wq=b.dataset.v+" (station)";G.wlat=c[0];G.wlon=c[1];G.wmode=G.wmode==="car"?"car":"pt";saveG();guideUI();if(had)gRefocus($("guide"),a,v);return}
     if(a==="pickW"||a==="pickN"){const l=b.dataset.l;if(a==="pickW"){G.wq=l;G.wlat=+b.dataset.lat;G.wlon=+b.dataset.lon}else{G.nq=l;G.nlat=+b.dataset.lat;G.nlon=+b.dataset.lon;const m=l.match(/\d{4}\s+(.+)$/);G.nlabel=m?m[1]:l}saveG();guideUI();return}
-    if(a==="hereW"||a==="hereN"){b.textContent="Finding your location…";
+    if(a==="hereW"||a==="hereN"){b.textContent="Finding your location…";const st0=G.step;
       try{const p=await myPos(),m=bfsAt(p.lat,p.lon),lab=m?name(m):"my location";
-        if(a==="hereW"){G.wq="Current location ("+lab+")";G.wlat=p.lat;G.wlon=p.lon}else{G.nq="Current location ("+lab+")";G.nlat=p.lat;G.nlon=p.lon;G.nlabel=lab}saveG();guideUI();if(had)gRefocus($("guide"),a)}
+        if(a==="hereW"){G.wq="Current location ("+lab+")";G.wlat=p.lat;G.wlon=p.lon}else{G.nq="Current location ("+lab+")";G.nlat=p.lat;G.nlon=p.lon;G.nlabel=lab}const ae=document.activeElement,still=had&&ae===b&&b.isConnected&&MODE==="guide"&&G.step===st0,
+          inG=ae&&ae!==b&&$("guide").contains(ae),ka=inG&&ae.dataset?ae.dataset.act:null,kv=inG&&ae.dataset?ae.dataset.v:null,kid=inG?ae.id:null;
+        saveG();guideUI();
+        if(still)gRefocus($("guide"),a);else if(ka&&G.step===st0)gRefocus($("guide"),ka,kv);else if(kid&&$(kid))$(kid).focus({preventScroll:true})}
       catch(err){b.textContent=locErr(err)}return}
     if(a==="share"){const sl=SHORT.filter(b=>D.names[b]).map(b=>name(b)).join(", "),t="My shortlist on apurion: "+sl;
       try{if(navigator.share)await navigator.share({title:"apurion shortlist",text:t,url:"https://apurion.com"});else{await navigator.clipboard.writeText(t+" – https://apurion.com");b.textContent="Copied"}}catch(err){}return}
     if(a==="show"){selected=v;render();if(document.body.classList.contains("tabs"))openSheet();else $("detail").scrollIntoView({behavior:"smooth",block:"start"});return}
-    if(a==="instx"){try{localStorage.setItem("apurion.inst","x")}catch(err){}simpleUI();return}
+    if(a==="instx"){try{localStorage.setItem("apurion.inst","x")}catch(err){}simpleUI();if(had){const h=document.querySelector("#aboutCard h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}return}
     if(a==="install"&&installEvt){installEvt.prompt();installEvt=null;simpleUI();return}
-    if(a==="unsave"){SHORT=SHORT.filter(x=>x!==v);saveShort();simpleUI();render();return}
+    if(a==="unsave"){const xs=[...$("simpleBar").querySelectorAll("[data-act='unsave']")],ix=xs.indexOf(b),nm=name(v);
+      SHORT=SHORT.filter(x=>x!==v);saveShort();simpleUI();render();
+      $("shortMsg").textContent="";setTimeout(()=>{$("shortMsg").textContent=nm+" removed from your shortlist"},50);
+      if(had){const ys=$("simpleBar").querySelectorAll("[data-act='unsave']"),t=ys[Math.min(ix,ys.length-1)]||$("shortHead");if(t&&t.id==="shortHead")t.tabIndex=-1;if(t)t.focus({preventScroll:true})}return}
     if(a==="expert"){if(MODE==="guide")applyG();setMode("expert");return}
     if(a==="skipall"){G.skipAll=true;G.ci=G.cards?G.cards.length:0;saveG();finishGuide();return}
     if(a==="like"||a==="skip"){const sw=$("gSw");if(sw){sw.style.transition="transform .2s";sw.style.transform="translateX("+(a==="like"?600:-600)+"px) rotate("+(a==="like"?20:-20)+"deg)"}setTimeout(()=>swipe(a==="like"),180);return}
