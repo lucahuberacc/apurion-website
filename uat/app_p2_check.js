@@ -17,6 +17,8 @@ const r1=await p.evaluate(()=>{setMode('expert');applyPersona(PERSONAS.find(x=>x
 ok(r1[0]==='true'&&r1[1]==='true','profile marked after choosing it and stays on plain re-render ('+r1[0]+','+r1[1]+')');
 ok(r1[2]==='false','marker cleared after assistant/simple view changed its values ('+r1[2]+')');
 ok(r1[3]==='false'&&r1[4]===null,'marker cleared after sort change without event ('+r1[3]+')');
+const r0=await p.evaluate(()=>PERSONAS.map(x=>{applyPersona(x);render();return x.id+':'+document.querySelector('.personas button[data-p='+x.id+']').getAttribute('aria-pressed')}));
+ok(r0.every(x=>x.endsWith(':true')),'every profile stays marked after choosing it ('+r0.join(' ')+')');
 // 2 focus on step change during location
 await p.evaluate(()=>{try{WELCOME=false}catch(e){}G.step=3;G.work='addr';saveG();setMode('guide');guideUI();document.body.classList.remove('home');
   const o=myPos;window.myPos=()=>new Promise(ok=>setTimeout(()=>ok({lat:47.2607,lon:8.5966}),900))});

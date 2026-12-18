@@ -1374,12 +1374,14 @@ const PERSONAS=[
    v:{cType:"etw",cHh:"married",cKids:0,aAge:45,aInc:220000,aEq:400000,fMax:65,fMust:"soft",fSort:"adv",iYears:10,iMode:"trend",oAlt:"shares"}}];
 let PERS_ON=null;
 /* A profile stays marked only while all its values are still in the fields – whatever changed them (hand, assistant, simple view, sort buttons). */
-function persSync(){if(!PERS_ON)return;const same=(el,v)=>typeof v==="number"?parseFloat(String(el.value).replace(/[^\d.-]/g,""))===v:String(el.value)===String(v);
-  if(Object.entries(PERS_ON.v).every(([k,v])=>{const el=$(k);return !el||same(el,v)}))return;
+/* Compared with the field values right after the profile was applied (PERS_SNAP), not with the profile numbers: sliders snap to their step (e.g. 180000 → 175000). */
+let PERS_SNAP=null;
+function persSync(){if(!PERS_ON)return;
+  if(PERS_SNAP&&Object.entries(PERS_SNAP).every(([k,v])=>{const el=$(k);return !el||String(el.value)===v}))return;
   PERS_ON=null;document.querySelectorAll(".personas button").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false")})}
 function applyPersona(p){G.goal=p.id==="investor"?"invest":"home";saveG();invGate();for(const[k,v]of Object.entries(p.v)){const e=$(k);if(e)e.value=v}
   $("oRet").value="";$("iG").value="";
-  document.querySelectorAll(".personas button").forEach(b=>{const o=b.dataset.p===p.id;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});PERS_ON=p;
+  document.querySelectorAll(".personas button").forEach(b=>{const o=b.dataset.p===p.id;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});PERS_ON=p;PERS_SNAP={};for(const k of Object.keys(p.v)){const e=$(k);if(e)PERS_SNAP[k]=String(e.value)}
   $("personaNote").textContent=p.note;showRV();render()}
 
 // ---------------------------------------------------------------- Finder: everything combined
