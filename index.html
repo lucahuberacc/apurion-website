@@ -364,6 +364,9 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
    Zustand der aktuellen Suche in sessionStorage – eine neue Sitzung beginnt leer. */
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Foto-URLs: nur https:// oder eigene Pfade unter img/; Zeichen, die CSS oder das Attribut beenden könnten, prozentkodiert. Links nur https:// */
+const cssUrl=u=>{u=String(u||"");return /^(https:\/\/|img\/)/.test(u)?"url('"+u.replace(/["'()\\\s<>]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase().padStart(2,"0"))+"')":"none"};
+const httpsUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
 /* Sprache: DE (Standard), FR, IT, EN, ES. Texte sind im Code deutsch; T() übersetzt mit dem Wörterbuch in demo-i18n.js */
 const LANGS={de:"Deutsch",fr:"Français",it:"Italiano",en:"English",es:"Español"},LOCS={de:"de-CH",fr:"fr-CH",it:"it-CH",en:"en-CH",es:"es-CH"};
 let LANG=(()=>{try{const l=localStorage.getItem("apurion.lang");if(LANGS[l])return l}catch(e){}return "de"})();
@@ -467,8 +470,20 @@ const floorL=c=>c===3100?T("Erdgeschoss"):c>3100&&c<3200?T("{0}. Stock",c-3100):
    Wert = Wohnfläche × Preis pro m² der Gemeinde (Ø der letzten drei Jahre); Spanne = mittlere Hälfte der Verkäufe.
    Zusatzangaben (Bäder, Balkon, Ausrichtung …) verändern den Wert bewusst nicht: Ihr Einfluss lässt sich ohne Einzelverkäufe nicht schätzen. */
 const HKEY="apurion.home";
-function homeGet(){try{return JSON.parse(localStorage.getItem(HKEY))}catch(e){return null}}
-function homeSet(h){try{if(h)localStorage.setItem(HKEY,JSON.stringify(h));else localStorage.removeItem(HKEY)}catch(e){}}
+/* Registerwerte (API) und gespeicherte Wohnung (localStorage) gelten nicht als vertrauenswürdig: nur erwartete Typen und plausible Bereiche übernehmen, sonst «unbekannt» */
+const numIn=(v,lo,hi)=>{const n=typeof v==="number"?v:typeof v==="string"&&v.trim()!==""?Number(v):NaN;return isFinite(n)&&n>=lo&&n<=hi?n:null};
+const intIn=(v,lo,hi)=>{const n=numIn(v,lo,hi);return n!=null&&Number.isInteger(n)?n:null};
+function homeNorm(h){if(!h||typeof h!=="object"||!h.w||typeof h.w!=="object")return null;
+  const s=v=>typeof v==="string"?v:typeof v==="number"&&isFinite(v)?String(v):"",x=h.x&&typeof h.x==="object"?h.x:{},b=s(h.b),a=numIn(h.w.a,1,10000),q=v=>numIn(v,0,1e6);
+  if(!/^\d{1,5}$/.test(b)||a==null)return null;
+  const pos=Array.isArray(h.pos)&&h.pos.length===2&&h.pos.every(v=>numIn(v,-180,180)!=null)?h.pos.map(Number):null;
+  const buy=h.buy&&typeof h.buy==="object"&&numIn(h.buy.p,1,1e9)!=null&&intIn(h.buy.y,1800,2200)!=null?{p:Number(h.buy.p),y:Number(h.buy.y)}:null;
+  return{v:1,fid:s(h.fid),b,adr:s(h.adr),plz:s(h.plz),ort:s(h.ort),by:intIn(h.by,1000,2100),gf:intIn(h.gf,1,200),heat:/^\d{1,5}$/.test(s(h.heat))?s(h.heat):null,pos,house:h.house===true,
+    w:{a,r:numIn(h.w.r,.5,50),f:intIn(h.w.f,0,9999),manual:h.w.manual===true},
+    x:{typ:["","attika","maisonette","garten","loft"].includes(x.typ)?x.typ:"",bad:q(x.bad),balk:q(x.balk),gart:q(x.gart),ren:intIn(x.ren,1900,2030),pin:q(x.pin),pout:q(x.pout),
+      ori:Array.isArray(x.ori)?["N","O","S","W"].filter(k=>x.ori.includes(k)):[]},buy,src:s(h.src)}}
+function homeGet(){try{return homeNorm(JSON.parse(localStorage.getItem(HKEY)))}catch(e){return null}}
+function homeSet(h){try{const n=h&&homeNorm(h);if(n)localStorage.setItem(HKEY,JSON.stringify(n));else localStorage.removeItem(HKEY)}catch(e){}}
 /* LV95 → WGS84 (Näherungsformeln swisstopo, Genauigkeit ~1 m) */
 function lv95(E,N){const y=(E-2600000)/1e6,x=(N-1200000)/1e6;
   const l=2.6779094+4.728982*y+0.791484*y*x+0.1306*y*x*x-0.0436*y*y*y,p=16.9023892+3.238272*x-0.270978*y*y-0.002528*x*x-0.0447*y*y*x-0.014*x*x*x;
@@ -510,7 +525,7 @@ function addrWire(onBuilding){let tm=null;const inp=$("adr"),sug=$("sug"),box=$(
         const rs=(r.results||[]).filter(f=>f.attributes&&f.attributes.ganzwhg>0).sort((f,g)=>dist(f.geometry)-dist(g.geometry)).slice(0,6);
         if(!rs.length){box.innerHTML="<p class='hint'>"+T("Hier ist kein Wohngebäude registriert. Gib die Adresse ein.")+"</p>";return}
         if(rs.length===1)return onBuilding(rs[0].attributes,rs[0].featureId||rs[0].id);
-        box.innerHTML="<div class='card'><label class='q'>"+T("Welches Gebäude?")+"</label><div class='sug'>"+rs.map((f,i)=>"<button type='button' data-i='"+i+"'>"+esc(f.attributes.strname_deinr||"")+", "+esc(f.attributes.dplzname||"")+" · "+T("{0} Wohnungen",f.attributes.ganzwhg)+"</button>").join("")+"</div></div>";
+        box.innerHTML="<div class='card'><label class='q'>"+T("Welches Gebäude?")+"</label><div class='sug'>"+rs.map((f,i)=>"<button type='button' data-i='"+i+"'>"+esc(f.attributes.strname_deinr||"")+", "+esc(f.attributes.dplzname||"")+" · "+T("{0} Wohnungen",esc(intIn(f.attributes.ganzwhg,0,1e5)||"–"))+"</button>").join("")+"</div></div>";
         box.querySelector(".sug").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)onBuilding(rs[+b.dataset.i].attributes,rs[+b.dataset.i].featureId||rs[+b.dataset.i].id)}
       }).catch(()=>{box.innerHTML="<p class='hint'>"+T("Abfrage gerade nicht möglich – bitte später nochmals versuchen.")+"</p>"})},
       ()=>{box.innerHTML="<p class='hint'>"+T("Standort nicht freigegeben. Gib die Adresse ein.")+"</p>"},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}}
@@ -518,12 +533,12 @@ function addrWire(onBuilding){let tm=null;const inp=$("adr"),sug=$("sug"),box=$(
 /* 2. Wohnung im Gebäude wählen */
 function homeFlats(a,fid){const box=$("bres"),arr=k=>Array.isArray(a[k])?a[k]:[],b=String(a.ggdenr);
   if(a.gdekt!=="ZH"||!DATA.m[b]){box.innerHTML="<div class='card'><p>"+T("Berichte gibt es bisher nur für den Kanton Zürich.")+"</p></div>";return}
-  const fl=arr("warea").map((x,i)=>({a:x,r:arr("wazim")[i],f:arr("wstwk")[i],s:arr("wstat")[i],id:arr("ewid")[i]})).filter(w=>w.a>0&&(w.s==null||w.s===3004)).sort((p,q)=>(p.f||0)-(q.f||0)||(p.a-q.a));
+  const fl=arr("warea").map((x,i)=>({a:numIn(x,1,10000),r:numIn(arr("wazim")[i],.5,50),f:intIn(arr("wstwk")[i],0,9999),s:arr("wstat")[i],id:arr("ewid")[i]})).filter(w=>w.a!=null&&(w.s==null||w.s===3004)).sort((p,q)=>(p.f||0)-(q.f||0)||(p.a-q.a));
   const house=isHouseB(a);
-  const base={v:1,fid:fid||"",b,adr:a.strname_deinr||"",plz:a.dplz4||"",ort:a.dplzname||"",by:a.gbauj||null,gf:a.gastw||null,heat:a.genh1||null,
+  const base={v:1,fid:fid||"",b,adr:a.strname_deinr||"",plz:a.dplz4||"",ort:a.dplzname||"",by:intIn(a.gbauj,1000,2100),gf:intIn(a.gastw,1,200),heat:a.genh1||null,
     pos:a.gkode&&a.gkodn?lv95(a.gkode,a.gkodn).map(v=>Math.round(v*1e4)/1e4):null,house,x:{},buy:null,src:a.gexpdat||""};
-  const pick=w=>{const h=Object.assign({},base,{w:{a:w.a,r:w.r||null,f:w.f??null,manual:!!w.manual}});homeSet(h);toast(T("Gespeichert – nur auf diesem Gerät."));go("wohnung/angaben")};
-  let h="<div class='card bld'><h3>"+esc(base.adr)+"</h3><p class='rm'>"+esc(base.plz+" "+base.ort)+" · "+T("Baujahr")+" "+(base.by||"–")+" · "+T("{0} Wohnungen",a.ganzwhg||0)+"</p>";
+  const pick=w=>{const h=homeNorm(Object.assign({},base,{w:{a:w.a,r:w.r||null,f:w.f??null,manual:!!w.manual}}));if(!h)return;homeSet(h);toast(T("Gespeichert – nur auf diesem Gerät."));go("wohnung/angaben")};
+  let h="<div class='card bld'><h3>"+esc(base.adr)+"</h3><p class='rm'>"+esc(base.plz+" "+base.ort)+" · "+T("Baujahr")+" "+esc(base.by||"–")+" · "+T("{0} Wohnungen",esc(intIn(a.ganzwhg,0,1e5)||0))+"</p>";
   if(house&&fl.length){h+="<p style='margin:12px 0 4px'>"+T("Einfamilienhaus mit {0} m² Wohnfläche laut Register.",fl[0].a)+"</p><div class='btns'><button class='cta' id='hpick'>"+T("Das ist mein Haus")+"</button></div>"}
   else if(fl.length){h+="<label class='q' style='margin-top:12px'>"+T("Welche Wohnung?")+"</label><div class='sug' id='fpick'>"+
       fl.map((w,i)=>"<button type='button' data-i='"+i+"'><b>"+floorL(w.f)+"</b> · "+(w.r?T("{0} Zimmer",String(w.r).replace(".",LANG==="en"?".":","))+" · ":"")+w.a+" m²</button>").join("")+"</div>"}
@@ -539,13 +554,13 @@ function homeFlats(a,fid){const box=$("bres"),arr=k=>Array.isArray(a[k])?a[k]:[]
 
 /* 3. Angaben: aus dem Register (fest) und optional vom Nutzer */
 function vHomeEdit(h){setTop("wohnung","Meine Wohnung");const x=h.x||{};
-  const num=(id,lab,v,unit,ph)=>"<div><small>"+T(lab)+"</small><div class='field'><input id='"+id+"' inputmode='numeric' value='"+(v??"")+"' placeholder='"+(ph||"")+"'>"+(unit?"<span>"+unit+"</span>":"")+"</div></div>";
+  const num=(id,lab,v,unit,ph)=>"<div><small>"+T(lab)+"</small><div class='field'><input id='"+id+"' inputmode='numeric' value='"+esc(v??"")+"' placeholder='"+esc(ph||"")+"'>"+(unit?"<span>"+unit+"</span>":"")+"</div></div>";
   const typ=[["","Normale Wohnung"],["attika","Attika"],["maisonette","Maisonette"],["garten","Gartenwohnung"],["loft","Loft"]];
   $("view").innerHTML="<h2>"+T("Angaben zur Wohnung")+"</h2><p class='lead' style='margin-bottom:1rem'>"+esc(h.adr)+", "+esc(h.plz+" "+h.ort)+"</p>"+
     "<section class='card'><h3>"+T("Aus dem Gebäuderegister")+"</h3><div class='kv hin'>"+num("ea","Wohnfläche",h.w.a,"m²")+
-      "<div><small>"+T("Zimmer")+"</small><div class='field'><input id='er' inputmode='decimal' value='"+(h.w.r??"")+"'></div></div>"+
-      "<div><small>"+T("Stockwerk")+"</small><b style='font-size:1rem'>"+(h.w.f!=null?floorL(h.w.f):"–")+"</b></div><div><small>"+T("Baujahr")+"</small><b style='font-size:1rem'>"+(h.by||"–")+"</b></div>"+
-      "<div><small>"+T("Geschosse im Gebäude")+"</small><b style='font-size:1rem'>"+(h.gf||"–")+"</b></div><div><small>"+T("Heizung")+"</small><b style='font-size:1rem'>"+heatL(h.heat)+"</b></div></div>"+
+      "<div><small>"+T("Zimmer")+"</small><div class='field'><input id='er' inputmode='decimal' value='"+esc(h.w.r??"")+"'></div></div>"+
+      "<div><small>"+T("Stockwerk")+"</small><b style='font-size:1rem'>"+(h.w.f!=null?floorL(h.w.f):"–")+"</b></div><div><small>"+T("Baujahr")+"</small><b style='font-size:1rem'>"+esc(h.by||"–")+"</b></div>"+
+      "<div><small>"+T("Geschosse im Gebäude")+"</small><b style='font-size:1rem'>"+esc(h.gf||"–")+"</b></div><div><small>"+T("Heizung")+"</small><b style='font-size:1rem'>"+heatL(h.heat)+"</b></div></div>"+
       "<p class='hint'>"+T("Fläche und Zimmer kannst du korrigieren, falls das Register nicht stimmt. Die Fläche bestimmt den Schätzwert.")+"</p></section>"+
     "<section class='card'><h3>"+T("Weitere Angaben")+" <span class='rm' style='font-weight:400'>"+T("optional")+"</span></h3>"+
       "<label class='q'>"+T("Art")+"</label><div class='seg' id='etyp'>"+typ.map(([k,l])=>"<button type='button' data-v='"+k+"' aria-pressed='"+((x.typ||"")===k)+"'>"+T(l)+"</button>").join("")+"</div>"+
@@ -588,7 +603,7 @@ function curveSvg(C,V,from,buy){const ys=C.ys.filter(y=>y>=from),W=340,H=160,L=8
 /* 4. Bericht */
 function vHomeReport(h){setTop(null);const m=DATA.m[h.b],t=h.house?"efh":"etw",E=homeValue(h),C=m?homeCurve(m,t):null,x=h.x||{};
   if(!m){homeSet(null);return vHomeFind(false)}
-  const facts=[h.house?T("Haus"):(h.w.r?T("{0} Zimmer",String(h.w.r).replace(".",LANG==="en"?".":",")):""),h.w.a+" m²",!h.house&&h.w.f!=null?floorL(h.w.f):"",h.by?T("Baujahr {0}",h.by):""].filter(Boolean).join(" · ");
+  const facts=[h.house?T("Haus"):(h.w.r?T("{0} Zimmer",String(h.w.r).replace(".",LANG==="en"?".":",")):""),h.w.a+" m²",!h.house&&h.w.f!=null?floorL(h.w.f):"",h.by?T("Baujahr {0}",esc(h.by)):""].filter(Boolean).join(" · ");
   let v="<section class='card hhead'><small class='rm'>"+T("Meine Wohnung")+"</small><h2 style='margin:2px 0 2px'>"+esc(h.adr)+"</h2><p class='rm' style='margin:0'>"+esc(h.plz+" "+h.ort)+" · "+facts+"</p>"+
     "<div class='btns' style='justify-content:flex-start;margin-bottom:0'><button class='chip' id='hed'>✎ "+T("Angaben ändern")+"</button><button class='chip' id='hnew'>"+T("Andere Wohnung")+"</button></div></section>";
   /* Wert */
@@ -971,7 +986,7 @@ function howWire(){const c=$("howc");if(!c)return;
   c.addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const w=c.firstElementChild.getBoundingClientRect().width+12,i=Math.max(0,Math.min(dots.length-1,Math.round(c.scrollLeft/w)));dots.forEach((d,j)=>d.classList.toggle("on",j===i))})},{passive:true})}
 /* ---------------- Startseite als Feed (Bildkarten und Karussells, wenig Text) ---------------- */
 function feedCard(b,big,small){const m=DATA.m[b];
-  return "<button type='button' class='fc' data-go='gemeinde/"+b+"'><span class='fci'"+(m.ph?" style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"":"")+">"+(m.ph?"":"<em>"+esc(m.n.slice(0,1))+"</em>")+"</span>"+
+  return "<button type='button' class='fc' data-go='gemeinde/"+b+"'><span class='fci'"+(m.ph?" style=\"background-image:"+esc(cssUrl(m.ph.src))+"\"":"")+">"+(m.ph?"":"<em>"+esc(m.n.slice(0,1))+"</em>")+"</span>"+
     "<b>"+big+"</b><span class='fcn'>"+esc(m.n)+"</span><span class='rm'>"+small+"</span></button>"}
 function carousel(title,sub,items){if(items.length<3)return "";
   return "<section class='fsec'><div class='fhd'><h3>"+T(title)+"</h3><span class='rm'>"+sub+"</span></div><div class='crs'>"+items.join("")+"</div></section>"}
@@ -1515,7 +1530,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
   clearTimeout(listResults.t);if(fast){listResults.t=setTimeout(()=>listResults(),160);return}
   const rows=R.ok,feed=(S.view||(matchMedia("(max-width: 700px)").matches?"list":"feed"))==="feed";
   document.documentElement.classList.toggle("snap",feed&&rows.length>0);
-  const ph=m=>m.ph?"style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"":"";
+  const ph=m=>m.ph?"style=\"background-image:"+esc(cssUrl(m.ph.src))+"\"":"";
   const tx=x=>tlab(x.b,x.t,M,true)+(mdest(M)!=="hb"&&!atDest(x.b,M)&&x.t!=null?" "+T("nach {0}",tdest(M)):"");
   const row=x=>"<li><div class='row' data-b='"+x.b+"' role='button' tabindex='0'><div class='ph' "+ph(x.m)+"></div><div class='rb'><div class='rn'>"+esc(x.m.n)+"</div>"+
     "<div class='rp'>"+TL[q.type]+" "+(x.pr?pNow(x.pr)+" <span class='rm'>("+pSub(x.pr)+")</span>"+(S.sort==="m2"&&q.type==="etw"&&m2Now(x.m)?"<br><b style='white-space:nowrap'>CHF "+num0(m2Now(x.m).v)+"/m²</b> <span class='rm'>("+T(m2Now(x.m).o.k==="city"?"gemessen":"Schätzung")+")</span>":""):"– <span class='rm'>"+T("Keine bestätigten Daten verfügbar")+"</span>")+"</div>"+
@@ -1550,7 +1565,7 @@ function toggleSave(b){const i=S.saved.indexOf(b);if(i<0){S.saved.push(b);toast(
 
 /* Feed: Fotos erst kurz vor dem Erscheinen laden, Karte im Blick hervorheben, Doppeltippen = merken */
 function feedWire(){const cards=[...document.querySelectorAll(".fcard")];if(!cards.length)return;
-  const load=el=>{const ph=el.querySelector(".fph[data-bg]");if(ph){ph.style.backgroundImage="url('"+ph.dataset.bg.replace(/'/g,"%27")+"')";ph.removeAttribute("data-bg")}};
+  const load=el=>{const ph=el.querySelector(".fph[data-bg]");if(ph){ph.style.backgroundImage=cssUrl(ph.dataset.bg);ph.removeAttribute("data-bg")}};
   if(window.IntersectionObserver){const pre=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){load(e.target);pre.unobserve(e.target)}}),{rootMargin:"150% 0px"});
     const vis=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("in",e.intersectionRatio>.55)),{threshold:[0,.55,1]});
     cards.forEach(c=>{pre.observe(c);vis.observe(c)})}else cards.forEach(c=>{load(c);c.classList.add("in")});
@@ -1762,7 +1777,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
   setTop(fromFav?"favoriten":S.q?"liste":"",fromFav?"Favoriten":S.q?"Liste":"Start",S.q||S.saved.length?(fromFav?3:2):0);
   const hist=priceChart(m[t]||{},pr);
   const sv=S.saved.includes(b);
-  $("view").innerHTML=(m.ph?"<div class='dimg' style=\"background-image:url('"+m.ph.src.replace(/'/g,"%27")+"')\"><span class='credit'>"+T("Foto:")+" <a href='"+esc(m.ph.page)+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>, "+esc(m.ph.lic||"")+"</span></div>":"")+
+  $("view").innerHTML=(m.ph?"<div class='dimg' style=\"background-image:"+esc(cssUrl(m.ph.src))+"\"><span class='credit'>"+T("Foto:")+" "+(httpsUrl(m.ph.page)?"<a href='"+esc(httpsUrl(m.ph.page))+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>":esc(m.ph.by||"Wikimedia Commons"))+", "+esc(m.ph.lic||"")+"</span></div>":"")+
     "<div style='display:flex;align-items:center;gap:8px'><h2 style='flex:1'>"+esc(m.n)+"</h2><button class='heart' id='sv' aria-label='"+T(sv?"Von der Merkliste entfernen":"Merken")+"'>"+(sv?"♥":"♡")+"</button></div>"+
     (P&&pr?"<p class='rm' style='margin:0 0 6px'>"+(pr.v<=P?"✓ "+T(pr.ix!==1?"Preis (indexiert) unter deinem geschätzten Maximalpreis von {0}":"Median unter deinem geschätzten Maximalpreis von {0}",kchf(P)):T(pr.ix!==1?"Preis (indexiert) über deinem geschätzten Maximalpreis von {0}":"Median über deinem geschätzten Maximalpreis von {0}",kchf(P)))+"</p>":"")+
     glance(b,t)+
