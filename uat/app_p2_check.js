@@ -1,6 +1,6 @@
 // Checks for the three P2 points from Claude Luca, 17.12.2026 (profile marker, German status after removing, focus after step change during location). Leaflet is stubbed, other hosts blocked.
-// URL=http://localhost:8765/ PW=<playwright> CHROME=<chrome> node uat/app_p2_check.js
-const {chromium}=require(process.env.PW);(async()=>{const b=await chromium.launch({executablePath:process.env.CHROME});
+// URL=http://localhost:8765/ node uat/app_p2_check.js   (optional PW=<playwright module>, CHROME=<chrome path>)
+const {chromium}=require(process.env.PW||'playwright');(async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
 const res=[];const ok=(c,m)=>{res.push((c?'OK   ':'FAIL ')+m)};
 const ctx=await b.newContext({viewport:{width:390,height:844},locale:'de-CH',permissions:['geolocation'],geolocation:{latitude:47.2607,longitude:8.5966}});
 const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
