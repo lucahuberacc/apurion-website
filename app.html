@@ -1046,7 +1046,7 @@ function placeCheck(bfs){const out={ok:true,pending:false,txt:[],needPT:[],soft:
       else if(p.mode==="pt"){if(pt===undefined)pend=true;else ok=fit(pt)}
       else{if(fit(car)||fit(pt)){pend=false}else if(car!==undefined&&pt!==undefined)ok=false;else pend=true}}
     if(pend)out.pending=true;
-    if(!ok){if(p.soft)out.soft.push(lab+" (max "+p.limit+(p.mode==="km"?" km":" min")+")");else out.ok=false}});
+    if(!ok){if(p.soft)out.soft.push(esc(lab)+" (max "+p.limit+(p.mode==="km"?" km":" min")+")");else out.ok=false}});
   return out}
 function placesUI(){
   const L=$("placeList");L.innerHTML=places.map((p,i)=>"<div class='place' data-i='"+i+"'><button type='button' class='pl-del'><span aria-hidden='true'>✕</span><span class='srmsg'>Remove place</span>"+(p.label?"<span class='srmsg'"+(ownLab(p.label)?" translate='no'":"")+"> "+esc(p.label)+"</span>":"")+"</button>"+
@@ -1058,7 +1058,7 @@ function placesUI(){
   workOptions();
   $("addPlace").classList.toggle("hide",places.length>=3)}
 function workOptions(){const sel=$("fWork");if(!sel)return;const cur=sel.value||"hb";
-  sel.innerHTML="<option value='hb'>Zürich HB (public transport)</option>"+places.map((p,i)=>p.lat!=null?"<option value='"+i+"'>"+(p.label||"Place "+(i+1))+" ("+(p.mode==="car"?"car":p.mode==="pt"?"public transport":"fastest")+")</option>":"").join("")+"<option value='none'>I don't commute</option>";
+  sel.innerHTML="<option value='hb'>Zürich HB (public transport)</option>"+places.map((p,i)=>p.lat!=null?"<option value='"+i+"'>"+(p.label?esc(p.label):"Place "+(i+1))+" ("+(p.mode==="car"?"car":p.mode==="pt"?"public transport":"fastest")+")</option>":"").join("")+"<option value='none'>I don't commute</option>";
   sel.value=[...sel.options].some(o=>o.value===cur)?cur:"hb"}
 function startPlace(p){if(p.lat==null)return;if(p.mode!=="km"&&p.mode!=="pt")loadCar(p)}
 let geoT=null;
@@ -1477,7 +1477,7 @@ function renderFind(){
   let pending=0;all.forEach(x=>{x.pl=placeCheck(x.bfs);
     const budget=x.eqOk&&x.incOk,workSoft=f.must==="soft"&&!x.near&&!x.mPending;
     if(budget&&x.pl.ok)x.pl.needPT.forEach(p=>queuePT(p,x.bfs));
-    x.miss=[...x.pl.soft];if(workSoft)x.miss.unshift(wl+" (max "+f.maxMin+" min)");
+    x.miss=[...x.pl.soft];if(workSoft)x.miss.unshift(esc(wl)+" (max "+f.maxMin+" min)");
     const hardOk=budget&&x.pl.ok&&(x.near||f.must==="soft");
     x.wait=hardOk&&(x.pl.pending||x.mPending);if(x.wait)pending++;
     x.ok=hardOk&&!x.wait});
