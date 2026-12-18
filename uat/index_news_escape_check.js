@@ -16,7 +16,7 @@ const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ct
 await p.route(u=>!/localhost/.test(u.href),r=>r.abort());
 await p.route(/data\/demo\.json/,r=>r.fulfill({contentType:'application/json',body:JSON.stringify(demo)}));
 await p.route(/data\/cantons\.json/,r=>r.fulfill({contentType:'application/json',body:JSON.stringify(cant)}));
-await p.goto(process.env.URL+'index.html');await p.waitForFunction(()=>typeof DATA!=='undefined'&&DATA&&DATA.m,{timeout:30000});await p.waitForTimeout(600);
+await p.goto((process.env.URL||'http://localhost:8765/')+'index.html');await p.waitForFunction(()=>typeof DATA!=='undefined'&&DATA&&DATA.m,{timeout:30000});await p.waitForTimeout(600);
 // 3) shapes
 let r=await p.evaluate(async()=>{await kLoad();const ks=Object.keys(DATA.shapes);const bad=ks.filter(k=>!/^\d+$/.test(k));
   const c=Object.values(KC.c).filter(x=>x.shapes);const cb=c.flatMap(x=>Object.keys(x.shapes)).filter(k=>!/^\d+$/.test(k));
