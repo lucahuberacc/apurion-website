@@ -986,6 +986,8 @@ function investCard(bfs,P,E,f,iv){
 // Addresses are searched with swisstopo; car times come from the FOSSGIS OSRM server (max. 1 request/s,
 // one request covers up to 100 municipalities); public transport from transport.opendata.ch, queried only
 // for municipalities still in question and cached. Places are kept in this browser only.
+// labels the app sets itself (assistant) are translated like other text; names people type are kept as typed
+const APPLAB=["Work","Work (Zürich)","Family"],ownLab=l=>!!l&&!APPLAB.includes(l);
 const PKEY="apurion.places",MODES={car:"by car",pt:"by public transport",any:"car or public transport",km:"distance (straight line)"};
 let places=[];try{places=JSON.parse(localStorage.getItem(PKEY)||"[]")}catch(e){}
 const savePlaces=()=>{try{localStorage.setItem(PKEY,JSON.stringify(places))}catch(e){}};
@@ -1031,13 +1033,15 @@ function minutes2(dur){if(!dur)return null;const[d,h]=dur.split("d"),[hh,mm]=h.s
 let rT=null;const schedRender=()=>{clearTimeout(rT);rT=setTimeout(render,400)};
 // status of one municipality against all places: {ok, pending, txt[]}
 function placeCheck(bfs){const out={ok:true,pending:false,txt:[],needPT:[],soft:[]};
-  places.forEach(p=>{if(p.lat==null||!p.limit)return;const k=pkey(p),lab=p.label||"place";
+  places.forEach(p=>{if(p.lat==null||!p.limit)return;const k=pkey(p),lab=p.label||"place",
+      // fixed translatable phrase + the place name as typed (not translated); unnamed places and app labels stay translatable
+      to=pre=>"<span>"+pre+" <span"+(ownLab(p.label)?" translate='no'":"")+">"+esc(lab)+"</span></span>";
     const km=kmTo(bfs,p),car=carT(k,bfs),pt=PT[k]?PT[k][bfs]:undefined;
     const fit=v=>v!=null&&v<=p.limit;let ok=true,pend=false;
-    if(p.mode==="km"){out.txt.push(km.toFixed(0)+" km to "+lab);ok=km<=p.limit}
+    if(p.mode==="km"){out.txt.push(to(km.toFixed(0)+" km to"));ok=km<=p.limit}
     else{
-      if(p.mode==="car"||p.mode==="any"){if(car===undefined)pend=true;else if(car!=null)out.txt.push(car+" min by car to "+lab)}
-      if(p.mode==="pt"||p.mode==="any"){if(pt===undefined)out.needPT.push(p);else if(pt!=null)out.txt.push(pt+" min by public transport to "+lab)}
+      if(p.mode==="car"||p.mode==="any"){if(car===undefined)pend=true;else if(car!=null)out.txt.push(to(car+" min by car to"))}
+      if(p.mode==="pt"||p.mode==="any"){if(pt===undefined)out.needPT.push(p);else if(pt!=null)out.txt.push(to(pt+" min by public transport to"))}
       if(p.mode==="car"){if(car!==undefined)ok=fit(car)}
       else if(p.mode==="pt"){if(pt===undefined)pend=true;else ok=fit(pt)}
       else{if(fit(car)||fit(pt)){pend=false}else if(car!==undefined&&pt!==undefined)ok=false;else pend=true}}
@@ -1045,7 +1049,7 @@ function placeCheck(bfs){const out={ok:true,pending:false,txt:[],needPT:[],soft:
     if(!ok){if(p.soft)out.soft.push(lab+" (max "+p.limit+(p.mode==="km"?" km":" min")+")");else out.ok=false}});
   return out}
 function placesUI(){
-  const L=$("placeList");L.innerHTML=places.map((p,i)=>"<div class='place' data-i='"+i+"'><button type='button' class='pl-del' aria-label='Remove'>✕</button>"+
+  const L=$("placeList");L.innerHTML=places.map((p,i)=>"<div class='place' data-i='"+i+"'><button type='button' class='pl-del'><span aria-hidden='true'>✕</span><span class='srmsg'>Remove place</span>"+(p.label?"<span class='srmsg'"+(ownLab(p.label)?" translate='no'":"")+"> "+esc(p.label)+"</span>":"")+"</button>"+
     "<div><label>Name</label><input class='pl-label' value='"+(p.label||"").replace(/'/g,"&#39;")+"' placeholder='e.g. Parents'></div>"+
     "<div><label>How</label><select class='pl-mode'>"+Object.entries(MODES).map(([k,v])=>"<option value='"+k+"'"+(p.mode===k?" selected":"")+">"+v+"</option>").join("")+"</select></div>"+
     "<div class='w'><label>Address or place</label><input class='pl-q' autocomplete='off' value='"+(p.q||"").replace(/'/g,"&#39;")+"' placeholder='Street and town in Switzerland'><div class='pl-sug hide'></div>"+(p.lat!=null?"<span class='pl-ok'>✓ found</span>":"")+"</div>"+
@@ -1062,11 +1066,12 @@ function wirePlaces(){
   $("addPlace").addEventListener("click",()=>{places.push({label:"",mode:"car",limit:30,lat:null,lon:null,q:""});savePlaces();placesUI()});
   const box=$("placeList");
   box.addEventListener("click",e=>{const row=e.target.closest(".place");if(!row)return;const i=+row.dataset.i;
-    if(e.target.classList.contains("pl-del")){places.splice(i,1);savePlaces();placesUI();render();return}
+    if(e.target.closest(".pl-del")){places.splice(i,1);savePlaces();placesUI();render();return}
     const s=e.target.closest(".pl-sug div");if(s){const p=places[i];p.q=s.dataset.l;p.lat=+s.dataset.lat;p.lon=+s.dataset.lon;
       if(!p.label){const m=s.dataset.l.match(/\d{4}\s+(.+)$/);p.label=m?m[1]:s.dataset.l}savePlaces();placesUI();startPlace(p);render()}});
   box.addEventListener("input",e=>{const row=e.target.closest(".place");if(!row)return;const i=+row.dataset.i,p=places[i];
-    if(e.target.classList.contains("pl-label")){p.label=e.target.value;savePlaces();workOptions();schedRender()}
+    if(e.target.classList.contains("pl-label")){p.label=e.target.value;savePlaces();
+      {const d=e.target.closest(".place").querySelector(".pl-del");d.querySelectorAll(".srmsg+.srmsg").forEach(n=>n.remove());if(p.label){const n=document.createElement("span");n.className="srmsg";if(ownLab(p.label))n.setAttribute("translate","no");n.textContent=" "+p.label;d.appendChild(n)}}workOptions();schedRender()}
     if(e.target.classList.contains("pl-lim")){p.limit=parseFloat(e.target.value)||0;savePlaces();schedRender()}
     if(e.target.classList.contains("pl-mode")){p.mode=e.target.value;savePlaces();placesUI();startPlace(p);render()}
     if(e.target.classList.contains("pl-soft")){p.soft=!!e.target.value;savePlaces();render()}
@@ -1191,7 +1196,7 @@ function cardData(bfs){const f=findIn(),x=findOne(bfs,f);if(!x)return null;x.pl=
   const t=trn(bfs),reg=REGION[bfs]?RENT_LAB[REGION[bfs]]:"";
   const work=f.work==="none"?"–":x.m==null?"…":x.m>=999?"no connection":x.m+" min";
   const notes=[];if(x.vpct!=null&&x.vsig)notes.push(Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"cheaper":"pricier")+" than its location suggests.");
-  if(x.inv&&invOn())notes.push("Prices grew about "+(x.inv.g*100).toFixed(1)+" % a year.");x.pl.txt.forEach(s=>notes.push(s.charAt(0).toUpperCase()+s.slice(1)+"."));
+  if(x.inv&&invOn())notes.push("Prices grew about "+(x.inv.g*100).toFixed(1)+" % a year.");x.pl.txt.forEach(s=>notes.push(s+"."));
   return{x,miss,work,tag:[reg?reg.charAt(0).toUpperCase()+reg.slice(1):"",t&&t.trainsPerHour?t.trainsPerHour+" trains an hour":""].filter(Boolean).join(" · "),note:notes.slice(0,2).join(" ")}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const photoCredit=ph=>"<a class='gcredit' href='"+esc(ph.page)+"' target='_blank' rel='noopener'>Photo: "+esc(ph.by)+", "+esc(ph.lic)+"</a>";
@@ -1512,7 +1517,7 @@ function renderFind(){
     c.push(seg(2,"Tax "+mo(x.parts[2])+" · "+(x.sf<=mT?"low":"higher")+" rate "+x.sf.toFixed(0)+" %","tax","pct"));
     if(x.m!=null&&x.m<999&&f.work!=="none")c.push(seg(3,"Commute "+mo(x.parts[3])+" · "+x.m+" min"+(x.m<=mM?" (short)":" (longer)"),"time","clock"));
     c.push(seg(-1,"Rent "+mo(x.rentY)+(invOn()?"":" + same tax"),"rent"));
-    (x.pl&&x.pl.txt||[]).forEach(t=>{if(f.work!=="hb"&&f.work!=="none"&&t.indexOf(f.work.label||"\u0000")>=0)return;c.push(chipH("pin",t))});
+    (x.pl&&x.pl.txt||[]).forEach(t=>{if(f.work!=="hb"&&f.work!=="none"&&t.indexOf(">"+esc(f.work.label||"\u0000")+"<")>=0)return;c.push(chipH("pin",t))});
     if(x.trains)c.push(chipH("train",x.trains+" trains/h, "+(x.trains>=mR?"frequent":"fewer")));
     if(x.vpct!=null&&x.vsig)c.push(chipH("tag",Math.abs(x.vpct).toFixed(0)+" % "+(x.vpct<0?"below":"above")+" its location's price",null,"value"));
     if(invOn()&&x.inv)c.push(chipH("up","value "+(x.inv.g>=0?"+":"")+(x.inv.g*100).toFixed(1)+" %/yr",null,"gain"));
