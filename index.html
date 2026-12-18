@@ -367,6 +367,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 /* Foto-URLs: nur https:// oder eigene Pfade unter img/; Zeichen, die CSS oder das Attribut beenden könnten, prozentkodiert. Links nur https:// */
 const cssUrl=u=>{u=String(u||"");return /^(https:\/\/|img\/)/.test(u)?"url('"+u.replace(/["'()\\\s<>]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase().padStart(2,"0"))+"')":"none"};
 const httpsUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
+/* Kartenflächen aus den Geodaten nur übernehmen, wenn der Schlüssel eine BFS-Nummer ist und der Pfad nur aus SVG-Befehlen und Zahlen besteht
+   (die Pfade werden an vielen Stellen als HTML-Attribut eingesetzt; Prüfung ChatGPT 18.12.2026) */
+const cleanShapes=o=>{const r={};Object.entries(o||{}).forEach(([k,d])=>{if(/^\d{1,5}$/.test(k)&&typeof d==="string"&&/^[MLHVCSQTAZmlhvcsqtaz0-9.,\s-]+$/.test(d))r[k]=d});return r};
 /* Sprache: DE (Standard), FR, IT, EN, ES. Texte sind im Code deutsch; T() übersetzt mit dem Wörterbuch in demo-i18n.js */
 const LANGS={de:"Deutsch",fr:"Français",it:"Italiano",en:"English",es:"Español"},LOCS={de:"de-CH",fr:"fr-CH",it:"it-CH",en:"en-CH",es:"es-CH"};
 let LANG=(()=>{try{const l=localStorage.getItem("apurion.lang");if(LANGS[l])return l}catch(e){}return "de"})();
@@ -1161,7 +1164,7 @@ function kInfo(k,b){const c=KC.c[k],y=KY[k],v=kVal(c,b,y),n=esc(c.names[b]||b),g
     (c.rng&&c.rng[b]?" · "+T("Modellspanne {0}–{1}, nicht validiert",kchf(c.rng[b][0]),kchf(c.rng[b][1])):"")+(g?" · "+T("Wert der Gruppe «{0}»",esc(g)):""))+" · <a href='#gemeinde/"+b+"'>"+T("Details")+"</a>"}
 function kTlYear(y){if(!KI||!KC)return;const k=KT[KI],c=KC.c[k];if(!c||!c.years)return;const v=Math.max(c.years[0],Math.min(c.years[1],y));if(KY[k]===v)return;KY[k]=v;const r=$("kr-"+k);if(r)r.value=v;kPaint(k);kRankPaint(k)}
 function kEnsure(){KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el&&!el.querySelector("svg"))kRender(k)})}
-function kLoad(){if(KC){kEnsure();return Promise.resolve(KC)}if(kLoad.p)return kLoad.p;kLoad.p=fetch("data/cantons.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{KC=d;KT.slice(1).forEach(kRender);return d}).catch(()=>{kLoad.p=null;KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el)el.innerHTML="<p class='hinfo'>"+T("Die Daten konnten nicht geladen werden.")+"</p>"})});return kLoad.p}
+function kLoad(){if(KC){kEnsure();return Promise.resolve(KC)}if(kLoad.p)return kLoad.p;kLoad.p=fetch("data/cantons.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Object.values((d&&d.c)||{}).forEach(c=>{if(c&&c.shapes)c.shapes=cleanShapes(c.shapes)});KC=d;KT.slice(1).forEach(kRender);return d}).catch(()=>{kLoad.p=null;KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el)el.innerHTML="<p class='hinfo'>"+T("Die Daten konnten nicht geladen werden.")+"</p>"})});return kLoad.p}
 function kSet(i,scroll){i=Math.max(0,Math.min(KT.length-1,i));const tr=$("ktr");if(!tr)return;
   if(scroll)tr.scrollTo({left:i*tr.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   if(i===KI&&!scroll)return;KI=i;kKeep();
@@ -1635,18 +1638,21 @@ const fdate=d=>new Date(d+"T12:00:00").toLocaleDateString(LOC(),{day:"numeric",m
 const HA={new:"Neubau",replace:"Ersatzneubau",demolish:"Abbruch",renovate:"Umbau",extend:"Erweiterung",raise:"Aufstockung",convert:"Umnutzung"};
 const HB={mfh:["Mehrfamilienhaus","Mehrfamilienhäuser"],efh:["Einfamilienhaus","Einfamilienhäuser"],defh:["Doppeleinfamilienhaus","Doppeleinfamilienhäuser"],rh:["Reihenhaus","Reihenhäuser"],wh:["Wohngebäude","Wohngebäude "]};
 const HO={mobile:"Mobilfunkanlage",school:"Schule oder Kindergarten",commercial:"Gewerbebau",road:"Strassenprojekt"};
-function headline(it){const h=it.h||{},p=[];
-  (h.b||[]).forEach(([n,c])=>p.push(n>1?n+" "+T(HB[c][1]).trim():T(HB[c][0])));
-  if(h.w)p.push(T("{0} Wohnungen",h.w));if(!p.length&&h.o)p.push(T(HO[h.o]));if(h.g)p.push(T("Tiefgarage"));if(h.d&&h.a!=="replace")p.push(T("nach Abbruch"));
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function headline(it){const h=Object.assign({},it.h||{}),p=[];if(!own(HO,h.o))h.o=0;if(!own(HA,h.a))h.a=0;
+  (Array.isArray(h.b)?h.b:[]).forEach(([n,c])=>{n=Math.round(+n)||1;if(own(HB,c))p.push(n>1?n+" "+T(HB[c][1]).trim():T(HB[c][0]))});
+  if(+h.w>0)p.push(T("{0} Wohnungen",Math.round(+h.w)));if(!p.length&&h.o)p.push(T(HO[h.o]));if(h.g)p.push(T("Tiefgarage"));if(h.d&&h.a!=="replace")p.push(T("nach Abbruch"));
   const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);if(!h.a&&!(h.b||[]).length&&!h.w&&h.o)return cap(T(HO[h.o]));
-  const a=h.a?T(HA[h.a]):T(KL[it.k]);if(!p.length)return a+(it.s?" – "+esc(it.s):"");const sep=LANG==="fr"?" : ":": ";
+  const a=h.a?T(HA[h.a]):T(KL[own(KL,it.k)?it.k:"andere"]);if(!p.length)return a+(it.s?" – "+esc(it.s):"");const sep=LANG==="fr"?" : ":": ";
   return (h.n?"«"+esc(h.n)+"» – ":"")+a+sep+p.join(", ")}
-function nItem(it,withName){return "<li class='ni'>"+nico(it.k)+"<div class='nb'><div class='nh'><span class='nk k-"+it.k+"'>"+T(KL[it.k])+"</span><span class='nd'>"+fdate(it.d)+"</span>"+
-  (withName?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(DATA.m[it.b].n)+"</a>":"")+"</div>"+(()=>{const hl=LANG!=="de"&&headline(it);return hl?"<p class='nt nhl'>"+hl+"</p><p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"<p class='nt' lang='de'>"+esc(it.t)+"</p>"})()+
+/* Kategorie nur aus KL, Gemeinde nur mit bekannter BFS-Nummer verlinken (Werte aus build_news.py; Prüfung ChatGPT 18.12.2026) */
+function nItem(it,withName){const k=own(KL,it.k)?it.k:"andere",gm=/^\d{1,5}$/.test(String(it.b))&&DATA.m[it.b];
+  return "<li class='ni'>"+nico(k)+"<div class='nb'><div class='nh'><span class='nk k-"+k+"'>"+T(KL[k])+"</span><span class='nd'>"+fdate(it.d)+"</span>"+
+  (withName&&gm?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(gm.n)+"</a>":"")+"</div>"+(()=>{const hl=LANG!=="de"&&headline(it);return hl?"<p class='nt nhl'>"+hl+"</p><p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"<p class='nt' lang='de'>"+esc(it.t)+"</p>"})()+
   "<p class='ns'>"+[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ")+"</p>"+
   (it.id?"<a class='nlink' href='https://amtsblatt.zh.ch/api/v1/publications/"+encodeURIComponent(it.id)+"/pdf' target='_blank' rel='noopener'>"+T("Publikation im Amtsblatt (PDF)")+" ↗</a>":"")+"</div></li>"}
 function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.src)),new Date(N.updated).toLocaleDateString(LOC()))+(LANG!=="de"?" "+T("Projekttexte im Original (Deutsch)."):"")+
-  " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+" <a href='"+N.mapUrl+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a></p>"}
+  " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+(httpsUrl(N.mapUrl)?" <a href='"+esc(httpsUrl(N.mapUrl))+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a>":"")+"</p>"}
 /* Gekürzte Meldungen: sichtbare Schaltfläche «Mehr anzeigen» mit aria-expanded, damit das Aufklappen auch per Tastatur geht (Prüfung ChatGPT 13.12.2026) */
 let ntSeq=0;
 /* Sichtbarer Aktionstext wechselt «Mehr anzeigen»/«Weniger anzeigen», Zustand zusätzlich über aria-expanded (Pfeil ▾/▴ rein visuell).
@@ -1693,7 +1699,7 @@ function newsMuni(b){const el=$("mnews");if(!el)return;if(!el.querySelector(".sp
 const NDAYS=14;let FINN=null;
 function finNews(){return FINN||(FINN=fetch("data/fin_news.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))}
 function fItem(it){return "<li class='ni'>"+nico("fin")+"<div class='nb'><div class='nh'><span class='nk k-fin'>"+esc(it.s)+"</span><span class='nd'>"+fdate(it.d)+"</span></div>"+
-  "<p class='nt'><a class='nflink' href='"+esc(it.u)+"' target='_blank' rel='noopener'>"+esc(it.t)+" ↗</a></p></div></li>"}
+  "<p class='nt'>"+(httpsUrl(it.u)?"<a class='nflink' href='"+esc(httpsUrl(it.u))+"' target='_blank' rel='noopener'>"+esc(it.t)+" ↗</a>":esc(it.t))+"</p></div></li>"}
 /* Zins-Ticker über den News: Hypothekarzinsen im Neugeschäft (SNB-Datenportal, data/rates.json), Verlauf 10 J. der letzten 24 Monate */
 let RTS=null;function rateData(){return RTS||(RTS=fetch("data/rates.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))}
 function rateTicker(R){if(!R||!R.fix10)return "";const s=R.series&&R.series.fix10||{},ms=Object.keys(s).sort().slice(-24),v=ms.map(m=>s[m]);
@@ -1892,7 +1898,7 @@ function gRate(s,y){const r=gTrend(s,y);if(!r)return null;
 function gGrowth(d){const Y=Math.max(...Object.values(d.m).flatMap(m=>Object.keys(m.etw||{}).map(Number)));
   for(const m of Object.values(d.m)){const g={};for(const t of ["etw","efh"]){const r=gRate(m[t],Y);if(r)g[t]=r}if(Object.keys(g).length)m.g=g;else delete m.g}}
 function loadData(){$("view").innerHTML="<div class='spin'></div><p style='text-align:center;color:var(--muted)'>"+T("Daten werden geladen…")+"</p>";
-  fetch("data/demo.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{DATA=d;gGrowth(d);route()}).catch(()=>{
+  fetch("data/demo.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{if(d)d.shapes=cleanShapes(d.shapes);DATA=d;gGrowth(d);route()}).catch(()=>{
     $("view").innerHTML="<div class='empty card'><b>"+T("Die Daten konnten nicht geladen werden.")+"</b><p>"+T("Bitte prüfe die Internetverbindung.")+"</p><div class='btns'><button class='cta' id='retry'>"+T("Erneut versuchen")+"</button></div></div>";$("retry").onclick=loadData})}
 STACK.push(location.hash.replace(/^#\/?/,""));setLang(LANG);langBar(false);loadData();
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
