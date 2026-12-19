@@ -1736,12 +1736,16 @@ function rateTicker(R){if(!R||!R.fix10)return "";const s=R.series&&R.series.fix1
     "<div class='rtr'>"+chip("Fest 5 Jahre",R.fix5)+chip("Variabel",R.variable)+"</div>"+
     "<p class='hint' style='margin:4px 0 0'>"+T("Durchschnitt neuer Hypotheken aller Banken, {0}. Quelle: SNB-Datenportal.",mon(R.fix10.month))+"</p>"+bundRow(R,pc,mon)+"</div>"}
 /* Tagesaktuelle Rendite 10-jähriger Bundesobligationen (SNB, data/bund.json): zeigt die Richtung, bevor die Hypothekenstatistik nachzieht */
-function bundRow(R,pc,mon){const B=R.bund;if(!B||!B.now||typeof B.now.y!=="number")return "";const day=new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric"});
-  const d=B.ref&&typeof B.ref.y==="number"&&B.ref.month===R.fix10.month?B.now.y-B.ref.y:null,ar=d==null||Math.abs(d)<.005?"":" <em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+Math.abs(d).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"</em>";
-  const S=B.spread||{};
-  return "<div class='rbund'><span class='rch'><small>"+T("Bundesobligation 10 Jahre, {0}",day)+"</small><b>"+pc(B.now.y)+ar+"</b></span>"+
-    (d!=null?"<span class='rm'>"+T("gegenüber dem Schnitt im {0}",mon(B.ref.month))+"</span>":"")+"</div>"+
-    (S.mean!=null?"<p class='hint' style='margin:4px 0 0'>"+T("Neue 10-jährige Festhypotheken lagen in den letzten {0} Monaten {1} bis {2} Prozentpunkte über dieser Rendite (im Schnitt {3}). Einzelne Angebote liegen deutlich tiefer als der Durchschnitt. Quelle: SNB.",S.months,num2(S.lo),num2(S.hi),num2(S.mean))+"</p>":"")}
+function bundRow(R,pc,mon){const B=R.bund;if(!B||!B.now||typeof B.now.y!=="number"||!B.ref||typeof B.ref.y!=="number"||B.ref.month!==R.fix10.month)return "";
+  /* Estimate for today: today's 10-year Confederation bond yield + the margin of the latest SNB month (average rate of new 10-year fixed mortgages minus that month's mean yield).
+     Range: the same with the lowest and highest monthly margin of the last 24 months. */
+  const day=new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric"}),f2=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2});
+  const mg=R.fix10.rate-B.ref.y,est=B.now.y+mg,d=est-R.fix10.rate,S=B.spread||{};
+  const ar=Math.abs(d)<.005?"":" <em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+f2(Math.abs(d))+"</em>";
+  return "<div class='rbund'><span class='rch'><small>"+T("Geschätzt heute, {0}",day)+"</small><b>≈ "+pc(est)+ar+(ar?" <span class='rm' style='font-size:.8rem;font-weight:400'>"+T("gegenüber {0}",mon(R.fix10.month))+"</span>":"")+"</b></span></div>"+
+    "<p class='hint' style='margin:4px 0 0'>"+T("Rendite 10-jähriger Bundesobligationen ({0}) plus der Aufschlag der Banken im {1} ({2} Prozentpunkte).",pc(B.now.y),mon(R.fix10.month),f2(mg))+
+    (S.lo!=null?" "+T("Mit dem tiefsten und höchsten Aufschlag der letzten {0} Monate: {1} bis {2}.",S.months,f2(B.now.y+S.lo),pc(B.now.y+S.hi).replace(" %","\u00a0%")):"")+
+    " "+T("Durchschnitt aller Banken; gute Angebote liegen tiefer. Quelle: SNB.")+"</p>"}
 function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,z=nb.querySelector(".nzh");if(z)z.hidden=!zh;nb.hidden=!zh&&!nb.querySelector(".nfin")}
 function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const box=$("cnews");if(!box)return;
   const cut=new Date(Date.now()-NDAYS*864e5),cs=cut.getFullYear()+"-"+String(cut.getMonth()+1).padStart(2,"0")+"-"+String(cut.getDate()).padStart(2,"0");
