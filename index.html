@@ -319,6 +319,7 @@ table.wt{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95rem;fon
 .rss3{list-style:none;margin:6px 0 16px;padding:0;display:grid;gap:10px}.rss3 li{display:flex;align-items:center;gap:12px;font-size:1.02rem}
 .rsn{flex:0 0 26px;height:26px;border-radius:13px;background:var(--accent);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}.rsi{font-size:1.3rem}
 .rsb{display:flex;flex-direction:column;gap:8px}.rsb .cta,.rsb .sec{width:100%;text-align:center;justify-content:center;box-sizing:border-box;text-decoration:none}
+.rbund{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:.5px solid var(--line)}.rbund .rch b{font-size:1.05rem}.rbund em{font-style:normal;font-size:.8rem;font-weight:600}.rbund em.up{color:#D73027}.rbund em.dn{color:#1A9850}.rbund>.rm{font-size:.8rem}
 li.ni.flash{animation:niflash 1.4s ease}@keyframes niflash{0%,40%{background:var(--accent2)}100%{background:transparent}}
 .hcurve .ax{font-size:10px;fill:var(--muted)}.hcurve .hbl{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}.hcurve .hbd{fill:var(--card);stroke:#34C759;stroke-width:2.5}.hcurve .hbt{font-size:10.5px;font-weight:600;fill:var(--ink)}.hcurve .hv{font-size:12px;font-weight:650;fill:var(--ink)}
 .kv.hin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kv.hin input{width:100%;min-width:0}.kv.hin div div.field{padding:2px 10px}
@@ -1707,7 +1708,8 @@ function finNews(){return FINN||(FINN=fetch("data/fin_news.json",{cache:"no-cach
 function fItem(it){return "<li class='ni'>"+nico("fin")+"<div class='nb'><div class='nh'><span class='nk k-fin'>"+esc(it.s)+"</span><span class='nd'>"+fdate(it.d)+"</span></div>"+
   "<p class='nt'><a class='nflink' href='"+esc(it.u)+"' target='_blank' rel='noopener'>"+esc(it.t)+" ↗</a></p></div></li>"}
 /* Zins-Ticker über den News: Hypothekarzinsen im Neugeschäft (SNB-Datenportal, data/rates.json), Verlauf 10 J. der letzten 24 Monate */
-let RTS=null;function rateData(){return RTS||(RTS=fetch("data/rates.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))}
+let RTS=null;function rateData(){const j=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  return RTS||(RTS=Promise.all([j("data/rates.json"),j("data/bund.json")]).then(([r,b])=>{if(r&&b&&b.now)r.bund=b;return r}))}
 function rateTicker(R){if(!R||!R.fix10)return "";const s=R.series&&R.series.fix10||{},ms=Object.keys(s).sort().slice(-24),v=ms.map(m=>s[m]);
   const pc=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+" %",mon=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
   const prev=v.length>1?v[v.length-2]:null,d=prev!=null?R.fix10.rate-prev:0,arr=Math.abs(d)<.005?"":"<em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+Math.abs(d).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"</em>";
@@ -1716,7 +1718,14 @@ function rateTicker(R){if(!R||!R.fix10)return "";const s=R.series&&R.series.fix1
   const chip=(l,o)=>o?"<span class='rch'><small>"+T(l)+"</small><b>"+pc(o.rate)+"</b></span>":"";
   return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T("Festhypothek 10 Jahre")+"</small><b>"+pc(R.fix10.rate)+" "+arr+"</b></span>"+sp+"</div>"+
     "<div class='rtr'>"+chip("Fest 5 Jahre",R.fix5)+chip("Variabel",R.variable)+"</div>"+
-    "<p class='hint' style='margin:4px 0 0'>"+T("Durchschnitt neuer Hypotheken aller Banken, {0}. Quelle: SNB-Datenportal.",mon(R.fix10.month))+"</p></div>"}
+    "<p class='hint' style='margin:4px 0 0'>"+T("Durchschnitt neuer Hypotheken aller Banken, {0}. Quelle: SNB-Datenportal.",mon(R.fix10.month))+"</p>"+bundRow(R,pc,mon)+"</div>"}
+/* Tagesaktuelle Rendite 10-jähriger Bundesobligationen (SNB, data/bund.json): zeigt die Richtung, bevor die Hypothekenstatistik nachzieht */
+function bundRow(R,pc,mon){const B=R.bund;if(!B||!B.now||typeof B.now.y!=="number")return "";const day=new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric"});
+  const d=B.ref&&typeof B.ref.y==="number"&&B.ref.month===R.fix10.month?B.now.y-B.ref.y:null,ar=d==null||Math.abs(d)<.005?"":" <em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+Math.abs(d).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"</em>";
+  const S=B.spread||{};
+  return "<div class='rbund'><span class='rch'><small>"+T("Bundesobligation 10 Jahre, {0}",day)+"</small><b>"+pc(B.now.y)+ar+"</b></span>"+
+    (d!=null?"<span class='rm'>"+T("gegenüber dem Schnitt im {0}",mon(B.ref.month))+"</span>":"")+"</div>"+
+    (S.mean!=null?"<p class='hint' style='margin:4px 0 0'>"+T("Neue 10-jährige Festhypotheken lagen in den letzten {0} Monaten {1} bis {2} Prozentpunkte über dieser Rendite (im Schnitt {3}). Einzelne Angebote liegen deutlich tiefer als der Durchschnitt. Quelle: SNB.",S.months,num2(S.lo),num2(S.hi),num2(S.mean))+"</p>":"")}
 function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,z=nb.querySelector(".nzh");if(z)z.hidden=!zh;nb.hidden=!zh&&!nb.querySelector(".nfin")}
 function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const box=$("cnews");if(!box)return;
   const cut=new Date(Date.now()-NDAYS*864e5),cs=cut.getFullYear()+"-"+String(cut.getMonth()+1).padStart(2,"0")+"-"+String(cut.getDate()).padStart(2,"0");
