@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Selbsttest für tools/check_data.py: echte Daten bestehen, eingeschleuste Werte fallen durch.
+
+Aufruf: python tools/check_data_test.py
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+CHECK = os.path.join(HERE, "check_data.py")
+FILES = ["demo.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "news.json", "fin_news.json"]
+
+
+def run(base):
+    r = subprocess.run([sys.executable, CHECK, base], capture_output=True, text=True)
+    return r.returncode, r.stdout
+
+
+def first_bfs(d):
+    return next(iter(d))
+
+
+def case(name, fn):
+    tmp = tempfile.mkdtemp()
+    try:
+        for f in FILES:
+            shutil.copy(os.path.join(ROOT, "data", f), tmp)
+        fn(tmp)
+        code, out = run(tmp)
+        return name, code, out
+    finally:
+        shutil.rmtree(tmp)
+
+
+def edit(base, f, mut):
+    p = os.path.join(base, f)
+    with open(p, encoding="utf-8") as fh:
+        d = json.load(fh)
+    mut(d)
+    with open(p, "w", encoding="utf-8") as fh:
+        json.dump(d, fh, ensure_ascii=False)
+
+
+def m_tax(d):
+    d["meta"]["taxYear"] = "<img id=ty src=x>"
+
+
+def m_years(d):
+    d["c"]["bl"]["years"] = ["2008' onfocus='x", 2025]
+
+
+def m_wh(d):
+    d["c"]["tg"]["w"] = "1000\" onload=\"x"
+
+
+def m_key(d):
+    v = d["c"]["ge"]["names"]
+    v["<b>x</b>"] = "y"
+
+
+def m_url(d):
+    d["c"]["bl"]["url"] = "javascript:alert(1)"
+
+
+def m_label(d):
+    d["zh"][0]["n"] = "<i>Zürich</i>"
+
+
+def m_news(d):
+    d["m"]["<svg onload=x>"] = d["m"][first_bfs(d["m"])]
+
+
+def m_news_url(d):
+    d["srcUrl"] = "http://example.org"
+
+
+def m_news_count(d):
+    d["m"][first_bfs(d["m"])]["n90"] = "<img src=x onerror=alert(1)>"
+
+
+def m_news_id(d):
+    for o in d["m"].values():
+        if o.get("items"):
+            o["items"][0]["id"] = "x' onmouseover='alert(1)"
+            return
+
+
+def m_rate(d):
+    d["fix10"]["rate"] = "2.0<b>"
+
+
+def m_price_years(d):
+    d["meta"]["priceYears"] = [2007]
+
+
+def main():
+    ok = True
+    code, out = run(os.path.join(ROOT, "data"))
+    print(("PASS" if code == 0 else "FAIL") + " echte Daten bestehen: " + out.strip())
+    ok &= code == 0
+    bad = [
+        ("demo meta.taxYear mit Tag", lambda b: edit(b, "demo.json", m_tax)),
+        ("demo meta.priceYears unvollständig", lambda b: edit(b, "demo.json", m_price_years)),
+        ("cantons c.bl.years als Text", lambda b: edit(b, "cantons.json", m_years)),
+        ("cantons c.tg.w als Text", lambda b: edit(b, "cantons.json", m_wh)),
+        ("cantons Gemeinde-Schlüssel mit Tag", lambda b: edit(b, "cantons.json", m_key)),
+        ("cantons url javascript:", lambda b: edit(b, "cantons.json", m_url)),
+        ("labels Name mit Tag", lambda b: edit(b, "labels.json", m_label)),
+        ("rates fix10.rate als Text", lambda b: edit(b, "rates.json", m_rate)),
+        ("news Gemeinde-Schlüssel mit Tag", lambda b: edit(b, "news.json", m_news)),
+        ("news srcUrl http", lambda b: edit(b, "news.json", m_news_url)),
+        ("news Zähler n90 mit Tag", lambda b: edit(b, "news.json", m_news_count)),
+        ("news Amtsblatt-ID mit «'»", lambda b: edit(b, "news.json", m_news_id)),
+        ("demo.json fehlt", lambda b: os.remove(os.path.join(b, "demo.json"))),
+    ]
+    for name, fn in bad:
+        n, code, out = case(name, fn)
+        good = code == 1
+        ok &= good
+        print(("PASS" if good else "FAIL") + f" fällt durch: {n}" + ("" if good else f" (exit {code})"))
+    # Fremdtext mit «<» und «"» in news.json bleibt erlaubt (wird im Browser escaped)
+    def m_news_text(d):
+        b = first_bfs(d["m"])
+        items = d["m"][b].get("items") or []
+        if items:
+            items[0]["t"] = 'Wärmepumpe bis < 2 m3 "aussen"'
+    n, code, out = case("news Titel mit < und \"", lambda b: edit(b, "news.json", m_news_text))
+    ok &= code == 0
+    print(("PASS" if code == 0 else "FAIL") + f" bleibt erlaubt: {n}")
+    print("ALLE OK" if ok else "FEHLER")
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

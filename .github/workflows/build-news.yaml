@@ -34,6 +34,9 @@ jobs:
       - name: Finance news (SNB press releases)
         if: ${{ github.event.inputs.probe != 'yes' }}
         run: python build_fin_news.py || echo "finance news failed, keeping the previous file"
+      - name: Data check (report only, see tools/check_data.py)
+        continue-on-error: true
+        run: python tools/check_data.py || { echo "::warning::check_data failed – data/*.json for index.html (see log above)"; exit 1; }
       - name: Commit if changed
         if: ${{ github.event.inputs.probe != 'yes' }}
         run: |
