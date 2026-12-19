@@ -970,7 +970,7 @@ function vAbout(){setTop("","Start");const x=apx();
     "<p class='abl'><a href='#/daten'>"+T("Daten und Quellen")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a></p></article>"}
 function vStart(){setTop(null,null,null,true);const L=lastSearch();
   $("view").innerHTML="<section class='pv pv1' aria-labelledby='htitle'><div class='pvhd'><h1 class='htitle' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h1>"+
-    "<p class='pvsub'><span lang='en'>"+apx()+"</span>"+(LANG!=="en"?"<sup class='pvst' aria-hidden='true'>*</sup></p><p class='pvfn'><span aria-hidden='true'>* </span>"+T("Immobilien beurteilen – mit verlässlichen Informationen, offen und neutral.")+"</p>":"</p>")+
+    "<p class='pvsub'><span lang='en'>Assessing Property Using Reliable Information, Openly and Neutrally</span>"+(LANG!=="en"?"<sup class='pvst' aria-hidden='true'>*</sup></p><p class='pvfn'><span aria-hidden='true'>* </span>"+T("Immobilien beurteilen – mit verlässlichen Informationen, offen und neutral.")+"</p>":"</p>")+
     "<div class='hact' id='hact'><div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+(!S.q&&!L?"<button class='sec' data-go='karte'>"+T("Karte öffnen")+"</button>":"")+"</div>"+
