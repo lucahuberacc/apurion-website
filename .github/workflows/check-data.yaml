@@ -1,0 +1,28 @@
+name: Check data (index.html)
+
+# Prüft data/*.json (Aufbau, Zahlen, BFS-Schlüssel, https-Links) bei jeder Änderung.
+# Meldet nur; Daten-Bots und Deploy werden nicht angehalten.
+on:
+  push:
+    branches: [main]
+    paths: ["data/**", "tools/check_data*.py", ".github/workflows/check-data.yaml"]
+  pull_request:
+    paths: ["data/**", "tools/check_data*.py", ".github/workflows/check-data.yaml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Data check
+        run: python tools/check_data.py
+      - name: Self-test of the check
+        run: python tools/check_data_test.py

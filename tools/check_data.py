@@ -1,0 +1,236 @@
+#!/usr/bin/env python3
+"""Prüft die Daten, die index.html lädt, bevor sie live gehen (nur Standardbibliothek).
+
+Aufruf: python tools/check_data.py [datenordner]   (Standard: data)
+Exit 0 = alles gut, 1 = Fehler (jede Fehlerstelle wird ausgegeben).
+
+Vertrauensgrenze:
+- Eigene Build-Ausgaben (demo.json, cantons.json, labels.json, rates.json,
+  rents_canton.json): Werte gehen teils roh ins HTML (z. B. meta.taxYear,
+  c.years, c.w/c.h). Darum hier streng: Schlüssel je Gemeinde nur BFS-Nummern,
+  Jahre/Masse als Zahlen, kein «<» in Texten oder Schlüsseln, Links nur https.
+- Fremdtexte (news.json aus dem Amtsblatt, fin_news.json aus RSS): Titel und
+  Strassen stammen von Dritten und enthalten echte Zeichen wie «<» oder «"».
+  Sie werden im Browser escaped (esc()); hier nur Aufbau, BFS-Schlüssel und https.
+"""
+import json
+import os
+import re
+import sys
+
+BFS = re.compile(r"^\d{1,5}$")
+YEAR = re.compile(r"^(19|20)\d\d$")
+PER_GDE = ("shapes", "names", "v", "rng", "fx", "efh", "grp", "efh_grp")
+URL_KEYS = ("url", "srcUrl", "mapUrl", "href", "u")
+
+errs = []
+
+
+def err(f, path, msg):
+    errs.append(f"{f}: {path}: {msg}")
+
+
+def is_num(x):
+    return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+
+def is_int(x):
+    return isinstance(x, int) and not isinstance(x, bool)
+
+
+def no_lt(f, o, path="$"):
+    """Kein «<» in Schlüsseln oder Texten (eigene Dateien)."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if "<" in str(k):
+                err(f, path, f"Schlüssel mit «<»: {str(k)[:60]!r}")
+            no_lt(f, v, f"{path}.{k}")
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            no_lt(f, v, f"{path}[{i}]")
+    elif isinstance(o, str) and "<" in o:
+        err(f, path, f"Text mit «<»: {o[:60]!r}")
+
+
+def https(f, o, path="$"):
+    """Jeder Wert unter einem Link-Schlüssel muss mit https:// beginnen."""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            p = f"{path}.{k}"
+            if k in URL_KEYS and v is not None:
+                if not (isinstance(v, str) and v.startswith("https://")):
+                    err(f, p, f"Link nicht https: {str(v)[:60]!r}")
+            else:
+                https(f, v, p)
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            https(f, v, f"{path}[{i}]")
+
+
+def bfs_keys(f, d, path):
+    if not isinstance(d, dict):
+        err(f, path, "kein Objekt")
+        return
+    for k in d:
+        if not BFS.match(str(k)):
+            err(f, path, f"Schlüssel keine BFS-Nummer: {str(k)[:60]!r}")
+
+
+def year_pair(f, v, path, allow_none=False):
+    if v is None and allow_none:
+        return
+    if not (isinstance(v, list) and len(v) == 2 and all(is_int(y) and 1900 <= y <= 2100 for y in v)):
+        err(f, path, f"erwartet [Jahr, Jahr] als Ganzzahlen: {str(v)[:60]!r}")
+
+
+def num_years_dict(f, d, path):
+    """{Jahr: Zahl} (z. B. Indexreihen)."""
+    if not isinstance(d, dict):
+        err(f, path, "kein Objekt")
+        return
+    for k, v in d.items():
+        if not YEAR.match(str(k)):
+            err(f, path, f"Schlüssel kein Jahr: {str(k)[:60]!r}")
+        if not is_num(v):
+            err(f, f"{path}.{k}", f"keine Zahl: {str(v)[:60]!r}")
+
+
+def check_demo(f, d):
+    m = d.get("meta")
+    if not isinstance(m, dict):
+        err(f, "$.meta", "fehlt")
+        return
+    if not is_int(m.get("taxYear")):
+        err(f, "$.meta.taxYear", f"keine Ganzzahl: {m.get('taxYear')!r}")
+    year_pair(f, m.get("priceYears"), "$.meta.priceYears")
+    mp = m.get("map") or {}
+    for k in ("w", "h", "km"):
+        if not is_num(mp.get(k)):
+            err(f, f"$.meta.map.{k}", f"keine Zahl: {mp.get(k)!r}")
+    idx = m.get("idx") or {}
+    for k in ("buy", "rent"):
+        num_years_dict(f, idx.get(k), f"$.meta.idx.{k}")
+    for k in ("m", "shapes"):
+        bfs_keys(f, d.get(k), f"$.{k}")
+
+
+def check_cantons(f, d):
+    c = d.get("c")
+    if not isinstance(c, dict):
+        err(f, "$.c", "fehlt")
+        return
+    for code, o in c.items():
+        p = f"$.c.{code}"
+        if not re.match(r"^[a-z]{2}$", code):
+            err(f, p, "Kantonskürzel nicht zwei Kleinbuchstaben")
+        if not isinstance(o, dict):
+            err(f, p, "kein Objekt")
+            continue
+        year_pair(f, o.get("years"), p + ".years", allow_none=True)
+        for k in ("w", "h"):
+            if not is_num(o.get(k)):
+                err(f, f"{p}.{k}", f"keine Zahl: {o.get(k)!r}")
+        for k in PER_GDE:
+            if k in o:
+                bfs_keys(f, o[k], f"{p}.{k}")
+        v = o.get("v") or {}
+        for b, x in v.items():
+            vals = x.values() if isinstance(x, dict) else [x]
+            if isinstance(x, dict):
+                for y in x:
+                    if not YEAR.match(str(y)):
+                        err(f, f"{p}.v.{b}", f"Schlüssel kein Jahr: {str(y)[:60]!r}")
+            for z in vals:
+                if z is not None and not is_num(z):
+                    err(f, f"{p}.v.{b}", f"keine Zahl: {str(z)[:60]!r}")
+
+
+def check_labels(f, d):
+    if not isinstance(d, dict):
+        err(f, "$", "kein Objekt")
+        return
+    for area, arr in d.items():
+        if not isinstance(arr, list):
+            err(f, f"$.{area}", "keine Liste")
+            continue
+        for i, e in enumerate(arr):
+            p = f"$.{area}[{i}]"
+            if not (isinstance(e, dict) and BFS.match(str(e.get("b", ""))) and isinstance(e.get("n"), str)):
+                err(f, p, "erwartet {b: BFS-Nummer, n: Text, p: [x, y]}")
+                continue
+            pt = e.get("p")
+            if not (isinstance(pt, list) and len(pt) == 2 and all(is_num(z) for z in pt)):
+                err(f, p + ".p", f"erwartet [x, y] als Zahlen: {pt!r}")
+
+
+def check_rates(f, d):
+    for k in ("variable", "fix5", "fix10"):
+        o = d.get(k)
+        if o is not None and not (isinstance(o, dict) and is_num(o.get("rate"))):
+            err(f, f"$.{k}.rate", "keine Zahl")
+
+
+def check_rents_canton(f, d):
+    ys = d.get("years")
+    if not isinstance(ys, dict):
+        err(f, "$.years", "fehlt")
+        return
+    for y, o in ys.items():
+        if not YEAR.match(str(y)):
+            err(f, "$.years", f"Schlüssel kein Jahr: {str(y)[:60]!r}")
+        for k, v in (o or {}).items():
+            if not is_num(v):
+                err(f, f"$.years.{y}.{k}", f"keine Zahl: {str(v)[:60]!r}")
+
+
+def check_news(f, d):
+    bfs_keys(f, d.get("m"), "$.m")
+    if "names" in d:
+        bfs_keys(f, d.get("names"), "$.names")
+
+
+OWN = {
+    "demo.json": check_demo,
+    "cantons.json": check_cantons,
+    "labels.json": check_labels,
+    "rates.json": check_rates,
+    "rents_canton.json": check_rents_canton,
+}
+FOREIGN = {"news.json": check_news, "fin_news.json": None}
+
+
+def main():
+    base = sys.argv[1] if len(sys.argv) > 1 else "data"
+    # Alle JSON-Dateien müssen sich laden lassen
+    for name in sorted(os.listdir(base)):
+        if not name.endswith(".json"):
+            continue
+        fp = os.path.join(base, name)
+        try:
+            with open(fp, encoding="utf-8") as fh:
+                d = json.load(fh)
+        except Exception as e:  # noqa: BLE001
+            err(name, "$", f"kein gültiges JSON ({e})")
+            continue
+        if name in OWN:
+            no_lt(name, d)
+            https(name, d)
+            OWN[name](name, d)
+        elif name in FOREIGN:
+            https(name, d)
+            if FOREIGN[name]:
+                FOREIGN[name](name, d)
+    for name in list(OWN) + list(FOREIGN):
+        if not os.path.exists(os.path.join(base, name)):
+            err(name, "$", "Datei fehlt")
+    if errs:
+        print(f"check_data: {len(errs)} Fehler")
+        for e in errs[:200]:
+            print("  " + e)
+        return 1
+    print(f"check_data: ok ({', '.join(list(OWN) + list(FOREIGN))})")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
