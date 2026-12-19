@@ -28,6 +28,9 @@ jobs:
           pip install -q pillow
           python tools/fetch_photos.py
           python build_demo.py
+      - name: Data check (report only, see tools/check_data.py)
+        continue-on-error: true
+        run: python tools/check_data.py || { echo "::warning::check_data failed – data/*.json for index.html (see log above)"; exit 1; }
       - name: Commit if changed
         run: |
           if [ -n "$(git status --porcelain data img)" ]; then

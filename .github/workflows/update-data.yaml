@@ -24,6 +24,9 @@ jobs:
         run: pip install numpy==2.1.3
       - name: Download and prepare open data
         run: python update-data.py && python build_demo.py && python build_seo.py
+      - name: Data check (report only, see tools/check_data.py)
+        continue-on-error: true
+        run: python tools/check_data.py || { echo "::warning::check_data failed – data/*.json for index.html (see log above)"; exit 1; }
       - name: Commit if data changed
         run: |
           if [ -n "$(git status --porcelain data de sitemap.xml)" ]; then

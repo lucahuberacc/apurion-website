@@ -79,6 +79,17 @@ def m_news_url(d):
     d["srcUrl"] = "http://example.org"
 
 
+def m_news_count(d):
+    d["m"][first_bfs(d["m"])]["n90"] = "<img src=x onerror=alert(1)>"
+
+
+def m_news_id(d):
+    for o in d["m"].values():
+        if o.get("items"):
+            o["items"][0]["id"] = "x' onmouseover='alert(1)"
+            return
+
+
 def m_rate(d):
     d["fix10"]["rate"] = "2.0<b>"
 
@@ -103,6 +114,8 @@ def main():
         ("rates fix10.rate als Text", lambda b: edit(b, "rates.json", m_rate)),
         ("news Gemeinde-Schlüssel mit Tag", lambda b: edit(b, "news.json", m_news)),
         ("news srcUrl http", lambda b: edit(b, "news.json", m_news_url)),
+        ("news Zähler n90 mit Tag", lambda b: edit(b, "news.json", m_news_count)),
+        ("news Amtsblatt-ID mit «'»", lambda b: edit(b, "news.json", m_news_id)),
         ("demo.json fehlt", lambda b: os.remove(os.path.join(b, "demo.json"))),
     ]
     for name, fn in bad:

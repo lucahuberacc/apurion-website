@@ -11,7 +11,8 @@ Vertrauensgrenze:
   Jahre/Masse als Zahlen, kein «<» in Texten oder Schlüsseln, Links nur https.
 - Fremdtexte (news.json aus dem Amtsblatt, fin_news.json aus RSS): Titel und
   Strassen stammen von Dritten und enthalten echte Zeichen wie «<» oder «"».
-  Sie werden im Browser escaped (esc()); hier nur Aufbau, BFS-Schlüssel und https.
+  Sie werden im Browser escaped (esc()); hier nur Aufbau, BFS-Schlüssel und https,
+  dazu die von build_news.py berechneten Zähler (Ganzzahlen) und Amtsblatt-IDs (UUID).
 """
 import json
 import os
@@ -183,10 +184,37 @@ def check_rents_canton(f, d):
                 err(f, f"$.years.{y}.{k}", f"keine Zahl: {str(v)[:60]!r}")
 
 
+NEWS_COUNTS = ("n90", "n365", "w90", "w365", "r365")
+UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def news_id(f, it, path):
+    """Amtsblatt-ID geht in einen PDF-Link (encodeURIComponent lässt «'» durch): nur UUID oder leer."""
+    if isinstance(it, dict) and "id" in it:
+        v = it["id"]
+        if not (v == "" or (isinstance(v, str) and UUID.match(v))):
+            err(f, path + ".id", f"keine UUID: {str(v)[:60]!r}")
+
+
 def check_news(f, d):
     bfs_keys(f, d.get("m"), "$.m")
     if "names" in d:
         bfs_keys(f, d.get("names"), "$.names")
+    # Zähler berechnet build_news.py selbst; index.html setzt sie roh ins HTML (homeNews, newsMuni)
+    for b, o in (d.get("m") or {}).items():
+        p = f"$.m.{b}"
+        if not isinstance(o, dict):
+            err(f, p, "kein Objekt")
+            continue
+        for k in NEWS_COUNTS:
+            if k in o and not is_int(o[k]):
+                err(f, f"{p}.{k}", f"keine Ganzzahl: {str(o[k])[:60]!r}")
+        for i, it in enumerate(o.get("items") or []):
+            news_id(f, it, f"{p}.items[{i}]")
+    for i, it in enumerate(d.get("canton") or []):
+        news_id(f, it, f"$.canton[{i}]")
+    if "total30" in d and not is_int(d["total30"]):
+        err(f, "$.total30", f"keine Ganzzahl: {str(d['total30'])[:60]!r}")
 
 
 OWN = {

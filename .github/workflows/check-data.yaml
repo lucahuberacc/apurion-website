@@ -1,6 +1,8 @@
 name: Check data (index.html)
 
-# Prüft data/*.json (Aufbau, Zahlen, BFS-Schlüssel, https-Links) bei jeder Änderung.
+# Prüft data/*.json (Aufbau, Zahlen, BFS-Schlüssel, https-Links) bei PRs und Pushes von Menschen.
+# Bot-Commits (GITHUB_TOKEN) lösen keinen push-Lauf aus; dafür hat jeder Daten-Bot, der
+# Dateien für index.html schreibt, einen eigenen Schritt «Data check» vor dem Commit.
 # Meldet nur; Daten-Bots und Deploy werden nicht angehalten.
 on:
   push:
