@@ -78,7 +78,7 @@ html.snap{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,100px) +
 .logo{display:flex;align-items:center;text-decoration:none;--lgm:#0066CC;--lgt:#1D1D1F}html.dark .logo{--lgm:#2997FF;--lgt:#F5F5F7}.logo .lg{height:26px;width:auto;display:block}
 /* Claim unter der Wortmarke (nur Startseite) und Seite «Über apurion» (Branding-Übergabe ChatGPT 19.12.2026) */
 .lgw{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:6px 0}.tagl{margin:3px 0 0;font-size:.82rem;line-height:1.25;font-weight:500;color:var(--muted)}
-.abt{max-width:620px;margin:18px auto 40px}.abt h1{font-size:clamp(1.8rem,6.4vw,2.6rem);letter-spacing:-.03em;line-height:1.1;margin:0 0 18px}.abx{font-size:clamp(1.15rem,4.4vw,1.45rem);line-height:1.35;font-weight:500;margin:6px 0 20px}.abx .ini{color:var(--accent);font-weight:800}.abt p{font-size:1rem;line-height:1.5;margin:0 0 14px}.abt .abl{color:var(--muted);font-size:.9rem;margin:0}.abt a{color:var(--accent)}
+.abt{max-width:620px;margin:18px auto 40px}.abt h1{font-size:clamp(1.8rem,6.4vw,2.6rem);letter-spacing:-.03em;line-height:1.1;margin:0 0 18px}.abx{font-size:clamp(1.15rem,4.4vw,1.45rem);line-height:1.35;font-weight:500;margin:6px 0 20px}.ini{color:var(--accent);font-weight:800}.pvst{color:var(--muted);font-size:.6em;margin-left:1px}.pvfn{margin:8px auto 0;max-width:34em;font-size:.88rem;line-height:1.35;color:var(--muted);text-align:center}.abt p{font-size:1rem;line-height:1.5;margin:0 0 14px}.abt .abl{color:var(--muted);font-size:.9rem;margin:0}.abt a{color:var(--accent)}
 #foot a:focus-visible,#foot button:focus-visible,.abt a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
 .back{border:0;background:none;color:var(--accent);font-weight:600;padding:10px 8px 10px 0;cursor:pointer;font-size:1rem}
 .sp{flex:1}
@@ -960,9 +960,9 @@ function gsWire(){const inp=$("gsq"),box=$("gss");if(!inp)return;let tm=null;
     if(e.key==="ArrowDown"&&i<bs.length-1){e.preventDefault();bs[i+1].focus()}else if(e.key==="ArrowUp"){e.preventDefault();(i?bs[i-1]:inp).focus()}else if(e.key==="Escape"){box.innerHTML="";inp.focus()}});
   box.onclick=e=>{const b=e.target.closest("button[data-b]");if(!b)return;box.innerHTML="";go("gemeinde/"+b.dataset.b)}}
 /* ---------------- Über apurion: Namensgeschichte (Branding-Übergabe ChatGPT 19.12.2026) ---------------- */
-function vAbout(){setTop("","Start");
-  const W=["Assessing","Property","Using","Reliable","Information,","Openly","and","Neutrally"];
-  const x=W.map(w=>w==="and"?w:"<span class='ini'>"+w[0]+"</span>"+w.slice(1)).join(" ");
+/* Namensauflösung, Anfangsbuchstaben A P U R I O N hervorgehoben («and» zählt nicht) */
+const apx=()=>["Assessing","Property","Using","Reliable","Information,","Openly","and","Neutrally"].map(w=>w==="and"?w:"<span class='ini'>"+w[0]+"</span>"+w.slice(1)).join(" ");
+function vAbout(){setTop("","Start");const x=apx();
   $("view").innerHTML="<article class='abt' aria-labelledby='abth'><h1 id='abth'>"+T("Warum apurion?")+"</h1>"+
     "<p>"+T("Der Name steht für:")+"</p><p class='abx' lang='en'>"+x+"</p>"+
     "<p>"+T("Wir wollen Fragen rund um Immobilien einfacher machen, indem wir zeigen, woher die Informationen stammen, was sie abdecken und wo Unsicherheit bleibt. Unser Ziel ist, dass du deine eigenen Entscheidungen treffen kannst.")+"</p>"+
@@ -970,7 +970,7 @@ function vAbout(){setTop("","Start");
     "<p class='abl'><a href='#/daten'>"+T("Daten und Quellen")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a></p></article>"}
 function vStart(){setTop(null,null,null,true);const L=lastSearch();
   $("view").innerHTML="<section class='pv pv1' aria-labelledby='htitle'><div class='pvhd'><h1 class='htitle' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h1>"+
-    "<p class='pvsub'>"+T("Immobilienpreise verstehen. Unabhängig. Transparent.")+"</p>"+
+    "<p class='pvsub'><span lang='en'>"+apx()+"</span>"+(LANG!=="en"?"<sup class='pvst' aria-hidden='true'>*</sup></p><p class='pvfn'><span aria-hidden='true'>* </span>"+T("Immobilien beurteilen – mit verlässlichen Informationen, offen und neutral.")+"</p>":"</p>")+
     "<div class='hact' id='hact'><div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+(!S.q&&!L?"<button class='sec' data-go='karte'>"+T("Karte öffnen")+"</button>":"")+"</div>"+
