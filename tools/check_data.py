@@ -6,7 +6,7 @@ Exit 0 = alles gut, 1 = Fehler (jede Fehlerstelle wird ausgegeben).
 
 Vertrauensgrenze:
 - Eigene Build-Ausgaben (demo.json, cantons.json, labels.json, rates.json,
-  rents_canton.json): Werte gehen teils roh ins HTML (z. B. meta.taxYear,
+  rents_canton.json, bund.json): Werte gehen teils roh ins HTML (z. B. meta.taxYear,
   c.years, c.w/c.h). Darum hier streng: Schlüssel je Gemeinde nur BFS-Nummern,
   Jahre/Masse als Zahlen, kein «<» in Texten oder Schlüsseln, Links nur https.
 - Fremdtexte (news.json aus dem Amtsblatt, fin_news.json aus RSS): Titel und
@@ -184,6 +184,51 @@ def check_rents_canton(f, d):
                 err(f, f"$.years.{y}.{k}", f"keine Zahl: {str(v)[:60]!r}")
 
 
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+MONTH = re.compile(r"^\d{4}-\d{2}$")
+
+
+def check_bund(f, d):
+    """Rendite Bundesobligation (build_bund.py) für bundRow() in index.html:
+    Datum/Monat gehen in new Date() bzw. mon(), Zahlen in pc()/num2(), spread.months roh ins HTML."""
+    now = d.get("now")
+    if not isinstance(now, dict):
+        err(f, "$.now", "fehlt")
+    else:
+        if not (isinstance(now.get("date"), str) and DATE.match(now["date"])):
+            err(f, "$.now.date", f"kein Datum JJJJ-MM-TT: {str(now.get('date'))[:60]!r}")
+        if not (is_num(now.get("y")) and abs(now["y"]) < 20):
+            err(f, "$.now.y", f"keine plausible Rendite in %: {str(now.get('y'))[:60]!r}")
+    ref = d.get("ref") or {}
+    if not isinstance(ref, dict):
+        err(f, "$.ref", "kein Objekt")
+    else:
+        if ref.get("month") is not None and not (isinstance(ref["month"], str) and MONTH.match(ref["month"])):
+            err(f, "$.ref.month", f"kein Monat JJJJ-MM: {str(ref['month'])[:60]!r}")
+        if ref.get("y") is not None and not is_num(ref["y"]):
+            err(f, "$.ref.y", f"keine Zahl: {str(ref['y'])[:60]!r}")
+    sp = d.get("spread") or {}
+    if not isinstance(sp, dict):
+        err(f, "$.spread", "kein Objekt")
+    else:
+        if "months" in sp and not is_int(sp["months"]):
+            err(f, "$.spread.months", f"keine Ganzzahl: {str(sp['months'])[:60]!r}")
+        for k in ("mean", "lo", "hi"):
+            if sp.get(k) is not None and not is_num(sp[k]):
+                err(f, f"$.spread.{k}", f"keine Zahl: {str(sp[k])[:60]!r}")
+        for k in ("from", "to"):
+            if sp.get(k) is not None and not (isinstance(sp[k], str) and MONTH.match(sp[k])):
+                err(f, f"$.spread.{k}", f"kein Monat JJJJ-MM: {str(sp[k])[:60]!r}")
+    daily = d.get("daily")
+    if not isinstance(daily, dict):
+        err(f, "$.daily", "fehlt")
+    else:
+        for k, v in daily.items():
+            if not DATE.match(str(k)) or not is_num(v):
+                err(f, f"$.daily.{str(k)[:20]}", f"erwartet Datum: Zahl, ist {str(v)[:40]!r}")
+                break
+
+
 NEWS_COUNTS = ("n90", "n365", "w90", "w365", "r365")
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
@@ -223,6 +268,7 @@ OWN = {
     "labels.json": check_labels,
     "rates.json": check_rates,
     "rents_canton.json": check_rents_canton,
+    "bund.json": check_bund,
 }
 FOREIGN = {"news.json": check_news, "fin_news.json": None}
 

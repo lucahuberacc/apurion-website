@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECK = os.path.join(HERE, "check_data.py")
-FILES = ["demo.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "news.json", "fin_news.json"]
+FILES = ["demo.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "news.json", "fin_news.json"]
 
 
 def run(base):
@@ -71,6 +71,19 @@ def m_label(d):
     d["zh"][0]["n"] = "<i>Zürich</i>"
 
 
+
+def m_bund_months(d):
+    d["spread"]["months"] = "24<img src=x>"
+
+
+def m_bund_date(d):
+    d["now"]["date"] = "2026-12-18\" onerror=\"x"
+
+
+def m_bund_y(d):
+    d["now"]["y"] = "0.5"
+
+
 def m_news(d):
     d["m"]["<svg onload=x>"] = d["m"][first_bfs(d["m"])]
 
@@ -116,6 +129,9 @@ def main():
         ("news srcUrl http", lambda b: edit(b, "news.json", m_news_url)),
         ("news Zähler n90 mit Tag", lambda b: edit(b, "news.json", m_news_count)),
         ("news Amtsblatt-ID mit «'»", lambda b: edit(b, "news.json", m_news_id)),
+        ("bund spread.months mit Tag", lambda b: edit(b, "bund.json", m_bund_months)),
+        ("bund now.date mit Attribut", lambda b: edit(b, "bund.json", m_bund_date)),
+        ("bund now.y als Text", lambda b: edit(b, "bund.json", m_bund_y)),
         ("demo.json fehlt", lambda b: os.remove(os.path.join(b, "demo.json"))),
     ]
     for name, fn in bad:
