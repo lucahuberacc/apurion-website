@@ -42,6 +42,17 @@ def main():
         print("page", page, daily.get(page))
     except Exception as e:
         print("page failed:", repr(e)[:160])
+    # monthly mean yield since 2008 for the time-series chart (kept from the previous file if the long download fails)
+    monthly = dict(old.get("monthly", {}))
+    try:
+        acc = {}
+        for r in csv.reader(io.StringIO(get(CUBE.format("2008-01-01"))), delimiter=";"):
+            if len(r) == 4 and re.match(r"\d{4}-\d{2}-\d{2}$", r[0]) and r[1] == "CHF" and r[2] == "10J" and r[3]:
+                acc.setdefault(r[0][:7], []).append(float(r[3]))
+        if len(acc) > 100: monthly.update({m: round(statistics.mean(v), 3) for m, v in acc.items() if len(v) >= 10})
+        print("monthly", len(monthly))
+    except Exception as e:
+        print("monthly failed:", repr(e)[:160])
     keep = (date.today() - timedelta(days=800)).isoformat()
     daily = {k: daily[k] for k in sorted(daily) if k >= keep}
     if not daily: raise SystemExit("no data")
@@ -61,6 +72,7 @@ def main():
            "ref": {"month": ref_m, "y": ref},
            "spread": {"months": len(vals), "from": sp[0][0] if sp else None, "to": sp[-1][0] if sp else None,
                       "mean": round(statistics.mean(vals), 2) if vals else None, "lo": round(min(vals), 2) if vals else None, "hi": round(max(vals), 2) if vals else None},
+           "monthly": {m: monthly[m] for m in sorted(monthly) if m >= "2008-01"},
            "daily": daily}
     print(json.dumps({k: v for k, v in out.items() if k != "daily"}, ensure_ascii=False))
     json.dump(out, open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
