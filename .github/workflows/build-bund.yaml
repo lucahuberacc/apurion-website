@@ -1,0 +1,26 @@
+name: build-bund
+# 10-year Confederation bond yield (SNB) – every business day after the SNB publishes its current rates
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "47 17 * * 1-5"
+permissions:
+  contents: write
+concurrency: data-update
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python build_bund.py
+      - name: Commit
+        run: |
+          git config user.name "apurion-data-bot"
+          git config user.email "apurion-data-bot@users.noreply.github.com"
+          git add data/bund.json
+          git diff --cached --quiet || git commit -m "Confederation bond yield (SNB)"
+          git pull --rebase -q && git push
