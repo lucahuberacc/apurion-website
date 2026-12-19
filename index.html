@@ -139,7 +139,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .fsec{border-top:1px solid var(--line);padding:16px 0 6px;margin-top:8px}.fhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.fhd h3{margin:0;font-size:1.02rem}.fhd .rm{font-size:.78rem}
 .crs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin:0 -4px;padding-left:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}.crs::-webkit-scrollbar{display:none}
 .fc{flex:0 0 148px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:2px;background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
-.fci{display:flex;align-items:center;justify-content:center;width:148px;height:110px;border-radius:14px;background:var(--field) center/cover no-repeat;margin-bottom:6px}.fci em{font-style:normal;font-size:2.4rem;font-weight:700;color:var(--muted)}
+.fci{display:flex;align-items:center;justify-content:center;width:148px;height:110px;border-radius:14px;background:var(--field) center/cover no-repeat;margin-bottom:6px}.fci em{font-style:normal;font-size:2.4rem;font-weight:700;color:var(--muted)}.fci.bgok em{display:none}
+.fci,.ph,.fph,.dimg{transition:background-image 0s}.fci.bgok{animation:bgin .35s ease}@keyframes bgin{from{opacity:.4}to{opacity:1}}
 .fc b{font-size:1rem}.fc .fcn{font-size:.9rem}.fc .rm{font-size:.76rem}
 .fb{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;background:none;border:0;padding:0;text-align:left;color:inherit;cursor:pointer;font:inherit}
 .fba{display:block;width:100%;border-radius:16px;overflow:hidden;line-height:0}.fba svg{width:100%;height:auto;display:block}.fbt{font-size:1.15rem;font-weight:600;margin-top:6px}
@@ -365,6 +366,17 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 /* Foto-URLs: nur https:// oder eigene Pfade unter img/; Zeichen, die CSS oder das Attribut beenden könnten, prozentkodiert. Links nur https:// */
+/* Photos: show only fully loaded images. iOS Safari paints a background image line by line as bytes arrive; on a slow or
+   stalled mobile connection a half photo stays visible. So every [data-bg] element is preloaded off-screen first (Image onload),
+   then faded in; until then the placeholder (letter / grey field) stays. One retry after 3 s on error. Loaded when near the viewport. */
+function bgSet(el,src,tries){if(!el||!src)return;el.removeAttribute("data-bg");const im=new Image();im.decoding="async";let done=0;
+  const again=()=>{if(done||tries)return;done=1;bgSet(el,src+(src.includes("?")?"&":"?")+"r=1",1)};   /* one retry on a fresh request */
+  const to=setTimeout(again,8000);
+  im.onload=()=>{if(done&&tries===undefined)return;done=1;clearTimeout(to);el.style.backgroundImage=cssUrl(im.src);el.classList.add("bgok")};
+  im.onerror=()=>{clearTimeout(to);setTimeout(again,1500)};im.src=src}
+const bgIO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){bgIO.unobserve(e.target);bgSet(e.target,e.target.dataset.bg)}}),{rootMargin:"300px"}):null;
+function bgScan(root){(root||document).querySelectorAll("[data-bg]").forEach(el=>{if(el.dataset.bgw)return;el.dataset.bgw="1";if(bgIO)bgIO.observe(el);else bgSet(el,el.dataset.bg)})}
+new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1){if(n.hasAttribute("data-bg"))bgScan(n.parentNode);else if(n.querySelector("[data-bg]"))bgScan(n)}}).observe(document.documentElement,{childList:true,subtree:true});
 const cssUrl=u=>{u=String(u||"");return /^(https:\/\/|img\/)/.test(u)?"url('"+u.replace(/["'()\\\s<>]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase().padStart(2,"0"))+"')":"none"};
 const httpsUrl=u=>/^https:\/\//.test(String(u||""))?String(u):"";
 /* Sprache: DE (Standard), FR, IT, EN, ES. Texte sind im Code deutsch; T() übersetzt mit dem Wörterbuch in demo-i18n.js */
@@ -986,7 +998,7 @@ function howWire(){const c=$("howc");if(!c)return;
   c.addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const w=c.firstElementChild.getBoundingClientRect().width+12,i=Math.max(0,Math.min(dots.length-1,Math.round(c.scrollLeft/w)));dots.forEach((d,j)=>d.classList.toggle("on",j===i))})},{passive:true})}
 /* ---------------- Startseite als Feed (Bildkarten und Karussells, wenig Text) ---------------- */
 function feedCard(b,big,small){const m=DATA.m[b];
-  return "<button type='button' class='fc' data-go='gemeinde/"+b+"'><span class='fci'"+(m.ph?" style=\"background-image:"+esc(cssUrl(m.ph.src))+"\"":"")+">"+(m.ph?"":"<em>"+esc(m.n.slice(0,1))+"</em>")+"</span>"+
+  return "<button type='button' class='fc' data-go='gemeinde/"+b+"'><span class='fci'"+(m.ph&&cssUrl(m.ph.src)!=="none"?" data-bg=\""+esc(m.ph.src)+"\"":"")+"><em>"+esc(m.n.slice(0,1))+"</em></span>"+
     "<b>"+big+"</b><span class='fcn'>"+esc(m.n)+"</span><span class='rm'>"+small+"</span></button>"}
 function carousel(title,sub,items){if(items.length<3)return "";
   return "<section class='fsec'><div class='fhd'><h3>"+T(title)+"</h3><span class='rm'>"+sub+"</span></div><div class='crs'>"+items.join("")+"</div></section>"}
@@ -1530,7 +1542,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
   clearTimeout(listResults.t);if(fast){listResults.t=setTimeout(()=>listResults(),160);return}
   const rows=R.ok,feed=(S.view||(matchMedia("(max-width: 700px)").matches?"list":"feed"))==="feed";
   document.documentElement.classList.toggle("snap",feed&&rows.length>0);
-  const ph=m=>m.ph?"style=\"background-image:"+esc(cssUrl(m.ph.src))+"\"":"";
+  const ph=m=>m.ph&&cssUrl(m.ph.src)!=="none"?"data-bg=\""+esc(m.ph.src)+"\"":"";
   const tx=x=>tlab(x.b,x.t,M,true)+(mdest(M)!=="hb"&&!atDest(x.b,M)&&x.t!=null?" "+T("nach {0}",tdest(M)):"");
   const row=x=>"<li><div class='row' data-b='"+x.b+"' role='button' tabindex='0'><div class='ph' "+ph(x.m)+"></div><div class='rb'><div class='rn'>"+esc(x.m.n)+"</div>"+
     "<div class='rp'>"+TL[q.type]+" "+(x.pr?pNow(x.pr)+" <span class='rm'>("+pSub(x.pr)+")</span>"+(S.sort==="m2"&&q.type==="etw"&&m2Now(x.m)?"<br><b style='white-space:nowrap'>CHF "+num0(m2Now(x.m).v)+"/m²</b> <span class='rm'>("+T(m2Now(x.m).o.k==="city"?"gemessen":"Schätzung")+")</span>":""):"– <span class='rm'>"+T("Keine bestätigten Daten verfügbar")+"</span>")+"</div>"+
@@ -1565,7 +1577,7 @@ function toggleSave(b){const i=S.saved.indexOf(b);if(i<0){S.saved.push(b);toast(
 
 /* Feed: Fotos erst kurz vor dem Erscheinen laden, Karte im Blick hervorheben, Doppeltippen = merken */
 function feedWire(){const cards=[...document.querySelectorAll(".fcard")];if(!cards.length)return;
-  const load=el=>{const ph=el.querySelector(".fph[data-bg]");if(ph){ph.style.backgroundImage=cssUrl(ph.dataset.bg);ph.removeAttribute("data-bg")}};
+  const load=el=>{const ph=el.querySelector(".fph[data-bg]");if(ph)bgSet(ph,ph.dataset.bg)};
   if(window.IntersectionObserver){const pre=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){load(e.target);pre.unobserve(e.target)}}),{rootMargin:"150% 0px"});
     const vis=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("in",e.intersectionRatio>.55)),{threshold:[0,.55,1]});
     cards.forEach(c=>{pre.observe(c);vis.observe(c)})}else cards.forEach(c=>{load(c);c.classList.add("in")});
@@ -1777,7 +1789,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
   setTop(fromFav?"favoriten":S.q?"liste":"",fromFav?"Favoriten":S.q?"Liste":"Start",S.q||S.saved.length?(fromFav?3:2):0);
   const hist=priceChart(m[t]||{},pr);
   const sv=S.saved.includes(b);
-  $("view").innerHTML=(m.ph?"<div class='dimg' style=\"background-image:"+esc(cssUrl(m.ph.src))+"\"><span class='credit'>"+T("Foto:")+" "+(httpsUrl(m.ph.page)?"<a href='"+esc(httpsUrl(m.ph.page))+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>":esc(m.ph.by||"Wikimedia Commons"))+", "+esc(m.ph.lic||"")+"</span></div>":"")+
+  $("view").innerHTML=(m.ph?"<div class='dimg' data-bg=\""+esc(m.ph.src)+"\"><span class='credit'>"+T("Foto:")+" "+(httpsUrl(m.ph.page)?"<a href='"+esc(httpsUrl(m.ph.page))+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>":esc(m.ph.by||"Wikimedia Commons"))+", "+esc(m.ph.lic||"")+"</span></div>":"")+
     "<div style='display:flex;align-items:center;gap:8px'><h2 style='flex:1'>"+esc(m.n)+"</h2><button class='heart' id='sv' aria-label='"+T(sv?"Von der Merkliste entfernen":"Merken")+"'>"+(sv?"♥":"♡")+"</button></div>"+
     (P&&pr?"<p class='rm' style='margin:0 0 6px'>"+(pr.v<=P?"✓ "+T(pr.ix!==1?"Preis (indexiert) unter deinem geschätzten Maximalpreis von {0}":"Median unter deinem geschätzten Maximalpreis von {0}",kchf(P)):T(pr.ix!==1?"Preis (indexiert) über deinem geschätzten Maximalpreis von {0}":"Median über deinem geschätzten Maximalpreis von {0}",kchf(P)))+"</p>":"")+
     glance(b,t)+

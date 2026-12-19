@@ -1,7 +1,7 @@
 // apurion service worker: makes the site installable and usable offline.
 // Pages and data: network first (always fresh when online), cache as fallback.
 // Map tiles and libraries: cache first. Calls to routing/timetable/search services are never cached.
-const CACHE = "apurion-v91";
+const CACHE = "apurion-v92";
 const SHELL = ["/", "/index.html", "/data/demo.json", "/demo-i18n.js", "/app.html", "/prefs.html", "/prognose.html", "/rendite.html", "/macro.html", "/manifest.webmanifest", "/favicon.svg", "/icons/icon-192.png",
   "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"];
 self.addEventListener("install", e => {
@@ -11,7 +11,7 @@ self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 const LIVE = /routing\.openstreetmap|transport\.opendata|api3\.geo\.admin|valhalla/;
-const STATIC = /unpkg\.com|tile\.openstreetmap|basemaps|wmts|upload\.wikimedia\.org/;
+const STATIC = /unpkg\.com|tile\.openstreetmap|basemaps|wmts|upload\.wikimedia\.org|\/img\/(ph|how)\//;   // photos never change under the same name (new cache version on change)
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET" || LIVE.test(r.url)) return;
