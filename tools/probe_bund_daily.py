@@ -11,7 +11,7 @@ def walk(items, path=()):
         yield it, path
         yield from walk(it.get("dimensionItems", []), path + (it["name"],))
 import sys
-for cube in (sys.argv[1:] or ["rendeidglfzch", "rendeidgeurch", "rendeidgdtch", "rendeidglfzchm", "rendeidgeurchm"]):
+for cube in (sys.argv[1:] or ["rendeiduebd", "rendeiduebm"]):
     print("=====", cube)
     try:
         dims = json.loads(get(f"https://data.snb.ch/api/cube/{cube}/dimensions/en"))["dimensions"]
