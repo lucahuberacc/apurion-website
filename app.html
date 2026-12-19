@@ -1050,10 +1050,10 @@ function placeCheck(bfs){const out={ok:true,pending:false,txt:[],needPT:[],soft:
   return out}
 function placesUI(){
   const L=$("placeList");L.innerHTML=places.map((p,i)=>"<div class='place' data-i='"+i+"'><button type='button' class='pl-del'><span aria-hidden='true'>✕</span><span class='srmsg'>Remove place</span>"+(p.label?"<span class='srmsg'"+(ownLab(p.label)?" translate='no'":"")+"> "+esc(p.label)+"</span>":"")+"</button>"+
-    "<div><label>Name</label><input class='pl-label' value='"+(p.label||"").replace(/'/g,"&#39;")+"' placeholder='e.g. Parents'></div>"+
+    "<div><label>Name</label><input class='pl-label' value='"+esc(p.label||"")+"' placeholder='e.g. Parents'></div>"+
     "<div><label>How</label><select class='pl-mode'>"+Object.entries(MODES).map(([k,v])=>"<option value='"+k+"'"+(p.mode===k?" selected":"")+">"+v+"</option>").join("")+"</select></div>"+
-    "<div class='w'><label>Address or place</label><input class='pl-q' autocomplete='off' value='"+(p.q||"").replace(/'/g,"&#39;")+"' placeholder='Street and town in Switzerland'><div class='pl-sug hide'></div>"+(p.lat!=null?"<span class='pl-ok'>✓ found</span>":"")+"</div>"+
-    "<div class='w lim'><label style='margin:0'>At most</label><input class='pl-lim' type='number' min='1' step='5' value='"+(p.limit||"")+"' style='max-width:90px'><span>"+(p.mode==="km"?"km":"minutes")+"</span>"+
+    "<div class='w'><label>Address or place</label><input class='pl-q' autocomplete='off' value='"+esc(p.q||"")+"' placeholder='Street and town in Switzerland'><div class='pl-sug hide'></div>"+(p.lat!=null?"<span class='pl-ok'>✓ found</span>":"")+"</div>"+
+    "<div class='w lim'><label style='margin:0'>At most</label><input class='pl-lim' type='number' min='1' step='5' value='"+esc(p.limit||"")+"' style='max-width:90px'><span>"+(p.mode==="km"?"km":"minutes")+"</span>"+
     "<select class='pl-soft' style='max-width:150px'><option value=''"+(p.soft?"":" selected")+">a must</option><option value='1'"+(p.soft?" selected":"")+">nice to have</option></select></div></div>").join("");
   workOptions();
   $("addPlace").classList.toggle("hide",places.length>=3)}
@@ -1078,8 +1078,8 @@ function wirePlaces(){
     if(e.target.classList.contains("pl-q")){p.q=e.target.value;p.lat=p.lon=null;savePlaces();const sug=row.querySelector(".pl-sug"),q=e.target.value.trim();
       clearTimeout(geoT);if(q.length<3){sug.classList.add("hide");return}
       geoT=setTimeout(async()=>{try{const r=await fetch("https://api3.geo.admin.ch/rest/services/api/SearchServer?"+new URLSearchParams({searchText:q,type:"locations",sr:"4326",limit:"6"}));
-        const d=await r.json(),res=(d.results||[]).map(x=>({l:x.attrs.label.replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim(),lat:x.attrs.lat,lon:x.attrs.lon}));
-        sug.innerHTML=res.map(x=>"<div data-l='"+x.l.replace(/'/g,"&#39;")+"' data-lat='"+x.lat+"' data-lon='"+x.lon+"'>"+x.l+"</div>").join("")||"<div style='cursor:default;color:var(--muted)'>No match in Switzerland</div>";
+        const d=await r.json(),res=(d.results||[]).map(x=>({l:geoTxt(x.attrs.label).replace(/\s+/g," ").trim(),lat:+x.attrs.lat,lon:+x.attrs.lon})).filter(x=>isFinite(x.lat)&&isFinite(x.lon));
+        sug.innerHTML=res.map(x=>"<div data-l='"+esc(x.l)+"' data-lat='"+x.lat+"' data-lon='"+x.lon+"'>"+esc(x.l)+"</div>").join("")||"<div style='cursor:default;color:var(--muted)'>No match in Switzerland</div>";
         sug.classList.remove("hide")}catch(err){}},300)}});
   placesUI();places.forEach(startPlace)}
 
@@ -1161,10 +1161,10 @@ function guideUI(){const s=G.step,el=$("guide");if(typeof updateApp==="function"
     h="<h2>Where is your life?</h2><p class='gsub'>We only show places within reach.</p>"+
       "<p class='gq'>Where do you work?</p><div class='gchips'>"+chip("work","hb","Zürich city",G.work==="hb")+chip("work","addr","Somewhere else",G.work==="addr")+chip("work","none","I don't commute",G.work==="none")+"</div>"+
       "<div class='gcity'><span>or in</span>"+Object.keys(WCITY).map(c=>"<button type='button' class='gcityb"+(G.work==="addr"&&G.wq===c+" (station)"?" on":"")+"' aria-pressed='"+(G.work==="addr"&&G.wq===c+" (station)")+"' data-act='wcity' data-v='"+c+"'>"+c+"</button>").join("")+"</div>"+
-      (G.work==="addr"?"<div class='gaddr'><input id='gWq' autocomplete='off' placeholder='Address or town of your workplace' value='"+(G.wq||"").replace(/'/g,"&#39;")+"'><button type='button' class='glink' data-act='hereW'>Use my current location</button>"+(G.wlat!=null?"<span class='pl-ok'>✓ found</span>":"")+"<div class='pl-sug hide' id='gWs'></div><p class='gpriv'>The search text and the coordinates are sent to swisstopo, OpenStreetMap routing and the Swiss timetable service (transport.opendata.ch) to find the place and the travel times. They are not sent to apurion.</p></div>":"")+
+      (G.work==="addr"?"<div class='gaddr'><input id='gWq' autocomplete='off' placeholder='Address or town of your workplace' value='"+esc(G.wq||"")+"'><button type='button' class='glink' data-act='hereW'>Use my current location</button>"+(G.wlat!=null?"<span class='pl-ok'>✓ found</span>":"")+"<div class='pl-sug hide' id='gWs'></div><p class='gpriv'>The search text and the coordinates are sent to swisstopo, OpenStreetMap routing and the Swiss timetable service (transport.opendata.ch) to find the place and the travel times. They are not sent to apurion.</p></div>":"")+
       (G.work!=="none"?"<div class='gchips'>"+mode("wmode",G.wmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+"</div><div class='gslide'><input type='range' id='gWmax' min='10' max='60' step='5' value='"+G.wmax+"' aria-label='Maximum travel time to work'><b id='gWmaxV'>"+G.wmax+" min</b>"+"</div><div class='gchips'>"+must("wmust",G.wmust)+"</div>":"")+
       "<p class='gq'>Anyone you want to live close to? <span class='sub'>optional</span></p>"+
-      "<div class='gaddr'><input id='gNq' autocomplete='off' placeholder='e.g. your parents’ address' value='"+(G.nq||"").replace(/'/g,"&#39;")+"'><button type='button' class='glink' data-act='hereN'>Use my current location</button>"+(G.nlat!=null?"<span class='pl-ok'>✓ "+G.nlabel+"</span> <button type='button' class='glink' data-act='nclear'>remove</button>":"")+"<div class='pl-sug hide' id='gNs'></div></div>"+
+      "<div class='gaddr'><input id='gNq' autocomplete='off' placeholder='e.g. your parents’ address' value='"+esc(G.nq||"")+"'><button type='button' class='glink' data-act='hereN'>Use my current location</button>"+(G.nlat!=null?"<span class='pl-ok'>✓ "+esc(G.nlabel)+"</span> <button type='button' class='glink' data-act='nclear'>remove</button>":"")+"<div class='pl-sug hide' id='gNs'></div></div>"+
       (G.nlat!=null?"<div class='gchips'>"+mode("nmode",G.nmode)+"</div><p class='gq2'>At most</p><div class='gchips'>"+"</div><div class='gslide'><input type='range' id='gNmax' min='5' max='90' step='5' value='"+G.nmax+"' aria-label='Maximum travel time to this person'><b id='gNmaxV'>"+G.nmax+" min</b>"+"</div><div class='gchips'>"+must("nmust",G.nmust)+"</div>":"")+
       "<button type='button' class='gnext' data-act='next'>Show me places</button>"}
   if(s===4)h="<h2>Would you live here?</h2><p class='gsub'>Swipe right if yes, left if not. We learn what matters to you.</p><div id='gCard'></div>";
@@ -1174,8 +1174,8 @@ function gSearch(inp,box,act){let t=null;inp.addEventListener("input",()=>{const
   if(act==="pickW"){G.wq=inp.value;G.wlat=null}else{G.nq=inp.value;G.nlat=null}saveG();
   clearTimeout(t);if(q.length<3){box.classList.add("hide");return}
   t=setTimeout(async()=>{try{const r=await fetch("https://api3.geo.admin.ch/rest/services/api/SearchServer?"+new URLSearchParams({searchText:q,type:"locations",sr:"4326",limit:"6"}));
-    const d=await r.json(),res=(d.results||[]).map(x=>({l:x.attrs.label.replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim(),lat:x.attrs.lat,lon:x.attrs.lon}));
-    box.innerHTML=res.map(x=>"<div data-act='"+act+"' data-l='"+x.l.replace(/'/g,"&#39;")+"' data-lat='"+x.lat+"' data-lon='"+x.lon+"'>"+x.l+"</div>").join("")||"<div style='cursor:default;color:var(--muted)'>No match in Switzerland</div>";
+    const d=await r.json(),res=(d.results||[]).map(x=>({l:geoTxt(x.attrs.label).replace(/\s+/g," ").trim(),lat:+x.attrs.lat,lon:+x.attrs.lon})).filter(x=>isFinite(x.lat)&&isFinite(x.lon));
+    box.innerHTML=res.map(x=>"<div data-act='"+act+"' data-l='"+esc(x.l)+"' data-lat='"+x.lat+"' data-lon='"+x.lon+"'>"+esc(x.l)+"</div>").join("")||"<div style='cursor:default;color:var(--muted)'>No match in Switzerland</div>";
     box.classList.remove("hide")}catch(e){}},300)})}
 // ---- step 4: a few different municipalities that fit, one card at a time
 const SCENES=["#2f6b4f","#4a5a78","#7a4e2d","#3d6e86","#6b4f7a","#5c6b2f","#865a3d","#2f5f6b"];
@@ -1199,6 +1199,8 @@ function cardData(bfs){const f=findIn(),x=findOne(bfs,f);if(!x)return null;x.pl=
   if(x.inv&&invOn())notes.push("Prices grew about "+(x.inv.g*100).toFixed(1)+" % a year.");x.pl.txt.forEach(s=>notes.push(s+"."));
   return{x,miss,work,tag:[reg?reg.charAt(0).toUpperCase()+reg.slice(1):"",t&&t.trainsPerHour?t.trainsPerHour+" trains an hour":""].filter(Boolean).join(" · "),note:notes.slice(0,2).join(" ")}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// geocoder labels arrive as HTML (bold tags, maybe entities): parsed inertly to plain text, escaped again where they are shown
+const geoTxt=t=>new DOMParser().parseFromString(String(t==null?"":t),"text/html").body.textContent;
 const photoCredit=ph=>"<a class='gcredit' href='"+esc(ph.page)+"' target='_blank' rel='noopener'>Photo: "+esc(ph.by)+", "+esc(ph.lic)+"</a>";
 const BUILD={etw:314000,efh:360000};   // building part, fitted on Zurich (price = building + land per home x land price)
 function splitBar(tot,t){if(!tot||!BUILD[t])return "";const b=Math.min(BUILD[t],tot*.85),l=tot-b;
@@ -1505,7 +1507,7 @@ function renderFind(){
   const top=ok.slice(0,8),mx=Math.max(...top.map(x=>x.total),1);
   const why={cost:"Lowest cost per month first.",
     rent:"Smallest gap between buying and renting a similar home first.",
-    time:"Shortest travel time to "+wl+" first.",tax:"Lowest municipal tax rate first.",value:"Cheapest compared with what the location usually costs first.",
+    time:"Shortest travel time to "+esc(wl)+" first.",tax:"Lowest municipal tax rate first.",value:"Cheapest compared with what the location usually costs first.",
     net:"Lowest monthly cost after the expected value gain first.",gain:"Highest expected return on your own funds when selling first.",adv:"Biggest advantage of buying over renting and investing first."}[f.sort]||"";
   $("rankWhy").innerHTML=!ok.length?"":MODE==="simple"?(G.learn?"":"<p class='mwhy'>"+why.replace(/ first\.$/,"")+" first</p>")+(nHid||(G.showHidden&&(G.hidden||[]).length)?"<p class='mnote mhid'>"+(G.showHidden?"<span>Places you marked “not for me” are shown again.</span> <button type='button' data-hid='0'>Hide them</button>":"<span>"+nHid+" "+(nHid===1?"place":"places")+" you marked “not for me” "+(nHid===1?"is":"are")+" hidden.</span> <button type='button' data-hid='1'>Show</button>")+"</p>":"")+"<p class='mnote'>Travel times: fastest public transport trip leaving 7–8 am on a Tuesday, car without traffic. Monthly cost: interest, upkeep and the tax difference to a typical municipality.</p>":ok.length?"<p class='rwhy'><b>Order:</b> "+why+"<br><span class='sub'>Top bar: buying, per month. Bottom bar: renting a similar home there. The coloured tags below name each colour, in CHF per month. Tap a place to see the calculation line by line and its price since 2008.</span>"+"</p>":"";
   const med=a=>{a=a.filter(v=>v!=null).sort((p,q)=>p-q);return a.length?a[Math.floor(a.length/2)]:null};
