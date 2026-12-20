@@ -161,3 +161,47 @@ Object.assign(window.I18N.fr,{"Kanton": "Canton"});
 Object.assign(window.I18N.it,{"Kanton": "Cantone"});
 Object.assign(window.I18N.en,{"Kanton": "Canton"});
 Object.assign(window.I18N.es,{"Kanton": "Cantón"});
+/* Option Markt (20.12.2026) */
+Object.assign(window.I18N.fr,{"Markt": "Marché", "Zinsen und News": "Taux et actualités"});
+Object.assign(window.I18N.it,{"Markt": "Mercato", "Zinsen und News": "Tassi e notizie"});
+Object.assign(window.I18N.en,{"Markt": "Market", "Zinsen und News": "Rates and news"});
+Object.assign(window.I18N.es,{"Markt": "Mercado", "Zinsen und News": "Tipos y noticias"});
+/* Miete: tiefste Miete statt Mietrendite (20.12.2026) */
+Object.assign(window.I18N.fr,{"Tiefste Miete 4 Zimmer": "Loyer 4 pièces le plus bas", "Günstigste Miete": "Loyers les plus bas", "Miete 4 Zimmer pro Monat, tiefste zuerst.": "Loyer 4 pièces par mois, le plus bas d’abord."});
+Object.assign(window.I18N.it,{"Tiefste Miete 4 Zimmer": "Affitto 4 locali più basso", "Günstigste Miete": "Affitti più bassi", "Miete 4 Zimmer pro Monat, tiefste zuerst.": "Affitto 4 locali al mese, dal più basso."});
+Object.assign(window.I18N.en,{"Tiefste Miete 4 Zimmer": "Lowest rent, 4 rooms", "Günstigste Miete": "Lowest rent", "Miete 4 Zimmer pro Monat, tiefste zuerst.": "Rent for 4 rooms per month, lowest first."});
+Object.assign(window.I18N.es,{"Tiefste Miete 4 Zimmer": "Alquiler 4 habitaciones más bajo", "Günstigste Miete": "Alquileres más bajos", "Miete 4 Zimmer pro Monat, tiefste zuerst.": "Alquiler de 4 habitaciones al mes, el más bajo primero."});
+Object.assign(window.I18N.fr,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Loyer 4 pièces par mois, le plus bas d’abord. Seules les {0} communes avec une valeur OFS ; les loyers estimés dépendent du prix d’achat et ne figurent donc pas ici."});
+Object.assign(window.I18N.it,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Affitto 4 locali al mese, dal più basso. Solo i {0} comuni con un valore UST; gli affitti stimati dipendono dal prezzo d’acquisto e quindi non figurano qui."});
+Object.assign(window.I18N.en,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Rent for 4 rooms per month, lowest first. Only the {0} municipalities with an FSO figure; estimated rents are derived from purchase prices and are therefore left out here."});
+Object.assign(window.I18N.es,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Alquiler de 4 habitaciones al mes, el más bajo primero. Solo los {0} municipios con valor de la OFS; los alquileres estimados dependen del precio de compra y por eso no figuran aquí."});
+/* Ranglisten-Titel (20.12.2026) */
+Object.assign(window.I18N.fr,{"Rangliste: {0}": "Classement : {0}"});
+Object.assign(window.I18N.it,{"Rangliste: {0}": "Classifica: {0}"});
+Object.assign(window.I18N.en,{"Rangliste: {0}": "Ranking: {0}"});
+Object.assign(window.I18N.es,{"Rangliste: {0}": "Clasificación: {0}"});
+/* Markt mit Tabs (20.12.2026) */
+Object.assign(window.I18N.fr,{"Zinsen, Meldungen und neue Bauprojekte.": "Taux, communiqués et nouveaux projets de construction.", "Zinsen": "Taux", "Meldungen": "Communiqués", "Neubauten": "Constructions neuves", "Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.": "Grands projets de logements de la feuille officielle, {0} derniers jours.", "Details": "Détails", "Weniger": "Moins"});
+Object.assign(window.I18N.it,{"Zinsen, Meldungen und neue Bauprojekte.": "Tassi, comunicati e nuovi progetti edilizi.", "Zinsen": "Tassi", "Meldungen": "Comunicati", "Neubauten": "Nuove costruzioni", "Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.": "Grandi progetti residenziali dal foglio ufficiale, ultimi {0} giorni.", "Details": "Dettagli", "Weniger": "Meno"});
+Object.assign(window.I18N.en,{"Zinsen, Meldungen und neue Bauprojekte.": "Rates, announcements and new building projects.", "Zinsen": "Rates", "Meldungen": "Announcements", "Neubauten": "New builds", "Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.": "Larger housing projects from the official gazette, last {0} days.", "Details": "Details", "Weniger": "Less"});
+Object.assign(window.I18N.es,{"Zinsen, Meldungen und neue Bauprojekte.": "Tipos, comunicados y nuevos proyectos de construcción.", "Zinsen": "Tipos", "Meldungen": "Comunicados", "Neubauten": "Obra nueva", "Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.": "Grandes proyectos de vivienda del boletín oficial, últimos {0} días.", "Details": "Detalles", "Weniger": "Menos"});
+Object.assign(window.I18N.en,{"Meldungen":"News"});Object.assign(window.I18N.fr,{"Meldungen":"Actualités"});Object.assign(window.I18N.it,{"Meldungen":"Notizie"});Object.assign(window.I18N.es,{"Meldungen":"Noticias"});
+Object.assign(window.I18N.en,{"Zinsen, Meldungen und neue Bauprojekte.":"Rates, news and new builds."});
+/* Spalten Wohnen / Investieren (20.12.2026) */
+Object.assign(window.I18N.fr,{"Wohnen": "Habiter", "Investieren": "Investir"});
+Object.assign(window.I18N.it,{"Wohnen": "Abitare", "Investieren": "Investire"});
+Object.assign(window.I18N.en,{"Wohnen": "Live", "Investieren": "Invest"});
+Object.assign(window.I18N.es,{"Wohnen": "Vivir", "Investieren": "Invertir"});
+/* Ranglisten untereinander (20.12.2026) */
+Object.assign(window.I18N.fr,{"Alle Gemeinden im Kanton Zürich.": "Toutes les communes du canton de Zurich."});
+Object.assign(window.I18N.it,{"Alle Gemeinden im Kanton Zürich.": "Tutti i comuni del Cantone di Zurigo."});
+Object.assign(window.I18N.en,{"Alle Gemeinden im Kanton Zürich.": "All municipalities in the canton of Zurich."});
+Object.assign(window.I18N.es,{"Alle Gemeinden im Kanton Zürich.": "Todos los municipios del cantón de Zúrich."});
+Object.assign(window.I18N.fr,{"Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.": "Les nouveaux projets de logements ne sont disponibles pour l’instant que pour le canton de Zurich."});
+Object.assign(window.I18N.it,{"Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.": "I nuovi progetti residenziali sono finora disponibili solo per il Cantone di Zurigo."});
+Object.assign(window.I18N.en,{"Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.": "New housing projects are so far only available for the canton of Zurich."});
+Object.assign(window.I18N.es,{"Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.": "Los nuevos proyectos de vivienda solo están disponibles por ahora para el cantón de Zúrich."});
+Object.assign(window.I18N.fr,{"Übersicht": "Aperçu"});
+Object.assign(window.I18N.it,{"Übersicht": "Panoramica"});
+Object.assign(window.I18N.en,{"Übersicht": "Overview"});
+Object.assign(window.I18N.es,{"Übersicht": "Resumen"});
