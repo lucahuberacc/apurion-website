@@ -367,7 +367,9 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .kpick button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}.kpick button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.pvb>.kpick{justify-content:flex-start;margin:0 0 12px}.dob span{font-size:.8rem;line-height:1.3;color:var(--muted)}
 .dob[aria-pressed=true]{border-color:var(--accent);background:var(--accent2)}.dob[aria-pressed=true] b{color:var(--accent)}
 .dob.dman{border-color:var(--accf);background:var(--accf);color:#fff}.dob.dman span{color:#fff}.dob.dman:hover{background:var(--accfh,var(--accf))}
-#dsec,#dsec2,#hsec,#howsec,#msec,.dblk{scroll-margin-top:100px}.dblk{margin:0 0 28px}.dblk[hidden]{display:none}
+#dsec,#dsec2,#hsec,#howsec,#msec,.dblk{scroll-margin-top:100px}.dblk{margin:0 0 28px}
+/* weisse Spur zwischen den Themen wie apple.com (Wunsch Luca 20.12.2026): jede Rangliste bekommt dieselbe 12-px-Trennlinie über die ganze Breite wie die Abschnitte */
+.dblk+.dblk{position:relative;margin-top:52px;padding-top:48px}.dblk+.dblk::before{content:"";position:absolute;top:0;left:calc(50% - 50vw);width:100vw;height:12px;background:var(--card)}.dblk[hidden]{display:none}
 .dbh{display:flex;align-items:center;gap:.4em;margin:8px 4px 12px;font-size:1.3rem;letter-spacing:-.01em}.dbh .dico{width:1.05em;height:1.05em}.dob.dman{grid-column:1/-1}.dcolg{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:10px;min-width:0;align-content:start}.dtabs{overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:2px 4px}.dtabs::-webkit-scrollbar{display:none}.dtabs button{flex:1 0 auto;font-size:.9rem;padding-left:14px;padding-right:14px}
 @keyframes dIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes dGrow{from{width:0}}
 .dpn:not([hidden]){animation:dIn .35s ease-out}.dpn:not([hidden]) .yb .ybt i{animation:dGrow .7s cubic-bezier(.2,.8,.2,1)}
