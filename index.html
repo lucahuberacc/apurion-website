@@ -366,11 +366,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .kpick button{min-width:46px;min-height:36px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:inherit;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
 .kpick button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}.kpick button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.pvb>.kpick{justify-content:flex-start;margin:0 0 12px}.dob span{font-size:.8rem;line-height:1.3;color:var(--muted)}
 .dob[aria-pressed=true]{border-color:var(--accent);background:var(--accent2)}.dob[aria-pressed=true] b{color:var(--accent)}
-.igoal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin:0 auto}
-.igb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;cursor:pointer;text-align:center;min-width:0}
-.igb b{font-size:.98rem;font-weight:650}@media (max-height:760px){.igb span{display:none}.igb{flex-direction:row;justify-content:center;gap:6px;padding:11px 6px}.igb .dico{margin:0}}.igb span{font-size:.74rem;color:var(--muted);line-height:1.25}.igb .dico{margin-bottom:2px}
-.igb[data-g=buy]{border-color:var(--accf);background:var(--accf);color:#fff}.igb[data-g=buy] span{color:#fff;opacity:.9}.igb[data-g=buy] .dico{stroke:#fff}
-.igb:focus-visible,#igo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.igob{margin-top:6px!important;justify-content:center}
+#igo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.igob{margin-top:6px!important;justify-content:center}
 .sstep{margin:0 0 2px;font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:.02em;text-transform:uppercase}#sh:focus{outline:none}
 .sbtns{justify-content:space-between;align-items:center}
 .dob.dman{border-color:var(--accf);background:var(--accf);color:#fff}.dob.dman span{color:#fff}.dob.dman:hover{background:var(--accfh,var(--accf))}
@@ -378,10 +374,10 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 /* Ein Thema = ein Bildschirm wie apple.com (Wunsch Luca 20.12.2026): Titel, Zeile, Knopf und Übersicht passen auf eine Höhe;
    Übersicht direkt auf der grauen Fläche statt in einer weissen Karte. --av = sichtbare Höhe ohne Kopf, Ortsleiste und Tab-Leiste */
 :root{--av:calc(100svh - 58px - 38px - 64px)}
-.pv0{padding-top:8px;padding-bottom:28px}.ihero{min-height:calc(100svh - 58px - 64px - 36px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.imap{position:relative;width:100%;max-width:520px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.pv0{padding-top:8px;padding-bottom:28px}.ihero{height:calc(100svh - 58px - 64px - 36px);min-height:500px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.imap{position:relative;width:100%;max-width:520px;flex:1 1 0;min-height:0;display:flex;align-items:center;cursor:pointer;user-select:none;-webkit-user-select:none}
 .imap.sl svg{animation:isl .35s ease}.imap.sr svg{animation:isr .35s ease}@keyframes isl{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes isr{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.imap.sl svg,.imap.sr svg{animation:none}}.imap svg{display:block;width:100%;height:auto;max-height:calc(100svh - 58px - 64px - 430px);margin:0 auto}
+@media (prefers-reduced-motion:reduce){.imap.sl svg,.imap.sr svg{animation:none}}.imap svg{display:block;width:100%;height:auto;height:100%;max-height:none;margin:0 auto}
 .imap path{fill:var(--line);stroke:var(--bg);stroke-width:.6;transition:fill .45s ease}
 .iyr{position:absolute;left:0;top:0;font-size:clamp(1.6rem,8vw,2.6rem);font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}
 .ileg{position:absolute;right:0;top:6%;bottom:12%;width:64px;pointer-events:none}
@@ -1088,18 +1084,14 @@ function introHero(){const M=DATA.meta.map;
     "<p class='ikt' id='ikt'>"+kTitle(KI)+"</p><p class='ihint' id='ihi'></p>"+kPick()+
     "<h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+
-    /* Ziel zuerst (Wunsch Luca 20.12.2026; der Titel ist die Frage, darum keine eigene Überschrift): Kaufen führt in die Suche, Mieten und Investieren zu den passenden Ranglisten; «Alle Themen» wie bisher zu den Optionen */
-    "<div class='igoal' role='group' aria-labelledby='h1t'>"+
-      [["buy",0,"Kaufen","zum Selbstwohnen"],["rent",3,"Mieten|Ziel","tiefste Mieten"],["inv",1,"Investieren","Ertrag und Wachstum"]].map(([g,i,l,s])=>"<button type='button' class='igb' data-g='"+g+"'>"+dIco(i)+"<b>"+T(l)+"</b><span>"+T(s)+"</span></button>").join("")+"</div>"+
+    /* Eine klare erste Handlung statt drei Knöpfen, damit die Karte gross bleibt (Luca 20.12.2026); Mieten/Investieren stehen in den Optionen darunter */
+    "<div class='btns'><button type='button' class='cta' id='ifind'>"+T(S.q?"Zu meinen Gemeinden":"Meine Gemeinde finden")+"</button></div>"+
     "<div class='btns igob'><button type='button' class='link' id='igo'>"+T("Alle Themen ansehen")+" ↓</button></div>"+
     "</div></section>"}
 function introWire(){const box=$("imap");if(!box)return;
   const to=()=>{const o=$("optsec");if(o)o.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
   $("igo").onclick=to;
-  document.querySelectorAll(".igb").forEach(x=>x.onclick=()=>{const g=x.dataset.g;
-    if(g==="buy"){go(S.q?"liste":"suche");return}
-    /* Mieten → Rangliste Miete, Investieren → Rangliste Ertrag; fehlt sie im gewählten Kanton, zu den Optionen */
-    const o=document.querySelector(".dob[data-i='"+(g==="rent"?3:1)+"']");if(o&&!o.disabled)o.click();else to()});
+  $("ifind").onclick=()=>go(S.q?"liste":"suche");
   /* Wischen auf der Karte wechselt den Kanton (Wunsch Luca 20.12.2026), Tippen führt weiter zu den Optionen; die Kantonsknöpfe bleiben */
   let x0=null,y0=0,mv=false;box.style.touchAction="pan-y";
   box.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;mv=false};
