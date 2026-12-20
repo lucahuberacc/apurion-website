@@ -371,10 +371,10 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 /* Ein Thema = ein Bildschirm wie apple.com (Wunsch Luca 20.12.2026): Titel, Zeile, Knopf und Übersicht passen auf eine Höhe;
    Übersicht direkt auf der grauen Fläche statt in einer weissen Karte. --av = sichtbare Höhe ohne Kopf, Ortsleiste und Tab-Leiste */
 :root{--av:calc(100svh - 58px - 38px - 64px)}
-.mcar{display:flex;align-items:flex-start;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(43vw,320px)) 8px;-webkit-overflow-scrolling:touch}
+.mcar{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(43vw,320px)) 8px;-webkit-overflow-scrolling:touch}
 .mcar::-webkit-scrollbar{display:none}
 .mcar>.dblk{flex:0 0 min(86vw,640px);scroll-snap-align:center;min-height:0;margin:0;padding:22px 16px 18px;border-radius:22px;background:var(--card);justify-content:flex-start}
-.mcar>.dblk+.dblk{padding-top:22px}.mcar>.dblk+.dblk::before{display:none}.mcar>.dblk[hidden]{display:none}
+.mcar>.dblk+.dblk{padding-top:22px;margin-top:0}.mcar:has(.dblk:not(.col)){align-items:flex-start}.mcar>.dblk+.dblk::before{display:none}.mcar>.dblk[hidden]{display:none}
 #msec{padding-top:28px}#msec>.pvhd{margin-bottom:12px}.mcar .dbh{font-size:clamp(1.3rem,5.4vw,1.7rem)}.mcar .dtz{font-size:.92rem;margin-bottom:10px}.mcar .dlm{margin-bottom:10px}.mcar .dblk.col .rchart svg{max-height:calc(var(--av) - 400px)}.mcar .rtk .rlg{margin:6px 0 2px;font-size:.7rem;gap:2px 10px;justify-content:center}.mcar .rtk .rtm small{font-size:.7rem}
 .mdots{display:flex;justify-content:center;gap:7px;margin:10px 0 0}.mdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.mdots i.on{background:var(--ink);opacity:.7}
 /* Kapitelkopf Wohnen/Investieren kompakt, erstes Thema direkt darunter (Wunsch Luca 20.12.2026: zu viel Leerraum) */
