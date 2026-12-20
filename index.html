@@ -345,7 +345,8 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .dbd{fill:var(--accent);opacity:.16}.dln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}.dpt{fill:var(--accent)}
 .dleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:6px 0 0}.dleg span{display:inline-flex;align-items:center;gap:6px}.dleg i{display:inline-block;width:12px;height:8px;border-radius:2px}.dleg .dlb,.dleg .dll{background:var(--accent)}.dleg .dll{height:3px}.dleg .dlr{background:var(--accent);opacity:.25}.dleg .dlm{height:0;border-top:2px dashed var(--ink);border-radius:0}
 .dtabs button:disabled,.dob:disabled{opacity:.38;cursor:default}
-.dopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0 4px;text-align:left}.dcol{margin:0 0 -2px 4px;font-size:.78rem;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.dopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0 4px;text-align:left}#pv2h{display:flex;align-items:center;justify-content:center;gap:.3em}#pv2h .dico{width:.8em;height:.8em;stroke-width:2.2}
+.dcol{margin:0 0 -2px 4px;font-size:.78rem;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
 .dob{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:76px;padding:13px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
 .howd{margin:22px 0 8px}.howd>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:8px 0;list-style-position:inside}.howd .how{margin-top:6px}
 .dob b{font-size:1.02rem;font-weight:650;display:flex;align-items:center;gap:8px}.dico{width:22px;height:22px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dob.dman .dico{stroke:#fff}.dob:disabled .dico{stroke:var(--muted)}
@@ -1195,8 +1196,9 @@ function dWire(){if(!dWire.kp){dWire.kp=1;document.addEventListener("click",e=>{
     if(b.dataset.i!=null){DTAB=+b.dataset.i;dShow();to=DTAB===0?"hsec":"dsec"}
     const sc=$(to)||$("dsec");if(sc)sc.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}
 /* Titel nennt die gewählte Rangliste (Wunsch Luca 20.12.2026), z. B. «Rangliste: Tiefste Miete 4 Zimmer» */
-function dHead(){return T("Rangliste: {0}",T(DOPT[DTAB]))}
-function dShow(){const t=$("dtabs");if(!t)return;const hh=$("pv2h");if(hh)hh.textContent=dHead();t.querySelectorAll("button").forEach(z=>{const on=+z.dataset.i===DTAB;z.setAttribute("aria-selected",on);z.setAttribute("aria-pressed",on)});
+/* ohne «Rangliste:», stattdessen das Symbol der Option (Wunsch Luca 20.12.2026) */
+function dHead(){return dIco(DTAB)+"<span>"+T(DOPT[DTAB])+"</span>"}
+function dShow(){const t=$("dtabs");if(!t)return;const hh=$("pv2h");if(hh)hh.innerHTML=dHead();t.querySelectorAll("button").forEach(z=>{const on=+z.dataset.i===DTAB;z.setAttribute("aria-selected",on);z.setAttribute("aria-pressed",on)});
   document.querySelectorAll("#dopt button[data-i]").forEach(z=>z.setAttribute("aria-pressed",+z.dataset.i===DTAB));
   document.querySelectorAll(".dpn").forEach((p,i)=>p.hidden=i!==DTAB);yPlace()}
 function dMore(){document.querySelectorAll(".dmore").forEach(m=>m.onclick=()=>{const el=$(m.dataset.r),all=m.dataset.all!=="1";m.dataset.all=all?"1":"";
