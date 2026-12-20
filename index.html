@@ -1852,7 +1852,7 @@ function newsMuni(b){const el=$("mnews");if(!el)return;if(!el.querySelector(".sp
    Oben «Zinsen und Markt» (SNB-Medienmitteilungen, data/fin_news.json aus build_fin_news.py, gilt für alle Kantone),
    darunter die Zürcher Wohnbau-Baugesuche (nur bei gewähltem Kanton Zürich). */
 const NDAYS=14;let FINN=null;
-function finNews(){return FINN||(FINN=fetch("data/fin_news.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null))}
+function finNews(){return FINN||(FINN=fetch("data/fin_news.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{if(!d)FINN=null;return d}))}
 function fItem(it){return "<li class='ni'>"+nico("fin")+"<div class='nb'><div class='nh'><span class='nk k-fin'>"+esc(it.s)+"</span><span class='nd'>"+fdate(it.d)+"</span></div>"+
   "<p class='nt'>"+(httpsUrl(it.u)?"<a class='nflink' href='"+esc(httpsUrl(it.u))+"' target='_blank' rel='noopener'>"+esc(it.t)+" ↗</a>":esc(it.t))+"</p></div></li>"}
 /* Zins-Ticker über den News: Hypothekarzinsen im Neugeschäft (SNB-Datenportal, data/rates.json), Verlauf 10 J. der letzten 24 Monate */
@@ -1904,6 +1904,7 @@ function rcWire(){if(rcWire.on)return;rcWire.on=1;
 /* Markt (Wunsch Luca 20.12.2026): drei Tabs statt einer langen Karte – Zinsen, Meldungen (SNB/BFS), Neubauten (nur Kanton Zürich) */
 let MTAB=0;
 function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,z=nb.querySelector(".nzh"),bt=$("mt1");if(z)z.hidden=!zh;
+  const zn=nb.querySelector(".nzhn");if(zn)zn.hidden=zh||!z;
   if(bt){bt.hidden=!nb.querySelector(".nfl")&&!zh;if(bt.hidden&&MTAB===1)mShow(0)}
   nb.hidden=!nb.querySelector(".mtabs button:not([hidden])")}
 function mShow(i){MTAB=i;document.querySelectorAll(".mtabs button").forEach(b=>{const on=+b.dataset.i===i;b.setAttribute("aria-selected",on);b.setAttribute("aria-pressed",on)});
@@ -1918,7 +1919,7 @@ function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateDat
   const fin=FL.length?"<ul class='nl nfl'>"+F3.map(fItem).join("")+"</ul><p class='hint'>"+T("Quelle: {0}. Stand {1}.",(snb?(httpsUrl(F.srcUrl)?"<a href='"+esc(httpsUrl(F.srcUrl))+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>":T("Schweizerische Nationalbank")):"")+(snb&&bfs?", ":"")+(bfs?T("Bundesamt für Statistik"):""),F?new Date(F.updated).toLocaleDateString(LOC()):"")+"</p>":"";
   const nb=L.length?"<div class='nzh'><p class='nsub'>"+T("Neubauten")+" · "+T("Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p><ul class='nl' id='nlc'>"+L.slice(0,3).map(nItemC).join("")+"</ul>"+
       (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)+"</div>":"";
-  const P=[[RT,"Zinsen",RT],[fin||nb,"Meldungen",fin+nb]];
+  const P=[[RT,"Zinsen",RT],[fin||nb,"Meldungen",fin+nb+(nb?"<p class='hint nzhn' hidden>"+T("Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.")+"</p>":"")]];
   if(!P[MTAB][0])MTAB=P.findIndex(p=>p[0]);
   box.innerHTML="<div class='seg mtabs' role='tablist' aria-label='"+T("Markt")+"'>"+P.map((p,i)=>"<button type='button' role='tab' id='mt"+i+"' data-i='"+i+"' aria-controls='mp"+i+"' aria-selected='"+(i===MTAB)+"' aria-pressed='"+(i===MTAB)+"'"+(p[0]?"":" hidden")+">"+T(p[1])+"</button>").join("")+"</div>"+
     P.map((p,i)=>p[0]?"<div class='mpn' role='tabpanel' id='mp"+i+"' data-i='"+i+"' aria-labelledby='mt"+i+"'"+(i===MTAB?"":" hidden")+">"+p[2]+"</div>":"").join("");
@@ -1927,7 +1928,8 @@ function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateDat
   if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(nItemC).join("");$("nmore").remove()};
   newsVis();
   /* Zinsen nicht geladen (z. B. Deploy oder Funkloch): einmal nach 4 s neu versuchen */
-  if(!RT&&!newsStart.r){newsStart.r=1;setTimeout(()=>{if($("cnews"))newsStart()},4000)}else if(RT)newsStart.r=0})}
+  /* eine Quelle nicht geladen (Zinsen, Meldungen oder Neubauten): einmal nach 4 s neu versuchen */
+  const miss=!R||!N||!F;if(miss&&!newsStart.r){newsStart.r=1;setTimeout(()=>{if($("cnews"))newsStart()},4000)}else if(!miss)newsStart.r=0})}
 
 /* ---------------- Gemeindedetail ---------------- */
 /* Balken mit Skala: y-Achse ab 0 in CHF, ein Balken pro Jahr 2008–2025, fehlende Jahre markiert */
