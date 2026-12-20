@@ -1001,7 +1001,7 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>":"")+
     (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div>"+gsField(1)+"</div></section>"+
     "<section class='pv pvm' id='hsec'><div class='hero'><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div></section>"+
-    "<section class='pv pv2' id='dsec' aria-labelledby='pv2h'><div class='pvhd'><h2 class='pvh' id='pv2h'>"+T("Rangliste")+"</h2>"+
+    "<section class='pv pv2' id='dsec' aria-labelledby='pv2h'><div class='pvhd'><h2 class='pvh' id='pv2h'>"+dHead()+"</h2>"+
     "<p class='pvsub' id='dsub'>"+T("Alle Gemeinden im Kanton Zürich, nach der gewählten Sicht.")+"</p></div><div class='pvb'>"+kPick()+dTabs()+
     dPanel(0,dAffordable())+dPanel(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+
     dPanel(2,dGrowth())+dPanel(3,dRent())+dPanel(4,dTax())+"</div></section>"+
@@ -1190,7 +1190,9 @@ function dWire(){if(!dWire.kp){dWire.kp=1;document.addEventListener("click",e=>{
   const o=$("dopt");if(o)o.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;let to=b.dataset.to;
     if(b.dataset.i!=null){DTAB=+b.dataset.i;dShow();to=DTAB===0?"hsec":"dsec"}
     const sc=$(to)||$("dsec");if(sc)sc.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}
-function dShow(){const t=$("dtabs");if(!t)return;t.querySelectorAll("button").forEach((z,i)=>{const on=i===DTAB;z.setAttribute("aria-selected",on);z.setAttribute("aria-pressed",on)});
+/* Titel nennt die gewählte Rangliste (Wunsch Luca 20.12.2026), z. B. «Rangliste: Tiefste Miete 4 Zimmer» */
+function dHead(){return T("Rangliste: {0}",T(DOPT[DTAB]))}
+function dShow(){const t=$("dtabs");if(!t)return;const hh=$("pv2h");if(hh)hh.textContent=dHead();t.querySelectorAll("button").forEach((z,i)=>{const on=i===DTAB;z.setAttribute("aria-selected",on);z.setAttribute("aria-pressed",on)});
   document.querySelectorAll("#dopt button[data-i]").forEach((z,i)=>z.setAttribute("aria-pressed",i===DTAB));
   document.querySelectorAll(".dpn").forEach((p,i)=>p.hidden=i!==DTAB);yPlace()}
 function dMore(){document.querySelectorAll(".dmore").forEach(m=>m.onclick=()=>{const el=$(m.dataset.r),all=m.dataset.all!=="1";m.dataset.all=all?"1":"";

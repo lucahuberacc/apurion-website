@@ -175,3 +175,8 @@ Object.assign(window.I18N.fr,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die
 Object.assign(window.I18N.it,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Affitto 4 locali al mese, dal più basso. Solo i {0} comuni con un valore UST; gli affitti stimati dipendono dal prezzo d’acquisto e quindi non figurano qui."});
 Object.assign(window.I18N.en,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Rent for 4 rooms per month, lowest first. Only the {0} municipalities with an FSO figure; estimated rents are derived from purchase prices and are therefore left out here."});
 Object.assign(window.I18N.es,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Alquiler de 4 habitaciones al mes, el más bajo primero. Solo los {0} municipios con valor de la OFS; los alquileres estimados dependen del precio de compra y por eso no figuran aquí."});
+/* Ranglisten-Titel (20.12.2026) */
+Object.assign(window.I18N.fr,{"Rangliste: {0}": "Classement : {0}"});
+Object.assign(window.I18N.it,{"Rangliste: {0}": "Classifica: {0}"});
+Object.assign(window.I18N.en,{"Rangliste: {0}": "Ranking: {0}"});
+Object.assign(window.I18N.es,{"Rangliste: {0}": "Clasificación: {0}"});
