@@ -11,7 +11,7 @@ await p.route(u=>!/localhost/.test(u.href),r=>r.abort());
 const BAD={v:1,fid:'f',b:'261',adr:'Teststr. 1',plz:'8000',ort:'Zürich',by:'1990<img src=x id=p1>',gf:"3' autofocus onfocus='window.__x=1",heat:'7520"><img id=p6>',pos:null,house:false,
   w:{a:100,r:"4' autofocus onfocus='window.__x=1",f:3102,manual:false},x:{typ:'<img id=p7>',bad:'<img id=p2>',balk:"1' onfocus='window.__x=1",ori:['N','<img id=p8>']},buy:{p:'9e5<img id=p9>',y:2015},src:'2026'};
 await p.addInitScript(h=>{if(!sessionStorage.getItem('seeded')){localStorage.setItem('apurion.home',JSON.stringify(h));sessionStorage.setItem('seeded','1')}},BAD);
-await p.goto(process.env.URL+'index.html#wohnung/angaben');await p.waitForFunction(()=>typeof DATA!=='undefined'&&DATA&&DATA.m,{timeout:30000});await p.waitForTimeout(600);
+await p.goto((process.env.URL||'http://localhost:8765/')+'index.html#wohnung/angaben');await p.waitForFunction(()=>typeof DATA!=='undefined'&&DATA&&DATA.m,{timeout:30000});await p.waitForTimeout(600);
 const inj=()=>p.evaluate(()=>({img:document.querySelectorAll('img[id^=p]').length,x:window.__x||0,af:document.querySelectorAll('[autofocus],[onfocus]').length}));
 // 1a) form
 let r=await p.evaluate(()=>({er:document.getElementById('er')&&document.getElementById('er').value,eb:document.getElementById('eb')&&document.getElementById('eb').value,
