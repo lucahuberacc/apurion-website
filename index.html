@@ -372,9 +372,10 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
    Übersicht direkt auf der grauen Fläche statt in einer weissen Karte. --av = sichtbare Höhe ohne Kopf, Ortsleiste und Tab-Leiste */
 :root{--av:calc(100svh - 58px - 38px - 64px)}
 .pv0{padding-top:8px;padding-bottom:28px}.ihero{min-height:calc(100svh - 58px - 64px - 36px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.imap{position:relative;width:100%;max-width:520px;cursor:pointer}.imap svg{display:block;width:100%;height:auto;max-height:calc(100svh - 58px - 64px - 300px);margin:0 auto}
+.imap{position:relative;width:100%;max-width:520px;cursor:pointer}.imap svg{display:block;width:100%;height:auto;max-height:calc(100svh - 58px - 64px - 360px);margin:0 auto}
 .imap path{fill:var(--line);stroke:var(--bg);stroke-width:.6;transition:fill .45s ease}
 .iyr{position:absolute;left:0;bottom:4%;font-size:clamp(1.6rem,8vw,2.6rem);font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}
+.ikt{margin:6px 0 4px;font-size:.9rem;font-weight:600;color:var(--muted)}.pv0 .kpick{margin:0 0 4px}.pv0 .kpick span{display:none}
 .pv0 .htitle{margin:14px 0 6px;font-size:clamp(1.7rem,7vw,2.8rem);font-weight:700;letter-spacing:-.035em;line-height:1.07}.pv0 .pvsub{margin:0 auto 14px;max-width:30em;font-size:.98rem}
 .pv0 .btns{justify-content:center}.pv0 .cta{min-width:0;padding:10px 26px;border-radius:999px}.ihint{margin:10px 0 0;font-size:.75rem;color:var(--muted)}
 #optsec{scroll-margin-top:58px;padding-top:20px}
@@ -1065,25 +1066,37 @@ function vAbout(){setTop("","Start");const x=apx();
    Ohne Bewegung (prefers-reduced-motion) sofort der neuste Stand. Rein dekorativ, Tippen auf die Karte führt zu den Optionen. */
 function introHero(){const M=DATA.meta.map;
   return "<section class='pv pv0' id='intro' aria-labelledby='h1t'><div class='ihero'>"+
-    "<div class='imap' aria-hidden='true'><svg viewBox='0 0 "+M.w+" "+M.h+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg><span class='iyr' id='iyr'></span></div>"+
+    "<div class='imap' id='imap' aria-hidden='true'><svg viewBox='0 0 "+M.w+" "+M.h+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg><span class='iyr' id='iyr'></span></div>"+
+    /* Kanton gleich hier wählbar (Wunsch Luca 20.12.2026); Name der Karte darüber */
+    "<p class='ikt' id='ikt'>"+kTitle(KI)+"</p>"+kPick()+
     "<h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+
     "<div class='btns'><button type='button' class='cta' id='igo'>"+T("Entdecken")+"</button></div>"+
-    "<p class='ihint'>"+T("Wohnungspreise im Kanton Zürich, {0}–{1}",HY0,HY1)+"</p></div></section>"}
-function introWire(){const sv=document.querySelector("#intro svg");if(!sv)return;const ps=[...sv.querySelectorAll("path")],yl=$("iyr");
-  const paint=y=>{ps.forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];p.style.fill=v?hcol(v):""});yl.textContent=y};
+    "</div></section>"}
+function introWire(){const box=$("imap");if(!box)return;
   const to=()=>{const o=$("optsec");if(o)o.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
-  $("igo").onclick=to;sv.parentNode.onclick=to;
-  /* Abspielen erst, wenn die Karte sichtbar ist und die Seite im Vordergrund; nach dem Wegscrollen beim Zurückkommen erneut (kein Knopf, Wunsch Luca) */
-  const play=()=>{cancelAnimationFrame(introWire.t);let y=HY0;paint(y);const t0=performance.now();
-    const tick=now=>{if(!document.body.contains(sv))return;const ny=Math.min(HY1,HY0+Math.floor((now-t0-400)/230));if(ny>y){y=ny;paint(y)}if(y<HY1)introWire.t=requestAnimationFrame(tick)};
-    introWire.t=requestAnimationFrame(tick)};
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(HY1);return}
-  paint(HY0);let away=true;
-  const start=()=>{if(document.visibilityState!=="visible")return;away=false;setTimeout(play,300)};
-  if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(!document.body.contains(sv)){io.disconnect();return}const r=es[es.length-1].intersectionRatio;
-      if(r>=.6&&away)start();else if(r<.3)away=true},{threshold:[0,.3,.6]});io.observe(sv)}else play();
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&document.body.contains(sv)&&away===false&&$("iyr").textContent==String(HY0))play()})}
+  $("igo").onclick=to;box.onclick=to;
+  const io0=introWire.io;if(io0)io0.disconnect();introCanton()}
+/* Karte des gewählten Kantons zeichnen und abspielen (Zürich aus DATA, übrige aus cantons.json) */
+function introCanton(){const box=$("imap");if(!box)return;const k=KT[KI],kt=$("ikt");if(kt)kt.textContent=kTitle(KI);
+  cancelAnimationFrame(introWire.t);
+  const draw=()=>{let w,h,sh,val,col,ys;
+    if(!KI){const M=DATA.meta.map;w=M.w;h=M.h;sh=DATA.shapes;val=(b,y)=>{const m=DATA.m[b];return m&&m.etw&&m.etw[y]};col=hcol;ys=[HY0,HY1]}
+    else{const c=KC&&KC.c[k];if(!c)return false;w=c.w;h=c.h;sh=c.shapes;val=(b,y)=>kVal(c,b,y);col=kScale(c).col;ys=c.years||null}
+    box.querySelector("svg").outerHTML="<svg viewBox='0 0 "+w+" "+h+"'><g>"+Object.entries(sh).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg>";
+    const sv=box.querySelector("svg"),ps=[...sv.querySelectorAll("path")],yl=$("iyr");
+    const paint=y=>{ps.forEach(p=>{const v=val(p.dataset.b,y);p.style.fill=v?col(v):""});yl.textContent=ys?y:""};
+    if(!ys){requestAnimationFrame(()=>paint(null));return true}
+    const play=()=>{cancelAnimationFrame(introWire.t);let y=ys[0];paint(y);const t0=performance.now(),st=Math.max(180,Math.min(400,4000/Math.max(1,ys[1]-ys[0])));
+      const tick=now=>{if(!document.body.contains(sv))return;const ny=Math.min(ys[1],ys[0]+Math.floor((now-t0-400)/st));if(ny>y){y=ny;paint(y)}if(y<ys[1])introWire.t=requestAnimationFrame(tick)};
+      introWire.t=requestAnimationFrame(tick)};
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(ys[1]);return true}
+    /* Abspielen, wenn die Karte gut sichtbar ist, und jedes Mal wieder, wenn sie nach dem Wegscrollen zurückkommt; nach Kantonswechsel sofort */
+    paint(ys[0]);let away=true;
+    if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(!document.body.contains(sv)){io.disconnect();return}const r=es[es.length-1].intersectionRatio;
+        if(r>=.6&&away&&document.visibilityState==="visible"){away=false;setTimeout(play,250)}else if(r<.3)away=true},{threshold:[0,.3,.6]});io.observe(sv);introWire.io=io}else play();
+    return true};
+  if(!draw())kLoad().then(()=>{if(KT[KI]===k)draw()})}
 function vStart(){setTop(null,null,null,true);const L=lastSearch();
   $("view").innerHTML=introHero()+"<section class='pv pv1' id='optsec' aria-label='"+esc(T("Wähle eine Sicht"))+"'><div class='pvhd'>"+dOpts()+
     "<div class='hact' id='hact'>"+(!S.q&&L||S.q?"<div class='btns'>"+(!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
@@ -1433,9 +1446,9 @@ function kInfo(k,b){const c=KC.c[k],y=KY[k],v=kVal(c,b,y),n=esc(c.names[b]||b),g
 function kTlYear(y){if(!KI||!KC)return;const k=KT[KI],c=KC.c[k];if(!c||!c.years)return;const v=Math.max(c.years[0],Math.min(c.years[1],y));if(KY[k]===v)return;KY[k]=v;const r=$("kr-"+k);if(r)r.value=v;kPaint(k);kRankPaint(k)}
 function kEnsure(){KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el&&!el.querySelector("svg"))kRender(k)})}
 function kLoad(){if(KC){kEnsure();return Promise.resolve(KC)}if(kLoad.p)return kLoad.p;kLoad.p=fetch("data/cantons.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Object.values((d&&d.c)||{}).forEach(c=>{if(!c)return;if(c.shapes)c.shapes=cleanShapes(c.shapes);K_PER_GDE.forEach(f=>{if(f in c)c[f]=bfsKeys(c[f])})});KC=d;KT.slice(1).forEach(kRender);return d}).catch(()=>{kLoad.p=null;KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el)el.innerHTML="<p class='hinfo'>"+T("Die Daten konnten nicht geladen werden.")+"</p>"})});return kLoad.p}
-function kSet(i,scroll){i=Math.max(0,Math.min(KT.length-1,i));const tr=$("ktr");if(!tr)return;
+function kSet(i,scroll){i=Math.max(0,Math.min(KT.length-1,i));const tr=$("ktr");if(!tr)return;/* ktr gibt es auf der Startseite immer */
   if(scroll)tr.scrollTo({left:i*tr.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-  if(i===KI&&!scroll)return;KI=i;kKeep();kPickSync();
+  if(i===KI&&!scroll)return;KI=i;kKeep();kPickSync();introCanton();
   document.querySelectorAll(".ktabs button").forEach((b,j)=>b.setAttribute("aria-selected",j===i));document.querySelectorAll(".kdots i").forEach((d,j)=>d.classList.toggle("on",j===i));
   const t=$("htitle");if(t)t.textContent=kTitle(i);const tb=$("kt-"+KT[i]);if(tb&&tb.scrollIntoView&&tb.parentNode.scrollWidth>tb.parentNode.clientWidth)tb.parentNode.scrollTo({left:tb.offsetLeft-20,behavior:"smooth"});
   if(i>0){heroStop();kLoad().then(()=>{if(KI===i)kRankShow(i)})}else kRankShow(0)}
