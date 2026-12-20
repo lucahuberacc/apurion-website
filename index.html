@@ -292,7 +292,7 @@ table.wt{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95rem;fon
 .hmapw{margin:4px 0 12px}.hmt{margin-bottom:8px}
 .tmap{position:relative;height:300px;border-radius:14px;overflow:hidden;background:var(--field);isolation:isolate}
 .fnr{font-family:inherit;font-size:.62em;font-weight:600;line-height:1;vertical-align:super;color:var(--accent);background:none;border:0;padding:0 0 0 2px;margin:0;cursor:pointer}
-.fns{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}.fns ol{margin:0;padding-left:1.3rem;font-size:.8rem;line-height:1.45;color:var(--muted)}
+.fns{margin-top:2.5rem;border-top:1px solid var(--line);padding-top:1rem}.fns>summary{cursor:pointer;font-size:.85rem;font-weight:600;color:var(--muted);padding:4px 0}.fns[open]>summary{margin-bottom:.8rem}.fns ol{margin:0;padding-left:1.3rem;font-size:.8rem;line-height:1.45;color:var(--muted)}
 .fns li{margin:0 0 .9rem;border-radius:8px;transition:background-color .6s}.fns p{margin:0 0 .3rem}.fns p:empty{display:none}.fns li.fnhi{background:var(--card);box-shadow:0 0 0 6px var(--card)}
 .tmap img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .tmap .tring{position:absolute;border:2px solid var(--accent);border-radius:50%;background:color-mix(in srgb,var(--accent) 7%,transparent);pointer-events:none;box-sizing:border-box}
@@ -471,7 +471,7 @@ const STACK=[];
 function go(h,replace){if(replace)location.replace("#"+h);else location.hash=h}
 function back(parent){if(STACK.length>1)history.back();else go(parent,true)}
 window.addEventListener("hashchange",route);
-document.addEventListener("click",e=>{const b=e.target.closest(".fnr");if(!b)return;const n=$("fn"+b.dataset.fn);if(n){n.scrollIntoView({behavior:"smooth",block:"center"});n.classList.remove("fnhi");void n.offsetWidth;n.classList.add("fnhi");clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove("fnhi"),1600)}});
+document.addEventListener("click",e=>{const b=e.target.closest(".fnr");if(!b)return;const n=$("fn"+b.dataset.fn),fd=n&&n.closest("details");if(fd)fd.open=true;if(n){n.scrollIntoView({behavior:"smooth",block:"center"});n.classList.remove("fnhi");void n.offsetWidth;n.classList.add("fnhi");clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove("fnhi"),1600)}});
 function route(){const h=location.hash.replace(/^#\/?/,"");
   if(STACK[STACK.length-2]===h)STACK.pop();else if(STACK[STACK.length-1]!==h)STACK.push(h);
   if(!DATA)return;document.documentElement.classList.remove("snap","pvs","pvjs");window.scrollTo(0,0);
@@ -1015,9 +1015,10 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     "<section class='pv pv2' id='dsec2' aria-labelledby='dih'><div class='pvhd'><h2 class='pvh' id='dih'>"+T("Investieren")+"</h2></div><div class='pvb'>"+
     dBlk(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+dBlk(2,dGrowth())+"</div></section>"+
 "<section class='pv pv5' id='msec'><div class='pvhd'><p class='dey'>"+T("Investieren")+"</p><h2 class='pvh'>"+T("Markt")+"</h2><p class='pvsub'>"+T("Zinsen, Meldungen und neue Bauprojekte.")+"</p></div><section class='card nws' id='cnews'><div class='spin sm'></div></section>"+
-    "<section class='fns' aria-label='"+T("Anmerkungen")+"'><ol>"+
+    /* Anmerkungen eingeklappt (Wunsch Luca 20.12.2026: «zu viel»); die Hochzahlen ¹ ² öffnen sie */
+    "<details class='fns' id='fns'><summary>"+T("Anmerkungen")+"</summary><ol>"+
     "<li id='fn1'><p id='tlx'></p><p>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p><p id='tln'>"+tlNote()+"</p></li>"+
-    "<li id='fn2'><p id='hyp'></p><p id='hyax'></p><p id='hysc'></p><p id='krh'></p></li></ol></section>"+
+    "<li id='fn2'><p id='hyp'></p><p id='hyax'></p><p id='hysc'></p><p id='krh'></p></li></ol></details>"+
     "<details class='about' id='daten'><summary>"+T("Über die Daten")+"</summary>"+
     "<p class='motto'><b>apurion</b> – <i lang='en'>Assessing Property Using Reliable Information, Openly and Neutrally</i></p>"+
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
