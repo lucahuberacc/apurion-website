@@ -197,3 +197,7 @@ Object.assign(window.I18N.fr,{"Alle Gemeinden im Kanton Zürich.": "Toutes les c
 Object.assign(window.I18N.it,{"Alle Gemeinden im Kanton Zürich.": "Tutti i comuni del Cantone di Zurigo."});
 Object.assign(window.I18N.en,{"Alle Gemeinden im Kanton Zürich.": "All municipalities in the canton of Zurich."});
 Object.assign(window.I18N.es,{"Alle Gemeinden im Kanton Zürich.": "Todos los municipios del cantón de Zúrich."});
+Object.assign(window.I18N.fr,{"Übersicht": "Aperçu"});
+Object.assign(window.I18N.it,{"Übersicht": "Panoramica"});
+Object.assign(window.I18N.en,{"Übersicht": "Overview"});
+Object.assign(window.I18N.es,{"Übersicht": "Resumen"});
