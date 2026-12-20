@@ -255,7 +255,7 @@ html.pvs body{overflow-x:clip}
 .pv .pvhd .btns{margin:20px 0 0}.pv3 .how .pvsub{margin:0 0 24px}
 .pv2 .pvb>.card{margin:0}.pv2 .pvb>.card+.card{margin-top:16px}
 .pvh,.pv1 .htitle,.pv3 .how h2,.pv4 .ftab .fhd h3{font-size:clamp(1.9rem,7.4vw,3.1rem);font-weight:700;letter-spacing:-.035em;line-height:1.07;text-align:center;margin:0 0 22px;padding:0;border:0}
-.pv1 .hact{margin:0}.pv1 .hact .btns{justify-content:center}.pv1 .bsub{text-align:center}
+.kmt{font-size:1.15rem;font-weight:700;letter-spacing:-.015em;text-align:center;margin:26px 0 8px}.gsl{display:block;text-align:center;color:var(--muted);font-size:.9rem;margin:18px 0 6px}.pv1 .hact{margin:0}.pv1 .hact .btns{justify-content:center}.pv1 .bsub{text-align:center}
 .gsr{position:relative;max-width:420px;margin:16px auto 0}.gsr .field input{font-size:1rem;font-weight:500;padding:9px 0}
 .gsr .sug{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--card);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:6px;margin-top:4px}.gsr .sug:empty{display:none}.gsr .sug small{display:block;color:var(--muted);font-size:.78rem}.gsr .sug .hint{margin:6px 8px}.gsr .sug button[disabled]{cursor:default;opacity:.6}
 .pv2 .tlsec{margin:0}.pv4 .fsec{border-top:0;margin-top:0;padding-top:0}.pv4 .ftab .fhd{justify-content:center}.pv4 .ftab .seg{max-width:520px;margin:0 auto 8px}.pv4 .fsub{text-align:center}.pv3 .how{margin:0}
@@ -926,7 +926,7 @@ function gsFind(q){const a=gsNorm(q),u=gsNorm(q,1);if(!a)return[];
   return gsIndex().map(x=>[sc(x),x]).filter(r=>r[0]<9).sort((p,q)=>p[0]-q[0]||p[1].n.localeCompare(q[1].n,"de")).slice(0,8).map(r=>r[1])}
 function gsKnown(b){return b&&(DATA.m[b]?"zh":KC&&KT.slice(1).find(k=>KC.c[k].shapes[b]))}
 function gsBtn(b,k,n,sub){return "<button type='button' role='option' data-b='"+esc(b)+"'>"+esc(n)+" <small>"+esc((sub?sub+" · ":"")+T(KTN[k]))+"</small></button>"}
-function gsField(){return "<div class='gsr'><label class='vh' for='gsq'>"+T("Gemeinde oder PLZ suchen")+"</label><div class='field'><span aria-hidden='true'>🔍</span>"+
+function gsField(vis){return "<div class='gsr'>"+(vis?"<label class='gsl' for='gsq'>"+T("Oder direkt die Preise einer Gemeinde nachschlagen")+"</label>":"<label class='vh' for='gsq'>"+T("Gemeinde oder PLZ suchen")+"</label>")+"<div class='field'><span aria-hidden='true'>🔍</span>"+
   "<input id='gsq' type='search' autocomplete='off' enterkeyhint='search' placeholder='"+esc(T("Gemeinde oder PLZ suchen"))+"' aria-controls='gss' aria-autocomplete='list'></div>"+
   "<div id='gss' class='sug' role='listbox' aria-live='polite'></div></div>"}
 /* Gemeinde am Punkt: aktuelles Jahr, sonst Vorjahr (neue Grenzen erscheinen erst im Lauf des Jahres) */
@@ -969,17 +969,17 @@ function vAbout(){setTop("","Start");const x=apx();
     "<p>"+T("Offenheit und Neutralität sind unsere Grundsätze. Nicht jede Datenquelle ist offen, und Schätzungen sind keine geprüften Tatsachen.")+"</p>"+
     "<p class='abl'><a href='#/daten'>"+T("Daten und Quellen")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a></p></article>"}
 function vStart(){setTop(null,null,null,true);const L=lastSearch();
-  $("view").innerHTML="<section class='pv pv1' aria-labelledby='htitle'><div class='pvhd'><h1 class='htitle' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h1>"+
-    "<p class='pvsub'><span lang='en'>Assessing Property Using Reliable Information, Openly and Neutrally</span>"+(LANG!=="en"?"<sup class='pvst' aria-hidden='true'>*</sup></p><p class='pvfn'><span aria-hidden='true'>* </span>"+T("Immobilien beurteilen – mit verlässlichen Informationen, offen und neutral.")+"</p>":"</p>")+
+  $("view").innerHTML="<section class='pv pv1' aria-labelledby='h1t'><div class='pvhd'><h1 class='htitle' id='h1t'>"+T("Wo kannst du dir ein Eigenheim leisten?")+"</h1>"+
+    "<p class='pvsub'>"+T("Finde Gemeinden, die zu deinem Budget und Arbeitsweg passen.")+"</p>"+
     "<div class='hact' id='hact'><div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+(!S.q&&!L?"<button class='sec' data-go='karte'>"+T("Karte öffnen")+"</button>":"")+"</div>"+
-    (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div>"+gsField()+"</div><div class='hero'>"+heroMap()+"</div></section>"+
+    (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div>"+gsField(1)+"</div><div class='hero'><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div></section>"+
+    "<section class='pv pv3'>"+howCards(false,true)+"</section>"+
+    "<section class='pv pv4'><div id='hfeed'>"+homeFeed()+"</div></section>"+
     "<section class='pv pv2' aria-labelledby='pv2h'><div class='pvhd'><h2 class='pvh' id='pv2h'>"+T("Wachstum und Mieten")+"</h2>"+
     "<p class='pvsub'>"+T("Wie Preise und Mieten gestiegen sind – und wo sich Kaufen gelohnt hat.")+"</p></div><div class='pvb'>"+tlCard()+
     "<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section></div></section>"+
-    "<section class='pv pv3'>"+howCards(false,true)+"</section>"+
-    "<section class='pv pv4'><div id='hfeed'>"+homeFeed()+"</div></section>"+
     "<section class='pv pv5'><section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
     "<section class='fns' aria-label='"+T("Anmerkungen")+"'><ol>"+
     "<li id='fn1'><p id='tlx'></p><p>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p><p id='tln'>"+tlNote()+"</p></li>"+
