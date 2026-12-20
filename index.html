@@ -371,6 +371,12 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 /* Ein Thema = ein Bildschirm wie apple.com (Wunsch Luca 20.12.2026): Titel, Zeile, Knopf und Übersicht passen auf eine Höhe;
    Übersicht direkt auf der grauen Fläche statt in einer weissen Karte. --av = sichtbare Höhe ohne Kopf, Ortsleiste und Tab-Leiste */
 :root{--av:calc(100svh - 58px - 38px - 64px)}
+.mcar{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(43vw,320px)) 8px;-webkit-overflow-scrolling:touch}
+.mcar::-webkit-scrollbar{display:none}
+.mcar>.dblk{flex:0 0 min(86vw,640px);scroll-snap-align:center;min-height:0;margin:0;padding:22px 16px 18px;border-radius:22px;background:var(--card);justify-content:flex-start}
+.mcar>.dblk+.dblk{padding-top:22px;margin-top:0}.mcar:has(.dblk:not(.col)){align-items:flex-start}.mcar>.dblk+.dblk::before{display:none}.mcar>.dblk[hidden]{display:none}
+#msec{padding-top:28px}#msec>.pvhd{margin-bottom:12px}.mcar .dbh{font-size:clamp(1.3rem,5.4vw,1.7rem)}.mcar .dtz{font-size:.92rem;margin-bottom:10px}.mcar .dlm{margin-bottom:10px}.mcar .dblk.col .rchart svg{max-height:calc(var(--av) - 400px)}.mcar .rtk .rlg{margin:6px 0 2px;font-size:.7rem;gap:2px 10px;justify-content:center}.mcar .rtk .rtm small{font-size:.7rem}
+.mdots{display:flex;justify-content:center;gap:7px;margin:10px 0 0}.mdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.mdots i.on{background:var(--ink);opacity:.7}
 /* Kapitelkopf Wohnen/Investieren kompakt, erstes Thema direkt darunter (Wunsch Luca 20.12.2026: zu viel Leerraum) */
 #dsec,#dsec2{padding-top:28px;padding-bottom:20px}#dsec>.pvhd,#dsec2>.pvhd{margin-bottom:0}#dsub{display:none}
 .pvb>.dblk:first-child{min-height:calc(var(--av) - 70px);justify-content:flex-start;padding-top:14px}
@@ -1060,8 +1066,10 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     dBlk(0,dAffordable(),"<div class='hero' id='hsec'><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div>")+dBlk(3,dRent())+dBlk(4,dTax())+"</div></section>"+
     "<section class='pv pv2' id='dsec2' aria-labelledby='dih'><div class='pvhd'><h2 class='pvh' id='dih'>"+T("Investieren")+"</h2></div><div class='pvb'>"+
     dBlk(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+dBlk(2,dGrowth())+"</div></section>"+
-"<section class='pv pv5' id='msec'><div class='pvhd'><h2 class='pvh'>"+T("Markt")+"</h2></div><div class='pvb' id='cnews'>"+
+"<section class='pv pv5' id='msec'><div class='pvhd'><h2 class='pvh'>"+T("Markt")+"</h2></div><div class='mcar' id='cnews' aria-roledescription='carousel'>"+
       mBlk("m1",6,"Hypothekarzinsen","Richtsatz 10 Jahre und Bundesobligation.")+mBlk("m2",7,"News","Meldungen von SNB und BFS, neue Wohnbauprojekte.")+"</div>"+
+      /* Markt zum Wischen wie apple.com (Wunsch Luca 20.12.2026): Nachbarkarte schaut am Rand hervor, Punkte darunter */
+      "<div class='mdots' id='mdots' aria-hidden='true'><i class='on'></i><i></i></div>"+
     "</section>"+
     "<section class='pv pv3' id='howsec'>"+howCards(true,true)+"</section>"+
     /* «Warum apurion?» als eigene ruhige Kachel vor den Anmerkungen (Wunsch Luca 20.12.2026) */
@@ -1094,7 +1102,7 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
 function lnavStart(){let n=$("lnav");if(!n){n=document.createElement("div");n.id="lnav";n.className="lnav";n.setAttribute("aria-hidden","true");document.body.appendChild(n);
     n.onclick=()=>{const o=$("dopt");if(o)o.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}
   n.hidden=true;const W=T("Wohnen"),I=T("Investieren");
-  const S_=[["dsec",W,()=>T(DOPT[0])],["db0",W,()=>T(DOPT[0])],["db3",W,()=>T(DOPT[3])],["db4",W,()=>T(DOPT[4])],["dsec2",I,()=>T(DOPT[1])],["db1",I,()=>T(DOPT[1])],["db2",I,()=>T(DOPT[2])],["msec",I,()=>T("Markt")],["dbm1",I,()=>T("Hypothekarzinsen")],["dbm2",I,()=>T("News")],["howsec",T("Eigene Auswahl"),()=>T("So funktioniert's")],["whysec","apurion",()=>T("Warum apurion?")]];
+  const S_=[["dsec",W,()=>T(DOPT[0])],["db0",W,()=>T(DOPT[0])],["db3",W,()=>T(DOPT[3])],["db4",W,()=>T(DOPT[4])],["dsec2",I,()=>T(DOPT[1])],["db1",I,()=>T(DOPT[1])],["db2",I,()=>T(DOPT[2])],["msec",I,()=>T("Markt")],["howsec",T("Eigene Auswahl"),()=>T("So funktioniert's")],["whysec","apurion",()=>T("Warum apurion?")]];
   let raf=0;const upd=()=>{raf=0;if(!$("dopt")){n.hidden=true;return}const tp=$("top")||document.querySelector(".top"),hb=tp?tp.getBoundingClientRect().bottom:56;n.style.top=Math.max(0,hb)+"px";
     const o=$("dopt").getBoundingClientRect();if(o.bottom>hb){n.hidden=true;return}let cur=null;
     for(const s_ of S_){const el=$(s_[0]);if(!el||el.hidden||el.closest("[hidden]"))continue;if(el.getBoundingClientRect().top<=hb+90)cur=s_}
@@ -1994,6 +2002,11 @@ function rcWire(){if(rcWire.on)return;rcWire.on=1;
   const out=e=>{const box=e.target.closest&&e.target.closest(".rchart");if(!box)return;box.querySelector(".rch2").style.display="none";box.querySelector(".rtt").hidden=true};
   document.addEventListener("pointermove",move,{passive:true});document.addEventListener("pointerdown",move,{passive:true});document.addEventListener("pointerout",e=>{if(e.target.closest&&e.target.closest(".rchart")&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest(".rchart")))out(e)})}
 /* Markt (Wunsch Luca 20.12.2026): drei Tabs statt einer langen Karte – Zinsen, Meldungen (SNB/BFS), Neubauten (nur Kanton Zürich) */
+function mcarWire(){const c=$("cnews"),d=$("mdots");if(!c||!d||c.dataset.w)return;c.dataset.w=1;
+  const cards=()=>[...c.querySelectorAll(".dblk:not([hidden])")];
+  const upd=()=>{const cs=cards(),mid=c.scrollLeft+c.clientWidth/2;let k=0,best=1e9;cs.forEach((x,i)=>{const dd=Math.abs(x.offsetLeft+x.offsetWidth/2-mid);if(dd<best){best=dd;k=i}});
+    d.innerHTML=cs.length>1?cs.map((_,i)=>"<i"+(i===k?" class='on'":"")+"></i>").join(""):"";};
+  c.addEventListener("scroll",()=>requestAnimationFrame(upd),{passive:true});upd();mcarWire.upd=upd}
 function newsVis(){const m2=$("dbm2");if(!m2||m2.querySelector(".spin"))return;const zh=!KI,z=m2.querySelector(".nzh"),zn=m2.querySelector(".nzhn");if(z)z.hidden=!zh;if(zn)zn.hidden=zh||!z;
   m2.hidden=!m2.querySelector(".nfl")&&!(z&&zh)}
 function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const m1=$("dpm1"),m2=$("dpm2");if(!m1||!m2)return;
@@ -2012,7 +2025,7 @@ function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateDat
   m2.onclick=e=>{const d=e.target.closest(".ndb");if(!d)return;const x=d.closest(".nb").querySelector(".ndt"),op=x.hidden;x.hidden=!op;d.setAttribute("aria-expanded",op);d.textContent=T(op?"Weniger":"Details")};
   if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(nItemC).join("");$("nmore").remove()};
   if(!FL.length&&L.length){/* ohne Meldungen: die ersten Neubauten als Übersicht */const z=m2.querySelector(".nzh");if(z){m2.insertBefore(z,m2.firstChild)}}
-  newsVis();
+  newsVis();mcarWire();if(mcarWire.upd)mcarWire.upd();
   /* eine Quelle nicht geladen (Zinsen, Meldungen oder Neubauten): einmal nach 4 s neu versuchen */
   const miss=!R||!N||!F;if(miss&&!newsStart.r){newsStart.r=1;setTimeout(()=>{if($("cnews"))newsStart()},4000)}else if(!miss)newsStart.r=0})}
 
