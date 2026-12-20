@@ -192,3 +192,8 @@ Object.assign(window.I18N.fr,{"Wohnen": "Habiter", "Investieren": "Investir"});
 Object.assign(window.I18N.it,{"Wohnen": "Abitare", "Investieren": "Investire"});
 Object.assign(window.I18N.en,{"Wohnen": "Live", "Investieren": "Invest"});
 Object.assign(window.I18N.es,{"Wohnen": "Vivir", "Investieren": "Invertir"});
+/* Ranglisten untereinander (20.12.2026) */
+Object.assign(window.I18N.fr,{"Alle Gemeinden im Kanton Zürich.": "Toutes les communes du canton de Zurich."});
+Object.assign(window.I18N.it,{"Alle Gemeinden im Kanton Zürich.": "Tutti i comuni del Cantone di Zurigo."});
+Object.assign(window.I18N.en,{"Alle Gemeinden im Kanton Zürich.": "All municipalities in the canton of Zurich."});
+Object.assign(window.I18N.es,{"Alle Gemeinden im Kanton Zürich.": "Todos los municipios del cantón de Zúrich."});
