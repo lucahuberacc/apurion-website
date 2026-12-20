@@ -372,7 +372,9 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
    Übersicht direkt auf der grauen Fläche statt in einer weissen Karte. --av = sichtbare Höhe ohne Kopf, Ortsleiste und Tab-Leiste */
 :root{--av:calc(100svh - 58px - 38px - 64px)}
 .pv0{padding-top:8px;padding-bottom:28px}.ihero{min-height:calc(100svh - 58px - 64px - 36px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.imap{position:relative;width:100%;max-width:520px;cursor:pointer}.imap svg{display:block;width:100%;height:auto;max-height:calc(100svh - 58px - 64px - 360px);margin:0 auto}
+.imap{position:relative;width:100%;max-width:520px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.imap.sl svg{animation:isl .35s ease}.imap.sr svg{animation:isr .35s ease}@keyframes isl{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes isr{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.imap.sl svg,.imap.sr svg{animation:none}}.imap svg{display:block;width:100%;height:auto;max-height:calc(100svh - 58px - 64px - 360px);margin:0 auto}
 .imap path{fill:var(--line);stroke:var(--bg);stroke-width:.6;transition:fill .45s ease}
 .iyr{position:absolute;left:0;bottom:4%;font-size:clamp(1.6rem,8vw,2.6rem);font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}
 .ikt{margin:6px 0 4px;font-size:.9rem;font-weight:600;color:var(--muted)}.pv0 .kpick{margin:0 0 4px}.pv0 .kpick span{display:none}
@@ -1075,7 +1077,15 @@ function introHero(){const M=DATA.meta.map;
     "</div></section>"}
 function introWire(){const box=$("imap");if(!box)return;
   const to=()=>{const o=$("optsec");if(o)o.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
-  $("igo").onclick=to;box.onclick=to;
+  $("igo").onclick=to;
+  /* Wischen auf der Karte wechselt den Kanton (Wunsch Luca 20.12.2026), Tippen führt weiter zu den Optionen; die Kantonsknöpfe bleiben */
+  let x0=null,y0=0,mv=false;box.style.touchAction="pan-y";
+  box.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;mv=false};
+  box.onpointermove=e=>{if(x0!=null&&Math.abs(e.clientX-x0)>12)mv=true};
+  box.onpointerup=e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+    if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){const n=KI+(dx<0?1:-1);if(n>=0&&n<KT.length){box.classList.remove("sl","sr");void box.offsetWidth;box.classList.add(dx<0?"sl":"sr");kSet(n,true)}return}
+    if(!mv)to()};
+  box.onpointercancel=()=>{x0=null};
   const io0=introWire.io;if(io0)io0.disconnect();introCanton()}
 /* Karte des gewählten Kantons zeichnen und abspielen (Zürich aus DATA, übrige aus cantons.json) */
 function introCanton(){const box=$("imap");if(!box)return;const k=KT[KI],kt=$("ikt");if(kt)kt.textContent=kTitle(KI);
