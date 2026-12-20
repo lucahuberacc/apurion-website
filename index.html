@@ -1077,6 +1077,9 @@ function vAbout(){setTop("","Start");const x=apx();
     "<p class='abl'><a href='#/daten'>"+T("Daten und Quellen")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a></p></article>"}
 /* Einstieg wie apple.com (Wunsch Luca 20.12.2026: «sexy»): die Zürcher Karte färbt sich Jahr für Jahr 2008 → heute (ca. 4 s), darunter Titel, Satz und «Entdecken».
    Ohne Bewegung (prefers-reduced-motion) sofort der neuste Stand. Rein dekorativ, Tippen auf die Karte führt zu den Optionen. */
+/* Die Suche rechnet nur mit Zürcher Daten (andere Kantone: keine Verkaufspreise je Wohnung und keine Reisezeiten). Darum nennt der Knopf den Kanton,
+   sobald oben ein anderer gewählt ist (Hinweis ChatGPT-Review 21.12.2026). */
+const findLab=()=>T(S.q?"Zu meinen Gemeinden":KI?"Im Kanton Zürich suchen":"Passende Gemeinden finden");
 function introHero(){const M=DATA.meta.map;
   return "<section class='pv pv0' id='intro' aria-labelledby='h1t'><div class='ihero'>"+
     "<div class='imap' id='imap' aria-hidden='true'><svg viewBox='0 0 "+M.w+" "+M.h+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg><span class='iyr' id='iyr'></span><div class='ileg' id='ileg'></div></div>"+
@@ -1085,7 +1088,7 @@ function introHero(){const M=DATA.meta.map;
     "<h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+
     /* Eine klare erste Handlung statt drei Knöpfen, damit die Karte gross bleibt (Luca 20.12.2026); Mieten/Investieren stehen in den Optionen darunter */
-    "<div class='btns'><button type='button' class='cta' id='ifind'>"+T(S.q?"Zu meinen Gemeinden":"Meine Gemeinde finden")+"</button></div>"+
+    "<div class='btns'><button type='button' class='cta' id='ifind'>"+findLab()+"</button></div><p class='ihint' id='iscope'"+(KI?"":" hidden")+">"+T("Die Suche nach Budget und Arbeitsweg gibt es vorerst nur für den Kanton Zürich.")+"</p>"+
     "<div class='btns igob'><button type='button' class='link' id='igo'>"+T("Alle Themen ansehen")+" ↓</button></div>"+
     "</div></section>"}
 function introWire(){const box=$("imap");if(!box)return;
@@ -1102,7 +1105,7 @@ function introWire(){const box=$("imap");if(!box)return;
   box.onpointercancel=()=>{x0=null};
   const io0=introWire.io;if(io0)io0.disconnect();introCanton()}
 /* Karte des gewählten Kantons zeichnen und abspielen (Zürich aus DATA, übrige aus cantons.json) */
-function introCanton(){const box=$("imap");if(!box)return;const k=KT[KI],kt=$("ikt");if(kt)kt.textContent=kTitle(KI);
+function introCanton(){const box=$("imap");if(!box)return;if($("ifind")){$("ifind").textContent=findLab();$("iscope").hidden=!KI}const k=KT[KI],kt=$("ikt");if(kt)kt.textContent=kTitle(KI);
   cancelAnimationFrame(introWire.t);
   const draw=()=>{let w,h,sh,val,col,ys;
     if(!KI){const M=DATA.meta.map;w=M.w;h=M.h;sh=DATA.shapes;val=(b,y)=>{const m=DATA.m[b];return m&&m.etw&&m.etw[y]};col=hcol;ys=[HY0,HY1]}
@@ -1677,7 +1680,7 @@ function vSearch(step){step=step===2?2:1;const editing=!!S.q;const q=Object.assi
     g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));keep();cb&&cb()});
   const head=(n,t,l)=>"<p class='sstep'>"+T("Schritt {0} von {1}",n,3)+"</p><h2 id='sh' tabindex='-1'>"+T(t)+"</h2><p class='lead' style='margin-bottom:1rem'>"+T(l)+"</p>";
   if(step===1){
-    $("view").innerHTML=head(1,"Dein Budget",editing?"Ändere, was du willst – die Liste wird danach neu berechnet.":"Was kannst du dir leisten? Danach wählst du deinen Arbeitsweg.")+
+    $("view").innerHTML=head(1,"Dein Budget",editing?"Ändere, was du willst – die Liste wird danach neu berechnet.":"Was kannst du dir im Kanton Zürich leisten? Danach wählst du deinen Arbeitsweg.")+
      "<div class='card'><p class='q' id='typel'>"+T("Was suchst du?")+"</p>"+seg("type",[["etw","Wohnung"],["efh","Haus"]])+"</div>"+
      "<div class='card'><label class='q' for='eq'>"+T("Eigenmittel")+"</label><div class='field'><span>CHF</span><input id='eq' inputmode='numeric' value=\""+esc(num0(q.eq))+"\"></div>"+
      "<p class='hint'>"+T("Erspartes, Pensionskasse, Erbvorbezug – mindestens 20 % des Kaufpreises.")+"</p>"+
