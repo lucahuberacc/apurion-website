@@ -225,8 +225,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .ktabs{display:flex;gap:6px;margin:0 2px 8px;overflow-x:auto;scrollbar-width:none}.ktabs::-webkit-scrollbar{display:none}
 .ktabs button{flex:none;min-width:44px;min-height:36px;padding:6px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:.82rem;letter-spacing:.02em;cursor:pointer}
 .ktabs button[aria-selected=true]{background:var(--accf);border-color:var(--accf);color:#fff}
-.ktrack{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}.ktrack::-webkit-scrollbar{display:none}
-.kslide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.ktrack{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain;align-items:flex-start;transition:height .3s ease}.ktrack::-webkit-scrollbar{display:none}
+.kslide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;align-self:flex-start}
 .kdots{display:flex;justify-content:center;gap:6px;margin:8px 0 0}.kdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.kdots i.on{background:var(--accent)}
 .cmap{position:relative;background:var(--card);border-radius:22px;padding:14px 12px 10px;box-shadow:0 1px 0 var(--line);min-height:240px}
 .cmap svg{display:block;width:100%;height:auto;max-height:44vh}.cmap path{stroke:var(--card);stroke-width:1.6px;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .28s linear;cursor:pointer}.cmap path.sel,.cmap path.hov{stroke:var(--ink);stroke-width:2.5px}
@@ -399,7 +399,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .dblk.col .dpn>.card:first-child>b{display:block;text-align:center;font-size:.95rem}
 .dblk.col .dpn>.card:first-child>.hint{text-align:center;font-size:.8rem}.dblk.col .dpn>.card:first-child>sup,.dblk.col .dpn>.card:first-child>.fnr{display:none}
 .dblk.col .dpn>.card:first-child svg{max-height:calc(var(--av) - 290px);width:100%;margin:0 auto}
-#hsec .kmt{margin:4px 0 6px;font-size:1rem}.dblk.col #hsec .kmt,.dblk.col #hsec .hinfo{display:none}.dblk.col #hsec .hmap{background:transparent;box-shadow:none}#hsec .hmap svg{max-height:calc(var(--av) - 300px)}
+#hsec .kmt{margin:4px 0 6px;font-size:1rem}.dblk.col #hsec .kmt{display:none}.dblk.col #hsec .hmap{background:transparent;box-shadow:none}#hsec .hmap svg{max-height:calc(var(--av) - 300px)}
 #hsec>.ktabs,#hsec .ktabs{margin-bottom:6px}
 /* Auswahl oben passt auf einen Bildschirm */
 .pv1{padding-top:16px;padding-bottom:24px}.pv1 .htitle{margin:0 0 10px;font-size:clamp(1.6rem,6.6vw,2.6rem)}.pv1 .pvhd>.pvsub{margin:-4px auto 10px;font-size:.95rem;line-height:1.35;max-width:30em}
@@ -1445,14 +1445,16 @@ function kInfo(k,b){const c=KC.c[k],y=KY[k],v=kVal(c,b,y),n=esc(c.names[b]||b),g
     (c.rng&&c.rng[b]?" · "+T("Modellspanne {0}–{1}, nicht validiert",kchf(c.rng[b][0]),kchf(c.rng[b][1])):"")+(g?" · "+T("Wert der Gruppe «{0}»",esc(g)):""))+" · <a href='#gemeinde/"+b+"'>"+T("Details")+"</a>"}
 function kTlYear(y){if(!KI||!KC)return;const k=KT[KI],c=KC.c[k];if(!c||!c.years)return;const v=Math.max(c.years[0],Math.min(c.years[1],y));if(KY[k]===v)return;KY[k]=v;const r=$("kr-"+k);if(r)r.value=v;kPaint(k);kRankPaint(k)}
 function kEnsure(){KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el&&!el.querySelector("svg"))kRender(k)})}
-function kLoad(){if(KC){kEnsure();return Promise.resolve(KC)}if(kLoad.p)return kLoad.p;kLoad.p=fetch("data/cantons.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Object.values((d&&d.c)||{}).forEach(c=>{if(!c)return;if(c.shapes)c.shapes=cleanShapes(c.shapes);K_PER_GDE.forEach(f=>{if(f in c)c[f]=bfsKeys(c[f])})});KC=d;KT.slice(1).forEach(kRender);return d}).catch(()=>{kLoad.p=null;KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el)el.innerHTML="<p class='hinfo'>"+T("Die Daten konnten nicht geladen werden.")+"</p>"})});return kLoad.p}
+function kLoad(){if(KC){kEnsure();return Promise.resolve(KC)}if(kLoad.p)return kLoad.p;kLoad.p=fetch("data/cantons.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Object.values((d&&d.c)||{}).forEach(c=>{if(!c)return;if(c.shapes)c.shapes=cleanShapes(c.shapes);K_PER_GDE.forEach(f=>{if(f in c)c[f]=bfsKeys(c[f])})});KC=d;KT.slice(1).forEach(kRender);kFit();return d}).catch(()=>{kLoad.p=null;KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el)el.innerHTML="<p class='hinfo'>"+T("Die Daten konnten nicht geladen werden.")+"</p>"})});return kLoad.p}
+/* Höhe der Karten-Spur = Höhe der sichtbaren Kantonskarte (sonst Leerraum unter Zürich, weil Genf höher ist; Hinweis Luca 20.12.2026) */
+function kFit(){const tr=$("ktr"),sl=tr&&$("ks-"+KT[KI]);if(!sl)return;const h=[...sl.children].reduce((a,c)=>a+c.getBoundingClientRect().height,0);if(h>0)tr.style.height=Math.ceil(h)+"px"}
 function kSet(i,scroll){i=Math.max(0,Math.min(KT.length-1,i));const tr=$("ktr");if(!tr)return;/* ktr gibt es auf der Startseite immer */
   if(scroll)tr.scrollTo({left:i*tr.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-  if(i===KI&&!scroll)return;KI=i;kKeep();kPickSync();introCanton();
+  if(i===KI&&!scroll){kFit();return}KI=i;kKeep();kPickSync();introCanton();kFit();
   document.querySelectorAll(".ktabs button").forEach((b,j)=>b.setAttribute("aria-selected",j===i));document.querySelectorAll(".kdots i").forEach((d,j)=>d.classList.toggle("on",j===i));
   const t=$("htitle");if(t)t.textContent=kTitle(i);const tb=$("kt-"+KT[i]);if(tb&&tb.scrollIntoView&&tb.parentNode.scrollWidth>tb.parentNode.clientWidth)tb.parentNode.scrollTo({left:tb.offsetLeft-20,behavior:"smooth"});
   if(i>0){heroStop();kLoad().then(()=>{if(KI===i)kRankShow(i)})}else kRankShow(0)}
-function kWire(){const tr=$("ktr");if(!tr)return;
+function kWire(){const tr=$("ktr");if(!tr)return;if(!kWire.rs){kWire.rs=1;addEventListener("resize",()=>kFit())}setTimeout(kFit,50);
   kLabelsLoad().then(()=>kLabels(document.querySelector(".hmap svg"),"zh"));
   if(KI){tr.style.scrollBehavior="auto";tr.scrollLeft=KI*tr.clientWidth;tr.style.scrollBehavior="";const i=KI;kLoad().then(()=>{if(KI===i)kRankShow(i)})}
   let tm=null;tr.addEventListener("scroll",()=>{if(tr.scrollLeft>8)kLoad();clearTimeout(tm);tm=setTimeout(()=>kSet(Math.round(tr.scrollLeft/tr.clientWidth)),90)},{passive:true});
