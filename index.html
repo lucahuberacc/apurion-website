@@ -177,7 +177,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .loc circle{fill:var(--ink);stroke:var(--card);stroke-width:5}.loc circle.ring{fill:none;stroke:var(--accent);stroke-width:9;opacity:.9;animation:pulse 1.6s ease-out 2}
 @keyframes pulse{0%{opacity:0;stroke-width:30}100%{opacity:.9;stroke-width:9}}@media (prefers-reduced-motion:reduce){.loc circle.ring{animation:none}}.loc small{display:block;color:var(--muted);font-size:.78rem}.loc b{display:block;font-size:1.1rem;margin:2px 0}.loc span{display:block;font-size:.9rem}
 .loc .lkey{font-size:.75rem;color:var(--muted);margin-top:8px}.loc .lkey span{display:inline-block;white-space:nowrap;font-size:inherit;margin-right:10px}.lkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px -1px 0}.lkey .k1{background:var(--accent)}.lkey .k2{background:var(--ink);border-radius:50%}
-.nws h3{margin:0 0 .5rem;font-size:1.05rem}.spin.sm{width:20px;height:20px;margin:12px auto}
+.nws h3{margin:0 0 .5rem;font-size:1.05rem}.rtt[hidden]{display:none}.mtabs{margin:0 0 12px;overflow-x:auto;scrollbar-width:none}.mtabs::-webkit-scrollbar{display:none}.mtabs button{flex:1 0 auto;white-space:nowrap;font-size:.9rem;padding-left:14px;padding-right:14px}.mtabs button[hidden]{display:none}.nic .nhl{font-weight:600;margin:0 0 2px}.nic .ns{margin:0}.nic .ndb{padding:0;font-size:inherit}.ndt{margin-top:6px}.spin.sm{width:20px;height:20px;margin:12px auto}
 .nsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}.nsum div{background:var(--field);border-radius:12px;padding:8px 10px}.nsum b{display:block;font-size:1.2rem}.nsum small{font-size:.72rem;color:var(--muted)}
 .ni{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:start}.nb{min-width:0}
 .nico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-top:2px;background:var(--field);color:var(--muted)}.nico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1006,7 +1006,7 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     dPanel(0,dAffordable())+dPanel(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+
     dPanel(2,dGrowth())+dPanel(3,dRent())+dPanel(4,dTax())+"</div></section>"+
     "<section class='pv pv3' id='howsec'>"+howCards(true,true)+"</section>"+
-    "<section class='pv pv5' id='msec'><section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
+    "<section class='pv pv5' id='msec'><div class='pvhd'><h2 class='pvh'>"+T("Markt")+"</h2><p class='pvsub'>"+T("Zinsen, Meldungen und neue Bauprojekte.")+"</p></div><section class='card nws' id='cnews'><div class='spin sm'></div></section>"+
     "<section class='fns' aria-label='"+T("Anmerkungen")+"'><ol>"+
     "<li id='fn1'><p id='tlx'></p><p>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p><p id='tln'>"+tlNote()+"</p></li>"+
     "<li id='fn2'><p id='hyp'></p><p id='hyax'></p><p id='hysc'></p><p id='krh'></p></li></ol></section>"+
@@ -1786,6 +1786,13 @@ function headline(it){const h=Object.assign({},it.h||{}),p=[];if(!own(HO,h.o))h.
   const a=h.a?T(HA[h.a]):T(KL[own(KL,it.k)?it.k:"andere"]);if(!p.length)return a+(it.s?" – "+esc(it.s):"");const sep=LANG==="fr"?" : ":": ";
   return (h.n?"«"+esc(h.n)+"» – ":"")+a+sep+p.join(", ")}
 /* Kategorie nur aus KL, Gemeinde nur mit bekannter BFS-Nummer verlinken (Werte aus build_news.py; Prüfung ChatGPT 18.12.2026) */
+/* Kompakte Neubau-Meldung für die Startseite (Wunsch Luca 20.12.2026, «weniger ist mehr»): Titel, Gemeinde und Datum; Original, Zone, Einsprachefrist und PDF unter «Details» */
+function nItemC(it){const gm=/^\d{1,5}$/.test(String(it.b))&&DATA.m[it.b],hl=LANG!=="de"&&headline(it);
+  const ns=[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ");
+  return "<li class='ni nic'>"+nico(own(KL,it.k)?it.k:"andere")+"<div class='nb'><p class='nt nhl'>"+(hl||"<span lang='de'>"+esc(it.t)+"</span>")+"</p>"+
+    "<p class='ns'>"+(gm?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(gm.n)+"</a> · ":"")+fdate(it.d)+" · <button type='button' class='link ndb' aria-expanded='false'>"+T("Details")+"</button></p>"+
+    "<div class='ndt' hidden>"+(hl?"<p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"")+(ns?"<p class='ns'>"+ns+"</p>":"")+
+    (it.id?"<a class='nlink' href='https://amtsblatt.zh.ch/api/v1/publications/"+encodeURIComponent(it.id)+"/pdf' target='_blank' rel='noopener'>"+T("Publikation im Amtsblatt (PDF)")+" ↗</a>":"")+"</div></div></li>"}
 function nItem(it,withName){const k=own(KL,it.k)?it.k:"andere",gm=/^\d{1,5}$/.test(String(it.b))&&DATA.m[it.b];
   return "<li class='ni'>"+nico(k)+"<div class='nb'><div class='nh'><span class='nk k-"+k+"'>"+T(KL[k])+"</span><span class='nd'>"+fdate(it.d)+"</span>"+
   (withName&&gm?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(gm.n)+"</a>":"")+"</div>"+(()=>{const hl=LANG!=="de"&&headline(it);return hl?"<p class='nt nhl'>"+hl+"</p><p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"<p class='nt' lang='de'>"+esc(it.t)+"</p>"})()+
@@ -1885,20 +1892,29 @@ function rcWire(){if(rcWire.on)return;rcWire.on=1;
     const left=x/C.W*r.width;tt.style.left=Math.max(0,Math.min(r.width-tt.offsetWidth,left-tt.offsetWidth/2))+"px"};
   const out=e=>{const box=e.target.closest&&e.target.closest(".rchart");if(!box)return;box.querySelector(".rch2").style.display="none";box.querySelector(".rtt").hidden=true};
   document.addEventListener("pointermove",move,{passive:true});document.addEventListener("pointerdown",move,{passive:true});document.addEventListener("pointerout",e=>{if(e.target.closest&&e.target.closest(".rchart")&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest(".rchart")))out(e)})}
-function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,z=nb.querySelector(".nzh");if(z)z.hidden=!zh;nb.hidden=!zh&&!nb.querySelector(".nfin")}
+/* Markt (Wunsch Luca 20.12.2026): drei Tabs statt einer langen Karte – Zinsen, Meldungen (SNB/BFS), Neubauten (nur Kanton Zürich) */
+let MTAB=0;
+function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,bt=$("mt2");
+  if(bt){bt.hidden=!zh;if(!zh&&MTAB===2)mShow(nb.querySelector("#mt0:not([hidden])")?0:1)}
+  nb.hidden=!nb.querySelector(".mtabs button:not([hidden])")}
+function mShow(i){MTAB=i;document.querySelectorAll(".mtabs button").forEach(b=>{const on=+b.dataset.i===i;b.setAttribute("aria-selected",on);b.setAttribute("aria-pressed",on)});
+  document.querySelectorAll(".mpn").forEach(p=>p.hidden=+p.dataset.i!==i)}
 function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const box=$("cnews");if(!box)return;
   const cut=new Date(Date.now()-NDAYS*864e5),cs=cut.getFullYear()+"-"+String(cut.getMonth()+1).padStart(2,"0")+"-"+String(cut.getDate()).padStart(2,"0");
   const L=N&&N.canton?N.canton.filter(i=>(i.d||"")>=cs):[];
   const FL=F&&F.items?((F.items[LANG==="de"?"de":LANG==="fr"?"fr":"en"]||F.items.de||[]).filter(i=>(i.d||"")>=cs)):[];
-  if(!L.length&&!FL.length&&!(R&&R.fix10)){box.remove();return}
-  const RT=rateTicker(R);
-  box.querySelector(".spin").outerHTML=
-    (FL.length||RT?"<div class='nfin'><p class='nsub'>"+T("Zinsen und Markt")+"</p>"+RT+"<ul class='nl'>"+FL.slice(0,3).map(fItem).join("")+"</ul>"+
-      (FL.length?"<p class='hint'>"+T("Quelle: {0}. Stand {1}.",(FL.slice(0,3).some(i=>i.s==="SNB")?(httpsUrl(F.srcUrl)?"<a href='"+esc(httpsUrl(F.srcUrl))+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>":T("Schweizerische Nationalbank")):"")+(FL.slice(0,3).some(i=>i.s==="SNB")&&FL.slice(0,3).some(i=>i.s!=="SNB")?", ":"")+(FL.slice(0,3).some(i=>i.s!=="SNB")?T("Bundesamt für Statistik"):""),new Date(F.updated).toLocaleDateString(LOC()))+"</p>":"")+"</div>":"")+
-    (L.length?"<div class='nzh'><p class='nsub'>"+T("Neue Wohnbauprojekte: grössere Vorhaben aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p>"+
-      "<ul class='nl' id='nlc'>"+L.slice(0,3).map(i=>nItem(i,true)).join("")+"</ul>"+
-      (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)+"</div>":"");
-  if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(i=>nItem(i,true)).join("");$("nmore").remove()};
+  const RT=rateTicker(R);if(!L.length&&!FL.length&&!RT){box.remove();return}
+  const F3=FL.slice(0,3),snb=F3.some(i=>i.s==="SNB"),bfs=F3.some(i=>i.s!=="SNB");
+  const P=[[RT,"Zinsen",RT],
+    [FL.length,"Meldungen","<ul class='nl'>"+F3.map(fItem).join("")+"</ul><p class='hint'>"+T("Quelle: {0}. Stand {1}.",(snb?(httpsUrl(F.srcUrl)?"<a href='"+esc(httpsUrl(F.srcUrl))+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>":T("Schweizerische Nationalbank")):"")+(snb&&bfs?", ":"")+(bfs?T("Bundesamt für Statistik"):""),F?new Date(F.updated).toLocaleDateString(LOC()):"")+"</p>"],
+    [L.length,"Neubauten","<p class='nsub'>"+T("Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p><ul class='nl' id='nlc'>"+L.slice(0,3).map(nItemC).join("")+"</ul>"+
+      (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)]];
+  if(!P[MTAB][0])MTAB=P.findIndex(p=>p[0]);
+  box.innerHTML="<div class='seg mtabs' role='tablist' aria-label='"+T("Markt")+"'>"+P.map((p,i)=>"<button type='button' role='tab' id='mt"+i+"' data-i='"+i+"' aria-controls='mp"+i+"' aria-selected='"+(i===MTAB)+"' aria-pressed='"+(i===MTAB)+"'"+(p[0]?"":" hidden")+">"+T(p[1])+"</button>").join("")+"</div>"+
+    P.map((p,i)=>p[0]?"<div class='mpn' role='tabpanel' id='mp"+i+"' data-i='"+i+"' aria-labelledby='mt"+i+"'"+(i===MTAB?"":" hidden")+">"+p[2]+"</div>":"").join("");
+  box.querySelector(".mtabs").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)mShow(+b.dataset.i)};
+  box.onclick=e=>{const d=e.target.closest(".ndb");if(!d)return;const x=d.closest(".nb").querySelector(".ndt"),op=x.hidden;x.hidden=!op;d.setAttribute("aria-expanded",op);d.textContent=T(op?"Weniger":"Details")};
+  if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(nItemC).join("");$("nmore").remove()};
   newsVis()})}
 
 /* ---------------- Gemeindedetail ---------------- */
