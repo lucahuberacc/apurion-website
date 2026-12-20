@@ -175,6 +175,11 @@ Object.assign(window.I18N.fr,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die
 Object.assign(window.I18N.it,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Affitto 4 locali al mese, dal più basso. Solo i {0} comuni con un valore UST; gli affitti stimati dipendono dal prezzo d’acquisto e quindi non figurano qui."});
 Object.assign(window.I18N.en,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Rent for 4 rooms per month, lowest first. Only the {0} municipalities with an FSO figure; estimated rents are derived from purchase prices and are therefore left out here."});
 Object.assign(window.I18N.es,{"Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.": "Alquiler de 4 habitaciones al mes, el más bajo primero. Solo los {0} municipios con valor de la OFS; los alquileres estimados dependen del precio de compra y por eso no figuran aquí."});
+/* Ranglisten-Titel (20.12.2026) */
+Object.assign(window.I18N.fr,{"Rangliste: {0}": "Classement : {0}"});
+Object.assign(window.I18N.it,{"Rangliste: {0}": "Classifica: {0}"});
+Object.assign(window.I18N.en,{"Rangliste: {0}": "Ranking: {0}"});
+Object.assign(window.I18N.es,{"Rangliste: {0}": "Clasificación: {0}"});
 /* Markt mit Tabs (20.12.2026) */
 Object.assign(window.I18N.fr,{"Zinsen, Meldungen und neue Bauprojekte.": "Taux, communiqués et nouveaux projets de construction.", "Zinsen": "Taux", "Meldungen": "Communiqués", "Neubauten": "Constructions neuves", "Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.": "Grands projets de logements de la feuille officielle, {0} derniers jours.", "Details": "Détails", "Weniger": "Moins"});
 Object.assign(window.I18N.it,{"Zinsen, Meldungen und neue Bauprojekte.": "Tassi, comunicati e nuovi progetti edilizi.", "Zinsen": "Tassi", "Meldungen": "Comunicati", "Neubauten": "Nuove costruzioni", "Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.": "Grandi progetti residenziali dal foglio ufficiale, ultimi {0} giorni.", "Details": "Dettagli", "Weniger": "Meno"});
