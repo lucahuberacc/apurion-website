@@ -76,6 +76,10 @@ html.snap{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,100px) +
 .cmp{padding:10px 8px;overflow-x:auto}.cmp table{width:100%;border-collapse:collapse;font-size:.86rem}.cmp th,.cmp td{padding:9px 5px;text-align:right;white-space:nowrap}
 .cmp thead th{color:var(--muted);font-weight:500;font-size:.75rem}.cmp tbody th{text-align:left;font-weight:650;white-space:normal}.cmp tbody tr{border-top:1px solid var(--line);cursor:pointer}.cmp .heart{padding:4px;font-size:1.1rem}
 .logo{display:flex;align-items:center;text-decoration:none;--lgm:#0066CC;--lgt:#1D1D1F}html.dark .logo{--lgm:#2997FF;--lgt:#F5F5F7}.logo .lg{height:26px;width:auto;display:block}
+/* Claim unter der Wortmarke (nur Startseite) und Seite «Über apurion» (Branding-Übergabe ChatGPT 19.12.2026) */
+.lgw{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:6px 0}.tagl{margin:3px 0 0;font-size:.82rem;line-height:1.25;font-weight:500;color:var(--muted)}
+.abt{max-width:620px;margin:18px auto 40px}.abt h1{font-size:clamp(1.8rem,6.4vw,2.6rem);letter-spacing:-.03em;line-height:1.1;margin:0 0 18px}.abx{font-size:clamp(1.15rem,4.4vw,1.45rem);line-height:1.35;font-weight:500;margin:6px 0 20px}.ini{color:var(--accent);font-weight:800}.pvst{color:var(--muted);font-size:.6em;margin-left:1px}.pvfn{margin:8px auto 0;max-width:34em;font-size:.88rem;line-height:1.35;color:var(--muted);text-align:center}.abt p{font-size:1rem;line-height:1.5;margin:0 0 14px}.abt .abl{color:var(--muted);font-size:.9rem;margin:0}.abt a{color:var(--accent)}
+#foot a:focus-visible,#foot button:focus-visible,.abt a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
 .back{border:0;background:none;color:var(--accent);font-weight:600;padding:10px 8px 10px 0;cursor:pointer;font-size:1rem}
 .sp{flex:1}
 .link{border:0;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:8px 0}
@@ -438,6 +442,9 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(STACK[STACK.length-2]===h)STACK.pop();else if(STACK[STACK.length-1]!==h)STACK.push(h);
   if(!DATA)return;document.documentElement.classList.remove("snap","pvs","pvjs");window.scrollTo(0,0);
   const [p,id]=h.split("/");tabBar(p);
+  document.title=p==="ueber"?T("Über apurion")+" – apurion":T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?");
+  if(p==="ueber")return vAbout();
+  if(p==="daten"){vStart();const d=$("daten");if(d){d.open=true;d.scrollIntoView({block:"start"})}return}
   if(p==="suche")return vSearch();
   if(p==="liste"){if(!S.q)return go("suche",true);return vList()}
   if(p==="favoriten")return vFav();
@@ -463,7 +470,7 @@ function wireSteps(){$("top").querySelectorAll(".st").forEach(b=>b.onclick=()=>{
 function refreshSteps(step){const n=document.querySelector(".steps");if(!n)return;n.outerHTML=stepsBar(step);wireSteps()}
 function setHH(){const t=$("top");document.documentElement.style.setProperty("--hh",(t?t.offsetHeight:56)+"px")}
 const LOGO='<svg class="lg" viewBox="0 0 904 196" aria-hidden="true" focusable="false"><g transform="translate(0 51)"><g transform="translate(8.4 2.5) scale(0.95)" fill="var(--lgm)"><path fill-rule="evenodd" d="M22.5386 68.6659L69.0661 16.6646A19.5 19.5 0 1 1 106.9339 16.6646L153.4614 68.6659A19.5 19.5 0 1 1 137.0661 83.3354L92.8441 33.9108A6.5 6.5 0 0 0 83.1559 33.9108L38.9339 83.3354A19.5 19.5 0 1 1 22.5386 68.6659Z"/><circle cx="88" cy="79" r="14.4"/></g><g transform="translate(209 0)" fill="var(--lgt)"><path fill-rule="evenodd" transform="translate(0 0)" d="M104 0V100H83V86C76 96.2 64.3 102.1 49.5 102.1C21.4 102.1 0 79.8 0 50C0 20.2 21.4-2.1 49.5-2.1C64.2-2.1 76.1 3.8 83 14V0ZM22.3 50C22.3 68.6 35.3 82 52.4 82C70.3 82 82.6 68.1 82.6 50C82.6 31.9 70.3 18 52.4 18C35.3 18 22.3 31.4 22.3 50Z"/><path fill-rule="evenodd" transform="translate(123 0)" d="M0 0H21V14C28 3.8 39.8-2.1 54.5-2.1C82.6-2.1 104 20.2 104 50C104 79.8 82.6 102.1 54.5 102.1C40.5 102.1 29.3 96.8 22 87.6V136H0ZM21.4 50C21.4 68.1 33.7 82 51.6 82C68.7 82 81.7 68.6 81.7 50C81.7 31.4 68.7 18 51.6 18C33.7 18 21.4 31.9 21.4 50Z"/><path fill-rule="evenodd" transform="translate(241 0)" d="M0 0H22V55.6C22 72.6 30.4 82 45 82C60.7 82 71.2 70.4 71.2 52.2V0H93.2V100H72.2V86C65.1 96.9 53.9 102.1 40.2 102.1C15 102.1 0 85.6 0 58.5Z"/><path fill-rule="evenodd" transform="translate(353 0)" d="M0 0H21V17.9C27.1 5.7 38.7-1.3 54.1-1.3H59.3V20.8H52.4C33.4 20.8 22 32.3 22 53.7V100H0Z"/><path fill-rule="evenodd" transform="translate(427 0)" d="M0 0H22V100H0Z"/><path fill-rule="evenodd" transform="translate(464 0)" d="M0 50C0 20.5 22.5-2.1 52.8-2.1C83.1-2.1 105.6 20.5 105.6 50C105.6 79.5 83.1 102.1 52.8 102.1C22.5 102.1 0 79.5 0 50ZM22.3 50C22.3 68.2 34.7 82.2 52.8 82.2C70.9 82.2 83.3 68.2 83.3 50C83.3 31.8 70.9 17.8 52.8 17.8C34.7 17.8 22.3 31.8 22.3 50Z"/><path fill-rule="evenodd" transform="translate(585 0)" d="M0 0H21V14C28.1 3.1 39.3-2.1 53-2.1C78.2-2.1 93.2 14.4 93.2 41.5V100H71.2V44.4C71.2 27.4 62.8 18 48.2 18C32.5 18 22 29.6 22 47.8V100H0Z"/><circle cx="438" cy="-29" r="13.7"/></g></g></svg>';
-function setTop(backTo,label,step){$("top").classList.toggle("withsteps",!!step);$("top").innerHTML="<div class='trow0'>"+(backTo!=null?"<button class='back' id='bk'>‹ "+T(label||"Zurück")+"</button>":"<a class='logo' href='#/' aria-label='apurion – Startseite'>"+LOGO+"</a>")+"<span class='sp'></span>"+
+function setTop(backTo,label,step,tag){$("top").classList.toggle("withsteps",!!step);$("top").innerHTML="<div class='trow0'>"+(backTo!=null?"<button class='back' id='bk'>‹ "+T(label||"Zurück")+"</button>":"<div class='lgw'><a class='logo' href='#/' aria-label='apurion – Startseite'>"+LOGO+"</a>"+(tag?"<p class='tagl'>"+T("Immobilien finden. Einfache Antworten.")+"</p>":"")+"</div>")+"<span class='sp'></span>"+
   (S.q||S.saved.length?"<button class='link' id='rs'>"+T("Neue Suche")+"</button>":"")+
   "<button class='lbtn' id='lb' aria-label='"+T("Sprache")+"'><svg viewBox='0 0 20 20' width='17' height='17' aria-hidden='true'><circle cx='10' cy='10' r='8.2' fill='none' stroke='currentColor' stroke-width='1.4'/><path d='M1.8 10h16.4M10 1.8c2.6 2.4 2.6 14 0 16.4M10 1.8c-2.6 2.4-2.6 14 0 16.4' fill='none' stroke='currentColor' stroke-width='1.4'/></svg>"+LANG.toUpperCase()+"</button></div>"+(step?stepsBar(step):"");
   $("lb").onclick=()=>langBar(true);
@@ -952,9 +959,18 @@ function gsWire(){const inp=$("gsq"),box=$("gss");if(!inp)return;let tm=null;
   box.addEventListener("keydown",e=>{const bs=[...box.querySelectorAll("button[data-b]")],i=bs.indexOf(document.activeElement);if(i<0)return;
     if(e.key==="ArrowDown"&&i<bs.length-1){e.preventDefault();bs[i+1].focus()}else if(e.key==="ArrowUp"){e.preventDefault();(i?bs[i-1]:inp).focus()}else if(e.key==="Escape"){box.innerHTML="";inp.focus()}});
   box.onclick=e=>{const b=e.target.closest("button[data-b]");if(!b)return;box.innerHTML="";go("gemeinde/"+b.dataset.b)}}
-function vStart(){setTop(null);const L=lastSearch();
+/* ---------------- Über apurion: Namensgeschichte (Branding-Übergabe ChatGPT 19.12.2026) ---------------- */
+/* Namensauflösung, Anfangsbuchstaben A P U R I O N hervorgehoben («and» zählt nicht) */
+const apx=()=>["Assessing","Property","Using","Reliable","Information,","Openly","and","Neutrally"].map(w=>w==="and"?w:"<span class='ini'>"+w[0]+"</span>"+w.slice(1)).join(" ");
+function vAbout(){setTop("","Start");const x=apx();
+  $("view").innerHTML="<article class='abt' aria-labelledby='abth'><h1 id='abth'>"+T("Warum apurion?")+"</h1>"+
+    "<p>"+T("Der Name steht für:")+"</p><p class='abx' lang='en'>"+x+"</p>"+
+    "<p>"+T("Wir wollen Fragen rund um Immobilien einfacher machen, indem wir zeigen, woher die Informationen stammen, was sie abdecken und wo Unsicherheit bleibt. Unser Ziel ist, dass du deine eigenen Entscheidungen treffen kannst.")+"</p>"+
+    "<p>"+T("Offenheit und Neutralität sind unsere Grundsätze. Nicht jede Datenquelle ist offen, und Schätzungen sind keine geprüften Tatsachen.")+"</p>"+
+    "<p class='abl'><a href='#/daten'>"+T("Daten und Quellen")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a></p></article>"}
+function vStart(){setTop(null,null,null,true);const L=lastSearch();
   $("view").innerHTML="<section class='pv pv1' aria-labelledby='htitle'><div class='pvhd'><h1 class='htitle' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h1>"+
-    "<p class='pvsub'>"+T("Immobilienpreise verstehen. Unabhängig. Transparent.")+"</p>"+
+    "<p class='pvsub'><span lang='en'>Assessing Property Using Reliable Information, Openly and Neutrally</span>"+(LANG!=="en"?"<sup class='pvst' aria-hidden='true'>*</sup></p><p class='pvfn'><span aria-hidden='true'>* </span>"+T("Immobilien beurteilen – mit verlässlichen Informationen, offen und neutral.")+"</p>":"</p>")+
     "<div class='hact' id='hact'><div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
     (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+(!S.q&&!L?"<button class='sec' data-go='karte'>"+T("Karte öffnen")+"</button>":"")+"</div>"+
@@ -968,7 +984,7 @@ function vStart(){setTop(null);const L=lastSearch();
     "<section class='fns' aria-label='"+T("Anmerkungen")+"'><ol>"+
     "<li id='fn1'><p id='tlx'></p><p>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p><p id='tln'>"+tlNote()+"</p></li>"+
     "<li id='fn2'><p id='hyp'></p><p id='hyax'></p><p id='hysc'></p><p id='krh'></p></li></ol></section>"+
-    "<details class='about'><summary>"+T("Über die Daten")+"</summary>"+
+    "<details class='about' id='daten'><summary>"+T("Über die Daten")+"</summary>"+
     "<p class='motto'><b>apurion</b> – <i lang='en'>Assessing Property Using Reliable Information, Openly and Neutrally</i></p>"+
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
     "<p><b>"+T("Zeitachse:")+"</b> "+T("Angebotspreise Eigentumswohnungen und Angebotsmieten, ganze Schweiz, {0} = 100. Wüest Partner, via Schweizerische Nationalbank (Datenwürfel plimoincha). Rückblick, keine Prognose und keine Finanzberatung.",HY0)+"</p>"+
@@ -1720,12 +1736,16 @@ function rateTicker(R){if(!R||!R.fix10)return "";const s=R.series&&R.series.fix1
     "<div class='rtr'>"+chip("Fest 5 Jahre",R.fix5)+chip("Variabel",R.variable)+"</div>"+
     "<p class='hint' style='margin:4px 0 0'>"+T("Durchschnitt neuer Hypotheken aller Banken, {0}. Quelle: SNB-Datenportal.",mon(R.fix10.month))+"</p>"+bundRow(R,pc,mon)+"</div>"}
 /* Tagesaktuelle Rendite 10-jähriger Bundesobligationen (SNB, data/bund.json): zeigt die Richtung, bevor die Hypothekenstatistik nachzieht */
-function bundRow(R,pc,mon){const B=R.bund;if(!B||!B.now||typeof B.now.y!=="number")return "";const day=new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric"});
-  const d=B.ref&&typeof B.ref.y==="number"&&B.ref.month===R.fix10.month?B.now.y-B.ref.y:null,ar=d==null||Math.abs(d)<.005?"":" <em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+Math.abs(d).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"</em>";
-  const S=B.spread||{};
-  return "<div class='rbund'><span class='rch'><small>"+T("Bundesobligation 10 Jahre, {0}",day)+"</small><b>"+pc(B.now.y)+ar+"</b></span>"+
-    (d!=null?"<span class='rm'>"+T("gegenüber dem Schnitt im {0}",mon(B.ref.month))+"</span>":"")+"</div>"+
-    (S.mean!=null?"<p class='hint' style='margin:4px 0 0'>"+T("Neue 10-jährige Festhypotheken lagen in den letzten {0} Monaten {1} bis {2} Prozentpunkte über dieser Rendite (im Schnitt {3}). Einzelne Angebote liegen deutlich tiefer als der Durchschnitt. Quelle: SNB.",S.months,num2(S.lo),num2(S.hi),num2(S.mean))+"</p>":"")}
+function bundRow(R,pc,mon){const B=R.bund;if(!B||!B.now||typeof B.now.y!=="number"||!B.ref||typeof B.ref.y!=="number"||B.ref.month!==R.fix10.month)return "";
+  /* Estimate for today: today's 10-year Confederation bond yield + the margin of the latest SNB month (average rate of new 10-year fixed mortgages minus that month's mean yield).
+     Range: the same with the lowest and highest monthly margin of the last 24 months. */
+  const day=new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric"}),f2=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2});
+  const mg=R.fix10.rate-B.ref.y,est=B.now.y+mg,d=est-R.fix10.rate,S=B.spread||{};
+  const ar=Math.abs(d)<.005?"":" <em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+f2(Math.abs(d))+"</em>";
+  return "<div class='rbund'><span class='rch'><small>"+T("Geschätzt heute, {0}",day)+"</small><b>≈ "+pc(est)+ar+(ar?" <span class='rm' style='font-size:.8rem;font-weight:400'>"+T("gegenüber {0}",mon(R.fix10.month))+"</span>":"")+"</b></span></div>"+
+    "<p class='hint' style='margin:4px 0 0'>"+T("Rendite 10-jähriger Bundesobligationen ({0}) plus der Aufschlag der Banken im {1} ({2} Prozentpunkte).",pc(B.now.y),mon(R.fix10.month),f2(mg))+
+    (S.lo!=null?" "+T("Mit dem tiefsten und höchsten Aufschlag der letzten {0} Monate: {1} bis {2}.",S.months,f2(B.now.y+S.lo),pc(B.now.y+S.hi).replace(" %","\u00a0%")):"")+
+    " "+T("Durchschnitt aller Banken; gute Angebote liegen tiefer. Quelle: SNB.")+"</p>"}
 function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,z=nb.querySelector(".nzh");if(z)z.hidden=!zh;nb.hidden=!zh&&!nb.querySelector(".nfin")}
 function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const box=$("cnews");if(!box)return;
   const cut=new Date(Date.now()-NDAYS*864e5),cs=cut.getFullYear()+"-"+String(cut.getMonth()+1).padStart(2,"0")+"-"+String(cut.getDate()).padStart(2,"0");
@@ -1879,7 +1899,7 @@ function setLang(l,keepPos){
   let anchor=null,y=window.scrollY;if(keepPos){const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh"))||100;
     let best=1e9;document.querySelectorAll(".fcard").forEach(c=>{const d=Math.abs(c.getBoundingClientRect().top-hh);if(d<best&&d<innerHeight/2){best=d;anchor=c.dataset.b}})}
   LANG=l;document.documentElement.lang=l;document.title=T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?");
-  $("foot").innerHTML="© 2026 apurion · <a href='/de/immobilienpreise/'>"+T("Immobilienpreise aller Zürcher Gemeinden")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a> · <button class='flang' id='fl'>"+LANGS[LANG]+"</button> · <a href='/app.html'>"+T("Vollversion (in Entwicklung)")+"</a>";
+  $("foot").innerHTML="© 2026 apurion · <a href='#/ueber'>"+T("Über apurion")+"</a> · <a href='/de/immobilienpreise/'>"+T("Immobilienpreise aller Zürcher Gemeinden")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a> · <button class='flang' id='fl'>"+LANGS[LANG]+"</button> · <a href='/app.html'>"+T("Vollversion (in Entwicklung)")+"</a>";
   $("fl").onclick=()=>langBar(true);
   if(!DATA)return;route();
   if(keepPos){const c=anchor&&document.querySelector(".fcard[data-b='"+anchor+"']");
