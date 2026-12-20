@@ -1057,7 +1057,7 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     dBlk(0,dAffordable(),"<div class='hero' id='hsec'><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div>")+dBlk(3,dRent())+dBlk(4,dTax())+"</div></section>"+
     "<section class='pv pv2' id='dsec2' aria-labelledby='dih'><div class='pvhd'><h2 class='pvh' id='dih'>"+T("Investieren")+"</h2></div><div class='pvb'>"+
     dBlk(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+dBlk(2,dGrowth())+"</div></section>"+
-"<section class='pv pv5' id='msec'><div class='pvhd'><p class='dey'>"+T("Investieren")+"</p><h2 class='pvh'>"+T("Markt")+"</h2></div><div class='pvb' id='cnews'>"+
+"<section class='pv pv5' id='msec'><div class='pvhd'><h2 class='pvh'>"+T("Markt")+"</h2></div><div class='pvb' id='cnews'>"+
       mBlk("m1",6,"Hypothekarzinsen","Richtsatz 10 Jahre und Bundesobligation.")+mBlk("m2",7,"News","Meldungen von SNB und BFS, neue Wohnbauprojekte.")+"</div>"+
     "</section>"+
     "<section class='pv pv3' id='howsec'>"+howCards(true,true)+"</section>"+
@@ -1280,7 +1280,7 @@ function dWire(){if(!dWire.kp){dWire.kp=1;document.addEventListener("click",e=>{
 /* ohne «Rangliste:», stattdessen das Symbol der Option (Wunsch Luca 20.12.2026) */
 /* Alle fünf Ranglisten untereinander (Wunsch Luca 20.12.2026): Wohnen – Günstig, Miete, Steuern; Investieren – Ertrag, Wachstum. Kopf: Symbol + Sicht */
 /* Karte gehört zur Sicht Günstig (Wunsch Luca 20.12.2026): pre = Inhalt vor der Rangliste, bleibt beim Kantonswechsel stehen */
-function dBlk(i,html,pre){return "<div class='dblk col' id='db"+i+"'>"+(i===0||i===1?"":"<p class='dey'>"+T(i===2?"Investieren":"Wohnen")+"</p>")+"<h3 class='dbh'>"+dIco(i)+"<span>"+T(DOPT[i])+"</span></h3>"+
+function dBlk(i,html,pre){return "<div class='dblk col' id='db"+i+"'>"+/* Überzeile nur einmal am Kapitelanfang (Wunsch Luca 20.12.2026) */"<h3 class='dbh'>"+dIco(i)+"<span>"+T(DOPT[i])+"</span></h3>"+
   /* kurz wie apple.com (Wunsch Luca 20.12.2026): eine Zeile, «Mehr erfahren», ein Bild (Karte bzw. Top 3); die Aufschlüsselung erst auf Wunsch */
   "<p class='dtz' id='dtz"+i+"'>"+T(DTAG[i])+"</p><div class='btns dlm'><button type='button' class='cta dlmb' data-i='"+i+"' aria-expanded='false' aria-controls='dp"+i+"'>"+T("Mehr erfahren")+"</button></div>"+
   /* zuerst die Übersicht (Karte bzw. erstes Diagramm), «Mehr erfahren» zeigt die Details (Wunsch Luca 20.12.2026) */
