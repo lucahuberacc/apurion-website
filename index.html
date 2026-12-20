@@ -366,6 +366,13 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .kpick button{min-width:46px;min-height:36px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:inherit;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
 .kpick button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}.kpick button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.pvb>.kpick{justify-content:flex-start;margin:0 0 12px}.dob span{font-size:.8rem;line-height:1.3;color:var(--muted)}
 .dob[aria-pressed=true]{border-color:var(--accent);background:var(--accent2)}.dob[aria-pressed=true] b{color:var(--accent)}
+.igoal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:520px;margin:0 auto}
+.igb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;cursor:pointer;text-align:center;min-width:0}
+.igb b{font-size:.98rem;font-weight:650}@media (max-height:760px){.igb span{display:none}.igb{flex-direction:row;justify-content:center;gap:6px;padding:11px 6px}.igb .dico{margin:0}}.igb span{font-size:.74rem;color:var(--muted);line-height:1.25}.igb .dico{margin-bottom:2px}
+.igb[data-g=buy]{border-color:var(--accf);background:var(--accf);color:#fff}.igb[data-g=buy] span{color:#fff;opacity:.9}.igb[data-g=buy] .dico{stroke:#fff}
+.igb:focus-visible,#igo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.igob{margin-top:6px!important;justify-content:center}
+.sstep{margin:0 0 2px;font-size:.8rem;font-weight:600;color:var(--muted);letter-spacing:.02em;text-transform:uppercase}#sh:focus{outline:none}
+.sbtns{justify-content:space-between;align-items:center}
 .dob.dman{border-color:var(--accf);background:var(--accf);color:#fff}.dob.dman span{color:#fff}.dob.dman:hover{background:var(--accfh,var(--accf))}
 #dsec,#dsec2,#hsec,#howsec,#msec,.dblk{scroll-margin-top:100px}.dblk{margin:0 0 28px}
 /* Ein Thema = ein Bildschirm wie apple.com (Wunsch Luca 20.12.2026): Titel, Zeile, Knopf und Übersicht passen auf eine Höhe;
@@ -374,7 +381,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .pv0{padding-top:8px;padding-bottom:28px}.ihero{min-height:calc(100svh - 58px - 64px - 36px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .imap{position:relative;width:100%;max-width:520px;cursor:pointer;user-select:none;-webkit-user-select:none}
 .imap.sl svg{animation:isl .35s ease}.imap.sr svg{animation:isr .35s ease}@keyframes isl{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes isr{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.imap.sl svg,.imap.sr svg{animation:none}}.imap svg{display:block;width:100%;height:auto;max-height:calc(100svh - 58px - 64px - 360px);margin:0 auto}
+@media (prefers-reduced-motion:reduce){.imap.sl svg,.imap.sr svg{animation:none}}.imap svg{display:block;width:100%;height:auto;max-height:calc(100svh - 58px - 64px - 430px);margin:0 auto}
 .imap path{fill:var(--line);stroke:var(--bg);stroke-width:.6;transition:fill .45s ease}
 .iyr{position:absolute;left:0;top:0;font-size:clamp(1.6rem,8vw,2.6rem);font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}
 .ileg{position:absolute;right:0;top:6%;bottom:12%;width:64px;pointer-events:none}
@@ -382,7 +389,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .ina{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:4px;font-size:.62rem;color:var(--muted);white-space:nowrap}.ina i{width:8px;height:8px;border-radius:2px;background:var(--line)}
 #ihi{margin:0 0 6px}#ihi:empty{display:none}
 .ikt{margin:6px 0 4px;font-size:.9rem;font-weight:600;color:var(--muted)}.pv0 .kpick{margin:0 0 4px}.pv0 .kpick span{display:none}
-.pv0 .htitle{margin:14px 0 6px;font-size:clamp(1.7rem,7vw,2.8rem);font-weight:700;letter-spacing:-.035em;line-height:1.07}.pv0 .pvsub{margin:0 auto 14px;max-width:30em;font-size:.98rem}
+.pv0 .htitle{margin:14px 0 6px;font-size:clamp(1.7rem,7vw,2.8rem);font-weight:700;letter-spacing:-.035em;line-height:1.07}.pv0 .pvsub{margin:0 auto 12px;max-width:30em;font-size:.98rem}
 .pv0 .btns{justify-content:center}.pv0 .cta{min-width:0;padding:10px 26px;border-radius:999px}.ihint{margin:10px 0 0;font-size:.75rem;color:var(--muted)}
 #optsec{scroll-margin-top:58px;padding-top:20px}
 .mcar{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(43vw,320px)) 8px;-webkit-overflow-scrolling:touch}
@@ -478,7 +485,7 @@ const cleanLabels=d=>{const r={};Object.entries(d&&typeof d==="object"?d:{}).for
 /* Sprache: DE (Standard), FR, IT, EN, ES. Texte sind im Code deutsch; T() übersetzt mit dem Wörterbuch in demo-i18n.js */
 const LANGS={de:"Deutsch",fr:"Français",it:"Italiano",en:"English",es:"Español"},LOCS={de:"de-CH",fr:"fr-CH",it:"it-CH",en:"en-CH",es:"es-CH"};
 let LANG=(()=>{try{const l=localStorage.getItem("apurion.lang");if(LANGS[l])return l}catch(e){}return "de"})();
-const T=(s,...a)=>{const d=LANG!=="de"&&window.I18N&&I18N[LANG];let r=(d&&d[s])||s;return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r};
+const T=(s,...a)=>{const d=LANG!=="de"&&window.I18N&&I18N[LANG];let r=(d&&d[s])||s.split("|")[0];return a.length?r.replace(/\{(\d)\}/g,(_,i)=>a[i]):r};
 const LOC=()=>LOCS[LANG];
 const num0=v=>Math.round(v).toLocaleString(LOC());
 const chf=v=>"CHF "+num0(v);
@@ -536,7 +543,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   document.title=p==="ueber"?T("Über apurion")+" – apurion":T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?");
   if(p==="ueber")return vAbout();
   if(p==="daten"){vStart();const d=$("daten");if(d){d.open=true;d.scrollIntoView({block:"start"})}return}
-  if(p==="suche")return vSearch();
+  if(p==="suche")return vSearch(id==="2"?2:1);
   if(p==="liste"){if(!S.q)return go("suche",true);return vList()}
   if(p==="favoriten")return vFav();
   if(p==="wert")return go("wohnung",true);
@@ -553,10 +560,11 @@ function tabBar(p){let t=$("tabbar");if(!t){t=document.createElement("nav");t.id
   t.setAttribute("aria-label",T("Navigation"));
   t.innerHTML=[["","Entdecken"],["karte","Karte"],["favoriten","Favoriten"],["wohnung","Meine Wohnung"]].map(([h,l],i)=>"<button type='button' data-h='"+h+"'"+(i===on?" aria-current='page'":"")+"><svg viewBox='0 0 24 24' aria-hidden='true'>"+ic[i]+"</svg><span>"+T(l)+(i===2&&S.saved.length?" <b>"+S.saved.length+"</b>":"")+"</span></button>").join("");
   document.documentElement.style.setProperty("--tbh",t.offsetHeight+"px")}
-/* Schrittleiste: 1 Angaben → 2 Entdecken → 3 Favoriten; jeder Schritt antippbar */
+/* Schrittleiste: 1 Budget → 2 Arbeitsweg → 3 Gemeinden → 4 Favoriten; jeder Schritt antippbar (vorher 3 Schritte, Arbeitsweg nur in der Liste) */
 function stepsBar(step){const n=S.saved.length,it=(i,h,l,dis)=>"<button class='st"+(i===step?" on":i<step?" done":"")+"' id='st"+i+"' data-h='"+h+"'"+(dis?" disabled":"")+(i===step?" aria-current='step'":"")+">"+
-    "<i>"+(i<step?"✓":i)+"</i><span>"+T(l)+(i===3&&n?" <b>"+n+"</b>":"")+"</span></button>";
-  return "<nav class='steps' aria-label='"+T("Schritte")+"'>"+it(1,"suche","Angaben")+it(2,"liste","Entdecken",!S.q)+it(3,"favoriten","Favoriten")+"</nav>"}
+    "<i>"+(i<step&&i<4?"✓":i===4?"♡":i)+"</i><span>"+T(l)+(i===3&&n?" <b>"+n+"</b>":"")+"</span></button>";
+  const b1=Object.assign({},DEF,S.q||{},S.qd||{}),ok1=maxPrice(b1.eq,b1.inc)>=50000;
+  return "<nav class='steps' aria-label='"+T("Schritte")+"'>"+it(1,"suche","Budget")+it(2,"suche/2","Arbeitsweg",!ok1)+it(3,"liste","Gemeinden",!S.q)+it(4,"favoriten","Favoriten")+"</nav>"}
 function wireSteps(){$("top").querySelectorAll(".st").forEach(b=>b.onclick=()=>{const h=b.dataset.h;if(location.hash.replace(/^#\/?/,"")!==h)go(h)})}
 function refreshSteps(step){const n=document.querySelector(".steps");if(!n)return;n.outerHTML=stepsBar(step);wireSteps()}
 function setHH(){const t=$("top");document.documentElement.style.setProperty("--hh",(t?t.offsetHeight:56)+"px")}
@@ -1080,11 +1088,18 @@ function introHero(){const M=DATA.meta.map;
     "<p class='ikt' id='ikt'>"+kTitle(KI)+"</p><p class='ihint' id='ihi'></p>"+kPick()+
     "<h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+
-    "<div class='btns'><button type='button' class='cta' id='igo'>"+T("Entdecken")+"</button></div>"+
+    /* Ziel zuerst (Wunsch Luca 20.12.2026; der Titel ist die Frage, darum keine eigene Überschrift): Kaufen führt in die Suche, Mieten und Investieren zu den passenden Ranglisten; «Alle Themen» wie bisher zu den Optionen */
+    "<div class='igoal' role='group' aria-labelledby='h1t'>"+
+      [["buy",0,"Kaufen","zum Selbstwohnen"],["rent",3,"Mieten|Ziel","tiefste Mieten"],["inv",1,"Investieren","Ertrag und Wachstum"]].map(([g,i,l,s])=>"<button type='button' class='igb' data-g='"+g+"'>"+dIco(i)+"<b>"+T(l)+"</b><span>"+T(s)+"</span></button>").join("")+"</div>"+
+    "<div class='btns igob'><button type='button' class='link' id='igo'>"+T("Alle Themen ansehen")+" ↓</button></div>"+
     "</div></section>"}
 function introWire(){const box=$("imap");if(!box)return;
   const to=()=>{const o=$("optsec");if(o)o.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
   $("igo").onclick=to;
+  document.querySelectorAll(".igb").forEach(x=>x.onclick=()=>{const g=x.dataset.g;
+    if(g==="buy"){go(S.q?"liste":"suche");return}
+    /* Mieten → Rangliste Miete, Investieren → Rangliste Ertrag; fehlt sie im gewählten Kanton, zu den Optionen */
+    const o=document.querySelector(".dob[data-i='"+(g==="rent"?3:1)+"']");if(o&&!o.disabled)o.click();else to()});
   /* Wischen auf der Karte wechselt den Kanton (Wunsch Luca 20.12.2026), Tippen führt weiter zu den Optionen; die Kantonsknöpfe bleiben */
   let x0=null,y0=0,mv=false;box.style.touchAction="pan-y";
   box.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;mv=false};
@@ -1659,27 +1674,56 @@ function heroWire(){TLS=null;tlPaint.k=null;heroYieldPaint.y=null;tlWire();heroP
       if(r>=.5&&away){away=false;setTimeout(go_,250)}else if(r<.1){away=true;heroWire.user=false}},{threshold:[0,.1,.5]});io.observe(card)}else setTimeout(go_,400)}
 
 /* ---------------- Eingaben (eine Seite) ---------------- */
-function vSearch(){setTop("","Start",1);const q=Object.assign({},DEF,S.q||{});const editing=!!S.q;
-  const seg=(k,opts)=>"<div class='seg' data-k='"+k+"'>"+opts.map(([v,l])=>"<button type='button' data-v='"+v+"' aria-pressed='"+(String(q[k])===String(v))+"'>"+T(l)+"</button>").join("")+"</div>";
-  $("view").innerHTML="<h2>"+T(editing?"Angaben ändern":"Deine Angaben")+"</h2><p class='lead' style='margin-bottom:1rem'>"+T(editing?"Ändere, was du willst – die Liste wird danach neu berechnet.":"Die Reisezeit nach Zürich wählst du gleich danach direkt auf der Karte.")+"</p>"+
-   "<div class='card'><label class='q'>"+T("Was suchst du?")+"</label>"+seg("type",[["etw","Wohnung"],["efh","Haus"]])+"</div>"+
-   "<div class='card'><label class='q' for='eq'>"+T("Eigenmittel")+"</label><div class='field'><span>CHF</span><input id='eq' inputmode='numeric' value=\""+esc(num0(q.eq))+"\"></div>"+
-   "<p class='hint'>"+T("Erspartes, Pensionskasse, Erbvorbezug – mindestens 20 % des Kaufpreises.")+"</p>"+
-   "<label class='q' for='inc' style='margin-top:14px'>"+T("Bruttoeinkommen des Haushalts pro Jahr")+"</label><div class='field'><span>CHF</span><input id='inc' inputmode='numeric' value=\""+esc(num0(q.inc))+"\"></div>"+
-   "<div class='res' id='res' style='margin-top:14px'></div></div>"+
-
-   "<div class='btns'><button class='cta' id='show'>"+T(editing?"Ergebnisse aktualisieren":"Gemeinden anzeigen")+"</button></div>";
-  const num=id=>+($(id).value.replace(/[^\d]/g,""))||0;
-  const upd=()=>{q.eq=num("eq");q.inc=num("inc");const P=maxPrice(q.eq,q.inc);
-    $("res").innerHTML=P>=50000?"<small>"+T("Geschätzter maximaler Kaufpreis")+"</small><b>"+kchf(P)+"</b><small>"+limitBy(q.eq,q.inc)+" "+T("Übliche Tragbarkeitsregel der Banken: mindestens 20 % Eigenmittel. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und Nebenkosten und die Amortisation der zweiten Hypothek (Teil über ⅔ des Preises) in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens. Einmalige Kaufnebenkosten sind nicht eingerechnet. Eine Schätzung, keine Bankzusage.")+"</small>":
-      "<small>"+T("Bitte Eigenmittel und Einkommen eingeben.")+"</small>";$("show").disabled=P<50000};
-  ["eq","inc"].forEach(id=>{$(id).addEventListener("input",upd);$(id).addEventListener("blur",()=>{const v=num(id);$(id).value=v?num0(v):""})});
-  document.querySelectorAll(".seg").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=g.dataset.k;q[k]=k==="type"?b.dataset.v:+b.dataset.v;
-    g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))});
-  upd();
-  $("show").onclick=()=>{upd();if(maxPrice(q.eq,q.inc)<50000)return;const changed=JSON.stringify(S.q)!==JSON.stringify(q);S.q=Object.assign({},q);S.onlySaved=false;save();
-    const n=compute().ok.length;toast(editing?(changed?T("Ergebnisse aktualisiert – {0} Gemeinden passen.",n):T("Keine Änderung.")):T("{0} Gemeinden passen.",n));
-    if(editing&&STACK[STACK.length-2]==="liste")history.back();else go("liste",editing)}}
+/* Eigene Suche in drei sichtbaren Schritten (Wunsch Luca 20.12.2026, Hinweis seiner Frau: Führung statt nur Scrollen):
+   1 Budget → 2 Arbeitsweg → 3 Gemeinden. Der Entwurf bleibt in S.qd, bis «Gemeinden anzeigen» ihn in S.q übernimmt; Zurück verliert nichts. */
+function vSearch(step){step=step===2?2:1;const editing=!!S.q;const q=Object.assign({},DEF,S.q||{},S.qd||{});
+  if(step===2&&maxPrice(q.eq,q.inc)<50000)return go("suche",true);
+  setTop("","Start",step);
+  const keep=()=>{S.qd=Object.assign({},q);save()};
+  const seg=(k,opts,id)=>"<div class='seg' "+(id?"id='"+id+"' ":"")+"data-k='"+k+"' role='group' aria-labelledby='"+k+"l'>"+opts.map(([v,l])=>"<button type='button' data-v='"+v+"' aria-pressed='"+(String(q[k])===String(v))+"'>"+T(l)+"</button>").join("")+"</div>";
+  const wireSeg=(cb)=>document.querySelectorAll("#view .seg").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;const k=g.dataset.k;q[k]=b.dataset.v;
+    g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));keep();cb&&cb()});
+  const head=(n,t,l)=>"<p class='sstep'>"+T("Schritt {0} von {1}",n,3)+"</p><h2 id='sh' tabindex='-1'>"+T(t)+"</h2><p class='lead' style='margin-bottom:1rem'>"+T(l)+"</p>";
+  if(step===1){
+    $("view").innerHTML=head(1,"Dein Budget",editing?"Ändere, was du willst – die Liste wird danach neu berechnet.":"Was kannst du dir leisten? Danach wählst du deinen Arbeitsweg.")+
+     "<div class='card'><p class='q' id='typel'>"+T("Was suchst du?")+"</p>"+seg("type",[["etw","Wohnung"],["efh","Haus"]])+"</div>"+
+     "<div class='card'><label class='q' for='eq'>"+T("Eigenmittel")+"</label><div class='field'><span>CHF</span><input id='eq' inputmode='numeric' value=\""+esc(num0(q.eq))+"\"></div>"+
+     "<p class='hint'>"+T("Erspartes, Pensionskasse, Erbvorbezug – mindestens 20 % des Kaufpreises.")+"</p>"+
+     "<label class='q' for='inc' style='margin-top:14px'>"+T("Bruttoeinkommen des Haushalts pro Jahr")+"</label><div class='field'><span>CHF</span><input id='inc' inputmode='numeric' value=\""+esc(num0(q.inc))+"\"></div>"+
+     "<div class='res' id='res' style='margin-top:14px' aria-live='polite'></div></div>"+
+     "<div class='btns'><button class='cta' id='next'>"+T("Weiter: Arbeitsweg")+" ›</button></div>";
+    const num=id=>+($(id).value.replace(/[^\d]/g,""))||0;
+    const upd=()=>{q.eq=num("eq");q.inc=num("inc");const P=maxPrice(q.eq,q.inc);
+      $("res").innerHTML=P>=50000?"<small>"+T("Geschätzter maximaler Kaufpreis")+"</small><b>"+kchf(P)+"</b><small>"+limitBy(q.eq,q.inc)+" "+T("Übliche Tragbarkeitsregel der Banken: mindestens 20 % Eigenmittel. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und Nebenkosten und die Amortisation der zweiten Hypothek (Teil über ⅔ des Preises) in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens. Einmalige Kaufnebenkosten sind nicht eingerechnet. Eine Schätzung, keine Bankzusage.")+"</small>":
+        "<small>"+T("Bitte Eigenmittel und Einkommen eingeben.")+"</small>";$("next").disabled=P<50000;refreshSteps(1)};
+    ["eq","inc"].forEach(id=>{$(id).addEventListener("input",()=>{upd();keep()});$(id).addEventListener("blur",()=>{const v=num(id);$(id).value=v?num0(v):""})});
+    wireSeg();upd();
+    $("next").onclick=()=>{upd();if(maxPrice(q.eq,q.inc)<50000)return;keep();go("suche/2")};
+  }else{
+    const ds=dests();if(!ds.includes(q.dest))q.dest="hb";q.max=Math.min(90,Math.max(10,+q.max||40));
+    $("view").innerHTML=head(2,"Dein Arbeitsweg","Wir zeigen nur Gemeinden, von denen du in dieser Zeit am Arbeitsort bist.")+
+     "<div class='card'>"+(ds.length>1?"<p class='q' id='destl'>"+T("Ziel des Arbeitswegs")+" <small class='hint' style='font-weight:400'>"+T("eine von {0} Stationen",ds.length)+"</small></p><div class='dchips' id='sdst' role='group' aria-labelledby='destl'>"+ds.map(k=>"<button type='button' class='chip' data-d='"+k+"' aria-pressed='"+(q.dest===k)+"'>"+T(DSTN[k])+"</button>").join("")+"</div>":"")+
+     "<p class='q' id='model' style='margin-top:14px'>"+T("Unterwegs mit")+"</p>"+seg("mode",[["pt","ÖV"],["car","Auto"]])+
+     "<div class='trow' style='margin-top:14px'><label class='tlab' for='smx'>"+T("Höchstens")+"</label><b class='tval' id='smv'></b></div>"+
+     "<input type='range' id='smx' style='width:100%' min='10' max='90' step='5' value='"+q.max+"'>"+
+     "<div class='hax' style='margin:-10px 2px 0'><span>"+T("{0} Min.",10)+"</span><span>"+T("{0} Min.",90)+"</span></div>"+
+     "<p class='hint'>"+T("ÖV: schnellste Verbindung mit Abfahrt 7–8 Uhr an einem Dienstag, ab einer festen Haltestelle je Gemeinde. Auto: ohne Verkehr.")+"</p>"+
+     "<div class='res' id='res' style='margin-top:14px' aria-live='polite'></div></div>"+
+     "<div class='btns sbtns'><button class='link' id='prev'>‹ "+T("Zurück")+"</button><button class='cta' id='show'></button></div>";
+    const upd=()=>{$("smv").textContent=T("{0} Min.",q.max);
+      const was=S.q;S.q=Object.assign({},q);let n=0;try{n=compute().ok.length}finally{S.q=was}
+      $("res").innerHTML="<b>"+T(n===1?"{0} Gemeinde passt":"{0} Gemeinden passen",n)+"</b><small>"+T("bis {0}",kchf(maxPrice(q.eq,q.inc)))+" · "+T("höchstens {0} nach {1}",T("{0} Min.",q.max),T(DSTN[q.dest]))+"</small>"+
+        (n?"":"<small style='display:block;margin-top:6px'>"+T("Ziehe die Reisezeit nach rechts oder ändere Budget oder Objektart.")+"</small>");
+      $("show").textContent=n?T(n===1?"{0} Gemeinde anzeigen":"{0} Gemeinden anzeigen",n)+" ›":T("Trotzdem anzeigen")};
+    if($("sdst"))$("sdst").onclick=e=>{const b=e.target.closest("button");if(!b)return;q.dest=b.dataset.d;$("sdst").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));keep();upd()};
+    $("smx").oninput=e=>{q.max=+e.target.value;keep();upd()};
+    wireSeg(upd);upd();
+    $("prev").onclick=()=>{keep();go("suche")};
+    $("show").onclick=()=>{const changed=JSON.stringify(S.q)!==JSON.stringify(q);S.q=Object.assign({},q);delete S.qd;S.onlySaved=false;save();
+      const n=compute().ok.length;toast(editing?(changed?T("Ergebnisse aktualisiert – {0} Gemeinden passen.",n):T("Keine Änderung.")):T("{0} Gemeinden passen.",n));go("liste")};
+  }
+  /* Beim Schrittwechsel Fokus auf die Überschrift, damit Tastatur und Vorleser im neuen Schritt beginnen */
+  if(STACK.length>1&&/^suche/.test(STACK[STACK.length-2]||""))$("sh").focus({preventScroll:true})}
 
 /* ---------------- Vergleich mit dem ganzen Kanton: Drittel aller Gemeinden mit Wert ---------------- */
 const RK={};
@@ -1801,7 +1845,7 @@ function compute(){const q=Object.assign({},DEF,S.q),P=maxPrice(q.eq,q.inc),ok=[
   const key={price:x=>x.pr.v,time:x=>x.t??999,tax:x=>x.m.tax??999,growth:x=>gr(x)!=null?-gr(x):999,value:x=>vg(x)??999,rent:x=>ryv(x)??9999,m2:x=>(m2Now(x.m)||{}).v??1e9,name:x=>0}[S.sort]||(x=>x.pr.v);
   ok.sort((a,c)=>key(a)-key(c)||a.m.n.localeCompare(c.m.n,"de"));
   return{P,ok,noPrice,tooFar,tooDear,filtered,within}}
-function vList(){setTop("suche","Angaben",2);const q=Object.assign({},DEF,S.q);S.q=q;const P=maxPrice(q.eq,q.inc),M=DATA.meta.map;
+function vList(){setTop("suche/2","Arbeitsweg",3);const q=Object.assign({},DEF,S.q);S.q=q;const P=maxPrice(q.eq,q.inc),M=DATA.meta.map;
   const tv=vals("tax",q.type,q.mode),gv=vals("growth",q.type,q.mode),TX=[Math.floor(tv[0]),Math.ceil(tv[tv.length-1])],GX=[Math.floor(gv[0]*2)/2,Math.ceil(gv[gv.length-1]*2)/2];
   const GK=gKind(q),yv=Object.values(yMap()).map(d=>d.t).sort((a,c)=>a-c),YX=yv.length?[Math.floor(yv[0]*2)/2,Math.ceil(yv[yv.length-1]*2)/2]:[0,0];
   if(q.tax!=null&&q.tax>=TX[1])q.tax=null;if(q.gmin!=null&&q.gmin<=GX[0])q.gmin=null;if(q.ymin!=null&&q.ymin<=YX[0])q.ymin=null;
@@ -1880,7 +1924,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
   $("lres").querySelectorAll(".row:not(.fcard)").forEach(r=>{r.onclick=e=>{if(e.target.closest(".heart"))return;go("gemeinde/"+r.dataset.b)};r.onkeydown=e=>{if(e.key==="Enter")go("gemeinde/"+r.dataset.b)}});
   $("lres").querySelectorAll(".heart").forEach(h=>h.onclick=e=>{e.stopPropagation();toggleSave(h.dataset.h);const sv=S.saved.includes(h.dataset.h);
     if(h.classList.contains("fheart")){h.textContent=sv?"♥ "+T("Gemerkt"):"♡ "+T("Merken");h.setAttribute("aria-pressed",sv)}else{h.textContent=sv?"♥":"♡";h.setAttribute("aria-label",T(sv?"Von der Merkliste entfernen":"Merken"))}
-    refreshSteps(2)})}
+    refreshSteps(3)})}
 function toggleSave(b){const i=S.saved.indexOf(b);if(i<0){S.saved.push(b);toast(T("{0} gemerkt.",DATA.m[b].n))}else{S.saved.splice(i,1);toast(T("{0} von der Merkliste entfernt.",DATA.m[b].n))}save()}
 
 /* Feed: Fotos erst kurz vor dem Erscheinen laden, Karte im Blick hervorheben, Doppeltippen = merken */
@@ -1909,7 +1953,7 @@ function mini(bs,cls){const M=DATA.meta.map;
   bs.map(b=>"<path class='me' d='"+DATA.shapes[b]+"'/>").join("")+(M.hb?"<circle cx='"+M.hb[0]+"' cy='"+M.hb[1]+"' r='22'/>":"")+"</svg>"}
 
 /* ---------------- Schritt 3: Favoriten ---------------- */
-function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",3);const q=Object.assign({},DEF,S.q||{}),P=S.q?maxPrice(q.eq,q.inc):null;
+function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",4);const q=Object.assign({},DEF,S.q||{}),P=S.q?maxPrice(q.eq,q.inc):null;
   const M=qm(q),items=S.saved.filter(b=>DATA.m[b]).map(b=>({b,m:DATA.m[b],pr:latest(DATA.m[b],q.type),t:tmin(b,DATA.m[b],M)}));
   if(!items.length){$("view").innerHTML="<h2>"+T("Deine Favoriten")+"</h2><div class='empty card'><p>"+T("Noch keine Favoriten. Tippe beim Entdecken auf ♡, um Gemeinden zu sammeln.")+"</p>"+
     "<div class='btns'><button class='cta' id='fgo'>"+T(S.q?"Zum Entdecken":"Passende Gemeinden finden")+"</button></div></div>";$("fgo").onclick=()=>go(S.q?"liste":"suche");return}
@@ -2151,7 +2195,7 @@ function locWire(b){const M=DATA.meta.map,me=document.querySelector(".loc .me");
   $("ldist").textContent=T("≈ {0} km {1} von Zürich HB (Luftlinie)",Math.max(1,Math.round(km)),T(d))}
 function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=lastAny(m,t),P=S.q?maxPrice(S.q.eq,S.q.inc):null;
   const fromFav=STACK[STACK.length-2]==="favoriten";
-  setTop(fromFav?"favoriten":S.q?"liste":"",fromFav?"Favoriten":S.q?"Liste":"Start",S.q||S.saved.length?(fromFav?3:2):0);
+  setTop(fromFav?"favoriten":S.q?"liste":"",fromFav?"Favoriten":S.q?"Liste":"Start",S.q||S.saved.length?(fromFav?4:3):0);
   const hist=priceChart(m[t]||{},pr);
   const sv=S.saved.includes(b);
   $("view").innerHTML=(m.ph?"<div class='dimg' data-bg=\""+esc(m.ph.src)+"\"><span class='credit'>"+T("Foto:")+" "+(httpsUrl(m.ph.page)?"<a href='"+esc(httpsUrl(m.ph.page))+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>":esc(m.ph.by||"Wikimedia Commons"))+", "+esc(m.ph.lic||"")+"</span></div>":"")+
