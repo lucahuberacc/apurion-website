@@ -210,3 +210,8 @@ Object.assign(window.I18N.fr,{"CHF/m\u00b2": "CHF/m\u00b2"});
 Object.assign(window.I18N.it,{"CHF/m\u00b2": "CHF/m\u00b2"});
 Object.assign(window.I18N.en,{"CHF/m\u00b2": "CHF/m\u00b2"});
 Object.assign(window.I18N.es,{"CHF/m\u00b2": "CHF/m\u00b2"});
+/* Name: Kachel und ⓘ (20.12.2026) */
+Object.assign(window.I18N.fr,{"Wofür steht apurion?": "À quoi correspond apurion ?", "Mehr über apurion": "En savoir plus sur apurion"});
+Object.assign(window.I18N.it,{"Wofür steht apurion?": "Cosa significa apurion?", "Mehr über apurion": "Di più su apurion"});
+Object.assign(window.I18N.en,{"Wofür steht apurion?": "What does apurion stand for?", "Mehr über apurion": "More about apurion"});
+Object.assign(window.I18N.es,{"Wofür steht apurion?": "¿Qué significa apurion?", "Mehr über apurion": "Más sobre apurion"});
