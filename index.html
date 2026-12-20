@@ -1702,7 +1702,7 @@ function vSearch(step){step=step===2?2:1;const editing=!!S.q;const q=Object.assi
   }else{
     const ds=dests();if(!ds.includes(q.dest))q.dest="hb";q.max=Math.min(90,Math.max(10,+q.max||40));
     $("view").innerHTML=head(2,"Dein Arbeitsweg","Wir zeigen nur Gemeinden, von denen du in dieser Zeit am Arbeitsort bist.")+
-     "<div class='card'>"+(ds.length>1?"<p class='q' id='destl'>"+T("Arbeitsort")+"</p><div class='dchips' id='sdst' role='group' aria-labelledby='destl'>"+ds.map(k=>"<button type='button' class='chip' data-d='"+k+"' aria-pressed='"+(q.dest===k)+"'>"+T(DSTN[k])+"</button>").join("")+"</div>":"")+
+     "<div class='card'>"+(ds.length>1?"<p class='q' id='destl'>"+T("Ziel des Arbeitswegs")+" <small class='hint' style='font-weight:400'>"+T("eine von {0} Stationen",ds.length)+"</small></p><div class='dchips' id='sdst' role='group' aria-labelledby='destl'>"+ds.map(k=>"<button type='button' class='chip' data-d='"+k+"' aria-pressed='"+(q.dest===k)+"'>"+T(DSTN[k])+"</button>").join("")+"</div>":"")+
      "<p class='q' id='model' style='margin-top:14px'>"+T("Unterwegs mit")+"</p>"+seg("mode",[["pt","ÖV"],["car","Auto"]])+
      "<div class='trow' style='margin-top:14px'><label class='tlab' for='smx'>"+T("Höchstens")+"</label><b class='tval' id='smv'></b></div>"+
      "<input type='range' id='smx' style='width:100%' min='10' max='90' step='5' value='"+q.max+"'>"+
