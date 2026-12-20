@@ -347,6 +347,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .dtabs button:disabled,.dob:disabled{opacity:.38;cursor:default}
 .dopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0 4px;text-align:left}@media (min-width:40em){.dopt{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .dob{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:76px;padding:13px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.howd{margin:22px 0 8px}.howd>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:8px 0;list-style-position:inside}.howd .how{margin-top:6px}
 .dob b{font-size:1.02rem;font-weight:650;display:flex;align-items:center;gap:8px}.dico{width:22px;height:22px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dob.dman .dico{stroke:#fff}.dob:disabled .dico{stroke:var(--muted)}
 .kpick{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:20px 0 0}.kpick span{font-size:.85rem;color:var(--muted);margin-right:4px}
 .kpick button{min-width:46px;min-height:36px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:inherit;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
@@ -1004,7 +1005,6 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     "<p class='pvsub' id='dsub'>"+T("Alle Gemeinden im Kanton Zürich, nach der gewählten Sicht.")+"</p></div><div class='pvb'>"+kPick()+dTabs()+
     dPanel(0,dAffordable())+dPanel(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+
     dPanel(2,dGrowth())+dPanel(3,dRent())+dPanel(4,dTax())+"</div></section>"+
-    "<section class='pv pv3'>"+howCards(false,true)+"</section>"+
     "<section class='pv pv5'><section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
     "<section class='fns' aria-label='"+T("Anmerkungen")+"'><ol>"+
     "<li id='fn1'><p id='tlx'></p><p>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p><p id='tln'>"+tlNote()+"</p></li>"+
@@ -1030,7 +1030,7 @@ function pvStart(){const R=document.documentElement;R.classList.add("pvs");const
 /* «So funktioniert's»: drei Bildkarten mit echten App-Screenshots, wenig Text (Vorbild ka-ex.ch).
    Bilder: img/how/{1,2,3}.webp, erzeugt von uat/how_shots.js (Workflow how-shots.yaml). */
 const HOW=[["suche","Wählen","Budget und Arbeitsort."],["liste","Vergleichen","Passende Gemeinden auf einen Blick."],["wohnung","Beobachten","Den Wert deiner Wohnung."]];
-function howCards(cta,sub){return "<section class='how' aria-labelledby='howh'><h2 id='howh'>"+T("So funktioniert's")+"</h2>"+(sub?"<p class='pvsub'>"+T("In drei Schritten zur passenden Gemeinde.")+"</p>":"")+"<div class='howc' id='howc'>"+
+function howCards(cta,sub,nohd){return "<section class='how'"+(nohd?"":" aria-labelledby='howh'")+">"+(nohd?"":"<h2 id='howh'>"+T("So funktioniert's")+"</h2>")+(sub?"<p class='pvsub'>"+T("In drei Schritten zur passenden Gemeinde.")+"</p>":"")+"<div class='howc' id='howc'>"+
   HOW.map((h,i)=>"<button type='button' class='hcard' data-to='"+h[0]+"' aria-label='"+esc(T(h[1])+": "+T(h[2]))+"'><span class='hno'>0"+(i+1)+"</span>"+
     "<span class='hph'><img src='img/how/"+(i+1)+".webp' alt='' loading='"+(i?"lazy":"eager")+"' decoding='async' width='390' height='780'></span>"+
     "<span class='hcap'><b>"+esc(T(h[1]).toUpperCase())+"</b><span>"+esc(T(h[2]))+"</span></span></button>").join("")+
@@ -1484,7 +1484,9 @@ function vSearch(){setTop("","Start",1);const q=Object.assign({},DEF,S.q||{});co
    "<label class='q' for='inc' style='margin-top:14px'>"+T("Bruttoeinkommen des Haushalts pro Jahr")+"</label><div class='field'><span>CHF</span><input id='inc' inputmode='numeric' value=\""+esc(num0(q.inc))+"\"></div>"+
    "<div class='res' id='res' style='margin-top:14px'></div></div>"+
 
-   "<div class='btns'><button class='cta' id='show'>"+T(editing?"Ergebnisse aktualisieren":"Gemeinden anzeigen")+"</button></div>";
+   "<div class='btns'><button class='cta' id='show'>"+T(editing?"Ergebnisse aktualisieren":"Gemeinden anzeigen")+"</button></div>"+
+   /* «So funktioniert's» nur hier, eingeklappt, bei Bedarf (Wunsch Luca 20.12.2026; vorher als Kachel auf der Startseite) */
+   "<details class='howd'><summary>"+T("So funktioniert's")+"</summary>"+howCards(false,true,true)+"</details>";howWire();
   const num=id=>+($(id).value.replace(/[^\d]/g,""))||0;
   const upd=()=>{q.eq=num("eq");q.inc=num("inc");const P=maxPrice(q.eq,q.inc);
     $("res").innerHTML=P>=50000?"<small>"+T("Geschätzter maximaler Kaufpreis")+"</small><b>"+kchf(P)+"</b><small>"+limitBy(q.eq,q.inc)+" "+T("Übliche Tragbarkeitsregel der Banken: mindestens 20 % Eigenmittel. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und Nebenkosten und die Amortisation der zweiten Hypothek (Teil über ⅔ des Preises) in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens. Einmalige Kaufnebenkosten sind nicht eingerechnet. Eine Schätzung, keine Bankzusage.")+"</small>":
