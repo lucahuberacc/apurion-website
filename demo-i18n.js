@@ -205,3 +205,8 @@ Object.assign(window.I18N.fr,{"Übersicht": "Aperçu"});
 Object.assign(window.I18N.it,{"Übersicht": "Panoramica"});
 Object.assign(window.I18N.en,{"Übersicht": "Overview"});
 Object.assign(window.I18N.es,{"Übersicht": "Resumen"});
+/* Achseneinheit (20.12.2026) */
+Object.assign(window.I18N.fr,{"CHF/m\u00b2": "CHF/m\u00b2"});
+Object.assign(window.I18N.it,{"CHF/m\u00b2": "CHF/m\u00b2"});
+Object.assign(window.I18N.en,{"CHF/m\u00b2": "CHF/m\u00b2"});
+Object.assign(window.I18N.es,{"CHF/m\u00b2": "CHF/m\u00b2"});

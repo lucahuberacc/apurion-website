@@ -341,7 +341,8 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .ybn .ydq{color:var(--muted);font-weight:600;margin-left:1px}.ybr b{font-size:.86rem;font-weight:650;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ybr em{font-style:normal;font-size:.7rem;font-weight:650;text-align:right}.ybr em.up{color:var(--t1i)}.ybr em.dn{color:var(--t3i)}.ybr em.eq,.ybr em.nw{color:var(--muted);font-weight:500}
 .ybt i{flex:none}.ybt.x{position:relative}.ybt.x::after{content:"";position:absolute;top:0;bottom:0;left:var(--z);width:2px;margin-left:-1px;background:var(--ink)}.ybt .z{background:transparent}.ybt .n,.ylg i.n{background:repeating-linear-gradient(135deg,#D73027 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px #D73027}
 .dtabs{margin:0 0 14px;gap:6px;flex-wrap:nowrap}.dtabs button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;font-size:.92rem;white-space:nowrap}.dpn>.card+.card,.dpn>section+section{margin-top:14px}
-.dch{width:100%;max-width:620px;height:auto;display:block;margin-top:8px}.dch .ax{font-size:8.5px}.dbar{fill:var(--accent);opacity:.85}.dmd{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
+.dch{width:100%;max-width:620px;height:auto;display:block;margin-top:8px}.dch .ax{font-size:10px;fill:var(--muted)}.dch .gl{opacity:1}.dch .axu{font-size:10px;fill:var(--muted);font-weight:600}
+.hname{margin:0 0 10px;font-size:.8rem;line-height:1.35;color:var(--muted);text-align:center}.hname a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}.hname a:hover{color:var(--ink)}.hnt{font-size:.95em}.dbar{fill:var(--accent);opacity:.85}.dmd{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
 .dbd{fill:var(--accent);opacity:.16}.dln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}.dpt{fill:var(--accent)}
 .dleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:6px 0 0}.dleg span{display:inline-flex;align-items:center;gap:6px}.dleg i{display:inline-block;width:12px;height:8px;border-radius:2px}.dleg .dlb,.dleg .dll{background:var(--accent)}.dleg .dll{height:3px}.dleg .dlr{background:var(--accent);opacity:.25}.dleg .dlm{height:0;border-top:2px dashed var(--ink);border-radius:0}
 .dtabs button:disabled,.dob:disabled{opacity:.38;cursor:default}
@@ -1003,7 +1004,10 @@ function vAbout(){setTop("","Start");const x=apx();
     "<p>"+T("Offenheit und Neutralität sind unsere Grundsätze. Nicht jede Datenquelle ist offen, und Schätzungen sind keine geprüften Tatsachen.")+"</p>"+
     "<p class='abl'><a href='#/daten'>"+T("Daten und Quellen")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a></p></article>"}
 function vStart(){setTop(null,null,null,true);const L=lastSearch();
-  $("view").innerHTML="<section class='pv pv1' aria-labelledby='h1t'><div class='pvhd'><h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
+  $("view").innerHTML="<section class='pv pv1' aria-labelledby='h1t'><div class='pvhd'>"+
+    /* Namensauflösung wieder sichtbar (Wunsch Luca 20.12.2026: «finde nicht, wofür apurion steht»): kleine Zeile über dem Titel, führt zu «Über apurion»; ausser EN mit Übersetzung */
+    "<p class='hname'><a href='#/ueber'><span lang='en'>Assessing Property Using Reliable Information, Openly and Neutrally</span></a>"+(LANG!=="en"?"<br><span class='hnt'>"+T("Immobilien beurteilen – mit verlässlichen Informationen, offen und neutral.")+"</span>":"")+"</p>"+
+    "<h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+dOpts()+
     "<div class='hact' id='hact'>"+(!S.q&&L||S.q?"<div class='btns'>"+(!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>":"")+
@@ -1159,12 +1163,14 @@ function dHist(vals,bw,fx,label,fm){fm=fm||fx;if(vals.length<6)return "";const W
   g+="<line x1='"+X(md).toFixed(1)+"' x2='"+X(md).toFixed(1)+"' y1='"+(TT-4)+"' y2='"+(H-B)+"' class='dmd'/>";
   return "<svg class='dch' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+esc(label)+"'>"+g+"</svg><p class='rm dleg'><span><i class='dlb'></i>"+T("Anzahl Gemeinden")+"</span><span><i class='dlm'></i>"+T("Median: {0}",fm(md))+"</span></p>"}
 /* Verlauf: Median aller Gemeinden und Band der mittleren 50 % */
-function dBand(rows,fx,label){if(rows.length<3)return "";const W=320,H=130,L=42,R=10,TT=8,B=18,y0=rows[0][0],y1=rows[rows.length-1][0];
+function dBand(rows,fx,label,unit){if(rows.length<3)return "";const W=320,H=140,L=42,R=10,TT=18,B=18,y0=rows[0][0],y1=rows[rows.length-1][0];
   let lo=Math.min(...rows.map(r=>r[1])),hi=Math.max(...rows.map(r=>r[3]));const st=nStep((hi-lo)/4);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
   const X=y=>L+(y-y0)/(y1-y0)*(W-L-R),Y=v=>TT+(1-(v-lo)/(hi-lo))*(H-TT-B),P=(k,a)=>a.map(r=>X(r[0]).toFixed(1)+","+Y(r[k]).toFixed(1)).join(" ");
   let g="";for(let v=lo;v<=hi+1e-9;v+=st)g+="<line x1='"+L+"' x2='"+(W-R)+"' y1='"+Y(v).toFixed(1)+"' y2='"+Y(v).toFixed(1)+"' class='gl'/><text x='"+(L-4)+"' y='"+(Y(v)+3).toFixed(1)+"' text-anchor='end' class='ax'>"+fx(v)+"</text>";
   [y0,2015,2020,y1].filter((y,i,a)=>y>=y0&&y<=y1&&a.indexOf(y)===i).forEach((y,i,a)=>g+="<text x='"+X(y).toFixed(1)+"' y='"+(H-4)+"' text-anchor='"+(i===0?"start":i===a.length-1?"end":"middle")+"' class='ax'>"+y+"</text>");
   const l=rows[rows.length-1];
+  /* Einheit der y-Achse (Hinweis Luca 20.12.2026: Skala fehlte) */
+  if(unit)g+="<text x='"+(L-4)+"' y='9' text-anchor='end' class='axu'>"+esc(unit)+"</text>";
   return "<svg class='dch' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+esc(label)+"'>"+g+"<polygon class='dbd' points='"+P(3,rows)+" "+P(1,rows.slice().reverse())+"'/><polyline class='dln' points='"+P(2,rows)+"'/><circle cx='"+X(l[0]).toFixed(1)+"' cy='"+Y(l[2]).toFixed(1)+"' r='3.5' class='dpt'/></svg>"+
     "<p class='rm dleg'><span><i class='dll'></i>"+T("Median aller Gemeinden")+"</span><span><i class='dlr'></i>"+T("Mittlere 50 % der Gemeinden")+"</span></p>"}
 const chfK=v=>v>=1000?(v/1000).toLocaleString(LOC(),{maximumFractionDigits:1})+"k":String(Math.round(v));
@@ -1175,7 +1181,7 @@ function dAffordable(){const D=Object.entries(DATA.m).map(([b,m])=>{const z=m2No
 function dGrowth(){const D=Object.entries(DATA.m).filter(([b,m])=>m.g&&m.g.etw).map(([b,m])=>({b,n:m.n,v:m.g.etw.pa,o:m.g.etw.o&&m.g.etw.o.length})).sort((p,q)=>q.v-p.v);
   D.forEach(d=>d.t=(d.v>=0?"+":"−")+Math.abs(d.v).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})+" %");
   const rows=[];for(let y=HY0;y<=HY1;y++){const a=Object.values(DATA.m).map(m=>m.m2&&m.m2.v&&m.m2.v[y]).filter(v=>v>0);if(a.length>=20)rows.push([y,qnt(a,.25),qnt(a,.5),qnt(a,.75)])}
-  return dCard(T("Preis pro m² seit {0}",HY0),T("Wohnungen, alle Gemeinden mit Verkäufen im Jahr."),dBand(rows,v=>chfK(v),T("Preis pro m² seit {0}",HY0)))+
+  return dCard(T("Preis pro m² seit {0}",HY0),T("Wohnungen, alle Gemeinden mit Verkäufen im Jahr."),dBand(rows,v=>chfK(v),T("Preis pro m² seit {0}",HY0),T("CHF/m²")))+
     (D.length>=6?dCard(T("Stärkster Preisanstieg"),T("Wohnungen, Preisanstieg pro Jahr")+" · "+T("Trend {0}–{1}",2008,HY1)+(D.some(d=>d.o)?" · "+T("* mit Ausreisser"):""),dRank("dr1",D,Math.max(...D.map(d=>d.v)))):"")}
 /* Miete: Chart = Monatsmiete 4 Zimmer je Gemeinde (BFS, ohne Angabe geschätzt); Rangliste = ersparte Miete pro Jahr in % des Kaufpreises
    (derselbe Wert wie der graue Teil der Ertrags-Rangliste: Ertrag = Wachstum + Miete) */
@@ -1195,7 +1201,7 @@ function dAffK(k,c){const Y=c.years?(KY[k]!=null?KY[k]:c.years[1]):null,seen={},
     dCard(T("Günstigste Gemeinden"),T(DLAB[k])+(Y?", "+Y:""),dRank("dr0",D,vs[vs.length-1]))}
 function dGrowthK(k,c){if(!c.years)return "";const R=kRankData(k),t=T({ag:"Wo Wohnungen am meisten zulegten",bl:"Wo Bauland am meisten zulegte",ge:"Wo Wohnungen am meisten zulegten",tg:"Wo Landwerte am meisten zulegten"}[k]);
   const rows=[];for(let y=c.years[0];y<=c.years[1];y++){const a=Object.keys(c.v).map(b=>kVal(c,b,y)).filter(v=>v>0);if(a.length>=10)rows.push([y,qnt(a,.25),qnt(a,.5),qnt(a,.75)])}
-  const ch=dCard(T(DLAB[k])+" "+T("seit {0}",c.years[0]),T("Alle Gemeinden mit Wert im Jahr."),dBand(rows,v=>chfK(v),T(DLAB[k])));
+  const ch=dCard(T(DLAB[k])+" "+T("seit {0}",c.years[0]),T("Alle Gemeinden mit Wert im Jahr."),dBand(rows,v=>chfK(v),T(DLAB[k]),k==="ag"?"CHF":T("CHF/m²")));
   if(!Array.isArray(R))return ch+dCard(t,T("Für eine Veränderung braucht es mindestens fünf Jahre. Wähle auf der Karte {0} oder später.",R.early),"");
   if(R.length<6)return ch;const Y=KY[k]!=null?KY[k]:c.years[1];
   R.forEach(d=>d.t=(d.v>=0?"+":"−")+Math.abs(d.v).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})+" %");
