@@ -347,7 +347,10 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .dtabs button:disabled,.dob:disabled{opacity:.38;cursor:default}
 .dopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0 4px;text-align:left}@media (min-width:40em){.dopt{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .dob{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:76px;padding:13px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
-.dob b{font-size:1.02rem;font-weight:650}.dob span{font-size:.8rem;line-height:1.3;color:var(--muted)}
+.dob b{font-size:1.02rem;font-weight:650;display:flex;align-items:center;gap:8px}.dico{width:22px;height:22px;flex:none;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dob.dman .dico{stroke:#fff}.dob:disabled .dico{stroke:var(--muted)}
+.kpick{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:20px 0 0}.kpick span{font-size:.85rem;color:var(--muted);margin-right:4px}
+.kpick button{min-width:46px;min-height:36px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:inherit;font:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
+.kpick button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:#fff}.kpick button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.pvb>.kpick{justify-content:flex-start;margin:0 0 12px}.dob span{font-size:.8rem;line-height:1.3;color:var(--muted)}
 .dob[aria-pressed=true]{border-color:var(--accent);background:var(--accent2)}.dob[aria-pressed=true] b{color:var(--accent)}
 .dob.dman{border-color:var(--accf);background:var(--accf);color:#fff}.dob.dman span{color:#fff}.dob.dman:hover{background:var(--accfh,var(--accf))}
 #dsec{scroll-margin-top:64px}.dtabs{overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:2px 4px}.dtabs::-webkit-scrollbar{display:none}.dtabs button{flex:1 0 auto;font-size:.9rem;padding-left:14px;padding-right:14px}
@@ -998,7 +1001,7 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div>"+gsField(1)+"</div></section>"+
     "<section class='pv pvm'><div class='hero'><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div></section>"+
     "<section class='pv pv2' id='dsec' aria-labelledby='pv2h'><div class='pvhd'><h2 class='pvh' id='pv2h'>"+T("Rangliste")+"</h2>"+
-    "<p class='pvsub' id='dsub'>"+T("Alle Gemeinden im Kanton Zürich, nach der gewählten Sicht.")+"</p></div><div class='pvb'>"+dTabs()+
+    "<p class='pvsub' id='dsub'>"+T("Alle Gemeinden im Kanton Zürich, nach der gewählten Sicht.")+"</p></div><div class='pvb'>"+kPick()+dTabs()+
     dPanel(0,dAffordable())+dPanel(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+
     dPanel(2,dGrowth())+dPanel(3,dRent())+dPanel(4,dTax())+"</div></section>"+
     "<section class='pv pv3'>"+howCards(false,true)+"</section>"+
@@ -1092,8 +1095,19 @@ function heroYieldPaint(y){const c=$("hyc");if(!c)return;heroYieldNote(y);const 
 let DTAB=0;const DTABS=["Günstig","Ertrag","Wachstum","Miete","Steuern"],DLIM=8;
 const DOPT=["Tiefster Preis pro m²","Wachstum + ersparte Miete","Stärkster Preisanstieg","Miete im Verhältnis zum Preis","Tiefster Steuerfuss"];
 /* Optionen oben: dieselbe Auswahl wie die Tabs über der Rangliste; «Eigene Auswahl» = genaue Suche (Budget, Arbeitsweg, ÖV), id «go» wie bisher */
-function dOpts(){return "<div class='dopt' id='dopt' role='group' aria-label='"+T("Wähle eine Sicht")+"'>"+DTABS.map((t,i)=>"<button type='button' class='dob' data-i='"+i+"' aria-pressed='"+(i===DTAB)+"' aria-controls='dsec'><b>"+T(t)+"</b><span>"+T(DOPT[i])+"</span></button>").join("")+
-  "<button type='button' class='dob dman' id='go'><b>"+T("Eigene Auswahl")+"</b><span>"+T(S.q?"Weiter zu deinen Gemeinden":"Budget, Arbeitsweg, ÖV")+"</span></button></div>"}
+/* Symbole der Optionen (Wunsch Luca 20.12.2026): Linien-Icons 24×24, Farbe vom Text (currentColor) */
+const DICO=['<path d="M3 11.5V4h7.5l10 10-7.5 7.5z"/><circle cx="7.5" cy="8" r="1.4"/>',
+  '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/>',
+  '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  '<circle cx="8" cy="15" r="4.2"/><path d="M11 12l9.5-9.5M16.5 6.5l3 3M14 9l2 2"/>',
+  '<path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+  '<path d="M4 6h9M18 6h2M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15.5" cy="6" r="2.2"/><circle cx="9" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/>'];
+const dIco=i=>"<svg class='dico' viewBox='0 0 24 24' aria-hidden='true' focusable='false'>"+DICO[i]+"</svg>";
+/* Kantonswahl direkt bei den Optionen und über der Rangliste (Wunsch Luca 20.12.2026), damit sie nicht übersprungen wird; synchron mit den Karten-Tabs über kSet */
+function kPick(){return "<div class='kpick' role='group' aria-label='"+T("Kanton wählen")+"'><span>"+T("Kanton")+"</span>"+KT.map((k,i)=>"<button type='button' data-ki='"+i+"' aria-pressed='"+(i===KI)+"' title='"+esc(T(KTN[k]))+"'>"+k.toUpperCase()+"</button>").join("")+"</div>"}
+function kPickSync(){document.querySelectorAll(".kpick button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.ki===KI))}
+function dOpts(){return kPick()+"<div class='dopt' id='dopt' role='group' aria-label='"+T("Wähle eine Sicht")+"'>"+DTABS.map((t,i)=>"<button type='button' class='dob' data-i='"+i+"' aria-pressed='"+(i===DTAB)+"' aria-controls='dsec'><b>"+dIco(i)+T(t)+"</b><span>"+T(DOPT[i])+"</span></button>").join("")+
+  "<button type='button' class='dob dman' id='go'><b>"+dIco(5)+T("Eigene Auswahl")+"</b><span>"+T(S.q?"Weiter zu deinen Gemeinden":"Budget, Arbeitsweg, ÖV")+"</span></button></div>"}
 const qnt=(a,p)=>{const s_=a.slice().sort((x,y)=>x-y),i=(s_.length-1)*p,l=Math.floor(i),h=Math.ceil(i);return s_[l]+(s_[h]-s_[l])*(i-l)};
 const nStep=r=>{const p=10**Math.floor(Math.log10(r||1)),f=r/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
 function dTabs(){return "<div class='seg dtabs' id='dtabs' role='tablist' aria-label='"+T("Gemeinden entdecken")+"'>"+DTABS.map((t,i)=>"<button type='button' role='tab' id='dt"+i+"' aria-controls='dp"+i+"' data-i='"+i+"' aria-selected='"+(i===DTAB)+"' aria-pressed='"+(i===DTAB)+"'>"+T(t)+"</button>").join("")+"</div>"}
@@ -1164,7 +1178,8 @@ function dTax(){const D=Object.entries(DATA.m).filter(([b,m])=>m.tax!=null).map(
   D.forEach(d=>d.t=d.v.toLocaleString(LOC())+" %");const ty=DATA.meta.taxYear;
   return dCard(T("Steuerfuss {0}",ty),T("Gemeindesteuerfuss natürliche Personen, ohne Kirchensteuer. Verteilung über alle Gemeinden."),dHist(D.map(d=>d.v),5,v=>String(v),T("Steuerfuss {0}",ty),v=>Math.round(v)+" %"))+
     dCard(T("Tiefster Steuerfuss"),T("Steuerfuss {0}",ty),dRank("dr4",D,D[D.length-1].v))}
-function dWire(){const t=$("dtabs");if(!t)return;
+function dWire(){if(!dWire.kp){dWire.kp=1;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".kpick button");if(b)kSet(+b.dataset.ki,true)})}
+  const t=$("dtabs");if(!t)return;
   t.onclick=e=>{const b=e.target.closest("button[data-i]");if(!b||b.disabled)return;DTAB=+b.dataset.i;dShow()};dMore();
   const o=$("dopt");if(o)o.onclick=e=>{const b=e.target.closest("button[data-i]");if(!b||b.disabled)return;DTAB=+b.dataset.i;dShow();
     const sc=$("dsec");if(sc)sc.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}
@@ -1277,7 +1292,7 @@ function kEnsure(){KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el&&!el.queryS
 function kLoad(){if(KC){kEnsure();return Promise.resolve(KC)}if(kLoad.p)return kLoad.p;kLoad.p=fetch("data/cantons.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{Object.values((d&&d.c)||{}).forEach(c=>{if(!c)return;if(c.shapes)c.shapes=cleanShapes(c.shapes);K_PER_GDE.forEach(f=>{if(f in c)c[f]=bfsKeys(c[f])})});KC=d;KT.slice(1).forEach(kRender);return d}).catch(()=>{kLoad.p=null;KT.slice(1).forEach(k=>{const el=$("cm-"+k);if(el)el.innerHTML="<p class='hinfo'>"+T("Die Daten konnten nicht geladen werden.")+"</p>"})});return kLoad.p}
 function kSet(i,scroll){i=Math.max(0,Math.min(KT.length-1,i));const tr=$("ktr");if(!tr)return;
   if(scroll)tr.scrollTo({left:i*tr.clientWidth,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
-  if(i===KI&&!scroll)return;KI=i;kKeep();
+  if(i===KI&&!scroll)return;KI=i;kKeep();kPickSync();
   document.querySelectorAll(".ktabs button").forEach((b,j)=>b.setAttribute("aria-selected",j===i));document.querySelectorAll(".kdots i").forEach((d,j)=>d.classList.toggle("on",j===i));
   const t=$("htitle");if(t)t.textContent=kTitle(i);const tb=$("kt-"+KT[i]);if(tb&&tb.scrollIntoView&&tb.parentNode.scrollWidth>tb.parentNode.clientWidth)tb.parentNode.scrollTo({left:tb.offsetLeft-20,behavior:"smooth"});
   if(i>0){heroStop();kLoad().then(()=>{if(KI===i)kRankShow(i)})}else kRankShow(0)}
