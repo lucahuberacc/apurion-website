@@ -182,9 +182,10 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .ni{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:start}.nb{min-width:0}
 .nico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-top:2px;background:var(--field);color:var(--muted)}.nico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nico.k-fin{background:var(--t1);color:var(--t1i)}.nico.k-wohnbau{background:var(--accent2);color:var(--accent)}.nico.k-abbruch{background:var(--t3);color:var(--t3i)}.nico.k-energie{background:var(--t2);color:var(--t2i)}
-.rtk{background:var(--field);border-radius:14px;padding:10px 12px;margin:4px 0 6px}.rtm{display:flex;align-items:center;justify-content:space-between;gap:10px}.rch{display:flex;flex-direction:column}.rch small{font-size:.72rem;color:var(--muted)}.rch b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.rbig b{font-size:1.5rem;letter-spacing:-.02em}.rbig em{font-style:normal;font-size:.8rem;font-weight:600}.rbig em.up{color:#D73027}.rbig em.dn{color:#1A9850}
-.rsp{width:120px;height:34px;flex:0 1 auto;min-width:48px}.rsp polyline{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round}.rsp circle{fill:var(--accent)}.rtr{display:flex;gap:18px;margin-top:6px}
+.rtk{--muted:#5F5F64;background:var(--field);border-radius:14px;padding:10px 12px;margin:4px 0 6px}html.dark .rtk{--muted:#A1A1A6}.rtm{display:flex;align-items:center;justify-content:space-between;gap:10px}.rch{display:flex;flex-direction:column}.rch small{font-size:.72rem;color:var(--muted)}.rch b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rbig b{font-size:1.5rem;letter-spacing:-.02em}.rbig em{font-style:normal;font-size:.8rem;font-weight:600}.rbig em.up{color:#C0281F}.rbig em.dn{color:#137A3F}html.dark .rbig em.up{color:#FF6B5E}html.dark .rbig em.dn{color:#2DB563}
+/* Zins-Zeitreihe */
+.rlg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 4px;font-size:.75rem;color:var(--muted)}.rlg span,.rtt span{display:inline-flex;align-items:center;gap:6px}.rlg i,.rtt i{display:inline-block;width:14px;height:0;border-top:2px solid var(--accent)}.rlg i.b,.rtt i.b{height:9px;border:0;border-radius:2px;background:color-mix(in srgb,var(--accent) 22%,transparent)}.rlg i.y,.rtt i.y{border-top-color:var(--muted)}.rchart{position:relative;touch-action:pan-y;max-width:480px}.rchart svg{display:block;width:100%;height:auto;overflow:visible}.rcg{stroke:var(--line);stroke-width:1}.rcg.z{stroke:var(--muted);stroke-opacity:.5}.rcy{font-size:10px;fill:var(--muted);text-anchor:end}.rcx{font-size:10px;fill:var(--muted);text-anchor:middle}.rcb{fill:color-mix(in srgb,var(--accent) 22%,transparent)}.rcl{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.rcl.m{stroke:var(--accent)}.rcl.y{stroke:var(--muted)}.rcv{stroke:var(--ink);stroke-opacity:.35;stroke-width:1}.rcd{stroke:var(--field);stroke-width:2}.rcd.m{fill:var(--accent)}.rcd.y{fill:var(--muted)}.rtt{position:absolute;top:-6px;transform:translateY(-100%);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 10px;box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:.78rem;display:flex;flex-direction:column;gap:2px;pointer-events:none;white-space:nowrap;z-index:5}.rbn{margin:8px 0 0;font-size:.85rem}.rtr{flex-wrap:wrap}.rtr{display:flex;gap:18px;margin-top:6px}
 .nl{list-style:none;margin:0;padding:0}.ni{border-top:1px solid var(--line);padding:10px 0}.ni:first-child{border-top:0}
 .nh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.78rem}.nd{color:var(--muted)}.nm{font-weight:650;color:var(--accent);text-decoration:none;margin-left:auto}
 .nk{font-weight:650;border-radius:999px;padding:2px 8px;font-size:.72rem}.k-wohnbau{background:var(--accent2);color:var(--accent)}.k-fin{background:var(--t1);color:var(--t1i)}.nsub{margin:-2px 0 4px;font-size:.82rem;color:var(--muted);font-weight:600}.nzh{margin-top:10px}.nfin+.nzh{border-top:1px solid var(--line);padding-top:10px}.nflink{color:inherit;text-decoration:none}.nflink:hover{text-decoration:underline}.k-umbau{background:var(--field)}.k-abbruch{background:var(--t3);color:var(--t3i)}.k-energie{background:var(--t1);color:var(--t1i)}.k-andere{background:var(--field);color:var(--muted)}
@@ -323,7 +324,6 @@ table.wt{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95rem;fon
 .rss3{list-style:none;margin:6px 0 16px;padding:0;display:grid;gap:10px}.rss3 li{display:flex;align-items:center;gap:12px;font-size:1.02rem}
 .rsn{flex:0 0 26px;height:26px;border-radius:13px;background:var(--accf);color:#fff;font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}.rsi{font-size:1.3rem}
 .rsb{display:flex;flex-direction:column;gap:8px}.rsb .cta,.rsb .sec{width:100%;text-align:center;justify-content:center;box-sizing:border-box;text-decoration:none}
-.rbund{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:.5px solid var(--line)}.rbund .rch b{font-size:1.05rem}.rbund em{font-style:normal;font-size:.8rem;font-weight:600}.rbund em.up{color:#D73027}.rbund em.dn{color:#1A9850}.rbund>.rm{font-size:.8rem}
 li.ni.flash{animation:niflash 1.4s ease}@keyframes niflash{0%,40%{background:var(--accent2)}100%{background:transparent}}
 .hcurve .ax{font-size:10px;fill:var(--muted)}.hcurve .hbl{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}.hcurve .hbd{fill:var(--card);stroke:#34C759;stroke-width:2.5}.hcurve .hbt{font-size:10.5px;font-weight:600;fill:var(--ink)}.hcurve .hv{font-size:12px;font-weight:650;fill:var(--ink)}
 .kv.hin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kv.hin input{width:100%;min-width:0}.kv.hin div div.field{padding:2px 10px}
@@ -1737,26 +1737,48 @@ function fItem(it){return "<li class='ni'>"+nico("fin")+"<div class='nb'><div cl
 /* Zins-Ticker über den News: Hypothekarzinsen im Neugeschäft (SNB-Datenportal, data/rates.json), Verlauf 10 J. der letzten 24 Monate */
 let RTS=null;function rateData(){const j=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
   return RTS||(RTS=Promise.all([j("data/rates.json"),j("data/bund.json")]).then(([r,b])=>{if(r&&b&&b.now)r.bund=b;return r}))}
-function rateTicker(R){if(!R||!R.fix10)return "";const s=R.series&&R.series.fix10||{},ms=Object.keys(s).sort().slice(-24),v=ms.map(m=>s[m]);
-  const pc=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+" %",mon=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
-  const prev=v.length>1?v[v.length-2]:null,d=prev!=null?R.fix10.rate-prev:0,arr=Math.abs(d)<.005?"":"<em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+Math.abs(d).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"</em>";
-  let sp="";if(v.length>2){const W=120,H=34,lo=Math.min(...v),hi=Math.max(...v),X=i=>2+i*(W-4)/(v.length-1),Y=x=>H-3-(x-lo)/((hi-lo)||1)*(H-6);
-    sp="<svg class='rsp' viewBox='0 0 "+W+" "+H+"' aria-hidden='true'><polyline points='"+v.map((x,i)=>X(i).toFixed(1)+","+Y(x).toFixed(1)).join(" ")+"'/><circle cx='"+X(v.length-1).toFixed(1)+"' cy='"+Y(v[v.length-1]).toFixed(1)+"' r='3'/></svg>"}
+function rateTicker(R){if(!R||!R.fix10)return "";
+  /* Richtsätze (publizierte Zinssätze am Monatsende, SNB-Erhebung ZISA_B): Median und Quartile über die Bankstellen, ungewichtet; Fallback Mittelwert, solange rates.json noch keine Quantile hat */
+  const pc=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",mon=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
+  const Q=R.q&&R.q.fix10&&R.q.fix10.med&&Object.keys(R.q.fix10.med).length?R.q.fix10:null,M=R.med||{},cur=Q&&M.fix10?M.fix10:R.fix10;
+  const sm=Q?Q.med:(R.series&&R.series.fix10||{}),ms=Object.keys(sm).sort(),prev=ms.length>1?sm[ms[ms.length-2]]:null,d=prev!=null?cur.rate-prev:0;
+  const arr=Math.abs(d)<.005?"":" <em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+Math.abs(d).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"</em>";
   const chip=(l,o)=>o?"<span class='rch'><small>"+T(l)+"</small><b>"+pc(o.rate)+"</b></span>":"";
-  return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T("Festhypothek 10 Jahre")+"</small><b>"+pc(R.fix10.rate)+" "+arr+"</b></span>"+sp+"</div>"+
-    "<div class='rtr'>"+chip("Fest 5 Jahre",R.fix5)+chip("Variabel",R.variable)+"</div>"+
-    "<p class='hint' style='margin:4px 0 0'>"+T("Durchschnitt neuer Hypotheken aller Banken, {0}. Quelle: SNB-Datenportal.",mon(R.fix10.month))+"</p>"+bundRow(R,pc,mon)+"</div>"}
-/* Tagesaktuelle Rendite 10-jähriger Bundesobligationen (SNB, data/bund.json): zeigt die Richtung, bevor die Hypothekenstatistik nachzieht */
-function bundRow(R,pc,mon){const B=R.bund;if(!B||!B.now||typeof B.now.y!=="number"||!B.ref||typeof B.ref.y!=="number"||B.ref.month!==R.fix10.month)return "";
-  /* Estimate for today: today's 10-year Confederation bond yield + the margin of the latest SNB month (average rate of new 10-year fixed mortgages minus that month's mean yield).
-     Range: the same with the lowest and highest monthly margin of the last 24 months. */
-  const day=new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric"}),f2=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2});
-  const mg=R.fix10.rate-B.ref.y,est=B.now.y+mg,d=est-R.fix10.rate,S=B.spread||{};
-  const ar=Math.abs(d)<.005?"":" <em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+f2(Math.abs(d))+"</em>";
-  return "<div class='rbund'><span class='rch'><small>"+T("Geschätzt heute, {0}",day)+"</small><b>≈ "+pc(est)+ar+(ar?" <span class='rm' style='font-size:.8rem;font-weight:400'>"+T("gegenüber {0}",mon(R.fix10.month))+"</span>":"")+"</b></span></div>"+
-    "<p class='hint' style='margin:4px 0 0'>"+T("Rendite 10-jähriger Bundesobligationen ({0}) plus der Aufschlag der Banken im {1} ({2} Prozentpunkte).",pc(B.now.y),mon(R.fix10.month),f2(mg))+
-    (S.lo!=null?" "+T("Mit dem tiefsten und höchsten Aufschlag der letzten {0} Monate: {1} bis {2}.",S.months,f2(B.now.y+S.lo),pc(B.now.y+S.hi).replace(" %","\u00a0%")):"")+
-    " "+T("Durchschnitt aller Banken; gute Angebote liegen tiefer. Quelle: SNB.")+"</p>"}
+  const q25=Q&&Q.q25&&Q.q25[cur.month]!=null?{rate:Q.q25[cur.month]}:null;
+  const B=R.bund,bn=B&&B.now&&typeof B.now.y==="number"?"<p class='rbn'>"+T("Bundesobligation 10 Jahre, {0}: {1}",new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric",year:"numeric"}),"<b>"+pc(B.now.y)+"</b>")+"</p>":"";
+  return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T(Q?"Festhypothek 10 Jahre, Richtsatz (Median)":"Festhypothek 10 Jahre, Richtsatz (Durchschnitt)")+"</small><b>"+pc(cur.rate)+arr+"</b></span></div>"+
+    "<div class='rtr'>"+chip("Günstigere Banken (25 %)",q25)+chip("Fest 5 Jahre",Q&&M.fix5||R.fix5)+chip("Variabel",Q&&M.variable||R.variable)+"</div>"+
+    rChart(R,Q,sm)+bn+
+    "<p class='hint' style='margin:6px 0 0'>"+(Q?T("Publizierte Richtsätze der Banken am Monatsende ({0}), keine ausgehandelten Zinsen – diese liegen meist tiefer. Median und Quartile über alle meldenden Bankstellen, ungewichtet. Quelle: SNB-Datenportal.",mon(cur.month))
+      :T("Publizierte Richtsätze der Banken am Monatsende ({0}), Durchschnitt aller meldenden Bankstellen, keine ausgehandelten Zinsen – diese liegen meist tiefer. Quelle: SNB-Datenportal.",mon(cur.month)))+"</p></div>"}
+/* Zeitreihe: Richtsatz 10 J. (Median, Band 25–75 %) und Rendite 10-jähriger Bundesobligationen (Monatsmittel), gleiche Achse in % */
+let RCH=null;
+function rChart(R,Q,sm){const B=R.bund||{},bm=Object.assign({},B.monthly||{});
+  if(B.daily){const acc={};for(const [k,v] of Object.entries(B.daily)){(acc[k.slice(0,7)]=acc[k.slice(0,7)]||[]).push(v)}for(const [m,v] of Object.entries(acc))if(!(m in bm)&&v.length>=5)bm[m]=v.reduce((a,b)=>a+b,0)/v.length}
+  const ms=Object.keys(sm).sort();if(ms.length<12)return "";
+  const bmk=Object.keys(bm).sort(),lastB=bmk.length?bmk[bmk.length-1]:null,all=[...new Set(ms.concat(bmk.filter(m=>m>=ms[0])))].sort();
+  const W=360,H=190,L=30,Rr=6,Tp=8,Bt=20,v=[];all.forEach(m=>{[sm[m],bm[m],Q&&Q.q25[m],Q&&Q.q75[m]].forEach(x=>{if(x!=null)v.push(x)})});
+  const lo=Math.floor(Math.min(0,...v)),hi=Math.ceil(Math.max(...v)),n=all.length,X=i=>L+i*(W-L-Rr)/(n-1),Y=x=>Tp+(hi-x)/(hi-lo)*(H-Tp-Bt);
+  const path=(f)=>{let o="",pen=false;all.forEach((m,i)=>{const x=f(m);if(x==null){pen=false;return}o+=(pen?"L":"M")+X(i).toFixed(1)+","+Y(x).toFixed(1);pen=true});return o};
+  let band="";if(Q){const up=[],dn=[];all.forEach((m,i)=>{if(Q.q25[m]!=null&&Q.q75[m]!=null){up.push(X(i).toFixed(1)+","+Y(Q.q75[m]).toFixed(1));dn.unshift(X(i).toFixed(1)+","+Y(Q.q25[m]).toFixed(1))}});band="<polygon class='rcb' points='"+up.concat(dn).join(" ")+"'/>"}
+  let g="";for(let t=lo;t<=hi;t++)g+="<line class='rcg"+(t===0?" z":"")+"' x1='"+L+"' x2='"+(W-Rr)+"' y1='"+Y(t).toFixed(1)+"' y2='"+Y(t).toFixed(1)+"'/><text class='rcy' x='"+(L-6)+"' y='"+(Y(t)+4).toFixed(1)+"'>"+t+"\u00a0%</text>";
+  const y0=+all[0].slice(0,4),y1=+all[n-1].slice(0,4),st=y1-y0>12?4:2;
+  for(let y=Math.ceil(y0/st)*st;y<=y1;y+=st){const i=all.indexOf(y+"-01");if(i>=0)g+="<text class='rcx' x='"+X(i).toFixed(1)+"' y='"+(H-5)+"'>"+y+"</text>"}
+  RCH={all,sm,bm,Q,X,Y,W,H,L,Rr,Tp,Bt};rcWire();
+  const lg="<div class='rlg'><span><i class='m'></i>"+T(Q?"Richtsatz 10 J., Median":"Richtsatz 10 J., Durchschnitt")+"</span>"+(Q?"<span><i class='b'></i>"+T("Mittlere 50 % der Banken")+"</span>":"")+"<span><i class='y'></i>"+T("Bundesobligation 10 J.")+"</span></div>";
+  return lg+"<div class='rchart'><svg viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+esc(T("Verlauf seit {0}: Richtsatz 10-jährige Festhypothek und Rendite 10-jähriger Bundesobligationen",y0))+"'>"+g+band+
+    "<path class='rcl y' d='"+path(m=>bm[m])+"'/><path class='rcl m' d='"+path(m=>sm[m])+"'/><g class='rch2' style='display:none'><line class='rcv' y1='"+Tp+"' y2='"+(H-Bt)+"'/><circle class='rcd m' r='4'/><circle class='rcd y' r='4'/></g></svg><div class='rtt' hidden></div></div>"}
+function rcWire(){if(rcWire.on)return;rcWire.on=1;
+  const f2=x=>x==null?"–":x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%";
+  const move=e=>{const box=e.target.closest&&e.target.closest(".rchart");if(!box||!RCH)return;const sv=box.querySelector("svg"),r=sv.getBoundingClientRect(),C=RCH;
+    const px=(e.clientX-r.left)*C.W/r.width,i=Math.max(0,Math.min(C.all.length-1,Math.round((px-C.L)/((C.W-C.L-C.Rr)/(C.all.length-1))))),m=C.all[i],x=C.X(i);
+    const h=sv.querySelector(".rch2");h.style.display="";const vl=h.querySelector(".rcv");vl.setAttribute("x1",x);vl.setAttribute("x2",x);
+    [["m",C.sm[m]],["y",C.bm[m]]].forEach(([k,v])=>{const c=h.querySelector(".rcd."+k);if(v==null){c.style.display="none";return}c.style.display="";c.setAttribute("cx",x);c.setAttribute("cy",C.Y(v))});
+    const tt=box.querySelector(".rtt");tt.hidden=false;
+    tt.innerHTML="<b>"+new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"})+"</b><span><i class='m'></i>"+f2(C.sm[m])+"</span>"+(C.Q&&C.Q.q25[m]!=null?"<span><i class='b'></i>"+f2(C.Q.q25[m])+" – "+f2(C.Q.q75[m])+"</span>":"")+"<span><i class='y'></i>"+f2(C.bm[m])+"</span>";
+    const left=x/C.W*r.width;tt.style.left=Math.max(0,Math.min(r.width-tt.offsetWidth,left-tt.offsetWidth/2))+"px"};
+  const out=e=>{const box=e.target.closest&&e.target.closest(".rchart");if(!box)return;box.querySelector(".rch2").style.display="none";box.querySelector(".rtt").hidden=true};
+  document.addEventListener("pointermove",move,{passive:true});document.addEventListener("pointerdown",move,{passive:true});document.addEventListener("pointerout",e=>{if(e.target.closest&&e.target.closest(".rchart")&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest(".rchart")))out(e)})}
 function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,z=nb.querySelector(".nzh");if(z)z.hidden=!zh;nb.hidden=!zh&&!nb.querySelector(".nfin")}
 function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const box=$("cnews");if(!box)return;
   const cut=new Date(Date.now()-NDAYS*864e5),cs=cut.getFullYear()+"-"+String(cut.getMonth()+1).padStart(2,"0")+"-"+String(cut.getDate()).padStart(2,"0");

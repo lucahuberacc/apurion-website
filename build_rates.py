@@ -24,15 +24,22 @@ def main():
     rows = list(csv.reader(io.StringIO(get("https://data.snb.ch/api/cube/zikrepro/data/csv/en")), delimiter=";"))
     hdr = next(i for i, r in enumerate(rows) if r[:2] == ["Date", "D0"])
     inv = {v: k for k, v in codes.items()}; series = {k: {} for k in codes}
+    # D0: M = mean, 05Q = median, 025Q / 075Q = quartiles over the reporting bank offices (published rates, unweighted)
+    QK = {"05Q": "med", "025Q": "q25", "075Q": "q75"}; qs = {k: {q: {} for q in QK.values()} for k in codes}
     for r in rows[hdr + 1:]:
-        if len(r) >= 4 and r[1] == "M" and r[2] in inv and r[3]:
-            series[inv[r[2]]][r[0]] = round(float(r[3]), 3)
-    out = {"source": "Swiss National Bank, data portal, cube zikrepro – interest rates on new mortgages, mean over banks",
+        if len(r) >= 4 and r[2] in inv and r[3]:
+            if r[1] == "M": series[inv[r[2]]][r[0]] = round(float(r[3]), 3)
+            elif r[1] in QK: qs[inv[r[2]]][QK[r[1]]][r[0]] = round(float(r[3]), 3)
+    out = {"source": "Swiss National Bank, data portal, cube zikrepro – published interest rates for new mortgages (list rates at month end, survey ZISA_B), mean, median and quartiles over reporting bank offices",
            "url": "https://data.snb.ch/en/topics/ziredev/cube/zikrepro"}
     for k, s in series.items():
         if s:
             m = max(s); out[k] = {"month": m, "rate": s[m]}
     out["series"] = {"fix10": {m: v for m, v in sorted(series.get("fix10", {}).items()) if m >= "2008-01"}}
+    # median and quartiles: latest median per product, full monthly series for the 10-year fixed rate
+    out["med"] = {k: {"month": max(q["med"]), "rate": q["med"][max(q["med"])]} for k, q in qs.items() if q["med"]}
+    out["q"] = {"fix10": {n: {m: v for m, v in sorted(d.items()) if m >= "2008-01"} for n, d in qs.get("fix10", {}).items()}}
+    print("median", out["med"])
     # Swiss rent index (advertised rents for rental housing, Wüest Partner, via SNB cube plimoincha), yearly
     try:
         rr = list(csv.reader(io.StringIO(get("https://data.snb.ch/api/cube/plimoincha/data/csv/en")), delimiter=";"))
