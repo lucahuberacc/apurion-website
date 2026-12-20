@@ -161,3 +161,8 @@ Object.assign(window.I18N.fr,{"Kanton": "Canton"});
 Object.assign(window.I18N.it,{"Kanton": "Cantone"});
 Object.assign(window.I18N.en,{"Kanton": "Canton"});
 Object.assign(window.I18N.es,{"Kanton": "Cantón"});
+/* Option Markt (20.12.2026) */
+Object.assign(window.I18N.fr,{"Markt": "Marché", "Zinsen und News": "Taux et actualités"});
+Object.assign(window.I18N.it,{"Markt": "Mercato", "Zinsen und News": "Tassi e notizie"});
+Object.assign(window.I18N.en,{"Markt": "Market", "Zinsen und News": "Rates and news"});
+Object.assign(window.I18N.es,{"Markt": "Mercado", "Zinsen und News": "Tipos y noticias"});
