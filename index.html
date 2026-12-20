@@ -343,8 +343,14 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .dtabs{margin:0 0 14px;gap:6px;flex-wrap:nowrap}.dtabs button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;font-size:.92rem;white-space:nowrap}.dpn>.card+.card,.dpn>section+section{margin-top:14px}
 .dch{width:100%;max-width:620px;height:auto;display:block;margin-top:8px}.dch .ax{font-size:8.5px}.dbar{fill:var(--accent);opacity:.85}.dmd{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 3}
 .dbd{fill:var(--accent);opacity:.16}.dln{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round}.dpt{fill:var(--accent)}
-.dleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:6px 0 0}.dleg span{display:inline-flex;align-items:center;gap:6px}.dleg i{display:inline-block;width:12px;height:8px;border-radius:2px}.dleg .dlb,.dleg .dll{background:var(--accent)}.dleg .dll{height:3px}.dleg .dlr{background:var(--accent);opacity:.25}.dleg .dlm{height:0;border-top:2px dashed var(--ink);border-radius:0}@media (max-width:22.5em){.dtabs{gap:4px}.dtabs button{font-size:.76rem;padding-left:0;padding-right:0}}
-.dtabs button:disabled{opacity:.38;cursor:default}
+.dleg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:6px 0 0}.dleg span{display:inline-flex;align-items:center;gap:6px}.dleg i{display:inline-block;width:12px;height:8px;border-radius:2px}.dleg .dlb,.dleg .dll{background:var(--accent)}.dleg .dll{height:3px}.dleg .dlr{background:var(--accent);opacity:.25}.dleg .dlm{height:0;border-top:2px dashed var(--ink);border-radius:0}
+.dtabs button:disabled,.dob:disabled{opacity:.38;cursor:default}
+.dopt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:24px 0 4px;text-align:left}@media (min-width:40em){.dopt{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dob{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:76px;padding:13px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.dob b{font-size:1.02rem;font-weight:650}.dob span{font-size:.8rem;line-height:1.3;color:var(--muted)}
+.dob[aria-pressed=true]{border-color:var(--accent);background:var(--accent2)}.dob[aria-pressed=true] b{color:var(--accent)}
+.dob.dman{border-color:var(--accf);background:var(--accf);color:#fff}.dob.dman span{color:#fff}.dob.dman:hover{background:var(--accfh,var(--accf))}
+#dsec{scroll-margin-top:64px}.dtabs{overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:2px 4px}.dtabs::-webkit-scrollbar{display:none}.dtabs button{flex:1 0 auto;font-size:.9rem;padding-left:14px;padding-right:14px}
 @keyframes dIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes dGrow{from{width:0}}
 .dpn:not([hidden]){animation:dIn .35s ease-out}.dpn:not([hidden]) .yb .ybt i{animation:dGrow .7s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.dpn:not([hidden]),.dpn:not([hidden]) .yb .ybt i{animation:none}}
@@ -985,18 +991,17 @@ function vAbout(){setTop("","Start");const x=apx();
     "<p>"+T("Offenheit und Neutralität sind unsere Grundsätze. Nicht jede Datenquelle ist offen, und Schätzungen sind keine geprüften Tatsachen.")+"</p>"+
     "<p class='abl'><a href='#/daten'>"+T("Daten und Quellen")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a></p></article>"}
 function vStart(){setTop(null,null,null,true);const L=lastSearch();
-  $("view").innerHTML="<section class='pv pv1' aria-labelledby='h1t'><div class='pvhd'><h1 class='htitle' id='h1t'>"+T("Wo kannst du dir ein Eigenheim leisten?")+"</h1>"+
-    "<p class='pvsub'>"+T("Finde Gemeinden, die zu deinem Budget und Arbeitsweg passen.")+"</p>"+
-    "<div class='hact' id='hact'><div class='btns'><button class='cta' id='go'>"+T(S.q?"Weiter zu meinen Gemeinden":"Passende Gemeinden finden")+"</button>"+
-    (!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
-    (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+(!S.q&&!L?"<button class='sec' data-go='karte'>"+T("Karte öffnen")+"</button>":"")+"</div>"+
+  $("view").innerHTML="<section class='pv pv1' aria-labelledby='h1t'><div class='pvhd'><h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
+    "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+dOpts()+
+    "<div class='hact' id='hact'>"+(!S.q&&L||S.q?"<div class='btns'>"+(!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
+    (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>":"")+
     (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div>"+gsField(1)+"</div></section>"+
-    "<section class='pv pv3'>"+howCards(false,true)+"</section>"+
     "<section class='pv pvm'><div class='hero'><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div></section>"+
-    "<section class='pv pv2' id='dsec' aria-labelledby='pv2h'><div class='pvhd'><h2 class='pvh' id='pv2h'>"+T("Gemeinden entdecken")+"</h2>"+
-    "<p class='pvsub' id='dsub'>"+T("Vier Sichten auf alle Gemeinden im Kanton Zürich.")+"</p></div><div class='pvb'>"+dTabs()+
-    dPanel(0,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+
-    dPanel(1,dGrowth())+dPanel(2,dRent())+dPanel(3,dAffordable())+"</div></section>"+
+    "<section class='pv pv2' id='dsec' aria-labelledby='pv2h'><div class='pvhd'><h2 class='pvh' id='pv2h'>"+T("Rangliste")+"</h2>"+
+    "<p class='pvsub' id='dsub'>"+T("Alle Gemeinden im Kanton Zürich, nach der gewählten Sicht.")+"</p></div><div class='pvb'>"+dTabs()+
+    dPanel(0,dAffordable())+dPanel(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+
+    dPanel(2,dGrowth())+dPanel(3,dRent())+dPanel(4,dTax())+"</div></section>"+
+    "<section class='pv pv3'>"+howCards(false,true)+"</section>"+
     "<section class='pv pv5'><section class='card nws' id='cnews'><h3>📰 "+T("Top News")+"</h3><div class='spin sm'></div></section>"+
     "<section class='fns' aria-label='"+T("Anmerkungen")+"'><ol>"+
     "<li id='fn1'><p id='tlx'></p><p>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p><p id='tln'>"+tlNote()+"</p></li>"+
@@ -1081,10 +1086,14 @@ function heroYieldPaint(y){const c=$("hyc");if(!c)return;heroYieldNote(y);const 
   const mb=$("hymore");mb.textContent=hyAll?T("Weniger zeigen"):T("Alle {0} Gemeinden zeigen",D.length);
   mb.onclick=()=>{hyAll=!hyAll;heroYieldPaint.y=null;heroYieldPaint(HY)}}
 /* ---------------- Gemeinden entdecken (Wunsch Luca 20.12.2026) ----------------
-   Struktur (Wunsch Luca 20.12.2026): 1 Karte als Blickfang mit Kantonswahl und «So funktioniert's» zum Aufklappen,
-   2 Auswahl Ertrag / Wachstum / Miete / Günstig, folgt dem Kanton, 3 darunter Chart und Rangliste zur Auswahl, 4 News.
+   Struktur (Wunsch Luca 20.12.2026): 1 «Wo wohnen oder investieren?» mit sechs Optionen (Günstig, Ertrag, Wachstum, Miete, Steuern,
+   Eigene Auswahl = genaue Suche), 2 Heatmap mit Kantonswahl, 3 Rangliste zur gewählten Sicht (Chart + Liste), 4 So funktioniert's, 5 News.
    Ertrag = Wachstum + Miete (ersparte Miete). Andere Kantone: nur was es dort gibt (Wachstum, Preisniveau); Ertrag und Miete nur Zürich. */
-let DTAB=0;const DTABS=["Ertrag","Wachstum","Miete","Günstig"],DLIM=8;
+let DTAB=0;const DTABS=["Günstig","Ertrag","Wachstum","Miete","Steuern"],DLIM=8;
+const DOPT=["Tiefster Preis pro m²","Wachstum + ersparte Miete","Stärkster Preisanstieg","Miete im Verhältnis zum Preis","Tiefster Steuerfuss"];
+/* Optionen oben: dieselbe Auswahl wie die Tabs über der Rangliste; «Eigene Auswahl» = genaue Suche (Budget, Arbeitsweg, ÖV), id «go» wie bisher */
+function dOpts(){return "<div class='dopt' id='dopt' role='group' aria-label='"+T("Wähle eine Sicht")+"'>"+DTABS.map((t,i)=>"<button type='button' class='dob' data-i='"+i+"' aria-pressed='"+(i===DTAB)+"' aria-controls='dsec'><b>"+T(t)+"</b><span>"+T(DOPT[i])+"</span></button>").join("")+
+  "<button type='button' class='dob dman' id='go'><b>"+T("Eigene Auswahl")+"</b><span>"+T(S.q?"Weiter zu deinen Gemeinden":"Budget, Arbeitsweg, ÖV")+"</span></button></div>"}
 const qnt=(a,p)=>{const s_=a.slice().sort((x,y)=>x-y),i=(s_.length-1)*p,l=Math.floor(i),h=Math.ceil(i);return s_[l]+(s_[h]-s_[l])*(i-l)};
 const nStep=r=>{const p=10**Math.floor(Math.log10(r||1)),f=r/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p};
 function dTabs(){return "<div class='seg dtabs' id='dtabs' role='tablist' aria-label='"+T("Gemeinden entdecken")+"'>"+DTABS.map((t,i)=>"<button type='button' role='tab' id='dt"+i+"' aria-controls='dp"+i+"' data-i='"+i+"' aria-selected='"+(i===DTAB)+"' aria-pressed='"+(i===DTAB)+"'>"+T(t)+"</button>").join("")+"</div>"}
@@ -1134,7 +1143,7 @@ function dAffK(k,c){const Y=c.years?(KY[k]!=null?KY[k]:c.years[1]):null,seen={},
   Object.keys(c.v).forEach(b=>{const v=kVal(c,b,Y);if(v==null)return;const gn=Y!=null&&c.grp&&c.grp[b]&&c.grp[b][Y],key=gn?"g:"+gn:b;if(seen[key])return;seen[key]=1;D.push({b,n:gn||c.names[b]||b,v})});
   if(D.length<6)return "";D.sort((p,q)=>p.v-q.v);D.forEach(d=>d.t=(c.est?"≈ ":"")+kfmt(c,d.v));const vs=D.map(d=>d.v),bw=nStep((Math.max(...vs)-Math.min(...vs))/10);
   return dCard(T(DLAB[k])+(Y?" · "+Y:""),T("Verteilung über alle Gemeinden.")+(c.est?" · "+T("≈ = Schätzung"):""),dHist(vs,bw,v=>chfK(v),T(DLAB[k]),v=>kfmt(c,v)))+
-    dCard(T("Günstigste Gemeinden"),T(DLAB[k])+(Y?", "+Y:""),dRank("dr3",D,vs[vs.length-1]))}
+    dCard(T("Günstigste Gemeinden"),T(DLAB[k])+(Y?", "+Y:""),dRank("dr0",D,vs[vs.length-1]))}
 function dGrowthK(k,c){if(!c.years)return "";const R=kRankData(k),t=T({ag:"Wo Wohnungen am meisten zulegten",bl:"Wo Bauland am meisten zulegte",ge:"Wo Wohnungen am meisten zulegten",tg:"Wo Landwerte am meisten zulegten"}[k]);
   const rows=[];for(let y=c.years[0];y<=c.years[1];y++){const a=Object.keys(c.v).map(b=>kVal(c,b,y)).filter(v=>v>0);if(a.length>=10)rows.push([y,qnt(a,.25),qnt(a,.5),qnt(a,.75)])}
   const ch=dCard(T(DLAB[k])+" "+T("seit {0}",c.years[0]),T("Alle Gemeinden mit Wert im Jahr."),dBand(rows,v=>chfK(v),T(DLAB[k])));
@@ -1144,14 +1153,23 @@ function dGrowthK(k,c){if(!c.years)return "";const R=kRankData(k),t=T({ag:"Wo Wo
   return ch+dCard(t,T(DLAB[k])+" · "+T("Veränderung pro Jahr")+", "+c.years[0]+"–"+Y,dRank("dr1",R,Math.max(.1,...R.map(d=>d.v))))}
 /* Auswahl folgt dem Kanton: Zürich alle vier Sichten, sonst nur, was es dort gibt (übrige Knöpfe deaktiviert) */
 function dCanton(i,force){const t=$("dtabs");if(!t)return;if(dCanton.i===i&&!force)return;const from=dCanton.i;dCanton.i=i;const zh=!i,k=KT[i];let av;
-  if(zh){if(from!=null&&from!==0){$("dp1").innerHTML=dGrowth();$("dp3").innerHTML=dAffordable()}av=[1,1,1,1];$("dsub").textContent=T("Vier Sichten auf alle Gemeinden im Kanton Zürich.")}
-  else{const c=KC&&KC.c[k],g=c?dGrowthK(k,c):"",a=c?dAffK(k,c):"";$("dp1").innerHTML=g;$("dp3").innerHTML=a;av=[0,g?1:0,0,a?1:0];
-    $("dsub").textContent=T("Kanton {0}: Ertrag und Miete gibt es bisher nur für Zürich.",T(KTN[k]))}
-  t.querySelectorAll("button").forEach((b,j)=>{b.disabled=!av[j];b.title=av[j]?"":T("Für diesen Kanton noch keine Daten")});
+  if(zh){if(from!=null&&from!==0){$("dp2").innerHTML=dGrowth();$("dp0").innerHTML=dAffordable()}av=[1,1,1,1,1];$("dsub").textContent=T("Alle Gemeinden im Kanton Zürich, nach der gewählten Sicht.")}
+  else{const c=KC&&KC.c[k],g=c?dGrowthK(k,c):"",a=c?dAffK(k,c):"";$("dp2").innerHTML=g;$("dp0").innerHTML=a;av=[a?1:0,0,g?1:0,0,0];
+    $("dsub").textContent=T("Kanton {0}: Ertrag, Miete und Steuern gibt es bisher nur für Zürich.",T(KTN[k]))}
+  const tip=j=>av[j]?"":T("Für diesen Kanton noch keine Daten");
+  t.querySelectorAll("button").forEach((b,j)=>{b.disabled=!av[j];b.title=tip(j)});
+  document.querySelectorAll("#dopt button[data-i]").forEach((b,j)=>{b.disabled=!av[j];b.title=tip(j)});const gb=$("go");if(gb)gb.disabled=!zh;
   if(!av[DTAB]){const f=av.indexOf(1);DTAB=f<0?0:f}dShow();dMore();yieldWire()}
+function dTax(){const D=Object.entries(DATA.m).filter(([b,m])=>m.tax!=null).map(([b,m])=>({b,n:m.n,v:m.tax})).sort((p,q)=>p.v-q.v||p.n.localeCompare(q.n,"de"));if(D.length<6)return "";
+  D.forEach(d=>d.t=d.v.toLocaleString(LOC())+" %");const ty=DATA.meta.taxYear;
+  return dCard(T("Steuerfuss {0}",ty),T("Gemeindesteuerfuss natürliche Personen, ohne Kirchensteuer. Verteilung über alle Gemeinden."),dHist(D.map(d=>d.v),5,v=>String(v),T("Steuerfuss {0}",ty),v=>Math.round(v)+" %"))+
+    dCard(T("Tiefster Steuerfuss"),T("Steuerfuss {0}",ty),dRank("dr4",D,D[D.length-1].v))}
 function dWire(){const t=$("dtabs");if(!t)return;
-  t.onclick=e=>{const b=e.target.closest("button[data-i]");if(!b||b.disabled)return;DTAB=+b.dataset.i;dShow()};dMore()}
+  t.onclick=e=>{const b=e.target.closest("button[data-i]");if(!b||b.disabled)return;DTAB=+b.dataset.i;dShow()};dMore();
+  const o=$("dopt");if(o)o.onclick=e=>{const b=e.target.closest("button[data-i]");if(!b||b.disabled)return;DTAB=+b.dataset.i;dShow();
+    const sc=$("dsec");if(sc)sc.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}
 function dShow(){const t=$("dtabs");if(!t)return;t.querySelectorAll("button").forEach((z,i)=>{const on=i===DTAB;z.setAttribute("aria-selected",on);z.setAttribute("aria-pressed",on)});
+  document.querySelectorAll("#dopt button[data-i]").forEach((z,i)=>z.setAttribute("aria-pressed",i===DTAB));
   document.querySelectorAll(".dpn").forEach((p,i)=>p.hidden=i!==DTAB);yPlace()}
 function dMore(){document.querySelectorAll(".dmore").forEach(m=>m.onclick=()=>{const el=$(m.dataset.r),all=m.dataset.all!=="1";m.dataset.all=all?"1":"";
     el.querySelectorAll(".ybr").forEach(r=>{const off=!all&&+r.dataset.i>=DLIM;r.classList.toggle("off",off);r.tabIndex=off?-1:0});
