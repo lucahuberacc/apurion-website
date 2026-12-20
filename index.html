@@ -1094,7 +1094,7 @@ function heroYieldPaint(y){const c=$("hyc");if(!c)return;heroYieldNote(y);const 
    Eigene Auswahl = genaue Suche), 2 Heatmap mit Kantonswahl, 3 Rangliste zur gewählten Sicht (Chart + Liste), 4 So funktioniert's, 5 News.
    Ertrag = Wachstum + Miete (ersparte Miete). Andere Kantone: nur was es dort gibt (Wachstum, Preisniveau); Ertrag und Miete nur Zürich. */
 let DTAB=0;const DTABS=["Günstig","Ertrag","Wachstum","Miete","Steuern"],DLIM=8;
-const DOPT=["Tiefster Preis pro m²","Wachstum + ersparte Miete","Stärkster Preisanstieg","Miete im Verhältnis zum Preis","Tiefster Steuerfuss"];
+const DOPT=["Tiefster Preis pro m²","Wachstum + ersparte Miete","Stärkster Preisanstieg","Tiefste Miete 4 Zimmer","Tiefster Steuerfuss"];
 /* Optionen oben: dieselbe Auswahl wie die Tabs über der Rangliste; «Eigene Auswahl» = genaue Suche (Budget, Arbeitsweg, ÖV), id «go» wie bisher */
 /* Symbole der Optionen (Wunsch Luca 20.12.2026): Linien-Icons 24×24, Farbe vom Text (currentColor) */
 const DICO=['<path d="M3 11.5V4h7.5l10 10-7.5 7.5z"/><circle cx="7.5" cy="8" r="1.4"/>',
@@ -1149,11 +1149,13 @@ function dGrowth(){const D=Object.entries(DATA.m).filter(([b,m])=>m.g&&m.g.etw).
     (D.length>=6?dCard(T("Stärkster Preisanstieg"),T("Wohnungen, Preisanstieg pro Jahr")+" · "+T("Trend {0}–{1}",2008,HY1)+(D.some(d=>d.o)?" · "+T("* mit Ausreisser"):""),dRank("dr1",D,Math.max(...D.map(d=>d.v)))):"")}
 /* Miete: Chart = Monatsmiete 4 Zimmer je Gemeinde (BFS, ohne Angabe geschätzt); Rangliste = ersparte Miete pro Jahr in % des Kaufpreises
    (derselbe Wert wie der graue Teil der Ertrags-Rangliste: Ertrag = Wachstum + Miete) */
-function dRent(){const D=yieldData().map(d=>({b:d.b,n:d.n,v:d.y,e:d.e,o:d.f.length||d.o.length})).sort((p,q)=>q.v-p.v);if(D.length<6)return "";
-  D.forEach(d=>d.t=(d.e?"≈ ":"")+pct1(d.v));
+/* Miete (Wunsch Luca 20.12.2026): Sicht für Mietende = tiefste Miete 4 Zimmer; die Mietrendite (Miete × 12 ÷ Kaufpreis) steckt im Ertrag.
+   Rangliste nur mit BFS-Werten: die Schätzungen (m.rentE) werden aus dem Kaufpreisniveau abgeleitet und würden nur die Günstig-Rangliste wiederholen. */
+function dRent(){const D=Object.entries(DATA.m).filter(([b,m])=>m.rent&&m.rent.r4>0).map(([b,m])=>({b,n:m.n,v:m.rent.r4})).sort((p,q)=>p.v-q.v||p.n.localeCompare(q.n,"de"));if(D.length<6)return "";
+  D.forEach(d=>d.t="CHF "+num0(Math.round(d.v/10)*10));
   const r=Object.values(DATA.m).map(m=>m.rent&&m.rent.r4||m.rentE&&m.rentE.r4).filter(v=>v>0);
   return dCard(T("Miete 4 Zimmer pro Monat"),T("BFS, Stand {0}; ohne BFS-Angabe geschätzt.",yRentP()),dHist(r,250,v=>chfK(v),T("Miete 4 Zimmer pro Monat"),v=>"CHF "+num0(Math.round(v/10)*10)))+
-    dCard(T("Höchste ersparte Miete"),T("Miete 4 Zimmer × 12 ÷ Kaufpreis: der Mietteil des Ertrags.")+(D.some(d=>d.e)?" · "+T("≈ = Schätzung"):""),dRank("dr2",D,Math.max(...D.map(d=>d.v)),"y"))}
+    dCard(T("Günstigste Miete"),T("Miete 4 Zimmer pro Monat, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert; geschätzte Mieten hängen am Kaufpreis und fehlen darum hier.",D.length),dRank("dr2",D,Math.max(...D.map(d=>d.v)),"y"))}
 /* Andere Kantone (Daten aus data/cantons.json): Wachstum = Veränderung pro Jahr der Kennzahl (kRankData), Günstig = Preisniveau im Kartenjahr */
 const DLAB={ag:"Median Wohnung, Schätzung",bl:"Bauland pro m²",ge:"Wohnungen, Median pro m²",tg:"Amtlicher Landwert pro m²"};
 function dAffK(k,c){const Y=c.years?(KY[k]!=null?KY[k]:c.years[1]):null,seen={},D=[];
