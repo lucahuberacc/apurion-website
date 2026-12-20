@@ -229,3 +229,7 @@ Object.assign(window.I18N.it,{"Hypothekarzinsen": "Tassi ipotecari", "Richtsatz 
 Object.assign(window.I18N.en,{"Hypothekarzinsen": "Mortgage rates", "Richtsatz 10 Jahre und Bundesobligation.": "10-year posted rate and Confederation bond.", "Meldungen von SNB und BFS, neue Wohnbauprojekte.": "SNB and FSO announcements, new housing projects."});
 Object.assign(window.I18N.es,{"Hypothekarzinsen": "Tipos hipotecarios", "Richtsatz 10 Jahre und Bundesobligation.": "Tipo publicado a 10 años y bono de la Confederación.", "Meldungen von SNB und BFS, neue Wohnbauprojekte.": "Comunicados del BNS y la OFS, nuevos proyectos de vivienda."});
 Object.assign(window.I18N.en,{"News":"News"});Object.assign(window.I18N.fr,{"News":"Actualités"});Object.assign(window.I18N.it,{"News":"Notizie"});Object.assign(window.I18N.es,{"News":"Noticias"});
+Object.assign(window.I18N.fr,{"Entdecken": "Découvrir", "Wohnungspreise im Kanton Zürich, {0}–{1}": "Prix des appartements dans le canton de Zurich, {0}–{1}"});
+Object.assign(window.I18N.it,{"Entdecken": "Scopri", "Wohnungspreise im Kanton Zürich, {0}–{1}": "Prezzi degli appartamenti nel Cantone di Zurigo, {0}–{1}"});
+Object.assign(window.I18N.en,{"Entdecken": "Explore", "Wohnungspreise im Kanton Zürich, {0}–{1}": "Flat prices in the canton of Zurich, {0}–{1}"});
+Object.assign(window.I18N.es,{"Entdecken": "Descubrir", "Wohnungspreise im Kanton Zürich, {0}–{1}": "Precios de pisos en el cantón de Zúrich, {0}–{1}"});

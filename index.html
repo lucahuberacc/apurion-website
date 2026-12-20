@@ -371,6 +371,13 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 /* Ein Thema = ein Bildschirm wie apple.com (Wunsch Luca 20.12.2026): Titel, Zeile, Knopf und Übersicht passen auf eine Höhe;
    Übersicht direkt auf der grauen Fläche statt in einer weissen Karte. --av = sichtbare Höhe ohne Kopf, Ortsleiste und Tab-Leiste */
 :root{--av:calc(100svh - 58px - 38px - 64px)}
+.pv0{padding-top:8px;padding-bottom:28px}.ihero{min-height:calc(100svh - 58px - 64px - 36px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.imap{position:relative;width:100%;max-width:520px;cursor:pointer}.imap svg{display:block;width:100%;height:auto;max-height:calc(100svh - 58px - 64px - 300px);margin:0 auto}
+.imap path{fill:var(--line);stroke:var(--bg);stroke-width:.6;transition:fill .45s ease}
+.iyr{position:absolute;left:0;bottom:4%;font-size:clamp(1.6rem,8vw,2.6rem);font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}
+.pv0 .htitle{margin:14px 0 6px;font-size:clamp(1.7rem,7vw,2.8rem);font-weight:700;letter-spacing:-.035em;line-height:1.07}.pv0 .pvsub{margin:0 auto 14px;max-width:30em;font-size:.98rem}
+.pv0 .btns{justify-content:center}.pv0 .cta{min-width:0;padding:10px 26px;border-radius:999px}.ihint{margin:10px 0 0;font-size:.75rem;color:var(--muted)}
+#optsec{scroll-margin-top:58px;padding-top:20px}
 .mcar{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(43vw,320px)) 8px;-webkit-overflow-scrolling:touch}
 .mcar::-webkit-scrollbar{display:none}
 .mcar>.dblk{flex:0 0 min(86vw,640px);scroll-snap-align:center;min-height:0;margin:0;padding:22px 16px 18px;border-radius:22px;background:var(--card);justify-content:flex-start}
@@ -1054,10 +1061,25 @@ function vAbout(){setTop("","Start");const x=apx();
     "<p>"+T("Wir wollen Fragen rund um Immobilien einfacher machen, indem wir zeigen, woher die Informationen stammen, was sie abdecken und wo Unsicherheit bleibt. Unser Ziel ist, dass du deine eigenen Entscheidungen treffen kannst.")+"</p>"+
     "<p>"+T("Offenheit und Neutralität sind unsere Grundsätze. Nicht jede Datenquelle ist offen, und Schätzungen sind keine geprüften Tatsachen.")+"</p>"+
     "<p class='abl'><a href='#/daten'>"+T("Daten und Quellen")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a></p></article>"}
-function vStart(){setTop(null,null,null,true);const L=lastSearch();
-  $("view").innerHTML="<section class='pv pv1' aria-labelledby='h1t'><div class='pvhd'>"+
+/* Einstieg wie apple.com (Wunsch Luca 20.12.2026: «sexy»): die Zürcher Karte färbt sich Jahr für Jahr 2008 → heute (ca. 4 s), darunter Titel, Satz und «Entdecken».
+   Ohne Bewegung (prefers-reduced-motion) sofort der neuste Stand. Rein dekorativ, Tippen auf die Karte führt zu den Optionen. */
+function introHero(){const M=DATA.meta.map;
+  return "<section class='pv pv0' id='intro' aria-labelledby='h1t'><div class='ihero'>"+
+    "<div class='imap' aria-hidden='true'><svg viewBox='0 0 "+M.w+" "+M.h+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg><span class='iyr' id='iyr'></span></div>"+
     "<h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
-    "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+dOpts()+
+    "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+
+    "<div class='btns'><button type='button' class='cta' id='igo'>"+T("Entdecken")+"</button></div>"+
+    "<p class='ihint'>"+T("Wohnungspreise im Kanton Zürich, {0}–{1}",HY0,HY1)+"</p></div></section>"}
+function introWire(){const sv=document.querySelector("#intro svg");if(!sv)return;const ps=[...sv.querySelectorAll("path")],yl=$("iyr");
+  const paint=y=>{ps.forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];p.style.fill=v?hcol(v):""});yl.textContent=y};
+  const to=()=>{const o=$("optsec");if(o)o.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
+  $("igo").onclick=to;sv.parentNode.onclick=to;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(HY1);return}
+  cancelAnimationFrame(introWire.t);let y=HY0;paint(y);const t0=performance.now();
+  const tick=now=>{if(!document.body.contains(sv))return;const ny=Math.min(HY1,HY0+Math.floor((now-t0-500)/230));if(ny>y){y=ny;paint(y)}if(y<HY1)introWire.t=requestAnimationFrame(tick)};
+  introWire.t=requestAnimationFrame(tick)}
+function vStart(){setTop(null,null,null,true);const L=lastSearch();
+  $("view").innerHTML=introHero()+"<section class='pv pv1' id='optsec' aria-label='"+esc(T("Wähle eine Sicht"))+"'><div class='pvhd'>"+dOpts()+
     "<div class='hact' id='hact'>"+(!S.q&&L||S.q?"<div class='btns'>"+(!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>":"")+
     "</div>"+gsField(1)+"</div></section>"+
@@ -1091,7 +1113,7 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
   $("view").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
-  gsWire();heroWire();kWire();yieldWire();howWire();dWire();newsStart();pvStart();lnavStart();rzhLoad().then(d=>{if(d&&!KI)tlRefresh()})}
+  gsWire();heroWire();kWire();yieldWire();howWire();dWire();newsStart();pvStart();lnavStart();introWire();rzhLoad().then(d=>{if(d&&!KI)tlRefresh()})}
 
 /* Startseite als Kacheln untereinander wie apple.com (Wunsch Luca 12.12.2026, Stand #132 vom 20.12.2026): Titel mit Optionen (Wohnen | Investieren) und Suche,
    Karte mit Kantonswahl, Ranglisten untereinander (Wohnen: Günstig, Miete, Steuern; Investieren: Ertrag, Wachstum; ausserhalb ZH nur, was es dort gibt),
