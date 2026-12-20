@@ -201,3 +201,7 @@ Object.assign(window.I18N.fr,{"Neue Wohnbauprojekte gibt es bisher nur für den 
 Object.assign(window.I18N.it,{"Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.": "I nuovi progetti residenziali sono finora disponibili solo per il Cantone di Zurigo."});
 Object.assign(window.I18N.en,{"Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.": "New housing projects are so far only available for the canton of Zurich."});
 Object.assign(window.I18N.es,{"Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.": "Los nuevos proyectos de vivienda solo están disponibles por ahora para el cantón de Zúrich."});
+Object.assign(window.I18N.fr,{"Übersicht": "Aperçu"});
+Object.assign(window.I18N.it,{"Übersicht": "Panoramica"});
+Object.assign(window.I18N.en,{"Übersicht": "Overview"});
+Object.assign(window.I18N.es,{"Übersicht": "Resumen"});
