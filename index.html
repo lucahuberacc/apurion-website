@@ -1001,7 +1001,7 @@ function gsFind(q){const a=gsNorm(q),u=gsNorm(q,1);if(!a)return[];
   return gsIndex().map(x=>[sc(x),x]).filter(r=>r[0]<9).sort((p,q)=>p[0]-q[0]||p[1].n.localeCompare(q[1].n,"de")).slice(0,8).map(r=>r[1])}
 function gsKnown(b){return b&&(DATA.m[b]?"zh":KC&&KT.slice(1).find(k=>KC.c[k].shapes[b]))}
 function gsBtn(b,k,n,sub){return "<button type='button' role='option' data-b='"+esc(b)+"'>"+esc(n)+" <small>"+esc((sub?sub+" · ":"")+T(KTN[k]))+"</small></button>"}
-function gsField(vis){return "<div class='gsr'>"+(vis?"<label class='gsl' for='gsq'>"+T("Oder direkt die Preise einer Gemeinde nachschlagen")+"</label>":"<label class='vh' for='gsq'>"+T("Gemeinde oder PLZ suchen")+"</label>")+"<div class='field'><span aria-hidden='true'>🔍</span>"+
+function gsField(vis){return "<div class='gsr'>"+/* sichtbare Beschriftung weg (Wunsch Luca 20.12.2026: «unruhig»); für Vorleser bleibt sie */"<label class='vh' for='gsq'>"+T(vis?"Oder direkt die Preise einer Gemeinde nachschlagen":"Gemeinde oder PLZ suchen")+"</label>"+"<div class='field'><span aria-hidden='true'>🔍</span>"+
   "<input id='gsq' type='search' autocomplete='off' enterkeyhint='search' placeholder='"+esc(T("Gemeinde oder PLZ suchen"))+"' aria-controls='gss' aria-autocomplete='list'></div>"+
   "<div id='gss' class='sug' role='listbox' aria-live='polite'></div></div>"}
 /* Gemeinde am Punkt: aktuelles Jahr, sonst Vorjahr (neue Grenzen erscheinen erst im Lauf des Jahres) */
@@ -1051,7 +1051,7 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+dOpts()+
     "<div class='hact' id='hact'>"+(!S.q&&L||S.q?"<div class='btns'>"+(!S.q&&L?"<button class='sec' id='res'>"+T("Letzte Suche fortsetzen")+"</button>":"")+
     (S.q?"<button class='sec' id='new'>"+T("Neue Suche")+"</button>":"")+"</div>":"")+
-    (!S.q&&L?"<p class='bsub'>"+T("Letzte Suche: {0} bis {1}, {2} gemerkt",TL[L.q.type],kchf(maxPrice(L.q.eq,L.q.inc)),L.saved.length)+"</p>":"")+"</div>"+gsField(1)+"</div></section>"+
+    "</div>"+gsField(1)+"</div></section>"+
     "<section class='pv pv2' id='dsec' aria-labelledby='dlh'><div class='pvhd'><h2 class='pvh' id='dlh'>"+T("Wohnen")+"</h2>"+
     "<p class='pvsub' id='dsub'>"+T("Alle Gemeinden im Kanton Zürich.")+"</p></div><div class='pvb'>"+
     dBlk(0,dAffordable(),"<div class='hero' id='hsec'><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div>")+dBlk(3,dRent())+dBlk(4,dTax())+"</div></section>"+
