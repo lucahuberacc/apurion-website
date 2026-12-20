@@ -331,7 +331,7 @@ li.ni.flash{animation:niflash 1.4s ease}@keyframes niflash{0%,40%{background:var
 .kv.hl>div{background:var(--field)}.kv.hl>div.t1{background:var(--t1)}.kv.hl>div.t2{background:var(--t2)}.kv.hl>div.t3{background:var(--t3)}.kv.hl>div.u2{background:var(--u2)}.kv.hl>div.u3{background:var(--u3)}
 .ndist{font-size:.74rem;font-weight:650;color:var(--accent);margin-right:6px}
 a.chip{text-decoration:none;color:inherit;display:inline-block}
-.yb{position:relative;margin:10px 0 4px;transition:height .45s cubic-bezier(.2,.8,.2,1)}
+.yb{position:relative;margin:10px 0 4px;transition:height .45s cubic-bezier(.2,.8,.2,1);overflow:clip}
 .ybr{position:absolute;left:0;right:0;top:0;height:2.125rem;display:grid;grid-template-columns:minmax(0,8.4em) 1fr 4.3em 2.2em;align-items:center;gap:8px;border:0;background:none;color:inherit;padding:0;text-align:left;cursor:pointer;
   transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .4s;-webkit-tap-highlight-color:transparent}
 .ybn{font-size:.86rem;font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ybn small{display:inline-block;width:1.7em;color:var(--muted);font-weight:500;font-size:.75rem}
@@ -1014,6 +1014,10 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     "<section class='pv pv2' id='dsec2' aria-labelledby='dih'><div class='pvhd'><h2 class='pvh' id='dih'>"+T("Investieren")+"</h2></div><div class='pvb'>"+
     dBlk(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+dBlk(2,dGrowth())+"</div></section>"+
 "<section class='pv pv5' id='msec'><div class='pvhd'><p class='dey'>"+T("Investieren")+"</p><h2 class='pvh'>"+T("Markt")+"</h2><p class='pvsub'>"+T("Zinsen, Meldungen und neue Bauprojekte.")+"</p></div><section class='card nws' id='cnews'><div class='spin sm'></div></section>"+
+    "</section>"+
+    "<section class='pv pv3' id='howsec'>"+howCards(true,true)+"</section>"+
+    /* Anmerkungen und «Über die Daten» ganz unten, weil allgemein (Wunsch Luca 20.12.2026) */
+    "<section class='pv pvx'>"+
     /* Anmerkungen eingeklappt (Wunsch Luca 20.12.2026: «zu viel»); die Hochzahlen ¹ ² öffnen sie */
     "<details class='fns' id='fns'><summary>"+T("Anmerkungen")+"</summary><ol>"+
     "<li id='fn1'><p id='tlx'></p><p>"+T("Ziehe auf der Zeitachse, um das Jahr der Karte zu wählen.")+"</p><p id='tln'>"+tlNote()+"</p></li>"+
@@ -1023,8 +1027,7 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr zu wenige Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
     "<p><b>"+T("Zeitachse:")+"</b> "+T("Angebotspreise Eigentumswohnungen und Angebotsmieten, ganze Schweiz, {0} = 100. Wüest Partner, via Schweizerische Nationalbank (Datenwürfel plimoincha). Rückblick, keine Prognose und keine Finanzberatung.",HY0)+"</p>"+
     "<p><b>"+T("Suche:")+"</b> "+T("zusätzlich Steuerfuss {0} (Statistisches Amt Kanton Zürich), Reisezeit mit dem ÖV nach Zürich HB (Schweizer Fahrplan, schnellste Verbindung mit Abfahrt 7–8 Uhr) und mit dem Auto (OpenStreetMap-Routing, ohne Verkehr).",DATA.meta.taxYear)+"</p>"+
-    "<p><b>"+T("Datenschutz:")+"</b> "+T("keine Registrierung. Deine Angaben bleiben nur in diesem Browser; die letzte Suche kannst du später fortsetzen.")+" "+T("Besuche werden anonym und ohne Cookies gezählt (GoatCounter).")+"</p></details></section>"+
-    "<section class='pv pv3' id='howsec'>"+howCards(true,true)+"</section>";
+    "<p><b>"+T("Datenschutz:")+"</b> "+T("keine Registrierung. Deine Angaben bleiben nur in diesem Browser; die letzte Suche kannst du später fortsetzen.")+" "+T("Besuche werden anonym und ohne Cookies gezählt (GoatCounter).")+"</p></details></section>";
   $("go").onclick=()=>{if(S.q)go("liste");else{S=fresh();save();go("suche")}};
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
