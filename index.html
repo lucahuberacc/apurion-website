@@ -386,7 +386,7 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
    Übersicht direkt auf der grauen Fläche statt in einer weissen Karte. --av = sichtbare Höhe ohne Kopf, Ortsleiste und Tab-Leiste */
 :root{--av:calc(100svh - 58px - 38px - 64px)}
 .pv0{padding-top:8px;padding-bottom:28px}.ihero{height:calc(100svh - 58px - 64px - 36px);min-height:500px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.imap{position:relative;width:100%;max-width:520px;flex:1 1 0;min-height:0;display:flex;align-items:center;cursor:pointer;user-select:none;-webkit-user-select:none}
+.imap{position:relative;width:100%;max-width:520px;flex:1 1 0;min-height:0;display:flex;align-items:center;padding-top:clamp(1.9rem,9vw,3rem);box-sizing:border-box;/* Platz für die Jahreszahl, damit breite Karten (TG, AG) sie nicht verdecken (Luca 20.12.2026) */cursor:pointer;user-select:none;-webkit-user-select:none}
 .imap.sl svg{animation:isl .35s ease}.imap.sr svg{animation:isr .35s ease}@keyframes isl{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes isr{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.imap.sl svg,.imap.sr svg{animation:none}}.imap svg{display:block;width:100%;height:auto;height:100%;max-height:none;margin:0 auto}
 .imap path{fill:var(--line);stroke:var(--bg);stroke-width:.6;transition:fill .45s ease}
@@ -1422,7 +1422,7 @@ function dMore(){document.querySelectorAll(".dmore").forEach(m=>m.onclick=()=>{c
    Suche und Baugesuche gibt es bisher nur für Zürich; «Gemeinden entdecken» zeigt für die anderen Kantone, was es dort gibt (dCanton). */
 function homeCanton(i){const zh=!i,h=$("hact");if(!h)return;
   h.querySelectorAll(".btns,.bsub").forEach(e=>e.hidden=!zh);let n=$("hactn");
-  if(!n){n=document.createElement("p");n.id="hactn";n.className="bsub";h.appendChild(n)}n.hidden=zh;n.textContent=zh?"":T("Die Suche nach passenden Gemeinden gibt es bisher nur für den Kanton Zürich.");
+  if(!n){n=document.createElement("p");n.id="hactn";n.className="bsub";h.appendChild(n)}/* nicht doppelt, wenn die Auswahl darüber denselben Hinweis zeigt (.fnote) */const dup=!!h.parentNode&&!!document.querySelector(".fnote");n.hidden=zh||dup;n.textContent=zh||dup?"":T("Die Suche nach passenden Gemeinden gibt es bisher nur für den Kanton Zürich.");
   dCanton(i);
   newsVis()}
 /* Kaufen vs. Mieten: Angebotspreise Eigentumswohnungen und Angebotsmieten, Schweiz (Wüest Partner via SNB), 2008 = 100 */
@@ -1724,9 +1724,10 @@ function focusPick(ctx){const q=qCur(),zh=!KI;
     "<p class='hint fnote' id='"+ctx+"fnote'></p>"}
 /* Kacheln sperren: Haus hat keine Miet- und Ertragsdaten; Suche nur Kanton Zürich */
 function focusSync(){const q=qCur(),house=q.type==="efh",zh=!KI;
-  document.querySelectorAll(".dob[data-f]").forEach(b=>{const off=!zh||(house&&FETW.includes(b.dataset.f));b.disabled=off;b.title=off?T(!zh?"Die Suche gibt es vorerst nur für den Kanton Zürich.":"Für Häuser gibt es keine Miet- und Ertragsdaten."):""});
+  /* anderer Kanton: Kacheln bleiben aktiv (ausgegraut wirkte «kaputt», Luca 20.12.2026), die Suche läuft im Kanton Zürich; der Hinweis darunter sagt es */
+  document.querySelectorAll(".dob[data-f]").forEach(b=>{const off=house&&FETW.includes(b.dataset.f);b.disabled=off;b.title=off?T("Für Häuser gibt es keine Miet- und Ertragsdaten."):""});
   document.querySelectorAll(".ftype button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===(house?"efh":"etw")));
-  document.querySelectorAll(".fnote").forEach(n=>{n.textContent=!zh?T("Die Suche gibt es vorerst nur für den Kanton Zürich."):house?T("Miete, Ertrag und Mietrendite gibt es nur für Wohnungen."):"";n.hidden=!n.textContent})}
+  document.querySelectorAll(".fnote").forEach(n=>{n.textContent=!zh?T("Die Suche gibt es vorerst nur für den Kanton Zürich – sie zeigt dir Zürcher Gemeinden."):house?T("Miete, Ertrag und Mietrendite gibt es nur für Wohnungen."):"";n.hidden=!n.textContent})}
 document.addEventListener("click",e=>{const tb=e.target.closest&&e.target.closest(".ftype button");if(tb){const q=qCur();q.type=tb.dataset.t;if(q.type==="efh"&&FETW.includes(q.focus))q.focus=null;S.qd=q;save();focusSync();return}
   const fb=e.target.closest&&e.target.closest(".dob[data-f]");if(fb&&!fb.disabled){const q=qCur();q.path=fb.dataset.p;q.focus=fb.dataset.f;S.qd=q;save();go("suche/2")}});
 function vSearch(step){const editing=!!S.q;const q=qCur();
