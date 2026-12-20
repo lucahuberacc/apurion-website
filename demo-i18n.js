@@ -205,3 +205,22 @@ Object.assign(window.I18N.fr,{"Übersicht": "Aperçu"});
 Object.assign(window.I18N.it,{"Übersicht": "Panoramica"});
 Object.assign(window.I18N.en,{"Übersicht": "Overview"});
 Object.assign(window.I18N.es,{"Übersicht": "Resumen"});
+/* Achseneinheit (20.12.2026) */
+Object.assign(window.I18N.fr,{"CHF/m\u00b2": "CHF/m\u00b2"});
+Object.assign(window.I18N.it,{"CHF/m\u00b2": "CHF/m\u00b2"});
+Object.assign(window.I18N.en,{"CHF/m\u00b2": "CHF/m\u00b2"});
+Object.assign(window.I18N.es,{"CHF/m\u00b2": "CHF/m\u00b2"});
+/* Name: Kachel und ⓘ (20.12.2026) */
+Object.assign(window.I18N.fr,{"Wofür steht apurion?": "À quoi correspond apurion ?", "Mehr über apurion": "En savoir plus sur apurion"});
+Object.assign(window.I18N.it,{"Wofür steht apurion?": "Cosa significa apurion?", "Mehr über apurion": "Di più su apurion"});
+Object.assign(window.I18N.en,{"Wofür steht apurion?": "What does apurion stand for?", "Mehr über apurion": "More about apurion"});
+Object.assign(window.I18N.es,{"Wofür steht apurion?": "¿Qué significa apurion?", "Mehr über apurion": "Más sobre apurion"});
+/* Themen kurz mit «Mehr erfahren» (20.12.2026) */
+Object.assign(window.I18N.fr,{"Mehr erfahren": "En savoir plus", "Platz 1: {0}, {1}": "1re place : {0}, {1}", "Weniger": "Moins"});
+Object.assign(window.I18N.it,{"Mehr erfahren": "Scopri di più", "Platz 1: {0}, {1}": "1° posto: {0}, {1}", "Weniger": "Meno"});
+Object.assign(window.I18N.en,{"Mehr erfahren": "Learn more", "Platz 1: {0}, {1}": "Top: {0}, {1}", "Weniger": "Less"});
+Object.assign(window.I18N.es,{"Mehr erfahren": "Más información", "Platz 1: {0}, {1}": "1.º puesto: {0}, {1}", "Weniger": "Menos"});
+Object.assign(window.I18N.fr,{"Wo Wohneigentum am wenigsten kostet.": "Là où être propriétaire coûte le moins.", "Wertzuwachs plus gesparte Miete, pro Jahr.": "Plus-value plus loyer économisé, par an.", "Wo die Preise am stärksten stiegen.": "Là où les prix ont le plus augmenté.", "Wo vier Zimmer am wenigsten Miete kosten.": "Là où quatre pièces se louent le moins cher.", "Wo die Gemeindesteuer am tiefsten ist.": "Là où l’impôt communal est le plus bas."});
+Object.assign(window.I18N.it,{"Wo Wohneigentum am wenigsten kostet.": "Dove la proprietà costa meno.", "Wertzuwachs plus gesparte Miete, pro Jahr.": "Aumento di valore più affitto risparmiato, all’anno.", "Wo die Preise am stärksten stiegen.": "Dove i prezzi sono saliti di più.", "Wo vier Zimmer am wenigsten Miete kosten.": "Dove quattro locali costano meno d’affitto.", "Wo die Gemeindesteuer am tiefsten ist.": "Dove l’imposta comunale è più bassa."});
+Object.assign(window.I18N.en,{"Wo Wohneigentum am wenigsten kostet.": "Where owning costs least.", "Wertzuwachs plus gesparte Miete, pro Jahr.": "Value growth plus rent saved, per year.", "Wo die Preise am stärksten stiegen.": "Where prices rose most.", "Wo vier Zimmer am wenigsten Miete kosten.": "Where four rooms rent for least.", "Wo die Gemeindesteuer am tiefsten ist.": "Where municipal tax is lowest."});
+Object.assign(window.I18N.es,{"Wo Wohneigentum am wenigsten kostet.": "Donde ser propietario cuesta menos.", "Wertzuwachs plus gesparte Miete, pro Jahr.": "Revalorización más alquiler ahorrado, por año.", "Wo die Preise am stärksten stiegen.": "Donde más subieron los precios.", "Wo vier Zimmer am wenigsten Miete kosten.": "Donde cuatro habitaciones se alquilan más barato.", "Wo die Gemeindesteuer am tiefsten ist.": "Donde el impuesto municipal es más bajo."});
