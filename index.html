@@ -177,7 +177,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .loc circle{fill:var(--ink);stroke:var(--card);stroke-width:5}.loc circle.ring{fill:none;stroke:var(--accent);stroke-width:9;opacity:.9;animation:pulse 1.6s ease-out 2}
 @keyframes pulse{0%{opacity:0;stroke-width:30}100%{opacity:.9;stroke-width:9}}@media (prefers-reduced-motion:reduce){.loc circle.ring{animation:none}}.loc small{display:block;color:var(--muted);font-size:.78rem}.loc b{display:block;font-size:1.1rem;margin:2px 0}.loc span{display:block;font-size:.9rem}
 .loc .lkey{font-size:.75rem;color:var(--muted);margin-top:8px}.loc .lkey span{display:inline-block;white-space:nowrap;font-size:inherit;margin-right:10px}.lkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px -1px 0}.lkey .k1{background:var(--accent)}.lkey .k2{background:var(--ink);border-radius:50%}
-.nws h3{margin:0 0 .5rem;font-size:1.05rem}.rtt[hidden]{display:none}.mtabs{margin:0 0 12px;overflow-x:auto;scrollbar-width:none}.mtabs::-webkit-scrollbar{display:none}.mtabs button{flex:1 0 auto;white-space:nowrap;font-size:.9rem;padding-left:14px;padding-right:14px}.mtabs button[hidden]{display:none}.nic .nhl{font-weight:600;margin:0 0 2px}.nic .ns{margin:0}.nic .ndb{padding:0;font-size:inherit}.ndt{margin-top:6px}.spin.sm{width:20px;height:20px;margin:12px auto}
+.nws h3{margin:0 0 .5rem;font-size:1.05rem}.rtt[hidden]{display:none}.nzh{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.nzh:first-child{margin-top:0;padding-top:0;border-top:0}.mtabs{margin:0 0 12px;overflow-x:auto;scrollbar-width:none}.mtabs::-webkit-scrollbar{display:none}.mtabs button{flex:1 0 auto;white-space:nowrap;font-size:.9rem;padding-left:14px;padding-right:14px}.mtabs button[hidden]{display:none}.nic .nhl{font-weight:600;margin:0 0 2px}.nic .ns{margin:0}.nic .ndb{padding:0;font-size:inherit}.ndt{margin-top:6px}.spin.sm{width:20px;height:20px;margin:12px auto}
 .nsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}.nsum div{background:var(--field);border-radius:12px;padding:8px 10px}.nsum b{display:block;font-size:1.2rem}.nsum small{font-size:.72rem;color:var(--muted)}
 .ni{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:start}.nb{min-width:0}
 .nico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-top:2px;background:var(--field);color:var(--muted)}.nico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -1857,7 +1857,8 @@ function fItem(it){return "<li class='ni'>"+nico("fin")+"<div class='nb'><div cl
   "<p class='nt'>"+(httpsUrl(it.u)?"<a class='nflink' href='"+esc(httpsUrl(it.u))+"' target='_blank' rel='noopener'>"+esc(it.t)+" ↗</a>":esc(it.t))+"</p></div></li>"}
 /* Zins-Ticker über den News: Hypothekarzinsen im Neugeschäft (SNB-Datenportal, data/rates.json), Verlauf 10 J. der letzten 24 Monate */
 let RTS=null;function rateData(){const j=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
-  return RTS||(RTS=Promise.all([j("data/rates.json"),j("data/bund.json")]).then(([r,b])=>{if(r&&b&&b.now)r.bund=b;return r}))}
+  /* ein fehlgeschlagener Abruf (z. B. während eines Deploys) wird nicht gemerkt, damit der nächste Aufruf es erneut versucht */
+  return RTS||(RTS=Promise.all([j("data/rates.json"),j("data/bund.json")]).then(([r,b])=>{if(!r)RTS=null;if(r&&b&&b.now)r.bund=b;return r}))}
 function rateTicker(R){if(!R||!R.fix10)return "";
   /* Richtsätze (publizierte Zinssätze am Monatsende, SNB-Erhebung ZISA_B): Median und Quartile über die Bankstellen, ungewichtet; Fallback Mittelwert, solange rates.json noch keine Quantile hat */
   const pc=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",mon=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
@@ -1902,8 +1903,8 @@ function rcWire(){if(rcWire.on)return;rcWire.on=1;
   document.addEventListener("pointermove",move,{passive:true});document.addEventListener("pointerdown",move,{passive:true});document.addEventListener("pointerout",e=>{if(e.target.closest&&e.target.closest(".rchart")&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest(".rchart")))out(e)})}
 /* Markt (Wunsch Luca 20.12.2026): drei Tabs statt einer langen Karte – Zinsen, Meldungen (SNB/BFS), Neubauten (nur Kanton Zürich) */
 let MTAB=0;
-function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,bt=$("mt2");
-  if(bt){bt.hidden=!zh;if(!zh&&MTAB===2)mShow(nb.querySelector("#mt0:not([hidden])")?0:1)}
+function newsVis(){const nb=$("cnews");if(!nb||nb.querySelector(".spin"))return;const zh=!KI,z=nb.querySelector(".nzh"),bt=$("mt1");if(z)z.hidden=!zh;
+  if(bt){bt.hidden=!nb.querySelector(".nfl")&&!zh;if(bt.hidden&&MTAB===1)mShow(0)}
   nb.hidden=!nb.querySelector(".mtabs button:not([hidden])")}
 function mShow(i){MTAB=i;document.querySelectorAll(".mtabs button").forEach(b=>{const on=+b.dataset.i===i;b.setAttribute("aria-selected",on);b.setAttribute("aria-pressed",on)});
   document.querySelectorAll(".mpn").forEach(p=>p.hidden=+p.dataset.i!==i)}
@@ -1913,17 +1914,20 @@ function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateDat
   const FL=F&&F.items?((F.items[LANG==="de"?"de":LANG==="fr"?"fr":"en"]||F.items.de||[]).filter(i=>(i.d||"")>=cs)):[];
   const RT=rateTicker(R);if(!L.length&&!FL.length&&!RT){box.remove();return}
   const F3=FL.slice(0,3),snb=F3.some(i=>i.s==="SNB"),bfs=F3.some(i=>i.s!=="SNB");
-  const P=[[RT,"Zinsen",RT],
-    [FL.length,"Meldungen","<ul class='nl'>"+F3.map(fItem).join("")+"</ul><p class='hint'>"+T("Quelle: {0}. Stand {1}.",(snb?(httpsUrl(F.srcUrl)?"<a href='"+esc(httpsUrl(F.srcUrl))+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>":T("Schweizerische Nationalbank")):"")+(snb&&bfs?", ":"")+(bfs?T("Bundesamt für Statistik"):""),F?new Date(F.updated).toLocaleDateString(LOC()):"")+"</p>"],
-    [L.length,"Neubauten","<p class='nsub'>"+T("Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p><ul class='nl' id='nlc'>"+L.slice(0,3).map(nItemC).join("")+"</ul>"+
-      (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)]];
+  /* zwei Tabs (Wunsch Luca 20.12.2026): Zinsen | News = Meldungen von SNB/BFS und neue Wohnbauprojekte (nur Kanton Zürich) */
+  const fin=FL.length?"<ul class='nl nfl'>"+F3.map(fItem).join("")+"</ul><p class='hint'>"+T("Quelle: {0}. Stand {1}.",(snb?(httpsUrl(F.srcUrl)?"<a href='"+esc(httpsUrl(F.srcUrl))+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>":T("Schweizerische Nationalbank")):"")+(snb&&bfs?", ":"")+(bfs?T("Bundesamt für Statistik"):""),F?new Date(F.updated).toLocaleDateString(LOC()):"")+"</p>":"";
+  const nb=L.length?"<div class='nzh'><p class='nsub'>"+T("Neubauten")+" · "+T("Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p><ul class='nl' id='nlc'>"+L.slice(0,3).map(nItemC).join("")+"</ul>"+
+      (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)+"</div>":"";
+  const P=[[RT,"Zinsen",RT],[fin||nb,"Meldungen",fin+nb]];
   if(!P[MTAB][0])MTAB=P.findIndex(p=>p[0]);
   box.innerHTML="<div class='seg mtabs' role='tablist' aria-label='"+T("Markt")+"'>"+P.map((p,i)=>"<button type='button' role='tab' id='mt"+i+"' data-i='"+i+"' aria-controls='mp"+i+"' aria-selected='"+(i===MTAB)+"' aria-pressed='"+(i===MTAB)+"'"+(p[0]?"":" hidden")+">"+T(p[1])+"</button>").join("")+"</div>"+
     P.map((p,i)=>p[0]?"<div class='mpn' role='tabpanel' id='mp"+i+"' data-i='"+i+"' aria-labelledby='mt"+i+"'"+(i===MTAB?"":" hidden")+">"+p[2]+"</div>":"").join("");
   box.querySelector(".mtabs").onclick=e=>{const b=e.target.closest("button[data-i]");if(b)mShow(+b.dataset.i)};
   box.onclick=e=>{const d=e.target.closest(".ndb");if(!d)return;const x=d.closest(".nb").querySelector(".ndt"),op=x.hidden;x.hidden=!op;d.setAttribute("aria-expanded",op);d.textContent=T(op?"Weniger":"Details")};
   if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(nItemC).join("");$("nmore").remove()};
-  newsVis()})}
+  newsVis();
+  /* Zinsen nicht geladen (z. B. Deploy oder Funkloch): einmal nach 4 s neu versuchen */
+  if(!RT&&!newsStart.r){newsStart.r=1;setTimeout(()=>{if($("cnews"))newsStart()},4000)}else if(RT)newsStart.r=0})}
 
 /* ---------------- Gemeindedetail ---------------- */
 /* Balken mit Skala: y-Achse ab 0 in CHF, ein Balken pro Jahr 2008–2025, fehlende Jahre markiert */
