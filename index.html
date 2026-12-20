@@ -368,6 +368,24 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .dob[aria-pressed=true]{border-color:var(--accent);background:var(--accent2)}.dob[aria-pressed=true] b{color:var(--accent)}
 .dob.dman{border-color:var(--accf);background:var(--accf);color:#fff}.dob.dman span{color:#fff}.dob.dman:hover{background:var(--accfh,var(--accf))}
 #dsec,#dsec2,#hsec,#howsec,#msec,.dblk{scroll-margin-top:100px}.dblk{margin:0 0 28px}
+/* Ein Thema = ein Bildschirm wie apple.com (Wunsch Luca 20.12.2026): Titel, Zeile, Knopf und Übersicht passen auf eine Höhe;
+   Übersicht direkt auf der grauen Fläche statt in einer weissen Karte. --av = sichtbare Höhe ohne Kopf, Ortsleiste und Tab-Leiste */
+:root{--av:calc(100svh - 58px - 38px - 64px)}
+.dblk{box-sizing:border-box;min-height:var(--av);display:flex;flex-direction:column;justify-content:center;margin:0;padding:20px 0}
+.dblk+.dblk{margin-top:0;padding-top:32px}
+.dblk>.dey{margin:0 0 2px}.dblk>.dbh{font-size:clamp(1.45rem,6vw,1.9rem);margin:0 0 4px}
+.dtz{margin:0 auto 12px;font-size:.98rem}.dlm{margin:0 0 14px}.dlmb.cta{min-width:0;padding:9px 22px;font-size:.95rem;border-radius:999px}
+.dblk.col .dpn>.card:first-child{background:transparent;padding:0;box-shadow:none}
+.dblk.col .dpn>.card:first-child>b{display:block;text-align:center;font-size:.95rem}
+.dblk.col .dpn>.card:first-child>.hint{text-align:center;font-size:.8rem}.dblk.col .dpn>.card:first-child>sup,.dblk.col .dpn>.card:first-child>.fnr{display:none}
+.dblk.col .dpn>.card:first-child svg{max-height:calc(var(--av) - 290px);width:100%;margin:0 auto}
+#hsec .kmt{margin:4px 0 6px;font-size:1rem}.dblk.col #hsec .kmt,.dblk.col #hsec .hinfo{display:none}.dblk.col #hsec .hmap{background:transparent;box-shadow:none}#hsec .hmap svg{max-height:calc(var(--av) - 300px)}
+#hsec>.ktabs,#hsec .ktabs{margin-bottom:6px}
+/* Auswahl oben passt auf einen Bildschirm */
+.pv1{padding-top:16px;padding-bottom:24px}.pv1 .htitle{margin:0 0 10px;font-size:clamp(1.6rem,6.6vw,2.6rem)}.pv1 .pvhd>.pvsub{display:none}
+.pv1 .kpick{margin:4px 0 0}.pv1 .dopt{margin:12px 0 4px;gap:8px}.pv1 .dob{min-height:58px;padding:9px 12px;gap:1px;border-radius:14px}.pv1 .dob b{font-size:.98rem}.pv1 .dob span{font-size:.76rem}
+.pv1 .gsr{margin-top:10px}
+
 /* weisse Spur zwischen den Themen wie apple.com (Wunsch Luca 20.12.2026): jede Rangliste bekommt dieselbe 12-px-Trennlinie über die ganze Breite wie die Abschnitte */
 .dblk>.dey,.dblk>.dbh{justify-content:center;text-align:center}.dblk>.dbh{font-size:clamp(1.5rem,6vw,2rem);margin:4px 0 6px}
 .dtz{margin:0 auto 14px;text-align:center;font-size:1.05rem;color:var(--muted);max-width:30em}.dtz:empty{display:none}.dlm{justify-content:center;margin:0 0 22px}.dlm[hidden]{display:none}
