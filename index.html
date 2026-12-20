@@ -376,7 +376,11 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .imap.sl svg{animation:isl .35s ease}.imap.sr svg{animation:isr .35s ease}@keyframes isl{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes isr{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.imap.sl svg,.imap.sr svg{animation:none}}.imap svg{display:block;width:100%;height:auto;max-height:calc(100svh - 58px - 64px - 360px);margin:0 auto}
 .imap path{fill:var(--line);stroke:var(--bg);stroke-width:.6;transition:fill .45s ease}
-.iyr{position:absolute;left:0;bottom:4%;font-size:clamp(1.6rem,8vw,2.6rem);font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}
+.iyr{position:absolute;left:0;top:0;font-size:clamp(1.6rem,8vw,2.6rem);font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}
+.ileg{position:absolute;right:0;top:6%;bottom:12%;width:64px;pointer-events:none}
+.ilb{position:absolute;right:0;top:0;bottom:22px;width:8px;border-radius:4px}.ilt{position:absolute;right:14px;top:0;bottom:22px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:.66rem;color:var(--muted);line-height:1}
+.ina{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:4px;font-size:.62rem;color:var(--muted);white-space:nowrap}.ina i{width:8px;height:8px;border-radius:2px;background:var(--line)}
+#ihi{margin:0 0 6px}#ihi:empty{display:none}
 .ikt{margin:6px 0 4px;font-size:.9rem;font-weight:600;color:var(--muted)}.pv0 .kpick{margin:0 0 4px}.pv0 .kpick span{display:none}
 .pv0 .htitle{margin:14px 0 6px;font-size:clamp(1.7rem,7vw,2.8rem);font-weight:700;letter-spacing:-.035em;line-height:1.07}.pv0 .pvsub{margin:0 auto 14px;max-width:30em;font-size:.98rem}
 .pv0 .btns{justify-content:center}.pv0 .cta{min-width:0;padding:10px 26px;border-radius:999px}.ihint{margin:10px 0 0;font-size:.75rem;color:var(--muted)}
@@ -1071,9 +1075,9 @@ function vAbout(){setTop("","Start");const x=apx();
    Ohne Bewegung (prefers-reduced-motion) sofort der neuste Stand. Rein dekorativ, Tippen auf die Karte führt zu den Optionen. */
 function introHero(){const M=DATA.meta.map;
   return "<section class='pv pv0' id='intro' aria-labelledby='h1t'><div class='ihero'>"+
-    "<div class='imap' id='imap' aria-hidden='true'><svg viewBox='0 0 "+M.w+" "+M.h+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg><span class='iyr' id='iyr'></span></div>"+
+    "<div class='imap' id='imap' aria-hidden='true'><svg viewBox='0 0 "+M.w+" "+M.h+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg><span class='iyr' id='iyr'></span><div class='ileg' id='ileg'></div></div>"+
     /* Kanton gleich hier wählbar (Wunsch Luca 20.12.2026); Name der Karte darüber */
-    "<p class='ikt' id='ikt'>"+kTitle(KI)+"</p>"+kPick()+
+    "<p class='ikt' id='ikt'>"+kTitle(KI)+"</p><p class='ihint' id='ihi'></p>"+kPick()+
     "<h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+
     "<div class='btns'><button type='button' class='cta' id='igo'>"+T("Entdecken")+"</button></div>"+
@@ -1087,7 +1091,7 @@ function introWire(){const box=$("imap");if(!box)return;
   box.onpointermove=e=>{if(x0!=null&&Math.abs(e.clientX-x0)>12)mv=true};
   box.onpointerup=e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
     if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3){const n=KI+(dx<0?1:-1);if(n>=0&&n<KT.length){box.classList.remove("sl","sr");void box.offsetWidth;box.classList.add(dx<0?"sl":"sr");kSet(n,true)}return}
-    if(!mv)to()};
+    if(!mv){const pth=e.target.closest&&e.target.closest("path");if(pth&&!KI&&DATA.m[pth.dataset.b]){go("gemeinde/"+pth.dataset.b);return}to()}};
   box.onpointercancel=()=>{x0=null};
   const io0=introWire.io;if(io0)io0.disconnect();introCanton()}
 /* Karte des gewählten Kantons zeichnen und abspielen (Zürich aus DATA, übrige aus cantons.json) */
@@ -1098,6 +1102,15 @@ function introCanton(){const box=$("imap");if(!box)return;const k=KT[KI],kt=$("i
     else{const c=KC&&KC.c[k];if(!c)return false;w=c.w;h=c.h;sh=c.shapes;val=(b,y)=>kVal(c,b,y);col=kScale(c).col;ys=c.years||null}
     box.querySelector("svg").outerHTML="<svg viewBox='0 0 "+w+" "+h+"'><g>"+Object.entries(sh).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg>";
     const sv=box.querySelector("svg"),ps=[...sv.querySelectorAll("path")],yl=$("iyr");
+    /* senkrechte Farbskala rechts neben der Karte (Wunsch Luca 20.12.2026), plus «zu wenige Verkäufe»; Werte des letzten Jahres, 5.–95. Perzentil */
+    /* gleiche Spanne wie die Farbskala: Zürich feste Klassen (800k–2 Mio.), übrige Kantone alle Jahre */
+    const yrs=ys?Array.from({length:ys[1]-ys[0]+1},(_,i)=>ys[0]+i):[null];
+    const lv=KI?Object.keys(sh).flatMap(b=>yrs.map(y=>val(b,y))).filter(v=>v>0).sort((a,b)=>a-b):[HBRK[0],HBRK[HBRK.length-1]],q=t=>KI?lv[Math.min(lv.length-1,Math.floor(t*(lv.length-1)))]:(t<.5?lv[0]:lv[1]);
+    const fm=KI?(v=>kfmt(KC.c[k],v).replace(/^CHF /,"")):(v=>v>=1e6?(v/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+" "+T("Mio."):Math.round(v/1000)+"k");
+    if(!KI||lv.length>3){const lo=q(.05),hi=q(.95),L=v=>Math.exp(Math.log(lo)+(Math.log(hi)-Math.log(lo))*v),st=[1,.8,.6,.4,.2,0].map((t,i)=>col(L(t))+" "+(i*20)+"%");
+      $("ileg").innerHTML="<div class='ilb' style='background:linear-gradient(180deg,"+st.join(",")+")'></div><div class='ilt'><span>"+fm(hi)+"</span><span>"+fm(L(.5))+"</span><span>"+fm(lo)+"</span></div>"+
+        "<span class='ina'><i></i>"+T("zu wenige Verkäufe")+"</span>"}else $("ileg").innerHTML="";
+    $("ihi").textContent=KI?"":T("Tippe auf eine Gemeinde, um sie zu öffnen.");
     const paint=y=>{ps.forEach(p=>{const v=val(p.dataset.b,y);p.style.fill=v?col(v):""});yl.textContent=ys?y:""};
     if(!ys){requestAnimationFrame(()=>paint(null));return true}
     const play=()=>{cancelAnimationFrame(introWire.t);let y=ys[0];paint(y);const t0=performance.now(),st=Math.max(180,Math.min(400,4000/Math.max(1,ys[1]-ys[0])));
