@@ -187,3 +187,8 @@ Object.assign(window.I18N.en,{"Zinsen, Meldungen und neue Bauprojekte.": "Rates,
 Object.assign(window.I18N.es,{"Zinsen, Meldungen und neue Bauprojekte.": "Tipos, comunicados y nuevos proyectos de construcción.", "Zinsen": "Tipos", "Meldungen": "Comunicados", "Neubauten": "Obra nueva", "Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.": "Grandes proyectos de vivienda del boletín oficial, últimos {0} días.", "Details": "Detalles", "Weniger": "Menos"});
 Object.assign(window.I18N.en,{"Meldungen":"News"});Object.assign(window.I18N.fr,{"Meldungen":"Actualités"});Object.assign(window.I18N.it,{"Meldungen":"Notizie"});Object.assign(window.I18N.es,{"Meldungen":"Noticias"});
 Object.assign(window.I18N.en,{"Zinsen, Meldungen und neue Bauprojekte.":"Rates, news and new builds."});
+/* Spalten Wohnen / Investieren (20.12.2026) */
+Object.assign(window.I18N.fr,{"Wohnen": "Habiter", "Investieren": "Investir"});
+Object.assign(window.I18N.it,{"Wohnen": "Abitare", "Investieren": "Investire"});
+Object.assign(window.I18N.en,{"Wohnen": "Live", "Investieren": "Invest"});
+Object.assign(window.I18N.es,{"Wohnen": "Vivir", "Investieren": "Invertir"});
