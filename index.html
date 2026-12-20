@@ -373,7 +373,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .dtz{margin:0 auto 14px;text-align:center;font-size:1.05rem;color:var(--muted);max-width:30em}.dtz:empty{display:none}.dlm{justify-content:center;margin:0 0 22px}.dlm[hidden]{display:none}
 .dtop{list-style:none;counter-reset:t;margin:0 auto;padding:0;max-width:420px}.dtop[hidden]{display:none}.dtop li{counter-increment:t;display:flex;gap:12px;align-items:baseline;padding:12px 4px;border-top:1px solid var(--line)}
 .dtop li:first-child{border-top:0}.dtop li::before{content:counter(t);width:1.2em;color:var(--muted);font-size:.9rem}.dtop li span{flex:1;font-weight:600}.dtop li b{font-variant-numeric:tabular-nums}
-.dpn[hidden]{display:none}#hsec{margin-bottom:8px}
+.dblk.col .dpn>*:not(:first-child),.dblk.col #dp0{display:none}#hsec{margin-bottom:8px}
 .dblk+.dblk{position:relative;margin-top:52px;padding-top:48px}.dblk+.dblk::before{content:"";position:absolute;top:0;left:calc(50% - 50vw);width:100vw;height:12px;background:var(--card)}.dblk[hidden]{display:none}
 .dbh{display:flex;align-items:center;gap:.4em;margin:8px 4px 12px;font-size:1.3rem;letter-spacing:-.01em}.dbh .dico{width:1.05em;height:1.05em}.dob.dman{grid-column:1/-1}.dcolg{display:grid;grid-row:span 4;grid-template-rows:subgrid;gap:10px;min-width:0;align-content:start}.dtabs{overflow-x:auto;scrollbar-width:none;margin-left:-4px;margin-right:-4px;padding:2px 4px}.dtabs::-webkit-scrollbar{display:none}.dtabs button{flex:1 0 auto;font-size:.9rem;padding-left:14px;padding-right:14px}
 @keyframes dIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes dGrow{from{width:0}}
@@ -1244,8 +1244,8 @@ function dTax(){const D=Object.entries(DATA.m).filter(([b,m])=>m.tax!=null).map(
     dCard(T("Tiefster Steuerfuss"),T("Steuerfuss {0}",ty),dRank("dr4",D,D[D.length-1].v))}
 function dWire(){if(!dWire.kp){dWire.kp=1;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".kpick button");if(b)kSet(+b.dataset.ki,true)})}
   if(!$("dsec"))return;dMore();dTease();
-  if(!dWire.lm){dWire.lm=1;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".dlmb");if(!b)return;const dp=$("dp"+b.dataset.i),op=dp.hidden;
-    dp.hidden=!op;b.setAttribute("aria-expanded",op);b.textContent=T(op?"Weniger":"Mehr erfahren");const tp=$("dtop"+b.dataset.i);if(tp)tp.hidden=op;
+  if(!dWire.lm){dWire.lm=1;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".dlmb");if(!b)return;const bk=b.closest(".dblk"),op=bk.classList.contains("col");
+    bk.classList.toggle("col",!op);b.setAttribute("aria-expanded",op);b.textContent=T(op?"Weniger":"Mehr erfahren");
     if(op){dShow();dispatchEvent(new Event("resize"))}else b.closest(".dblk").scrollIntoView({block:"start"})})}
   /* Optionen oben springen zum passenden Abschnitt (Wunsch Luca 20.12.2026): Günstig → Karte, Ertrag/Wachstum/Miete/Steuern → Rangliste, Markt → Zinsen und News, Eigene Auswahl → So funktioniert's */
   const o=$("dopt");if(o)o.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;let to=b.dataset.to;
@@ -1255,17 +1255,15 @@ function dWire(){if(!dWire.kp){dWire.kp=1;document.addEventListener("click",e=>{
 /* ohne «Rangliste:», stattdessen das Symbol der Option (Wunsch Luca 20.12.2026) */
 /* Alle fünf Ranglisten untereinander (Wunsch Luca 20.12.2026): Wohnen – Günstig, Miete, Steuern; Investieren – Ertrag, Wachstum. Kopf: Symbol + Sicht */
 /* Karte gehört zur Sicht Günstig (Wunsch Luca 20.12.2026): pre = Inhalt vor der Rangliste, bleibt beim Kantonswechsel stehen */
-function dBlk(i,html,pre){return "<div class='dblk' id='db"+i+"'>"+(i===0||i===1?"":"<p class='dey'>"+T(i===2?"Investieren":"Wohnen")+"</p>")+"<h3 class='dbh'>"+dIco(i)+"<span>"+T(DOPT[i])+"</span></h3>"+
+function dBlk(i,html,pre){return "<div class='dblk col' id='db"+i+"'>"+(i===0||i===1?"":"<p class='dey'>"+T(i===2?"Investieren":"Wohnen")+"</p>")+"<h3 class='dbh'>"+dIco(i)+"<span>"+T(DOPT[i])+"</span></h3>"+
   /* kurz wie apple.com (Wunsch Luca 20.12.2026): eine Zeile, «Mehr erfahren», ein Bild (Karte bzw. Top 3); die Aufschlüsselung erst auf Wunsch */
   "<p class='dtz' id='dtz"+i+"'>"+T(DTAG[i])+"</p><div class='btns dlm'><button type='button' class='cta dlmb' data-i='"+i+"' aria-expanded='false' aria-controls='dp"+i+"'>"+T("Mehr erfahren")+"</button></div>"+
-  (pre||"")+(pre?"":"<ol class='dtop' id='dtop"+i+"'></ol>")+"<div class='dpn' id='dp"+i+"' hidden>"+html+"</div></div>"}
+  /* zuerst die Übersicht (Karte bzw. erstes Diagramm), «Mehr erfahren» zeigt die Details (Wunsch Luca 20.12.2026) */
+  (pre||"")+"<div class='dpn' id='dp"+i+"'>"+html+"</div></div>"}
 const DTAG=["Wo Wohneigentum am wenigsten kostet.","Wertzuwachs plus gesparte Miete, pro Jahr.","Wo die Preise am stärksten stiegen.","Wo vier Zimmer am wenigsten Miete kosten.","Wo die Gemeindesteuer am tiefsten ist."];
-/* Teaser aus der Rangliste des Blocks: Platz 1 als Zeile, Platz 1–3 als kleine Liste */
-function dTease(){document.querySelectorAll(".dblk").forEach(b=>{const i=b.id.slice(2),dp=$("dp"+i),z=$("dtz"+i),tp=$("dtop"+i);if(!dp||!z)return;
-  const ybs=dp.querySelectorAll(".yb"),yb=ybs[ybs.length-1],rows=yb?[...yb.querySelectorAll(".ybr")].sort((p,q)=>p.dataset.i-q.dataset.i).slice(0,3):[];
-  const it=rows.map(r=>{const n=r.querySelector(".ybn"),sm=n&&n.querySelector("small"),nm=n?n.textContent.slice(sm?sm.textContent.length:0).replace(/\*$/,"").trim():"",v=r.querySelector("b");return {nm,v:v?v.textContent:""}});
-  if(tp)tp.innerHTML=it.map(x=>"<li><span>"+esc(x.nm)+"</span><b>"+esc(x.v)+"</b></li>").join("");
-  const bt=b.querySelector(".dlmb");if(bt)bt.parentNode.hidden=!dp.innerHTML.trim()})}
+/* «Mehr erfahren» nur, wenn es über die Übersicht hinaus Details gibt */
+function dTease(){document.querySelectorAll(".dblk").forEach(b=>{const i=b.id.slice(2),dp=$("dp"+i),bt=b.querySelector(".dlmb");if(!dp||!bt)return;
+  bt.parentNode.hidden=i==="0"?!dp.innerHTML.trim():dp.children.length<2})}
 function dShow(){yPlace();dTease()}
 function dMore(){document.querySelectorAll(".dmore").forEach(m=>m.onclick=()=>{const el=$(m.dataset.r),all=m.dataset.all!=="1";m.dataset.all=all?"1":"";
     el.querySelectorAll(".ybr").forEach(r=>{const off=!all&&+r.dataset.i>=DLIM;r.classList.toggle("off",off);r.tabIndex=off?-1:0});
