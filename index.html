@@ -376,7 +376,7 @@ a.chip{text-decoration:none;color:inherit;display:inline-block}
 .imap path{fill:var(--line);stroke:var(--bg);stroke-width:.6;transition:fill .45s ease}
 .iyr{position:absolute;left:0;bottom:4%;font-size:clamp(1.6rem,8vw,2.6rem);font-weight:800;letter-spacing:-.03em;color:var(--ink);opacity:.85;font-variant-numeric:tabular-nums}
 .pv0 .htitle{margin:14px 0 6px;font-size:clamp(1.7rem,7vw,2.8rem);font-weight:700;letter-spacing:-.035em;line-height:1.07}.pv0 .pvsub{margin:0 auto 14px;max-width:30em;font-size:.98rem}
-.pv0 .btns{justify-content:center}.pv0 .cta{min-width:0;padding:10px 26px;border-radius:999px}.ihint{margin:10px 0 0;font-size:.78rem;color:var(--muted);background:none;border:0;cursor:pointer}
+.pv0 .btns{justify-content:center}.pv0 .cta{min-width:0;padding:10px 26px;border-radius:999px}.ihint{margin:10px 0 0;font-size:.75rem;color:var(--muted)}
 #optsec{scroll-margin-top:58px;padding-top:20px}
 .mcar{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(50% - 50vw);padding:4px calc(50vw - min(43vw,320px)) 8px;-webkit-overflow-scrolling:touch}
 .mcar::-webkit-scrollbar{display:none}
@@ -1069,21 +1069,20 @@ function introHero(){const M=DATA.meta.map;
     "<h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+
     "<div class='btns'><button type='button' class='cta' id='igo'>"+T("Entdecken")+"</button></div>"+
-    "<button type='button' class='link ihint' id='irp'>↻ "+T("Wohnungspreise im Kanton Zürich, {0}–{1}",HY0,HY1)+"</button></div></section>"}
+    "<p class='ihint'>"+T("Wohnungspreise im Kanton Zürich, {0}–{1}",HY0,HY1)+"</p></div></section>"}
 function introWire(){const sv=document.querySelector("#intro svg");if(!sv)return;const ps=[...sv.querySelectorAll("path")],yl=$("iyr");
   const paint=y=>{ps.forEach(p=>{const m=DATA.m[p.dataset.b],v=m&&m.etw&&m.etw[y];p.style.fill=v?hcol(v):""});yl.textContent=y};
   const to=()=>{const o=$("optsec");if(o)o.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
   $("igo").onclick=to;sv.parentNode.onclick=to;
-  /* Abspielen erst, wenn die Karte sichtbar ist und die Seite im Vordergrund; nach dem Wegscrollen beim Zurückkommen erneut; ↻ spielt immer (auch bei reduzierter Bewegung) */
+  /* Abspielen erst, wenn die Karte sichtbar ist und die Seite im Vordergrund; nach dem Wegscrollen beim Zurückkommen erneut (kein Knopf, Wunsch Luca) */
   const play=()=>{cancelAnimationFrame(introWire.t);let y=HY0;paint(y);const t0=performance.now();
     const tick=now=>{if(!document.body.contains(sv))return;const ny=Math.min(HY1,HY0+Math.floor((now-t0-400)/230));if(ny>y){y=ny;paint(y)}if(y<HY1)introWire.t=requestAnimationFrame(tick)};
     introWire.t=requestAnimationFrame(tick)};
-  $("irp").onclick=e=>{e.stopPropagation();play()};
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){paint(HY1);return}
   paint(HY0);let away=true;
   const start=()=>{if(document.visibilityState!=="visible")return;away=false;setTimeout(play,300)};
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(!document.body.contains(sv)){io.disconnect();return}const r=es[es.length-1].intersectionRatio;
-      if(r>=.4&&away)start();else if(r<.05)away=true},{threshold:[0,.05,.4]});io.observe(sv)}else play();
+      if(r>=.6&&away)start();else if(r<.3)away=true},{threshold:[0,.3,.6]});io.observe(sv)}else play();
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&document.body.contains(sv)&&away===false&&$("iyr").textContent==String(HY0))play()})}
 function vStart(){setTop(null,null,null,true);const L=lastSearch();
   $("view").innerHTML=introHero()+"<section class='pv pv1' id='optsec' aria-label='"+esc(T("Wähle eine Sicht"))+"'><div class='pvhd'>"+dOpts()+
