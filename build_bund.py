@@ -39,6 +39,8 @@ def main():
             d = f"{m.group(4)}-{m.group(3)}-{m.group(2)}"; y = float(m.group(1).replace(",", "."))
             if abs(y) < 6 and date.fromisoformat(d) > date.today() - timedelta(days=10):
                 daily[d] = round(y, 3); page = d
+        if not m:
+            print("::warning::snb.ch page: pattern for the 10-year Confederation bond yield not found (page changed?) - only the monthly cube is used")
         print("page", page, daily.get(page))
     except Exception as e:
         print("page failed:", repr(e)[:160])
