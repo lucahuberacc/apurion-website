@@ -138,6 +138,10 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .foc .alt[aria-pressed=true]{border-color:var(--accent);background:var(--accent2)}.foc .alt>i{font-style:normal;color:var(--accent);font-size:1.3rem}#stog{margin:0 0 14px}
 .ftype{max-width:340px;margin:0 auto 12px}#fopt{margin-top:4px}.fnote{margin:8px 2px 0}
 .ofl{display:flex;flex-direction:column;gap:10px;padding:0;margin:0 0 12px;list-style:none}.ofr{padding:14px 16px}.ofh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ofh b{font-size:1.15rem}.ofr .btns{flex-wrap:wrap;gap:8px}.ofr .btns a{padding:9px 16px;min-width:0;text-decoration:none}
+.lstep{display:block;text-align:left;margin:0 0 22px;transition:opacity .2s}.lstep.off{opacity:.45}.lh{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:650;font-size:1.05rem}
+.lh i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:.85rem}.lstep.off .lh i{background:var(--line);color:var(--muted)}
+.lstep .ftype{max-width:none;margin:0 0 10px}.lfoc .dob:last-child:nth-child(odd){grid-column:1/-1}.lcard{display:flex;flex-direction:column;gap:10px;padding:14px 16px}.lcard p{margin:0}.lcard .cta{align-self:flex-start}
+#lr1,#lr2,#lr3,#lr4,#lr5{scroll-margin-top:100px}
 .empty{text-align:center;padding:24px 8px}.empty p{color:var(--muted)}
 .na{color:var(--muted);font-style:italic}
 .dimg{height:190px;border-radius:var(--r);background:var(--field) center/cover;position:relative;margin:6px 0 10px}
@@ -551,6 +555,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="ueber")return vAbout();
   if(p==="daten"){vStart();const d=$("daten");if(d){d.open=true;d.scrollIntoView({block:"start"})}return}
   if(p==="ziel")return vGoal();
+  if(p==="markt")return vMarket();
   if(p==="suche")return vSearch(+id||1);
   if(p==="angebote"){if(!S.q)return go("suche",true);return vOffers()}
   if(p==="liste"){if(!S.q)return go("suche",true);return vList()}
@@ -1112,7 +1117,7 @@ function introHero(){const M=DATA.meta.map;
 function introWire(){const box=$("imap");if(!box)return;
   const to=()=>{const o=$("optsec");if(o)o.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
   if($("igo"))$("igo").onclick=()=>go("liste");
-  document.querySelectorAll("[data-ip]").forEach(b=>b.onclick=()=>pickGoal(b.dataset.ip));
+  document.querySelectorAll("[data-ip]").forEach(b=>b.onclick=()=>pickGoal(b.dataset.ip,true));
   /* Wischen auf der Karte wechselt den Kanton (Wunsch Luca 20.12.2026), Tippen führt weiter zu den Optionen; die Kantonsknöpfe bleiben */
   let x0=null,y0=0,mv=false;box.style.touchAction="pan-y";
   box.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;mv=false};
@@ -1152,9 +1157,7 @@ function introCanton(){const box=$("imap");if(!box)return;if($("iscope"))$("isco
     return true};
   if(!draw())kLoad().then(()=>{if(KT[KI]===k)draw()})}
 function vStart(){setTop(null,null,null,true);document.documentElement.dataset.path=pathNow();const L=lastSearch();
-  $("view").innerHTML=introHero()+"<section class='pv pv1' id='optsec' aria-label='"+esc(T("Wähle eine Sicht"))+"'><div class='pvhd'>"+
-    "<div class='hact' id='hact'>"+(!S.q&&L?"<div class='btns'>"+(!S.q&&L?"<button class='link' id='res'>"+T("Letzte Suche fortsetzen")+" ›</button>":"")+"</div>":"")+
-    "</div>"+gsField(1)+"</div></section>"+
+  $("view").innerHTML=introHero()+"<section class='pv pv1' id='optsec' aria-label='"+esc(T("Wähle eine Sicht"))+"'><div class='pvhd'><div id='lad'>"+ladder()+"</div></div></section>"+
     "<section class='pv pv2' id='dsec' aria-labelledby='dlh'><div class='pvhd'><h2 class='pvh' id='dlh'>"+T("Wohnen")+"</h2>"+
     "<p class='pvsub' id='dsub'>"+T("Alle Gemeinden im Kanton Zürich.")+"</p></div><div class='pvb'>"+
     dBlk(0,dAffordable(),"<div class='hero' id='hsec'><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div>")+dBlk(3,dRent())+dBlk(4,dTax())+"</div></section>"+
@@ -1724,7 +1727,7 @@ function focusPick(){const q=qCur();
 /* Kacheln sperren: Haus hat keine Miet- und Ertragsdaten; Suche nur Kanton Zürich */
 function focusSync(){const q=qCur(),house=q.type==="efh",zh=!KI;
   /* anderer Kanton: Kacheln bleiben aktiv (ausgegraut wirkte «kaputt», Luca 20.12.2026), die Suche läuft im Kanton Zürich; der Hinweis darunter sagt es */
-  document.querySelectorAll("#fopt [data-f]").forEach(b=>{const off=house&&FETW.includes(b.dataset.f);b.disabled=off;b.title=off?T("Für Häuser gibt es keine Miet- und Ertragsdaten."):""});
+  document.querySelectorAll("#fopt [data-f],#lfoc [data-f]").forEach(b=>{const off=house&&FETW.includes(b.dataset.f);b.disabled=off;b.title=off?T("Für Häuser gibt es keine Miet- und Ertragsdaten."):""});
   document.querySelectorAll(".ftype button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===(house?"efh":"etw")));
   document.querySelectorAll(".fnote").forEach(n=>{n.textContent=!zh?T("Die Suche gibt es vorerst nur für den Kanton Zürich – sie zeigt dir Zürcher Gemeinden."):house?T("Miete, Ertrag und Mietrendite gibt es nur für Wohnungen."):"";n.hidden=!n.textContent})}
 document.addEventListener("click",e=>{const tb=e.target.closest&&e.target.closest(".ftype button");if(tb){const q=qCur();q.type=tb.dataset.t;if(q.type==="efh"&&FETW.includes(q.focus))q.focus=null;S.qd=q;save();focusSync();return}
@@ -1735,7 +1738,27 @@ function vGoal(){const q=qCur();setTop("","Start",1);
   $("view").innerHTML="<p class='sstep'>"+T("Schritt {0} von {1}",1,5)+"</p><h2 id='sh' tabindex='-1'>"+T("Was hast du vor?")+"</h2><p class='lead' style='margin-bottom:1rem'>"+T("Selbst wohnen oder eine Anlage – danach richtet sich alles Weitere.")+"</p>"+
     "<div class='alts foc' role='group' aria-labelledby='sh'>"+row("live","Wohnen","Selbst wohnen – kaufen oder mieten",8)+row("inv","Investieren","Kaufen, um zu vermieten oder auf Wertsteigerung",1)+"</div>";
   document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>pickGoal(b.dataset.g))}
-function pickGoal(p){const q=qCur();setPath(p);if(q.path!==p){q.path=p;q.focus=null}S.qd=q;save();go("suche")}
+function pickGoal(p,here){const q=qCur(),was=PATH;setPath(p);if(q.path!==p||was!==p&&!q.focus){q.path=p;q.focus=null}S.qd=q;save();if(here&&$("lad")){ladRender();ladGo(2)}else go("suche")}
+/* Startseite als Leiter (Luca 21.12.2026): fünf Ebenen untereinander, alle sichtbar; jede Wahl schaltet die nächste frei und führt nach unten.
+   Aussehen wie die bisherigen Kacheln. 1 Ziel → 2 Fokus (mit Wohnung/Haus) → 3 Budget und Vorlieben → 4 Gemeinden → 5 Angebote und Markt */
+function ladder(){const q=qCur(),p=PATH,f=p&&q.path===p?q.focus:null,ok3=!!f,mine=!!(S.q&&f&&S.q.focus===f&&(S.q.path||"live")===p);
+  const row=(i,t,on,body)=>"<div class='lstep"+(on?"":" off")+"' id='lr"+i+"'><p class='lh'><i>"+i+"</i>"+T(t)+"</p>"+body+"</div>";
+  const tile=(a,ic,l,sub,pr,dis)=>"<button type='button' class='dob' "+a+(pr?" aria-pressed='true'":"")+(dis?" disabled":"")+"><b>"+dIco(ic)+T(l)+"</b><span>"+T(sub)+"</span></button>";
+  const goal=row(1,"Was hast du vor?",1,"<div class='dopt'>"+tile("data-lg='live'",8,"Wohnen","Selbst wohnen – kaufen oder mieten",p==="live")+tile("data-lg='inv'",1,"Investieren","Vermieten oder Wertsteigerung",p==="inv")+"</div>");
+  const foc=row(2,"Worauf achtest du?",!!p,p?"<div class='seg ftype' role='group' aria-label='"+T("Was suchst du?")+"'><button type='button' data-t='etw' aria-pressed='"+(q.type!=="efh")+"'>"+T("Wohnung")+"</button><button type='button' data-t='efh' aria-pressed='"+(q.type==="efh")+"'>"+T("Haus")+"</button></div>"+
+      "<div class='dopt lfoc' id='lfoc'>"+FOC[p].map(([k,ic,l,sub])=>tile("data-p='"+p+"' data-f='"+k+"'",TICO(ic),l,sub,f===k)).join("")+"</div><p class='hint fnote' id='lfnote'></p>":"<p class='hint'>"+T("Zuerst Wohnen oder Investieren wählen.")+"</p>");
+  const bud=row(3,"Budget und Vorlieben",ok3,ok3?"<div class='card lcard'><p>"+(sOk(q)?esc(sTitle(q))+(p==="inv"?"":" · "+T("höchstens {0} nach {1}",T("{0} Min.",q.max),T(DSTN[q.dest]||"Zürich HB"))):T("Noch nicht festgelegt."))+"</p><button type='button' class='cta' id='lbud'>"+T(f==="rent"?"Miete und Arbeitsweg festlegen":p==="inv"?"Eigenkapital festlegen":"Budget und Arbeitsweg festlegen")+" ›</button></div>":"<p class='hint'>"+T("Zuerst einen Fokus wählen.")+"</p>");
+  let n=0;if(mine){try{n=compute().ok.length}catch(e){}}
+  const res=row(4,"Deine Gemeinden",mine,mine?"<div class='card lcard'><p><b>"+T(n===1?"{0} Gemeinde passt":"{0} Gemeinden passen",n)+"</b> · "+T("frei filtern und mit Favoriten vergleichen")+"</p><button type='button' class='cta' id='lshow'>"+T("Gemeinden anzeigen")+" ›</button></div>":"<p class='hint'>"+T("Nach Schritt 3 siehst du hier, wie viele Gemeinden passen.")+"</p>");
+  const off=row(5,"Angebote und Markt",1,"<div class='dopt'>"+tile("data-lo='1'",7,f==="rent"?"Mietangebote":"Angebote",f==="rent"?"Comparis, Homegate, ImmoScout24":"Inserate deiner Gemeinden",false,!mine)+tile("data-lm='1'",6,"Markt","Hypothekarzinsen und News")+"</div>");
+  return goal+foc+bud+res+off}
+function ladRender(){const l=$("lad");if(!l)return;l.innerHTML=ladder();focusSync()}
+function ladGo(i){const r=$("lr"+i);if(r)r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}
+document.addEventListener("click",e=>{const l=$("lad");if(!l||!e.target.closest||!e.target.closest("#lad"))return;const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.lg){pickGoal(b.dataset.lg,true);return}
+  if(b.dataset.f){const q=qCur();q.path=b.dataset.p;q.focus=b.dataset.f;S.qd=q;save();ladRender();ladGo(3);return}
+  if(b.closest(".ftype")){setTimeout(ladRender,0);return}
+  if(b.id==="lbud")go("suche/2");else if(b.id==="lshow")go("liste");else if(b.dataset.lo)go("angebote");else if(b.dataset.lm)go("markt")});
 function vSearch(step){const editing=!!S.q;const q=qCur();
   const inv=q.path==="inv",rent=q.focus==="rent";
   step=step>=2?2:1;if(step===2&&!q.focus)return go("suche",true);
@@ -1828,12 +1851,17 @@ function vOffers(){const q=Object.assign({},DEF,S.q),rent=q.focus==="rent",buy=!
     (B.length?"<ul class='list ofl'>"+B.map(row).join("")+"</ul>":"<div class='empty card'><p>"+T("Keine Gemeinde passt.")+"</p></div>")+
     (sv.length?"":"<p class='hint'>"+T("Tipp: Merke dir Gemeinden mit ♡ – dann stehen hier deine Favoriten.")+"</p>")+
     "<p class='hint'>"+T("Externe Seiten. apurion hat keine Partnerschaft mit den Portalen und übernimmt keine Daten von dort.")+"</p>"+
-    (buy?"<section class='pv5 in' id='msec' style='margin-top:22px'><h2 class='q' style='font-size:1.3rem'>"+T("Markt")+"</h2><div class='mcar' id='cnews' aria-roledescription='carousel'>"+
-      mBlk("m1",6,"Hypothekarzinsen","Richtsatz 10 Jahre und Bundesobligation.").replace(" col'","'")+mBlk("m2",7,"News","Meldungen von SNB und BFS, neue Wohnbauprojekte.").replace(" col'","'")+"</div>"+
-      "<div class='mdots' id='mdots' aria-hidden='true'><i class='on'></i><i></i></div></section>":"")+
+    (buy?mktHtml():"")+
     "<div class='btns'><button class='sec' id='bl'>‹ "+T("Zurück zur Liste")+"</button></div>";
   $("view").querySelectorAll(".ofr .link").forEach(x=>x.onclick=()=>go("gemeinde/"+x.dataset.b));$("bl").onclick=()=>go("liste");
   if(buy){$("view").querySelectorAll(".dlm").forEach(x=>x.hidden=true);newsStart()}}
+
+/* Markt (Hypothekarzinsen, News): in Schritt 5 beim Kauf und als eigene Seite #/markt (Luca 21.12.2026: «Markt gehört zu Schritt 5 oder allgemein») */
+function mktHtml(){return "<section class='pv5 in' id='msec' style='margin-top:22px'><h2 class='q' style='font-size:1.3rem'>"+T("Markt")+"</h2><div class='mcar' id='cnews' aria-roledescription='carousel'>"+
+  mBlk("m1",6,"Hypothekarzinsen","Richtsatz 10 Jahre und Bundesobligation.").replace(" col'","'")+mBlk("m2",7,"News","Meldungen von SNB und BFS, neue Wohnbauprojekte.").replace(" col'","'")+"</div>"+
+  "<div class='mdots' id='mdots' aria-hidden='true'><i class='on'></i><i></i></div></section>"}
+function vMarket(){setTop("","Start",0);$("view").innerHTML="<h2>"+T("Markt")+"</h2><p class='lead'>"+T("Hypothekarzinsen der Banken seit 2008 und aktuelle Meldungen zum Immobilienmarkt.")+"</p>"+mktHtml().replace(" style='margin-top:22px'","")+
+  "<div class='btns'><button class='sec' id='bk'>‹ "+T("Zurück")+"</button></div>";$("view").querySelectorAll(".dlm").forEach(x=>x.hidden=true);$("view").querySelector("#msec>h2").remove();$("bk").onclick=()=>go("");newsStart()}
 
 /* ---------------- Vergleich mit dem ganzen Kanton: Drittel aller Gemeinden mit Wert ---------------- */
 const RK={};
