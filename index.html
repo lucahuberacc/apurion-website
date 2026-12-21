@@ -140,6 +140,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .ofl{display:flex;flex-direction:column;gap:10px;padding:0;margin:0 0 12px;list-style:none}.ofr{padding:14px 16px}.ofh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ofh b{font-size:1.15rem}.ofr .btns{flex-wrap:wrap;gap:8px}.ofr .btns a{padding:9px 16px;min-width:0;text-decoration:none}
 html[data-foc=afford] #dsec .dblk:not(#db0),html[data-foc=rent] #dsec .dblk:not(#db3),html[data-foc=tax] #dsec .dblk:not(#db4),html[data-foc=ret] #dsec2 .dblk:not(#db1),html[data-foc=growth] #dsec2 .dblk:not(#db2),html[data-foc=ryield] #dsec2 .dblk:not(#db5){display:none!important}
 .pv0 .ipath{max-width:520px;margin:4px auto 0;gap:10px;text-align:left}.pv0 .ipath .dob{min-height:0;padding:11px 13px}.pv0 .ipath .dob span{font-size:.8rem}
+.lcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.lcol{display:flex;flex-direction:column;gap:8px;transition:opacity .2s}.lcol .dob{min-height:0}.lcol.dim{opacity:.5}.lcol .dcol{margin:0 0 0 4px}
 .lstep{display:block;text-align:left;margin:0 0 22px;transition:opacity .2s}.lstep.off{opacity:.45}.lh{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:650;font-size:1.05rem}
 .lh i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:.85rem}.lstep.off .lh i{background:var(--line);color:var(--muted)}
 .lstep .ftype{max-width:none;margin:0 0 10px}.lfoc .dob:last-child:nth-child(odd){grid-column:1/-1}.lcard{display:flex;flex-direction:column;gap:10px;padding:14px 16px}.lcard p{margin:0}.lcard .cta{align-self:flex-start}
@@ -1747,8 +1748,9 @@ function ladder(){const q=qCur(),p=PATH,f=p&&q.path===p?q.focus:null,ok3=!!f,min
   const row=(i,t,on,body)=>"<div class='lstep"+(on?"":" off")+"' id='lr"+i+"'><p class='lh'><i>"+i+"</i>"+T(t)+"</p>"+body+"</div>";
   const tile=(a,ic,l,sub,pr,dis)=>"<button type='button' class='dob' "+a+(pr?" aria-pressed='true'":"")+(dis?" disabled":"")+"><b>"+dIco(ic)+T(l)+"</b><span>"+T(sub)+"</span></button>";
   const goal=row(1,"Was hast du vor?",1,"<div class='dopt'>"+tile("data-lg='live'",8,"Wohnen","Selbst wohnen – kaufen oder mieten",p==="live")+tile("data-lg='inv'",1,"Investieren","Vermieten oder Wertsteigerung",p==="inv")+"</div>");
-  const foc=row(2,"Worauf achtest du?",!!p,p?"<div class='seg ftype' role='group' aria-label='"+T("Was suchst du?")+"'><button type='button' data-t='etw' aria-pressed='"+(q.type!=="efh")+"'>"+T("Wohnung")+"</button><button type='button' data-t='efh' aria-pressed='"+(q.type==="efh")+"'>"+T("Haus")+"</button></div>"+
-      "<div class='dopt lfoc' id='lfoc'>"+FOC[p].map(([k,ic,l,sub])=>tile("data-p='"+p+"' data-f='"+k+"'",TICO(ic),l,sub,f===k)).join("")+"</div><p class='hint fnote' id='lfnote'></p>":"<p class='hint'>"+T("Zuerst Wohnen oder Investieren wählen.")+"</p>");
+  /* Ebene 2 zeigt beide Pfade nebeneinander (Luca 21.12.2026: «falls jemand nicht wählt oder wechseln will»); der gewählte Pfad ist hervorgehoben, der andere bleibt antippbar */
+  const foc=row(2,"Worauf achtest du?",1,"<div class='seg ftype' role='group' aria-label='"+T("Was suchst du?")+"'><button type='button' data-t='etw' aria-pressed='"+(q.type!=="efh")+"'>"+T("Wohnung")+"</button><button type='button' data-t='efh' aria-pressed='"+(q.type==="efh")+"'>"+T("Haus")+"</button></div>"+
+      "<div class='lcols' id='lfoc'>"+["live","inv"].map(pp=>"<div class='lcol"+(p&&p!==pp?" dim":"")+"'><p class='dcol'>"+T(pp==="live"?"Wohnen":"Investieren")+"</p>"+FOC[pp].map(([k,ic,l,sub])=>tile("data-pp='"+pp+"' data-f='"+k+"'",TICO(ic),l,sub,p===pp&&f===k)).join("")+"</div>").join("")+"</div><p class='hint fnote' id='lfnote'></p>");
   const bud=row(3,"Budget und Vorlieben",ok3,ok3?"<div class='card lcard'><p>"+(sOk(q)?esc(sTitle(q))+(p==="inv"?"":" · "+T("höchstens {0} nach {1}",T("{0} Min.",q.max),T(DSTN[q.dest]||"Zürich HB"))):T("Noch nicht festgelegt."))+"</p><button type='button' class='cta' id='lbud'>"+T(f==="rent"?"Miete und Arbeitsweg festlegen":p==="inv"?"Eigenkapital festlegen":"Budget und Arbeitsweg festlegen")+" ›</button></div>":"<p class='hint'>"+T("Zuerst einen Fokus wählen.")+"</p>");
   let n=0;if(mine){try{n=compute().ok.length}catch(e){}}
   const res=row(4,"Deine Gemeinden",mine,mine?"<div class='card lcard'><p><b>"+T(n===1?"{0} Gemeinde passt":"{0} Gemeinden passen",n)+"</b> · "+T("frei filtern und mit Favoriten vergleichen")+"</p><button type='button' class='cta' id='lshow'>"+T("Gemeinden anzeigen")+" ›</button></div>":"<p class='hint'>"+T("Nach Schritt 3 siehst du hier, wie viele Gemeinden passen.")+"</p>");
@@ -1761,7 +1763,7 @@ function ladRender(){const l=$("lad");if(!l)return;l.innerHTML=ladder();focusSyn
 function ladGo(i){const r=$("lr"+i);if(r)r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}
 document.addEventListener("click",e=>{const l=$("lad");if(!l||!e.target.closest||!e.target.closest("#lad"))return;const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.lg){pickGoal(b.dataset.lg,true);return}
-  if(b.dataset.f){const q=qCur();q.path=b.dataset.p;q.focus=b.dataset.f;S.qd=q;save();ladRender();ladGo(3);return}
+  if(b.dataset.f){const q=qCur();setPath(b.dataset.pp);q.path=b.dataset.pp;q.focus=b.dataset.f;S.qd=q;save();ladRender();ladGo(3);return}
   if(b.closest(".ftype")){setTimeout(ladRender,0);return}
   if(b.id==="lbud")go("suche/2");else if(b.id==="lshow")go("liste");else if(b.dataset.lo)go("angebote");else if(b.dataset.lm)go("markt")});
 function vSearch(step){const editing=!!S.q;const q=qCur();
