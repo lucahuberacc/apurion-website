@@ -54,8 +54,8 @@ ok(r[4]===''&&r[5]==='https://commons.wikimedia.org/x','httpsUrl only allows htt
 await p.evaluate(()=>go('gemeinde/141'));await p.waitForTimeout(800);
 r=await p.evaluate(()=>{const d=document.querySelector('.dimg');return d?{bg:getComputedStyle(d).backgroundImage,a:(d.querySelector('a')||{}).href||''}:null});
 ok(r&&/img\/ph\/141\.jpg/.test(r.bg)&&/^https:\/\/commons\.wikimedia\.org\//.test(r.a),'municipality page: photo and credit link still shown '+JSON.stringify(r));
-await p.setViewportSize({width:1280,height:900});await p.evaluate(()=>go('suche'));await p.waitForTimeout(500);
-await p.evaluate(()=>{const c=document.querySelector('#view button.cta');c&&c.click()});await p.waitForTimeout(800);
+// results list: since #158 the search has no preselected CTA; open the list with the default query (vList fills DEF) in feed view
+await p.setViewportSize({width:1280,height:900});await p.evaluate(()=>{S.q=Object.assign({},S.q||{});S.view='feed';go('liste')});await p.waitForTimeout(1200);
 r=await p.evaluate(()=>{const f=[...document.querySelectorAll('.fph')].find(e=>e.style.backgroundImage);return f?f.style.backgroundImage:'(no feed photo loaded)'});
 ok(/img\/ph\/\d+\.jpg/.test(r),'result cards: lazy photo still loads via cssUrl: '+r);
 ok(errs.length===0,'no page errors '+JSON.stringify(errs.slice(0,3)));
