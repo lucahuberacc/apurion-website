@@ -305,3 +305,11 @@ Object.assign(window.I18N.en,{"So wird gerechnet": "How this is calculated", "gi
 Object.assign(window.I18N.fr,{"So wird gerechnet": "Comment c’est calculé", "gilt, sobald eine Gegend gewählt ist": "s’applique dès qu’une zone est choisie"});
 Object.assign(window.I18N.it,{"So wird gerechnet": "Come viene calcolato", "gilt, sobald eine Gegend gewählt ist": "vale quando scegli una zona"});
 Object.assign(window.I18N.es,{"So wird gerechnet": "Cómo se calcula", "gilt, sobald eine Gegend gewählt ist": "se aplica al elegir una zona"});
+Object.assign(window.I18N.en,{"Arbeitsweg berücksichtigen": "Include commute", "Ohne Arbeitsweg zählen alle Gemeinden im Budget. Einschalten, um nach Reisezeit zu filtern.": "Without a commute, every municipality within budget counts. Switch on to filter by travel time."});
+Object.assign(window.I18N.fr,{"Arbeitsweg berücksichtigen": "Tenir compte du trajet", "Ohne Arbeitsweg zählen alle Gemeinden im Budget. Einschalten, um nach Reisezeit zu filtern.": "Sans trajet, toutes les communes dans le budget comptent. Active-le pour filtrer par temps de trajet."});
+Object.assign(window.I18N.it,{"Arbeitsweg berücksichtigen": "Considera il tragitto", "Ohne Arbeitsweg zählen alle Gemeinden im Budget. Einschalten, um nach Reisezeit zu filtern.": "Senza tragitto contano tutti i comuni nel budget. Attivalo per filtrare per tempo di viaggio."});
+Object.assign(window.I18N.es,{"Arbeitsweg berücksichtigen": "Tener en cuenta el trayecto", "Ohne Arbeitsweg zählen alle Gemeinden im Budget. Einschalten, um nach Reisezeit zu filtern.": "Sin trayecto cuentan todos los municipios dentro del presupuesto. Actívalo para filtrar por tiempo de viaje."});
+Object.assign(window.I18N.en,{"zu deinem Budget bis {0}": "for your budget up to {0}"});
+Object.assign(window.I18N.fr,{"zu deinem Budget bis {0}": "pour ton budget jusqu’à {0}"});
+Object.assign(window.I18N.it,{"zu deinem Budget bis {0}": "per il tuo budget fino a {0}"});
+Object.assign(window.I18N.es,{"zu deinem Budget bis {0}": "para tu presupuesto hasta {0}"});
