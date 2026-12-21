@@ -1298,10 +1298,11 @@ function kPickSync(){document.querySelectorAll(".kpick button").forEach(b=>b.set
 const DORD=[0,3,4,1,2,5];
 /* Pfad Wohnen/Investieren als erste Wahl (Wunsch Luca 21.12.2026): alles danach folgt dem Pfad; Umschalter oben, Markt und Meine Wohnung immer.
    Gezeigt wird über html[data-path], damit Kantonswechsel (hidden) und Pfad sich nicht in die Quere kommen. */
-let PATH=(()=>{try{return localStorage.getItem("apurion.path")}catch(e){return null}})();
+/* Pfad nur für diesen Besuch (sessionStorage): beim nächsten Besuch ist nichts vorgewählt (Luca 21.12.2026) */
+let PATH=(()=>{try{localStorage.removeItem("apurion.path");return sessionStorage.getItem("apurion.path")}catch(e){return null}})();
 const PLIVE=[0,3,4],PINV=[1,2,5];
 function pathNow(){return PATH==="inv"?"inv":"live"}
-function setPath(p){PATH=p==="inv"?"inv":"live";try{localStorage.setItem("apurion.path",PATH)}catch(e){}document.documentElement.dataset.path=PATH;
+function setPath(p){PATH=p==="inv"?"inv":"live";try{sessionStorage.setItem("apurion.path",PATH)}catch(e){}document.documentElement.dataset.path=PATH;
   document.querySelectorAll(".ptog button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.path===PATH));dispatchEvent(new Event("scroll"))}
 const pTog=id=>"<div class='seg ptog'"+(id?" id='"+id+"'":"")+" role='group' aria-label='"+T("Dein Ziel")+"'><button type='button' data-path='live' aria-pressed='"+(pathNow()==="live")+"'>"+T("Wohnen")+"</button><button type='button' data-path='inv' aria-pressed='"+(pathNow()==="inv")+"'>"+T("Investieren")+"</button></div>";
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".ptog button");if(!b)return;setPath(b.dataset.path);if(pTog.cb)pTog.cb()});
@@ -1723,7 +1724,7 @@ function sTitle(q){return q.focus==="rent"?T("Miete bis CHF {0}",num0(q.rmax)):T
 /* Auswahl Schritt 2: Pfad-Umschalter, Wohnung/Haus, drei Fokus-Kacheln. ctx = "s" (Startseite) oder "q" (Suchseite) */
 /* Schritt 2 (Luca 21.12.2026, strikt nach seinem Ablauf): nur der gewählte Pfad, Wohnung/Haus als kleiner Schalter, Fokus als Zeilen untereinander */
 function focusPick(){const q=qCur();
-  return "<div class='seg ftype' role='group' aria-label='"+T("Was suchst du?")+"'><button type='button' data-t='etw' aria-pressed='"+(q.type!=="efh")+"'>"+T("Wohnung")+"</button><button type='button' data-t='efh' aria-pressed='"+(q.type==="efh")+"'>"+T("Haus")+"</button></div>"+
+  return "<div class='seg ftype' role='group' aria-label='"+T("Was suchst du?")+"'><button type='button' data-t='etw' aria-pressed='"+(!!q.tset&&q.type!=="efh")+"'>"+T("Wohnung")+"</button><button type='button' data-t='efh' aria-pressed='"+(!!q.tset&&q.type==="efh")+"'>"+T("Haus")+"</button></div>"+
     "<div class='alts foc' id='fopt' role='group' aria-label='"+T("Worauf achtest du?")+"'>"+
     FOC[q.path].map(([k,ic,l,sub])=>"<button type='button' class='alt' data-p='"+q.path+"' data-f='"+k+"' aria-pressed='"+(q.focus===k)+"'><span class='fl'>"+dIco(TICO(ic))+"<span><b>"+T(l)+"</b><small>"+T(sub)+"</small></span></span><i aria-hidden='true'>›</i></button>").join("")+"</div>"+
     "<p class='hint fnote' id='qfnote'></p>"}
@@ -1731,9 +1732,9 @@ function focusPick(){const q=qCur();
 function focusSync(){const q=qCur(),house=q.type==="efh",zh=!KI;
   /* anderer Kanton: Kacheln bleiben aktiv (ausgegraut wirkte «kaputt», Luca 20.12.2026), die Suche läuft im Kanton Zürich; der Hinweis darunter sagt es */
   document.querySelectorAll("#fopt [data-f],#lfoc [data-f]").forEach(b=>{const off=house&&FETW.includes(b.dataset.f);b.disabled=off;b.title=off?T("Für Häuser gibt es keine Miet- und Ertragsdaten."):""});
-  document.querySelectorAll(".ftype button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===(house?"efh":"etw")));
+  document.querySelectorAll(".ftype button").forEach(b=>b.setAttribute("aria-pressed",!!q.tset&&b.dataset.t===(house?"efh":"etw")));
   document.querySelectorAll(".fnote").forEach(n=>{n.textContent=!zh?T("Die Suche gibt es vorerst nur für den Kanton Zürich – sie zeigt dir Zürcher Gemeinden."):house?T("Miete, Ertrag und Mietrendite gibt es nur für Wohnungen."):"";n.hidden=!n.textContent})}
-document.addEventListener("click",e=>{const tb=e.target.closest&&e.target.closest(".ftype button");if(tb){const q=qCur();q.type=tb.dataset.t;if(q.type==="efh"&&FETW.includes(q.focus))q.focus=null;S.qd=q;save();focusSync();return}
+document.addEventListener("click",e=>{const tb=e.target.closest&&e.target.closest(".ftype button");if(tb){const q=qCur();q.type=tb.dataset.t;q.tset=1;if(q.type==="efh"&&FETW.includes(q.focus))q.focus=null;S.qd=q;save();focusSync();return}
   const fb=e.target.closest&&e.target.closest("#fopt [data-f]");if(fb&&!fb.disabled){const q=qCur();q.path=fb.dataset.p;q.focus=fb.dataset.f;S.qd=q;save();go("suche/2")}});
 /* Schritt 1: Wohnen oder Investieren (auch im Startbild). Pfadwechsel setzt den Fokus zurück. */
 function vGoal(){const q=qCur();setTop("","Start",1);
@@ -1749,7 +1750,7 @@ function ladder(){const q=qCur(),p=PATH,f=p&&q.path===p?q.focus:null,ok3=!!f,min
   const tile=(a,ic,l,sub,pr,dis)=>"<button type='button' class='dob' "+a+(pr?" aria-pressed='true'":"")+(dis?" disabled":"")+"><b>"+dIco(ic)+T(l)+"</b><span>"+T(sub)+"</span></button>";
   const goal=row(1,"Was hast du vor?",1,"<div class='dopt'>"+tile("data-lg='live'",8,"Wohnen","Selbst wohnen – kaufen oder mieten",p==="live")+tile("data-lg='inv'",1,"Investieren","Vermieten oder Wertsteigerung",p==="inv")+"</div>");
   /* Ebene 2 zeigt beide Pfade nebeneinander (Luca 21.12.2026: «falls jemand nicht wählt oder wechseln will»); der gewählte Pfad ist hervorgehoben, der andere bleibt antippbar */
-  const foc=row(2,"Worauf achtest du?",1,"<div class='seg ftype' role='group' aria-label='"+T("Was suchst du?")+"'><button type='button' data-t='etw' aria-pressed='"+(q.type!=="efh")+"'>"+T("Wohnung")+"</button><button type='button' data-t='efh' aria-pressed='"+(q.type==="efh")+"'>"+T("Haus")+"</button></div>"+
+  const foc=row(2,"Worauf achtest du?",1,"<div class='seg ftype' role='group' aria-label='"+T("Was suchst du?")+"'><button type='button' data-t='etw' aria-pressed='"+(!!q.tset&&q.type!=="efh")+"'>"+T("Wohnung")+"</button><button type='button' data-t='efh' aria-pressed='"+(!!q.tset&&q.type==="efh")+"'>"+T("Haus")+"</button></div>"+
       "<div class='lcols' id='lfoc'>"+["live","inv"].map(pp=>"<div class='lcol"+(p&&p!==pp?" dim":"")+"'><p class='dcol'>"+T(pp==="live"?"Wohnen":"Investieren")+"</p>"+FOC[pp].map(([k,ic,l,sub])=>tile("data-pp='"+pp+"' data-f='"+k+"'",TICO(ic),l,sub,p===pp&&f===k)).join("")+"</div>").join("")+"</div><p class='hint fnote' id='lfnote'></p>");
   const bud=row(3,"Budget und Vorlieben",ok3,ok3?"<div class='card lcard'><p>"+(sOk(q)?esc(sTitle(q))+(p==="inv"?"":" · "+T("höchstens {0} nach {1}",T("{0} Min.",q.max),T(DSTN[q.dest]||"Zürich HB"))):T("Noch nicht festgelegt."))+"</p><button type='button' class='cta' id='lbud'>"+T(f==="rent"?"Miete und Arbeitsweg festlegen":p==="inv"?"Eigenkapital festlegen":"Budget und Arbeitsweg festlegen")+" ›</button></div>":"<p class='hint'>"+T("Zuerst einen Fokus wählen.")+"</p>");
   let n=0;if(mine){try{n=compute().ok.length}catch(e){}}
