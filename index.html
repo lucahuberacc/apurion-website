@@ -1126,7 +1126,6 @@ function introHero(){const M=DATA.meta.map;
     /* erste Wahl: Wohnen oder Investieren (Wunsch Luca 21.12.2026) */
     "<div class='dopt ipath' role='group' aria-label='"+T("Dein Ziel")+"'>"+[["live",8,"Wohnen","Selbst wohnen – kaufen oder mieten"],["inv",1,"Investieren","Vermieten oder Wertsteigerung"]].map(([p,ic,l,sub])=>"<button type='button' class='dob' data-ip='"+p+"' aria-pressed='"+(PATH===p)+"'><b>"+dIco(ic)+T(l)+"</b><span>"+T(sub)+"</span></button>").join("")+"</div>"+
     "<p class='ihint' id='iscope'"+(KI?"":" hidden")+">"+T("Die Suche nach Budget und Arbeitsweg gibt es vorerst nur für den Kanton Zürich.")+"</p>"+
-    (S.q?"<div class='btns igob'><button type='button' class='link' id='igo'>"+T("Weiter zu meinen Gemeinden")+" ›</button></div>":"")+
     "</div></section>"}
 function introWire(){const box=$("imap");if(!box)return;
   const to=()=>{const o=$("optsec");if(o)o.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})};
