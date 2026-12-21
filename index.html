@@ -138,6 +138,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .foc .alt[aria-pressed=true]{border-color:var(--accent);background:var(--accent2)}.foc .alt>i{font-style:normal;color:var(--accent);font-size:1.3rem}#stog{margin:0 0 14px}
 .ftype{max-width:340px;margin:0 auto 12px}#fopt{margin-top:4px}.fnote{margin:8px 2px 0}
 .ofl{display:flex;flex-direction:column;gap:10px;padding:0;margin:0 0 12px;list-style:none}.ofr{padding:14px 16px}.ofh{display:flex;justify-content:space-between;align-items:center;gap:8px}.ofh b{font-size:1.15rem}.ofr .btns{flex-wrap:wrap;gap:8px}.ofr .btns a{padding:9px 16px;min-width:0;text-decoration:none}
+html[data-foc=afford] #dsec .dblk:not(#db0),html[data-foc=rent] #dsec .dblk:not(#db3),html[data-foc=tax] #dsec .dblk:not(#db4),html[data-foc=ret] #dsec2 .dblk:not(#db1),html[data-foc=growth] #dsec2 .dblk:not(#db2),html[data-foc=ryield] #dsec2 .dblk:not(#db5){display:none!important}
+.pv0 .ipath{max-width:520px;margin:4px auto 0;gap:10px;text-align:left}.pv0 .ipath .dob{min-height:0;padding:11px 13px}.pv0 .ipath .dob span{font-size:.8rem}
 .lstep{display:block;text-align:left;margin:0 0 22px;transition:opacity .2s}.lstep.off{opacity:.45}.lh{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:650;font-size:1.05rem}
 .lh i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:.85rem}.lstep.off .lh i{background:var(--line);color:var(--muted)}
 .lstep .ftype{max-width:none;margin:0 0 10px}.lfoc .dob:last-child:nth-child(odd){grid-column:1/-1}.lcard{display:flex;flex-direction:column;gap:10px;padding:14px 16px}.lcard p{margin:0}.lcard .cta{align-self:flex-start}
@@ -1110,7 +1112,7 @@ function introHero(){const M=DATA.meta.map;
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+
     /* Eine klare erste Handlung statt drei Knöpfen, damit die Karte gross bleibt (Luca 20.12.2026); Mieten/Investieren stehen in den Optionen darunter */
     /* erste Wahl: Wohnen oder Investieren (Wunsch Luca 21.12.2026) */
-    "<div class='btns ipath' role='group' aria-label='"+T("Dein Ziel")+"'><button type='button' class='cta' data-ip='live'>"+T("Wohnen")+"</button><button type='button' class='cta' data-ip='inv'>"+T("Investieren")+"</button></div>"+
+    "<div class='dopt ipath' role='group' aria-label='"+T("Dein Ziel")+"'>"+[["live",8,"Wohnen","Selbst wohnen – kaufen oder mieten"],["inv",1,"Investieren","Vermieten oder Wertsteigerung"]].map(([p,ic,l,sub])=>"<button type='button' class='dob' data-ip='"+p+"' aria-pressed='"+(PATH===p)+"'><b>"+dIco(ic)+T(l)+"</b><span>"+T(sub)+"</span></button>").join("")+"</div>"+
     "<p class='ihint' id='iscope'"+(KI?"":" hidden")+">"+T("Die Suche nach Budget und Arbeitsweg gibt es vorerst nur für den Kanton Zürich.")+"</p>"+
     (S.q?"<div class='btns igob'><button type='button' class='link' id='igo'>"+T("Weiter zu meinen Gemeinden")+" ›</button></div>":"")+
     "</div></section>"}
@@ -1156,7 +1158,7 @@ function introCanton(){const box=$("imap");if(!box)return;if($("iscope"))$("isco
         if(r>=.6&&away&&document.visibilityState==="visible"){away=false;setTimeout(play,250)}else if(r<.3)away=true},{threshold:[0,.3,.6]});io.observe(sv);introWire.io=io}else play();
     return true};
   if(!draw())kLoad().then(()=>{if(KT[KI]===k)draw()})}
-function vStart(){setTop(null,null,null,true);document.documentElement.dataset.path=pathNow();const L=lastSearch();
+function vStart(){setTop(null,null,null,true);const L=lastSearch();
   $("view").innerHTML=introHero()+"<section class='pv pv1' id='optsec' aria-label='"+esc(T("Wähle eine Sicht"))+"'><div class='pvhd'><div id='lad'>"+ladder()+"</div></div></section>"+
     "<section class='pv pv2' id='dsec' aria-labelledby='dlh'><div class='pvhd'><h2 class='pvh' id='dlh'>"+T("Wohnen")+"</h2>"+
     "<p class='pvsub' id='dsub'>"+T("Alle Gemeinden im Kanton Zürich.")+"</p></div><div class='pvb'>"+
@@ -1184,7 +1186,7 @@ function vStart(){setTop(null,null,null,true);document.documentElement.dataset.p
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
   $("view").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
-  focusSync();pTog.cb=focusSync;gsWire();heroWire();kWire();yieldWire();howWire();dWire();newsStart();pvStart();lnavStart();introWire();rzhLoad().then(d=>{if(d&&!KI)tlRefresh()})}
+  selShow();focusSync();pTog.cb=focusSync;gsWire();heroWire();kWire();yieldWire();howWire();dWire();newsStart();pvStart();lnavStart();introWire();rzhLoad().then(d=>{if(d&&!KI)tlRefresh()})}
 
 /* Startseite als Kacheln untereinander wie apple.com (Wunsch Luca 12.12.2026, Stand #132 vom 20.12.2026): Titel mit Optionen (Wohnen | Investieren) und Suche,
    Karte mit Kantonswahl, Ranglisten untereinander (Wohnen: Günstig, Miete, Steuern; Investieren: Ertrag, Wachstum; ausserhalb ZH nur, was es dort gibt),
@@ -1751,8 +1753,11 @@ function ladder(){const q=qCur(),p=PATH,f=p&&q.path===p?q.focus:null,ok3=!!f,min
   let n=0;if(mine){try{n=compute().ok.length}catch(e){}}
   const res=row(4,"Deine Gemeinden",mine,mine?"<div class='card lcard'><p><b>"+T(n===1?"{0} Gemeinde passt":"{0} Gemeinden passen",n)+"</b> · "+T("frei filtern und mit Favoriten vergleichen")+"</p><button type='button' class='cta' id='lshow'>"+T("Gemeinden anzeigen")+" ›</button></div>":"<p class='hint'>"+T("Nach Schritt 3 siehst du hier, wie viele Gemeinden passen.")+"</p>");
   const off=row(5,"Angebote und Markt",1,"<div class='dopt'>"+tile("data-lo='1'",7,f==="rent"?"Mietangebote":"Angebote",f==="rent"?"Comparis, Homegate, ImmoScout24":"Inserate deiner Gemeinden",false,!mine)+tile("data-lm='1'",6,"Markt","Hypothekarzinsen und News")+"</div>");
-  return goal+foc+bud+res+off}
-function ladRender(){const l=$("lad");if(!l)return;l.innerHTML=ladder();focusSync()}
+  return foc+bud+res+off}
+/* Unten nur, was gewählt ist (Luca 21.12.2026): nichts gewählt → alle Ranglisten; Ziel → dessen Kapitel; Fokus → nur diese Rangliste */
+function selShow(){const q=qCur(),h=document.documentElement;h.dataset.path=PATH||"all";h.dataset.foc=PATH&&q.path===PATH&&q.focus?q.focus:"";
+  document.querySelectorAll("[data-ip]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.ip===PATH))}
+function ladRender(){const l=$("lad");if(!l)return;l.innerHTML=ladder();focusSync();selShow()}
 function ladGo(i){const r=$("lr"+i);if(r)r.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}
 document.addEventListener("click",e=>{const l=$("lad");if(!l||!e.target.closest||!e.target.closest("#lad"))return;const b=e.target.closest("button");if(!b||b.disabled)return;
   if(b.dataset.lg){pickGoal(b.dataset.lg,true);return}
