@@ -1300,7 +1300,7 @@ function mBlk(id,ic,ti,tg){return "<div class='dblk col' id='db"+id+"' data-more
   "<div class='btns dlm'><button type='button' class='cta dlmb' data-i='"+id+"' aria-expanded='false' aria-controls='dp"+id+"'>"+T("Mehr erfahren")+"</button></div><div class='dpn' id='dp"+id+"'><div class='spin sm'></div></div></div>"}
 DICO.push('<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-7h6v7"/>');/* 8: Meine Wohnung */
 DICO.push('<path d="M4 20V10l8-6 8 6v10"/><path d="M9.5 17l5-5"/><circle cx="10" cy="12.5" r="1"/><circle cx="14" cy="16.5" r="1"/>');/* 9: Mietrendite */
-DICO.push('<path d="M3 19l5-5 3 3 3-3"/><circle cx="17.5" cy="8" r="4.5"/><path d="M17.5 6v4"/>');/* 10: Ertrag */
+DICO.push('<path d="M6.5 16.2A6 5 0 0 1 9.5 7.6h4a6 5 0 0 1 4.3 2.4H20v4h-1.8a6 5 0 0 1-1.7 1.9V19h-2.6v-1.7h-3.4V19H7.9v-2.8"/><path d="M6.5 16.2a6 5 0 0 1-1.6-3.4c-1.3 0-2.2-.8-2.2-2"/><circle cx="15.8" cy="11.2" r=".5"/><path d="M10 10.2h3"/><circle cx="11.5" cy="4" r="1.8"/>');/* 10: Ertrag (Sparschwein) */
 const dIco=i=>"<svg class='dico' viewBox='0 0 24 24' aria-hidden='true' focusable='false'>"+DICO[i]+"</svg>";
 /* Kantonswahl direkt bei den Optionen und über der Rangliste (Wunsch Luca 20.12.2026), damit sie nicht übersprungen wird; synchron mit den Karten-Tabs über kSet */
 function kPick(){return "<div class='kpick' role='group' aria-label='"+T("Kanton wählen")+"'><span>"+T("Kanton")+"</span>"+KT.map((k,i)=>"<button type='button' data-ki='"+i+"' aria-pressed='"+(i===KI)+"' title='"+esc(T(KTN[k]))+"'>"+k.toUpperCase()+"</button>").join("")+"</div>"}
