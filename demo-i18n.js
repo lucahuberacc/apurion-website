@@ -325,3 +325,7 @@ Object.assign(window.I18N.en,{"Wachstum + Miete": "Growth + rent"});
 Object.assign(window.I18N.fr,{"Wachstum + Miete": "Hausse + loyer"});
 Object.assign(window.I18N.it,{"Wachstum + Miete": "Crescita + affitto"});
 Object.assign(window.I18N.es,{"Wachstum + Miete": "Subida + alquiler"});
+Object.assign(window.I18N.en,{"egal": "any"});
+Object.assign(window.I18N.fr,{"egal": "peu importe"});
+Object.assign(window.I18N.it,{"egal": "qualsiasi"});
+Object.assign(window.I18N.es,{"egal": "da igual"});
