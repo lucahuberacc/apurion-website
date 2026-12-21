@@ -1805,7 +1805,7 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
        "<p class='q' id='model' style='margin-top:14px;font-weight:500'>"+T("Unterwegs mit")+"</p>"+seg("mode",[["pt","ÖV"],["car","Auto"]])+
        "<div class='trow' style='margin-top:14px'><label class='tlab' for='smx'>"+T("Höchstens")+"</label><b class='tval' id='smv'></b></div>"+
        "<input type='range' id='smx' style='width:100%' min='10' max='95' step='5' value='"+(q.com?q.max:95)+"'>"+
-       "<div class='hax' style='margin:-10px 2px 0'><span>"+T("{0} Min.",10)+"</span><span>"+T("egal")+"</span></div>"+
+       "<div class='hax' style='margin:-10px 2px 0'><span>"+T("{0} Min.",10)+"</span><span>&gt;&nbsp;"+T("{0} Min.",90)+"</span></div>"+
        "<p class='hint'>"+T("ÖV: schnellste Verbindung mit Abfahrt 7–8 Uhr an einem Dienstag, ab einer festen Haltestelle je Gemeinde. Auto: ohne Verkehr.")+"</p></div></div>";
     const area="<div class='card'><label class='vh' for='nq'>"+T("Gegend")+"</label>"+
        "<p class='hint' style='margin:0 0 8px'>"+T("PLZ oder Gemeinde – dann nur Gemeinden in der Nähe.")+"</p><div id='nsel'></div>"+
@@ -1833,20 +1833,20 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
       "<div class='res' id='res' aria-live='polite'></div><div class='offsp'></div>"+
       "<div class='offbar sbar' id='sbar'><button class='link' id='prev'>‹ "+T("Zurück")+"</button><button class='cta' id='show'></button></div>";
     document.querySelectorAll("#view details.acc").forEach(d=>d.ontoggle=()=>{d.open?ACCO.add(d.dataset.a):ACCO.delete(d.dataset.a)});
-    const sub=(k,v)=>{const e=$("as_"+k);if(e)e.textContent=v};
+    const sub=(k,v)=>{const e=$("as_"+k);if(e){e.textContent=v;e.hidden=!v}};/* ohne Füllwörter (Luca 21.12.2026): leer, solange nichts gewählt */
     const subs=()=>{const f1=v=>v.toLocaleString(LOC());
       sub("bud",!sOk(q)?T("noch offen"):rent?T("Miete bis CHF {0}",num0(q.rmax)):T(inv?"Höchstpreis {0}":"bis {0}",kchf(qP(q))));
-      sub("area",nearOk(q)?nearTxt(q):T("ganzer Kanton Zürich"));
-      sub("com",q.com?T("höchstens {0} nach {1}",T("{0} Min.",q.max),T(DSTN[q.dest]))+" · "+T(q.mode==="car"?"Auto":"ÖV"):T("egal"));
+      sub("area",nearOk(q)?nearTxt(q):"");
+      sub("com",q.com?T("höchstens {0} nach {1}",T("{0} Min.",q.max),T(DSTN[q.dest]))+" · "+T(q.mode==="car"?"Auto":"ÖV"):"");
       const fm=GK==="yield"?q.ymin:q.gmin,ms=[];if(q.tax!=null)ms.push(T("Steuerfuss bis {0}",q.tax+" %"));if(fm!=null)ms.push(T(FLb)+" "+(fm>=0?"+":"")+f1(fm)+" %");
-      sub("more",ms.length?ms.join(" · "):T("Steuerfuss, Preisanstieg"));
+      sub("more",ms.join(" · "));
       if($("xv"))$("xv").textContent=q.tax==null?T("alle"):q.tax+" %";if($("gv"))$("gv").textContent=fm==null?T("alle"):(fm>=0?"+":"")+f1(fm)+" "+T("%/Jahr")};
     const num=id=>$(id)?+($(id).value.replace(/[^\d]/g,""))||0:0;
     let A2=[];
     const upd=()=>{if(rent)q.rmax=num("rmx");else{q.eq=num("eq");if(!inv)q.inc=num("inc")}
       /* Rechenweg eingeklappt (Luca 21.12.2026: «Details einfahren»); bleibt beim Tippen offen, wenn geöffnet */
       if($("pres")){const P=qP(q),op=!!($("pres").querySelector("details")||{}).open;$("pres").innerHTML=sOk(q)?"<small>"+T(inv?"Geschätzter Höchstpreis":"Geschätzter maximaler Kaufpreis")+"</small><b>"+kchf(P)+"</b>"+(inv?"":"<small>"+limitBy(q.eq,q.inc)+"</small>")+"<details class='calc'"+(op?" open":"")+"><summary>"+T("So wird gerechnet")+"</summary><small>"+(inv?T("Eigenkapital ÷ 25 %. Die Bank prüft zusätzlich Einkommen und erwartete Mieteinnahmen. Eine Schätzung, keine Bankzusage."):T("Übliche Tragbarkeitsregel der Banken: mindestens 20 % Eigenmittel. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und Nebenkosten und die Amortisation der zweiten Hypothek (Teil über ⅔ des Preises) in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens. Einmalige Kaufnebenkosten sind nicht eingerechnet. Eine Schätzung, keine Bankzusage."))+"</small></details>":"<small>"+T(inv?"Bitte Eigenkapital eingeben.":"Bitte Eigenmittel und Einkommen eingeben.")+"</small>"}
-      if($("smv"))$("smv").textContent=q.com?T("{0} Min.",q.max):T("egal");
+      if($("smv"))$("smv").textContent=q.com?T("{0} Min.",q.max):"";
       subs();const ok=sOk(q);$("show").disabled=!ok;if(!ok){$("res").innerHTML=rent?"<small>"+T("Bitte eine Miete ab CHF 500 eingeben.")+"</small>":"";$("show").textContent=T("Gemeinden anzeigen");refreshSteps(3);return}
       const was=S.q;S.q=Object.assign({},q);let k=0;try{k=compute().ok.length}finally{S.q=was}
       $("res").hidden=!!k;$("res").innerHTML=k?"":"<b>"+T("Keine Gemeinde passt.")+"</b>"+altBtns(A2=qAlts(q));
