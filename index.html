@@ -1738,7 +1738,7 @@ const FOC={live:[["afford",0,"Günstig kaufen","Tiefster Preis"],["rent",3,"Miet
   inv:[["ret",1,"Ertrag","Wachstum + Miete"],["growth",2,"Wachstum","Stärkster Preisanstieg"],["ryield",5,"Mietrendite","Jahresmiete ÷ Kaufpreis"]]};
 const FETW=["rent","ret","ryield"];/* Daten nur für Wohnungen */
 const FSORT={afford:"price",rent:"rentc",tax:"tax",ret:"ret",growth:"growth",ryield:"rent"};
-function sOk(q){if(!q.focus)return false;if(q.focus==="rent")return q.rmax>=500;if(q.path==="inv")return q.eq>=20000;return maxPrice(q.eq,q.inc)>=50000}
+function sOk(q){if(!q.focus)return false;if(q.focus==="rent")return q.rmax>=500;if(q.path==="inv")return q.eq>=20000&&q.inc>0;return maxPrice(q.eq,q.inc)>=50000}
 function sTitle(q){return q.focus==="rent"?T("Miete bis CHF {0}",num0(q.rmax)):T("bis {0}",kchf(qP(q)))}
 /* Auswahl Schritt 2: Pfad-Umschalter, Wohnung/Haus, drei Fokus-Kacheln. ctx = "s" (Startseite) oder "q" (Suchseite) */
 /* Schritt 2 (Luca 21.12.2026, strikt nach seinem Ablauf): nur der gewählte Pfad, Wohnung/Haus als kleiner Schalter, Fokus als Zeilen untereinander */
@@ -1864,7 +1864,7 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
     let A2=[];
     const upd=()=>{if(rent)q.rmax=num("rmx");else{q.eq=num("eq");q.inc=num("inc")}
       /* Rechenweg eingeklappt (Luca 21.12.2026: «Details einfahren»); bleibt beim Tippen offen, wenn geöffnet */
-      if($("pres")){const P=qP(q),op=!!($("pres").querySelector("details")||{}).open;$("pres").innerHTML=sOk(q)?"<small>"+T(inv?"Geschätzter Höchstpreis":"Geschätzter maximaler Kaufpreis")+"</small><b>"+(inv?invRange(q):kchf(P))+"</b>"+(inv?"<small>"+T(qPr(q)[0]<qPr(q)[1]?"Je nach Gemeinde, weil die erwarteten Mieten verschieden hoch sind.":"Begrenzt durch dein Eigenkapital.")+"</small>":"<small>"+limitBy(q.eq,q.inc)+"</small>")+"<details class='calc'"+(op?" open":"")+"><summary>"+T("So wird gerechnet")+"</summary><small>"+(inv?T("Mindestens 25 % Eigenkapital. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und die Amortisation des Teils über ⅔ des Preises in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens plus 80 % der erwarteten Mieteinnahmen. Erwartete Miete: Mietrendite der Gemeinde (Miete einer 4-Zimmer-Wohnung, BFS, im Verhältnis zum Preisniveau). Banken rechnen unterschiedlich. Eine Schätzung, keine Bankzusage."):T("Übliche Tragbarkeitsregel der Banken: mindestens 20 % Eigenmittel. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und Nebenkosten und die Amortisation der zweiten Hypothek (Teil über ⅔ des Preises) in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens. Einmalige Kaufnebenkosten sind nicht eingerechnet. Eine Schätzung, keine Bankzusage."))+"</small></details>":"<small>"+T(inv?"Bitte Eigenkapital eingeben.":"Bitte Eigenmittel und Einkommen eingeben.")+"</small>"}
+      if($("pres")){const P=qP(q),op=!!($("pres").querySelector("details")||{}).open;$("pres").innerHTML=sOk(q)?"<small>"+T(inv?"Geschätzter Höchstpreis":"Geschätzter maximaler Kaufpreis")+"</small><b>"+(inv?invRange(q):kchf(P))+"</b>"+(inv?"<small>"+T(qPr(q)[0]<qPr(q)[1]?"Je nach Gemeinde, weil die erwarteten Mieten verschieden hoch sind.":"Begrenzt durch dein Eigenkapital.")+"</small>":"<small>"+limitBy(q.eq,q.inc)+"</small>")+"<details class='calc'"+(op?" open":"")+"><summary>"+T("So wird gerechnet")+"</summary><small>"+(inv?T("Mindestens 25 % Eigenkapital. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und die Amortisation des Teils über ⅔ des Preises in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens plus 80 % der erwarteten Mieteinnahmen. Erwartete Miete: Mietrendite der Gemeinde (Miete einer 4-Zimmer-Wohnung, BFS, im Verhältnis zum Preisniveau). Banken rechnen unterschiedlich. Eine Schätzung, keine Bankzusage.")+" "+T("Die Spanne gilt für die {0} Gemeinden mit Mietwert; in den übrigen zählt keine Miete, der Höchstpreis ist dort tiefer.",nRent()):T("Übliche Tragbarkeitsregel der Banken: mindestens 20 % Eigenmittel. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und Nebenkosten und die Amortisation der zweiten Hypothek (Teil über ⅔ des Preises) in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens. Einmalige Kaufnebenkosten sind nicht eingerechnet. Eine Schätzung, keine Bankzusage."))+"</small></details>":"<small>"+T(inv?"Bitte Eigenkapital und Einkommen eingeben.":"Bitte Eigenmittel und Einkommen eingeben.")+"</small>"}
       if($("smv"))$("smv").textContent=q.com?T("{0} Min.",q.max):T("egal");
       subs();const ok=sOk(q);$("show").disabled=!ok;if(!ok){$("res").innerHTML=rent?"<small>"+T("Bitte eine Miete ab CHF 500 eingeben.")+"</small>":"";$("show").textContent=T("Gemeinden anzeigen");refreshSteps(3);return}
       const was=S.q;S.q=Object.assign({},q);let k=0;try{k=compute().ok.length}finally{S.q=was}
@@ -1877,8 +1877,7 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
     const dShow=()=>{if($("sdst"))$("sdst").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.d===q.dest));
       const g=isG(q.dest),nt=$("dnote");$("dsel").innerHTML=g?"<div class='qsum' style='margin:0'><span>"+dName(q.dest,1)+"</span><button type='button' class='link' id='dx' style='padding:5px 4px' aria-label='"+esc(T("Ziel entfernen"))+"'>"+T("entfernen")+"</button></div>":"";
       if(g)$("dx").onclick=()=>{q.dest="hb";delete q.dn;keep();dShow();upd();$("dq").focus()};
-      const e=g&&CIX&&CIX.d[q.dest.slice(1)],part=e&&q.mode!=="car"&&e.p<CIX.meta.origins;nt.hidden=!part;
-      if(part)nt.textContent=e.np?T("Für {0} gibt es in den Daten keine ÖV-Haltestelle – bitte «Auto» wählen.",e.n):e.p?T("ÖV-Zeiten zu {0} gibt es erst für {1} von {2} Gemeinden, die übrigen folgen in den nächsten Nächten. Mit dem Auto sind alle berechnet.",e.n,e.p,CIX.meta.origins):T("ÖV-Zeiten zu {0} werden noch berechnet. Mit dem Auto sind alle da.",e.n)};
+      const pn=g&&q.mode!=="car"?cPart(q.dest):"";nt.hidden=!pn;if(pn)nt.textContent=pn};
     const dPick=b=>{const fx=DFIX[b]&&dests().includes(DFIX[b])?DFIX[b]:null,k=fx||"g"+b;$("dq").value="";$("dsug").innerHTML="";
       cLoad(k).then(ok=>{if(!ok){$("dsug").innerHTML="<p class='hint'>"+T("Suche gerade nicht möglich – bitte später nochmals versuchen.")+"</p>";return}
         q.dest=k;if(fx)delete q.dn;else q.dn=CIX.d[b].n;keep();dShow();upd()})};
@@ -2059,6 +2058,10 @@ function cFind(v){if(!CIX)return[];const a=gsNorm(v),u=gsNorm(v,1);if(!a)return[
     const sc=s.startsWith(a)||su.startsWith(u)?0:(" "+s).includes(" "+a)||(" "+su).includes(" "+u)?1:a.length>=3&&(s.includes(a)||su.includes(u))?2:9;return[sc,b,e.n]});
   return L.filter(r=>r[0]<9).sort((p,q)=>p[0]-q[0]||p[2].localeCompare(q[2],"de")).slice(0,8).map(r=>r[1])}
 /* Name des Ziels, HTML-sicher; long mit Kanton */
+/* ÖV-Hinweis für ein eingetipptes Ziel (Klartext, Aufrufer escapen): leer, wenn das Ziel fertig berechnet ist ("f" aus commute_all.py;
+   Gemeinden ohne Verbindung zählen dann nicht mehr als fehlend – Claude Luca 22.12.2026) */
+function cPart(k){const e=CIX&&CIX.d[k.slice(1)],o=CIX&&CIX.meta.origins;if(!e||e.f||!(e.p<o))return"";
+  return e.np?T("Für {0} gibt es in den Daten keine ÖV-Haltestelle – bitte «Auto» wählen.",e.n):e.p?T("ÖV-Zeiten zu {0} gibt es erst für {1} von {2} Gemeinden, die übrigen folgen in den nächsten Nächten. Mit dem Auto sind alle berechnet.",e.n,e.p,o):T("ÖV-Zeiten zu {0} werden noch berechnet. Mit dem Auto sind alle da.",e.n)}
 function dName(k,long){if(!isG(k))return T(DSTN[k]||"Zürich HB");const e=CIX&&CIX.d[k.slice(1)],n=e?e.n:(S.q&&S.q.dest===k&&S.q.dn)||(S.qd&&S.qd.dest===k&&S.qd.dn)||"";
   return esc(n)+(long&&e?" <small>"+esc(e.k.toUpperCase())+"</small>":"")}
 function dests(){const W=DATA.meta.work&&DATA.meta.work.dest;return["hb"].concat(W?Object.keys(DSTN).filter(k=>k!=="hb"&&W[k]):[])}
@@ -2086,6 +2089,7 @@ function maxPriceInv(eq,inc,y){const ok=P=>{const M=Math.max(0,P-eq);return eq>=
 const yRent=b=>{const d=yMap()[b];return d&&d.y>0?d.y/100:0};
 function qPm(q,b){return q.path==="inv"?maxPriceInv(q.eq,q.inc||0,yRent(b)):maxPrice(q.eq,q.inc)}
 /* Spanne der Höchstpreise über alle Gemeinden (nur Investieren); qP = obere Grenze für Titel und Zusammenfassung */
+const nRent=()=>Object.keys(DATA.m).filter(b=>yRent(b)>0).length;   // Gemeinden mit Mietwert (Hinweis unter «So wird gerechnet», Claude Luca 22.12.2026)
 function qPr(q){const B=Object.keys(DATA.m),R=B.filter(b=>yRent(b)>0),v=(R.length?R:B).map(b=>qPm(q,b));return[Math.min(...v),Math.max(...v)]}   // Spanne über Gemeinden mit Mietwert
 function qP(q){return q.path==="inv"?qPr(q)[1]:maxPrice(q.eq,q.inc)}
 const rentCHF=m=>m.rent&&m.rent.r4?Math.round(m.rent.r4*rIx(RYR())/10)*10:null;
@@ -2124,6 +2128,7 @@ function vList(){setTop("suche/2","Budget",sIdx("results"));const q=Object.assig
   $("view").innerHTML="<div class='lhead'><h2>"+T("Passende Gemeinden")+"</h2>"+
     "<div class='qsum'>"+(q.focus?"<span>"+T(FL_[q.focus])+"</span>":"")+(q.focus==="rent"?"":"<span>"+TL[q.type]+"</span>")+"<span>"+sTitle(q)+"</span>"+(nearOk(q)?"<span>"+nearTxt(q)+"</span>":"")+(q.com?"<span>"+T("höchstens {0} nach {1}",T("{0} Min.",q.max),tdest(qm(q)))+"</span>":"")+(q.tax!=null?"<span>"+T("Steuerfuss bis {0}",q.tax+" %")+"</span>":"")+(q[gKey(gKind(q))]!=null?"<span>"+T(gLab(gKind(q),q.path==="inv"))+" "+q[gKey(gKind(q))]+" %</span>":"")+"<button class='link' id='chg' style='padding:5px 4px'>"+T("Angaben ändern")+"</button></div>"+
     /* Ergebnis (Luca 22.12.2026): zuerst die Karte (offen, einklappbar), darunter klar angeschrieben die Liste */
+    (()=>{const pn=q.com&&isG(q.dest)&&q.mode!=="car"?cPart(q.dest):"";return pn?"<p class='hint' id='lpart'>"+esc(pn)+"</p>":""})()+
     "<p class='count' id='lcount'></p><button type='button' class='link' id='tolist' style='padding:2px 0 8px'>"+T("Liste unter der Karte")+" ↓</button>"+
     "<details class='card lmapd' id='lmapd'"+(S.mapShut?"":" open")+"><summary>"+T("Karte")+"</summary><div class='lmap'><svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte: passende Gemeinden")+"'>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+
       "<circle id='hb' r='14'></circle></svg></div>"+
