@@ -10,7 +10,8 @@ Car: OSRM table (routing.openstreetmap.de), no traffic, between the dwelling-wei
 
 About 230 destinations x 159 origins are ~36,000 timetable queries. Each run therefore does at most MAX_REQ (default 3000)
 and stops transit queries after TIME_BUDGET seconds (default 3000 = 50 min, within the 75-minute job limit), and keeps what earlier runs found; destinations nearest to Zürich HB come first. Car times are recomputed in full each run.
-Once every destination is complete, the destination with the oldest timetable date is recomputed (yearly timetable change).
+Once every destination is complete, the destination with the oldest timetable date is recomputed (yearly timetable change;
+only destinations with a stop count, and not in a run limited by HTTP 429 or a failing station search).
 
 -> data/commute/index.json  {"meta": {...}, "d": {bfs: {"n": name, "k": canton, "km": distance to HB, "s": stop, "p": origins with transit,
                              "f": 1 if transit is complete, "np": 1 if no station was found}}}
@@ -39,6 +40,10 @@ STALE = 330                            # days: recompute transit after the yearl
 
 
 class RateLimited(Exception):
+    pass
+
+
+class SearchFailed(Exception):         # station search got no answer (timeout, server error): not the same as "no station"
     pass
 
 
@@ -134,9 +139,12 @@ def outside_municipalities():
 def station_in(name, geom):
     """A station inside the municipality, preferring train stations (as update-data.py origin_stop)."""
     base = re.sub(r"\s*\((\w+)\)", r" \1", name)
-    cands, seen = [], set()
+    cands, seen, failed = [], set(), False
     for q in dict.fromkeys([base, re.split(r"[\s(.,-]", base)[0]]):
-        d = jget(TRANSPORT + "locations?" + urllib.parse.urlencode({"query": q, "type": "station"})) or {}
+        d = jget(TRANSPORT + "locations?" + urllib.parse.urlencode({"query": q, "type": "station"}))
+        if d is None:
+            failed = True
+            d = {}
         for st in d.get("stations") or []:
             c = st.get("coordinate") or {}
             x, y = c.get("x"), c.get("y")
@@ -147,6 +155,8 @@ def station_in(name, geom):
             if inside(lon, lat, geom):
                 cands.append(st)
         time.sleep(0.2)
+    if failed and not cands:
+        raise SearchFailed(name)
     train = [st for st in cands if st.get("icon") == "train"]
     st = (train or cands or [None])[0]
     return (st["id"], st["name"]) if st else (None, None)
@@ -208,22 +218,31 @@ def main():
         sid = origins.get(b)
         stop = "Zürich HB" if b == HB_BFS else (zh["transit"].get(b) or {}).get("stop")
         dest[b] = {"n": n, "k": "zh", "c": c, "sid": sid, "s": stop}
-    limited = None                     # HTTP 429 during the station search (Claude Luca 22.12.2026): keep going, save what was found
+    # HTTP 429 during the station search, or 3 searches in a row without an answer (Claude Luca 22.12.2026): stop searching
+    # and querying transport.opendata.ch this run, keep going and save what was found
+    limited, sfails = None, 0
     for b, v in outside_municipalities().items():
         c = (feat[b]["lat"], feat[b]["lon"]) if b in feat and feat[b].get("lat") is not None else v["c"]
         o = old.get(b) or {}
+        w = False
         if o.get("sid"):
             sid, stop = o.get("sid"), o.get("s")
         elif limited:
-            sid, stop = None, None
+            sid, stop, w = None, None, True
         else:
             try:
                 sid, stop = station_in(v["n"], v["geom"])
+                sfails = 0
             except RateLimited:
                 limited = "rate limit (HTTP 429) in the station search"
-                sid, stop = None, None
-        # "w": station not searched yet (rate limit) - must not be shown as "no station" (np); the next run searches again
-        dest[b] = {"n": v["n"], "k": v["k"], "c": c, "sid": sid, "s": stop, "w": not sid and bool(limited)}
+                sid, stop, w = None, None, True
+            except SearchFailed:
+                sid, stop, w = None, None, True
+                sfails += 1
+                if sfails >= 3:
+                    limited = "3 station searches in a row without an answer"
+        # "w": station not searched yet (rate limit, no answer) - must not be shown as "no station" (np); the next run searches again
+        dest[b] = {"n": v["n"], "k": v["k"], "c": c, "sid": sid, "s": stop, "w": w}
     order = sorted(dest, key=lambda b: km(dest[b]["c"], HB))
     print(f"destinations: {len(dest)} ({sum(v['k'] == 'zh' for v in dest.values())} in the canton), origins: {len(origins)}")
 
@@ -237,9 +256,13 @@ def main():
     miss = {b: set(files[b].get("x") or []) for b in dest}
     pdate = {b: files[b].get("pd") for b in dest}
     todo = lambda b: [o for o in sorted(origins, key=int) if o not in pt[b] and o not in miss[b]] if dest[b]["sid"] else []
-    if not any(todo(b) for b in dest):                       # all complete: refresh the oldest
-        b = min(dest, key=lambda x: pdate[x] or "")
-        if pdate[b] and (date.today() - date.fromisoformat(pdate[b])).days > STALE:
+    # all complete: refresh the oldest. Only destinations with a stop and a timetable date count (Claude Luca 22.12.2026:
+    # otherwise a destination without a stop, e.g. Dorf, always wins and nothing is ever recomputed). Not when limited: the
+    # transit loop is skipped, so the reset would save the destination without transit times.
+    cand = [x for x in dest if dest[x]["sid"] and pdate[x]]
+    if not limited and cand and not any(todo(b) for b in dest):
+        b = min(cand, key=lambda x: pdate[x])
+        if (date.today() - date.fromisoformat(pdate[b])).days > STALE:
             print(f"all complete; recomputing transit to {dest[b]['n']} (timetable {pdate[b]})")
             pt[b], miss[b] = {}, set()
     used, fails, stopped = 0, 0, limited
@@ -305,8 +328,8 @@ def main():
     json.dump({"meta": meta, "d": index}, open(os.path.join(OUT, "index.json"), "w"), ensure_ascii=False, separators=(",", ":"))
     print(f"transit requests this run: {used}; destinations complete: {done}/{len(dest)}" + (f"; stopped: {stopped}" if stopped else ""))
     print("no station found:", [dest[b]["n"] for b in dest if not dest[b]["sid"] and not dest[b].get("w")] or "none")
-    if limited:
-        print("station search not finished (rate limit):", [dest[b]["n"] for b in dest if dest[b].get("w")])
+    if any(dest[b].get("w") for b in dest):
+        print("station search not finished (" + (limited or "no answer") + "):", [dest[b]["n"] for b in dest if dest[b].get("w")])
     for b in ("230", "1711"):
         if b in dest:
             print(f"  {dest[b]['n']}: Adliswil {pt[b].get('131')} min transit, {car[b].get('131')} min car")
