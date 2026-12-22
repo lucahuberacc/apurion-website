@@ -137,7 +137,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .rb{flex:1;min-width:0}.rn{font-weight:700;font-size:1.05rem}.rp{font-weight:650}.rm{color:var(--muted);font-size:.86rem}
 .heart{border:0;background:none;font-size:1.35rem;padding:8px;cursor:pointer;color:#e11d48;flex:none}
 .why{display:flex;flex-wrap:wrap;gap:4px 10px;margin:0 0 8px;font-size:.82rem;color:var(--ok,#2e9e5b)}.why span{white-space:nowrap}.row .why{margin:2px 0 2px;font-size:.78rem}
-.csub{margin:-6px 0 4px;color:var(--muted);font-size:.86rem}.nextp{margin:0 0 10px;font-size:.86rem;color:var(--muted)}.nextp .link{padding:4px 0;font-size:.9rem}
+.csub{margin:-6px 0 4px;color:var(--muted);font-size:.86rem}.nextp{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--accent2);font-size:.9rem;color:var(--ink)}.ntitle{display:block;font-weight:600;margin-bottom:6px}.nsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}.nsteps li{display:flex;gap:10px;align-items:flex-start;line-height:1.35}.nn{flex:none;width:22px;height:22px;border-radius:50%;background:var(--accent);color:#fff;font-size:.78rem;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px}.nsteps li.done .nn{background:var(--ok,#2e9e5b)}.nsteps li.done>span:last-child{color:var(--muted)}.ncnt{font-weight:600;color:var(--ok,#2e9e5b);white-space:nowrap}.nbtn{border:0;border-radius:999px;background:var(--accf);color:#fff;font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}.nbtn:hover{background:var(--accfh)}.nbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .altt{margin:14px 0 8px;font-weight:600;color:var(--ink)}.alts{display:flex;flex-direction:column;gap:8px;text-align:left}
 .alt{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;cursor:pointer}.alt b{color:var(--accent);white-space:nowrap}.alt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.res .alts{margin-top:4px}.res .altt{font-size:.92rem}
 .foc{margin:4px 0 12px}.foc .alt{padding:14px}.foc .fl{display:flex;align-items:center;gap:12px;min-width:0}.foc .fl>span{display:flex;flex-direction:column;gap:2px}.foc .fl small{color:var(--muted);font-size:.82rem}
@@ -2161,7 +2161,12 @@ function whyFits(x,q,P,M){const w=[],f=q.focus,f1=v=>v.toLocaleString(LOC(),{min
   if(q.com){if(atDest(x.b,M))w.push(T("Arbeitsort in der Gemeinde"));else if(x.t!=null)w.push(T("{0} von höchstens {1} Min. nach {2}",x.t,q.max,tdest(M)))}
   return "<p class='why'>"+w.map(t=>"<span>✓ "+t+"</span>").join("")+"</p>"}
 /* Wie es weitergeht: Angebote stehen direkt bei jeder Gemeinde (Luca 21.12.2026: Angebote-Seite «zu viel extra») */
-function nextTxt(n){return T("Inserate findest du direkt bei jeder Gemeinde.")+" "+(n>=2?"<button type='button' class='link' id='tofav'>"+T("{0} gemerkte Gemeinden vergleichen",n)+" ›</button>":T("Merke dir zwei oder drei mit ♡, um sie zu vergleichen."))}
+/* Nächste Schritte als nummerierte Liste (Luca 22.12.2026: «klarer, was zu tun ist – Favoriten merken und vergleichen, wie und wo») */
+function nextTxt(n){const li=(d,i,h)=>"<li"+(d?" class='done'":"")+"><span class='nn' aria-hidden='true'>"+(d?"✓":i)+"</span><span>"+h+"</span></li>";
+  return "<span class='ntitle'>"+T("So geht es weiter")+"</span><ol class='nsteps'>"+
+    li(n>=2,1,T("Tippe bei zwei oder drei Gemeinden, die dir gefallen, auf ♡.")+(n?" <b class='ncnt'>"+T("{0} gemerkt",n)+"</b>":""))+
+    li(false,2,n>=2?"<button type='button' class='nbtn' id='tofav'>"+T("{0} gemerkte Gemeinden vergleichen",n)+" ›</button>":T("Vergleiche sie dann nebeneinander unter «Favoriten» in der Leiste unten."))+
+    li(false,3,T("Inserate findest du direkt bei jeder Gemeinde."))+"</ol>"}
 function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b));
   const M=qm(q);$("ffn").textContent=R.ok.length;
   document.querySelectorAll(".lmap path").forEach(p=>{const b=p.dataset.b;p.style.fill=okS.has(b)?"var(--accent)":R.within.has(b)?"var(--sky)":"var(--na)"});
@@ -2188,7 +2193,7 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
   const np=R.noPrice.map(b=>({b,m:DATA.m[b],pr:null,t:tmin(b,DATA.m[b],M)}));
   const nS=S.saved.length;
   $("lbar").innerHTML="<h3 class='count lhd' id='lhd'>"+T("Liste: {0}",T(R.ok.length===1?"{0} Gemeinde":"{0} Gemeinden",R.ok.length))+"</h3>"+
-    (R.ok.length?"<p class='nextp' id='nextp'>"+nextTxt(nS)+"</p>":"")+(R.ok.length?
+    (R.ok.length?"<div class='nextp' id='nextp'>"+nextTxt(nS)+"</div>":"")+(R.ok.length?
       "<div class='bar'><label for='sort' class='vh'>"+T("Sortieren nach")+"</label><select id='sort'><option value='price'>"+T("Sortiert: tiefster Preis")+"</option>"+(q.focus==="rent"?"<option value='rentc'>"+T("Sortiert: tiefste Miete")+"</option>":"")+(q.type==="etw"?"<option value='ret'>"+T("Sortiert: höchster Ertrag (Rückblick)")+"</option>":"")+"<option value='time'>"+T("Sortiert: kürzeste Reisezeit")+"</option><option value='tax'>"+T("Sortiert: tiefster Steuerfuss")+"</option><option value='growth'>"+T("Sortiert: Preisanstieg 10 J.")+"</option><option value='value'>"+T("Sortiert: beste Preis-Leistung")+"</option>"+(q.type==="etw"?"<option value='rent'>"+T("Sortiert: wenigste Jahresmieten")+"</option><option value='m2'>"+T("Sortiert: tiefster Preis pro m²")+"</option>":"")+"</select>"+
       "</div><p style='margin:2px 0 0'><button type='button' class='link' id='vw' data-v='"+(feed?"list":"feed")+"' style='padding:4px 0;font-size:.85rem'>"+T(feed?"Als Liste anzeigen":"Als Karten mit Foto anzeigen")+"</button></p>"+(S.sort==="value"?"<p class='hint' id='sorthint'>"+T("Preis relativ zum Modellwert; keine Qualitätsbewertung oder Kaufempfehlung.")+"</p>":S.sort==="m2"?"<p class='hint' id='sorthint'>"+T("Stadt Zürich gemessen, übrige Gemeinden geschätzt (Medianpreis ÷ typische Wohnungsgrösse). Gemeinden ohne Wert stehen am Schluss.")+"</p>":""):"");
   $("lres").innerHTML=(R.ok.length?(feed?"<p class='fhint'>"+T("Wische nach oben für die nächste Gemeinde")+" ↑ · "+T("Doppeltippen aufs Foto zum Merken")+"</p><ul class='list feed'>"+rows.map(card).join("")+"</ul>":"<ul class='list'>"+rows.map(row).join("")+"</ul>")
