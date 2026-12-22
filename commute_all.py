@@ -8,14 +8,14 @@ for Zurich municipalities the same fixed stop, outside the canton a station insi
 Car: OSRM table (routing.openstreetmap.de), no traffic, between the dwelling-weighted points of data/features_ch.json
 (outside the four cantons there: centre of the municipality area).
 
-About 230 destinations x 159 origins are ~36,000 timetable queries. Each run therefore does at most MAX_REQ (default 3000)
-and stops transit queries after TIME_BUDGET seconds (default 3000 = 50 min, within the 75-minute job limit), and keeps what earlier runs found; destinations nearest to Zürich HB come first. Car times are recomputed in full each run.
+About 290 destinations x 159 origins are ~46,000 timetable queries (first run 22.12.2026: 290 destinations, 43,515 left). Each run therefore does at most MAX_REQ (default 3000)
+and stops transit queries after TIME_BUDGET seconds (default 3000 = 50 min; the workflow sets 3600 = 60 min, within the 75-minute job limit), and keeps what earlier runs found; destinations nearest to Zürich HB come first. Car times are recomputed in full each run.
 After the yearly timetable change (Sunday after the second Saturday in December), every destination whose timetable date
 lies before the change is recomputed, oldest first, as many per run as the budgets allow, after incomplete destinations
 (only destinations with a stop count, and not in a run limited by HTTP 429, a failing station search or the time budget).
 
 -> data/commute/index.json  {"meta": {...}, "d": {bfs: {"n": name, "k": canton, "km": distance to HB, "s": stop, "p": origins with transit,
-                             "f": 1 if transit is complete, "np": 1 if no station was found}}}
+                             "f": 1 if transit is complete, "np": 1 if no station was found, "q": search name from STATION_QUERY}}}
 -> data/commute/<bfs>.json  {"pd": transit date, "t": {origin_bfs: [transit_min | null, car_min | null]}, "x": [origins without a trip]}"""
 import json, math, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import date, timedelta
@@ -35,6 +35,9 @@ MAX_REQ = int(os.environ.get("MAX_REQ", "3000"))
 # the 75-minute job limit; the job would be killed before anything is written. Stop transit queries after TIME_BUDGET seconds
 # from the start of the script and save what was found.
 TIME_BUDGET = int(os.environ.get("TIME_BUDGET", "3000"))
+# Search name for destinations whose own name finds no fitting station (Claude Luca 22.12.2026, first run): Risch found the
+# bus stop "Risch, Dorf", but the train station Rotkreuz lies in the municipality. Takes precedence over a stored stop.
+STATION_QUERY = {"1707": "Rotkreuz"}
 T0 = time.monotonic()
 MIN_OUT = 30                           # fewer municipalities outside the canton means the boundary request went wrong
 # Car matrix (Claude Luca 22.12.2026): 24 blocks of 50 x 50; a server that hangs costs ~395 s per block (5 tries with a 60 s
@@ -150,12 +153,19 @@ def timetable_change(day):
             return ch
 
 
-def station_in(name, geom):
-    """A station inside the municipality, preferring train stations (as update-data.py origin_stop)."""
+def station_in(name, geom, query=None, centre=None):
+    """A station inside the municipality, preferring train stations (as update-data.py origin_stop). If the name finds
+    nothing inside, the stations nearest to the centre (lat, lon) are tried (stops named after a village, e.g. Nussbaumen
+    in Obersiggenthal; Claude Luca 22.12.2026)."""
     base = re.sub(r"\s*\((\w+)\)", r" \1", name)
     cands, seen, failed = [], set(), False
-    for q in dict.fromkeys([base, re.split(r"[\s(.,-]", base)[0]]):
-        d = jget(TRANSPORT + "locations?" + urllib.parse.urlencode({"query": q, "type": "station"}))
+    qs = [{"query": q, "type": "station"} for q in dict.fromkeys([query] if query else [base, re.split(r"[\s(.,-]", base)[0]])]
+    if centre:
+        qs.append({"x": f"{centre[0]:.5f}", "y": f"{centre[1]:.5f}", "type": "station"})
+    for q in qs:
+        if "x" in q and (cands or failed):
+            break
+        d = jget(TRANSPORT + "locations?" + urllib.parse.urlencode(q))
         if d is None:
             failed = True
             d = {}
@@ -246,8 +256,8 @@ def main():
     for b, v in outside_municipalities().items():
         c = (feat[b]["lat"], feat[b]["lon"]) if b in feat and feat[b].get("lat") is not None else v["c"]
         o = old.get(b) or {}
-        w = False
-        if o.get("sid"):
+        w, sq = False, STATION_QUERY.get(b)
+        if o.get("sid") and o.get("q") == sq:
             sid, stop = o.get("sid"), o.get("s")
         elif limited or time.monotonic() - T0 >= TIME_BUDGET:
             # time budget also here (Claude Luca 22.12.2026): failures alternating with answers never reach "3 in a row"
@@ -255,8 +265,9 @@ def main():
             sid, stop, w = None, None, True
         else:
             try:
-                sid, stop = station_in(v["n"], v["geom"])
+                sid, stop = station_in(v["n"], v["geom"], sq, c)
                 sfails = 0
+                print(f"  station for {v['n']}: {stop or 'none'}" + (f" (search name {sq})" if sq else ""))
             except RateLimited:
                 limited = "rate limit (HTTP 429) in the station search"
                 sid, stop, w = None, None, True
@@ -266,7 +277,11 @@ def main():
                 if sfails >= 3:
                     limited = "3 station searches in a row without an answer"
         # "w": station not searched yet (rate limit, no answer) - must not be shown as "no station" (np); the next run searches again
-        dest[b] = {"n": v["n"], "k": v["k"], "c": c, "sid": sid, "s": stop, "w": w}
+        if w and o.get("sid"):         # new search for a fixed name not finished: keep the stored stop until next run
+            sid, stop, w, sq = o.get("sid"), o.get("s"), False, o.get("q")
+        # "reset": a different stop than the stored one, so the stored transit times belong to the old stop
+        dest[b] = {"n": v["n"], "k": v["k"], "c": c, "sid": sid, "s": stop, "w": w, "q": sq,
+                   "reset": bool(o.get("sid")) and sid != o.get("sid")}
     order = sorted(dest, key=lambda b: km(dest[b]["c"], HB))
     print(f"destinations: {len(dest)} ({sum(v['k'] == 'zh' for v in dest.values())} in the canton), origins: {len(origins)}")
 
@@ -279,13 +294,19 @@ def main():
     pt = {b: {o: v[0] for o, v in (files[b].get("t") or {}).items() if v and v[0] is not None} for b in dest}
     miss = {b: set(files[b].get("x") or []) for b in dest}
     pdate = {b: files[b].get("pd") for b in dest}
+    for b in dest:
+        if dest[b].get("reset"):
+            print(f"stop for {dest[b]['n']} changed to {dest[b]['s']}: transit times cleared")
+            pt[b], miss[b], pdate[b] = {}, set(), None
     todo = lambda b: [o for o in sorted(origins, key=int) if o not in pt[b] and o not in miss[b]] if dest[b]["sid"] else []
     # Yearly refresh (Claude Luca 22.12.2026): a destination is due when its timetable date lies before the latest timetable
     # change for the query day (not by age, which fell due before the change), only destinations with a stop and a date
     # (Dorf has none). Incomplete destinations first, then the due ones oldest first, several per run until a budget ends.
     # A due destination is emptied only when its turn comes, so the others keep their times; its date moves to the query day
     # then, so a run stopped halfway continues it next run instead of emptying it again.
-    change = timetable_change(day).isoformat()
+    # change on or before today, not the query day (Claude Luca 22.12.2026): the week before the change the API may not
+    # have the new timetable yet; empty answers would mark every origin "x" and the destination as done until next year
+    change = timetable_change(date.today()).isoformat()
     due = sorted((x for x in dest if dest[x]["sid"] and pdate[x] and pdate[x] < change), key=lambda x: (pdate[x], order.index(x)))
     queue = [b for b in order if b not in due and todo(b)] + due
     used, fails, stopped = 0, 0, limited
@@ -353,6 +374,8 @@ def main():
                   ensure_ascii=False, separators=(",", ":"))
         index[b] = {"n": dest[b]["n"], "k": dest[b]["k"], "km": round(km(dest[b]["c"], HB), 1), "s": dest[b]["s"],
                     "sid": dest[b]["sid"], "p": sum(1 for o in t if t[o][0] is not None), "c": sum(1 for o in t if t[o][1] is not None)}
+        if dest[b].get("q") and dest[b]["sid"]:
+            index[b]["q"] = dest[b]["q"]            # stop found with STATION_QUERY (kept until the search name changes)
         if not dest[b]["sid"] and not dest[b].get("w"):
             index[b]["np"] = 1                      # no station found: car only
         if dest[b]["sid"] and not todo(b):
