@@ -389,3 +389,23 @@ Object.assign(window.I18N.en,{"Bitte Eigenkapital und Einkommen eingeben.": "Ple
 Object.assign(window.I18N.fr,{"Bitte Eigenkapital und Einkommen eingeben.": "Saisis tes fonds propres et ton revenu.", "Die Spanne gilt für die {0} Gemeinden mit Mietwert; in den übrigen zählt keine Miete, der Höchstpreis ist dort tiefer.": "La fourchette vaut pour les {0} communes avec loyer connu ; ailleurs, aucun loyer n’est compté et le prix maximal est plus bas."});
 Object.assign(window.I18N.it,{"Bitte Eigenkapital und Einkommen eingeben.": "Inserisci il tuo capitale proprio e il tuo reddito.", "Die Spanne gilt für die {0} Gemeinden mit Mietwert; in den übrigen zählt keine Miete, der Höchstpreis ist dort tiefer.": "La forbice vale per i {0} comuni con affitto noto; negli altri non si conta alcun affitto e il prezzo massimo è più basso."});
 Object.assign(window.I18N.es,{"Bitte Eigenkapital und Einkommen eingeben.": "Introduce tu capital propio y tus ingresos.", "Die Spanne gilt für die {0} Gemeinden mit Mietwert; in den übrigen zählt keine Miete, der Höchstpreis ist dort tiefer.": "El rango vale para los {0} municipios con datos de alquiler; en los demás no se cuenta alquiler y el precio máximo es más bajo."});
+
+/* Nächste Schritte in der Liste (Claude Luca 22.12.2026) */
+Object.assign(window.I18N.en,{"So geht es weiter": "What to do next", "Tippe bei zwei oder drei Gemeinden, die dir gefallen, auf ♡.": "Tap ♡ on two or three municipalities you like.", "{0} gemerkt": "{0} saved", "Vergleiche sie dann nebeneinander unter «Favoriten» in der Leiste unten.": "Then compare them side by side under “Favourites” in the bar below."});
+Object.assign(window.I18N.fr,{"So geht es weiter": "Et ensuite", "Tippe bei zwei oder drei Gemeinden, die dir gefallen, auf ♡.": "Touche ♡ sur deux ou trois communes qui te plaisent.", "{0} gemerkt": "{0} en favori", "Vergleiche sie dann nebeneinander unter «Favoriten» in der Leiste unten.": "Compare-les ensuite côte à côte sous « Favoris » dans la barre en bas."});
+Object.assign(window.I18N.it,{"So geht es weiter": "Come continuare", "Tippe bei zwei oder drei Gemeinden, die dir gefallen, auf ♡.": "Tocca ♡ su due o tre comuni che ti piacciono.", "{0} gemerkt": "{0} salvati", "Vergleiche sie dann nebeneinander unter «Favoriten» in der Leiste unten.": "Poi confrontali fianco a fianco in «Preferiti» nella barra in basso."});
+Object.assign(window.I18N.es,{"So geht es weiter": "Cómo seguir", "Tippe bei zwei oder drei Gemeinden, die dir gefallen, auf ♡.": "Toca ♡ en dos o tres municipios que te gusten.", "{0} gemerkt": "{0} guardados", "Vergleiche sie dann nebeneinander unter «Favoriten» in der Leiste unten.": "Luego compáralos uno al lado del otro en «Favoritos» en la barra de abajo."});
+/* Karte/Liste nach Schwerpunkt eingefärbt (Claude Luca 22.12.2026) */
+Object.assign(window.I18N.en,{"Passende Gemeinden nach «{0}», verglichen mit allen Gemeinden im Kanton:": "Matches coloured by “{0}”, compared with all municipalities in the canton:", "Beste Wahl": "Best match"});
+Object.assign(window.I18N.fr,{"Passende Gemeinden nach «{0}», verglichen mit allen Gemeinden im Kanton:": "Communes correspondantes colorées selon « {0} », par rapport à toutes les communes du canton :", "Beste Wahl": "Meilleur choix"});
+Object.assign(window.I18N.it,{"Passende Gemeinden nach «{0}», verglichen mit allen Gemeinden im Kanton:": "Comuni adatti colorati per «{0}», rispetto a tutti i comuni del cantone:", "Beste Wahl": "Scelta migliore"});
+Object.assign(window.I18N.es,{"Passende Gemeinden nach «{0}», verglichen mit allen Gemeinden im Kanton:": "Municipios que encajan, coloreados por «{0}», comparados con todos los municipios del cantón:", "Beste Wahl": "Mejor opción"});
+/* Kantonsvergleich gruppiert (Claude Luca 22.12.2026) */
+Object.assign(window.I18N.en,{"Keine Daten": "No data"});
+Object.assign(window.I18N.fr,{"Keine Daten": "Pas de données"});
+Object.assign(window.I18N.it,{"Keine Daten": "Nessun dato"});
+Object.assign(window.I18N.es,{"Keine Daten": "Sin datos"});
+Object.assign(window.I18N.en,{"Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.": "Tap a municipality on the map to open it."});
+Object.assign(window.I18N.fr,{"Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.": "Touche une commune sur la carte pour l’ouvrir."});
+Object.assign(window.I18N.it,{"Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.": "Tocca un comune sulla mappa per aprirlo."});
+Object.assign(window.I18N.es,{"Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.": "Toca un municipio en el mapa para abrirlo."});
