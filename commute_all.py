@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Travel times for a commute destination the user types in (Luca 22.12.2026): from every Zurich municipality to every
+municipality in the Canton of Zurich and to every municipality whose centre lies within 30 km of Zürich HB.
+
+Transit: same method as work_pt.py and update-data.py: one fixed stop per origin municipality (data/zh.json transit.sid,
+Zürich HB for the city of Zurich), fastest trip leaving 07:00-07:59 on a Tuesday (transport.opendata.ch). Destination stop:
+for Zurich municipalities the same fixed stop, outside the canton a station inside the municipality (train first).
+Car: OSRM table (routing.openstreetmap.de), no traffic, between the dwelling-weighted points of data/features_ch.json
+(outside the four cantons there: centre of the municipality area).
+
+About 230 destinations x 159 origins are ~36,000 timetable queries. Each run therefore does at most MAX_REQ (default 3000)
+and keeps what earlier runs found; destinations nearest to Zürich HB come first. Car times are recomputed in full each run.
+Once every destination is complete, the destination with the oldest timetable date is recomputed (yearly timetable change).
+
+-> data/commute/index.json  {"meta": {...}, "d": {bfs: {"n": name, "k": canton, "km": distance to HB, "s": stop, "p": origins with transit}}}
+-> data/commute/<bfs>.json  {"pd": transit date, "t": {origin_bfs: [transit_min | null, car_min | null]}, "x": [origins without a trip]}"""
+import json, math, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+from datetime import date, timedelta
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "data", "commute")
+UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"}
+TRANSPORT = "https://transport.opendata.ch/v1/"
+OSRM = "https://routing.openstreetmap.de/routed-car/table/v1/driving/"
+GEO = "https://api3.geo.admin.ch/rest/services/api/MapServer/identify"
+LAYER = "ch.swisstopo.swissboundaries3d-gemeinde-flaeche.fill"
+HB = (47.3779, 8.5403)                 # Zürich HB (lat, lon)
+HB_SID, HB_BFS = "8503000", "261"
+RADIUS = 30.0                          # km, centre of the municipality to Zürich HB
+MAX_REQ = int(os.environ.get("MAX_REQ", "3000"))
+MIN_OUT = 30                           # fewer municipalities outside the canton means the boundary request went wrong
+STALE = 330                            # days: recompute transit after the yearly timetable change
+
+
+class RateLimited(Exception):
+    pass
+
+
+def jget(url, tries=4):
+    err = None
+    for a in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r:
+                return json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                raise RateLimited(url)
+            err = e
+        except Exception as e:
+            err = e
+        time.sleep(4 * (a + 1))
+    print("  failed:", repr(err)[:100])
+    return None
+
+
+def km(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (a[0], a[1], b[0], b[1]))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 12742 * math.asin(math.sqrt(h))
+
+
+def minutes(dur):                      # "00d00:31:00" -> 31
+    d, hms = dur.split("d")
+    h, m, _ = hms.split(":")
+    return int(d) * 1440 + int(h) * 60 + int(m)
+
+
+def rings(geom):
+    polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+    return [p[0] for p in polys if p and p[0]]
+
+
+def centroid(geom):
+    """Area centroid of the largest outer ring (lat, lon)."""
+    best = None
+    for ring in rings(geom):
+        a = cx = cy = 0.0
+        for i in range(len(ring)):
+            (x1, y1), (x2, y2) = ring[i - 1][:2], ring[i][:2]
+            f = x1 * y2 - x2 * y1
+            a += f; cx += (x1 + x2) * f; cy += (y1 + y2) * f
+        if a and (best is None or abs(a) > abs(best[0])):
+            best = (a, cy / (3 * a), cx / (3 * a))
+    return (best[1], best[2]) if best else None
+
+
+def inside(lon, lat, geom):
+    for ring in rings(geom):
+        hit = False
+        for i in range(len(ring)):
+            (x1, y1), (x2, y2) = ring[i - 1][:2], ring[i][:2]
+            if (y1 > lat) != (y2 > lat) and lon < (x2 - x1) * (lat - y1) / (y2 - y1 + 1e-15) + x1:
+                hit = not hit
+        if hit:
+            return True
+    return False
+
+
+def outside_municipalities():
+    """Municipalities outside the Canton of Zurich with their centre within RADIUS km of Zürich HB (official boundaries)."""
+    dla, dlo = RADIUS / 111.2 + 0.05, RADIUS / (111.2 * math.cos(math.radians(HB[0]))) + 0.05
+    box = (HB[1] - dlo, HB[0] - dla, HB[1] + dlo, HB[0] + dla)
+    for year in range(date.today().year, date.today().year - 3, -1):
+        best = {}
+        for page in range(100):
+            q = {"geometryType": "esriGeometryEnvelope", "geometry": ",".join(map(str, box)), "imageDisplay": "1000,1000,96",
+                 "mapExtent": ",".join(map(str, box)), "tolerance": "0", "layers": f"all:{LAYER}", "sr": "4326",
+                 "returnGeometry": "true", "geometryFormat": "geojson", "offset": str(page * 50), "timeInstant": str(year)}
+            res = (jget(GEO + "?" + urllib.parse.urlencode(q)) or {}).get("results") or []
+            if not res:
+                break
+            for f in res:
+                p = f.get("properties") or {}
+                if p.get("objektart_lookup") not in (None, "", "gemeindegebiet", "politische_gemeinde") or not f.get("geometry"):
+                    continue
+                if p.get("kanton") in (None, "", "ZH") or p.get("gde_nr") is None:
+                    continue
+                c = centroid(f["geometry"])
+                if c and km(c, HB) <= RADIUS:
+                    best[str(int(p["gde_nr"]))] = {"n": p.get("gemname") or p.get("label") or "", "k": p["kanton"].lower(),
+                                                   "c": c, "geom": f["geometry"]}
+        print(f"outside the canton, year {year}: {len(best)} municipalities within {RADIUS:g} km")
+        if len(best) >= MIN_OUT:
+            return best
+    sys.exit("no current boundaries from geo.admin.ch")
+
+
+def station_in(name, geom):
+    """A station inside the municipality, preferring train stations (as update-data.py origin_stop)."""
+    base = re.sub(r"\s*\((\w+)\)", r" \1", name)
+    cands, seen = [], set()
+    for q in dict.fromkeys([base, re.split(r"[\s(.,-]", base)[0]]):
+        d = jget(TRANSPORT + "locations?" + urllib.parse.urlencode({"query": q, "type": "station"})) or {}
+        for st in d.get("stations") or []:
+            c = st.get("coordinate") or {}
+            x, y = c.get("x"), c.get("y")
+            if not st.get("id") or st["id"] in seen or x is None or y is None:
+                continue
+            seen.add(st["id"])
+            lat, lon = (x, y) if x > y else (y, x)
+            if inside(lon, lat, geom):
+                cands.append(st)
+        time.sleep(0.2)
+    train = [st for st in cands if st.get("icon") == "train"]
+    st = (train or cands or [None])[0]
+    return (st["id"], st["name"]) if st else (None, None)
+
+
+def car_matrix(orig, dest):
+    """orig, dest: {bfs: (lat, lon)} -> {dest: {orig: minutes}}; blocks of 50 x 50 points (server table limit)."""
+    out = {d: {} for d in dest}
+    ok, dk = list(orig), list(dest)
+    for i in range(0, len(ok), 50):
+        for j in range(0, len(dk), 50):
+            so, de = ok[i:i + 50], dk[j:j + 50]
+            pts = [orig[b] for b in so] + [dest[b] for b in de]
+            url = (OSRM + ";".join(f"{lo:.5f},{la:.5f}" for la, lo in pts) + "?sources=" + ";".join(map(str, range(len(so)))) +
+                   "&destinations=" + ";".join(str(len(so) + k) for k in range(len(de))))
+            d = None
+            for a in range(5):
+                try:
+                    d = jget(url, tries=1)
+                except RateLimited:
+                    d = None
+                if d and d.get("code") == "Ok":
+                    break
+                time.sleep(5 * (a + 1))
+            else:
+                print("  car block failed", i, j)
+                continue
+            for b, row in zip(so, d["durations"]):
+                for t, v in zip(de, row):
+                    if v is not None:
+                        out[t][b] = round(v / 60)
+            time.sleep(2)
+    return out
+
+
+def load(path, default):
+    try:
+        return json.load(open(path))
+    except Exception:
+        return default
+
+
+def main():
+    zh = json.load(open(os.path.join(HERE, "data", "zh.json")))
+    feat = json.load(open(os.path.join(HERE, "data", "features_ch.json")))["byBfs"]
+    names = {f["id"]: f["properties"]["name"] for f in zh["geo"]["features"]}
+    origins = {b: v["sid"] for b, v in zh["transit"].items() if v.get("sid")}
+    origins[HB_BFS] = HB_SID
+    pts = {b: (feat[b]["lat"], feat[b]["lon"]) for b in names if b in feat and feat[b].get("lat") is not None}
+    os.makedirs(OUT, exist_ok=True)
+    old = load(os.path.join(OUT, "index.json"), {"d": {}}).get("d", {})
+
+    # destinations: every Zurich municipality, plus the ones outside within RADIUS km
+    dest = {}
+    for b, n in names.items():
+        c = pts.get(b) or (zh["transit"].get(b) or {}).get("lat") and (zh["transit"][b]["lat"], zh["transit"][b]["lon"])
+        if not c:
+            continue
+        sid = origins.get(b)
+        stop = "Zürich HB" if b == HB_BFS else (zh["transit"].get(b) or {}).get("stop")
+        dest[b] = {"n": n, "k": "zh", "c": c, "sid": sid, "s": stop}
+    for b, v in outside_municipalities().items():
+        c = (feat[b]["lat"], feat[b]["lon"]) if b in feat and feat[b].get("lat") is not None else v["c"]
+        o = old.get(b) or {}
+        sid, stop = (o.get("sid"), o.get("s")) if o.get("sid") else station_in(v["n"], v["geom"])
+        dest[b] = {"n": v["n"], "k": v["k"], "c": c, "sid": sid, "s": stop}
+    order = sorted(dest, key=lambda b: km(dest[b]["c"], HB))
+    print(f"destinations: {len(dest)} ({sum(v['k'] == 'zh' for v in dest.values())} in the canton), origins: {len(origins)}")
+
+    # car: complete every run
+    car = car_matrix({b: pts[b] for b in origins if b in pts}, {b: dest[b]["c"] for b in dest})
+
+    # transit: continue where earlier runs stopped
+    day = date.today() + timedelta(days=(1 - date.today().weekday()) % 7 or 7)    # next Tuesday
+    files = {b: load(os.path.join(OUT, b + ".json"), {}) for b in dest}
+    pt = {b: {o: v[0] for o, v in (files[b].get("t") or {}).items() if v and v[0] is not None} for b in dest}
+    miss = {b: set(files[b].get("x") or []) for b in dest}
+    pdate = {b: files[b].get("pd") for b in dest}
+    todo = lambda b: [o for o in sorted(origins, key=int) if o not in pt[b] and o not in miss[b]] if dest[b]["sid"] else []
+    if not any(todo(b) for b in dest):                       # all complete: refresh the oldest
+        b = min(dest, key=lambda x: pdate[x] or "")
+        if pdate[b] and (date.today() - date.fromisoformat(pdate[b])).days > STALE:
+            print(f"all complete; recomputing transit to {dest[b]['n']} (timetable {pdate[b]})")
+            pt[b], miss[b] = {}, set()
+    used, fails, stopped = 0, 0, None
+    try:
+        for b in order:
+            for o in todo(b):
+                if used >= MAX_REQ:
+                    stopped = "request budget"
+                    raise StopIteration
+                if o == b:
+                    pt[b][o] = 0
+                    continue
+                r = jget(TRANSPORT + "connections?" + urllib.parse.urlencode(
+                    {"from": origins[o], "to": dest[b]["sid"], "date": day.isoformat(), "time": "07:00", "limit": 16}))
+                used += 1
+                if r is None:
+                    fails += 1
+                    if fails >= 20:
+                        stopped = "20 failed requests in a row"
+                        raise StopIteration
+                    continue
+                fails = 0
+                cons = []
+                for c in r.get("connections") or []:
+                    dep = ((c.get("from") or {}).get("departure") or "")[11:16]
+                    if c.get("duration") and dep:
+                        cons.append((minutes(c["duration"]), dep))
+                peak = [c for c in cons if "07:00" <= c[1] < "08:00"]
+                if peak or cons:
+                    pt[b][o] = min(peak or cons)[0]
+                else:
+                    miss[b].add(o)
+                pdate[b] = day.isoformat()
+                time.sleep(0.3)
+    except StopIteration:
+        pass
+    except RateLimited:
+        stopped = "rate limit (HTTP 429)"
+
+    index = {}
+    for b in dest:
+        t = {o: [pt[b].get(o), car[b].get(o)] for o in sorted(set(pt[b]) | set(car[b]), key=int)}
+        for o in origins:
+            if o == b:
+                t[o] = [0, 0]
+        json.dump({"pd": pdate[b], "t": t, "x": sorted(miss[b], key=int)}, open(os.path.join(OUT, b + ".json"), "w"),
+                  ensure_ascii=False, separators=(",", ":"))
+        index[b] = {"n": dest[b]["n"], "k": dest[b]["k"], "km": round(km(dest[b]["c"], HB), 1), "s": dest[b]["s"],
+                    "sid": dest[b]["sid"], "p": sum(1 for o in t if t[o][0] is not None), "c": sum(1 for o in t if t[o][1] is not None)}
+        if not dest[b]["sid"]:
+            index[b]["np"] = 1                      # no station found: car only
+    done = sum(1 for b in dest if dest[b]["sid"] and not todo(b))
+    meta = {"updated": date.today().isoformat(), "window": "07:00-08:00 (Tuesday)", "radiusKm": RADIUS, "origins": len(origins),
+            "destinations": len(dest), "transitComplete": done,
+            "source": "transport.opendata.ch (timetable), routing.openstreetmap.de (OSRM, OpenStreetMap), swisstopo swissBOUNDARIES3D"}
+    json.dump({"meta": meta, "d": index}, open(os.path.join(OUT, "index.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+    print(f"transit requests this run: {used}; destinations complete: {done}/{len(dest)}" + (f"; stopped: {stopped}" if stopped else ""))
+    print("no station found:", [dest[b]["n"] for b in dest if not dest[b]["sid"]] or "none")
+    for b in ("230", "1711"):
+        if b in dest:
+            print(f"  {dest[b]['n']}: Adliswil {pt[b].get('131')} min transit, {car[b].get('131')} min car")
+
+
+if __name__ == "__main__":
+    main()
