@@ -19,8 +19,8 @@
 <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <style>
-:root{--bg2:#E8E8ED;--accenth:#0077ED;--sky:#9CC7F2;--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:#E3E3E8;--accent:#0066CC;--accent2:#E8F1FC;--accf:#0066CC;--accfh:#0058B0;--warn:#B25000;--field:#EDEDF0;--na:#E4E4E9;--r:20px;color-scheme:light}
-html.dark{--bg2:#111113;--accenth:#4AA8FF;--sky:#1F4E7A;--bg:#000000;--card:#1C1C1E;--ink:#F5F5F7;--muted:#A1A1A6;--line:#2C2C2E;--accent:#2997FF;--accent2:#10263D;--accf:#0071E3;--accfh:#0066CC;--warn:#FFB340;--field:#2C2C2E;--na:#3A3A3C;color-scheme:dark}
+:root{--bg2:#E8E8ED;--accenth:#0077ED;--sky:#9CC7F2;--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:#E3E3E8;--accent:#0066CC;--accent2:#E8F1FC;--accf:#0066CC;--accfh:#0058B0;--warn:#B25000;--field:#EDEDF0;--na:#E4E4E9;--okbg:#E6F4EA;--okfg:#1E7B45;--badbg:#FDECEC;--badfg:#C62828;--r:20px;color-scheme:light}
+html.dark{--bg2:#111113;--accenth:#4AA8FF;--sky:#1F4E7A;--bg:#000000;--card:#1C1C1E;--ink:#F5F5F7;--muted:#A1A1A6;--line:#2C2C2E;--accent:#2997FF;--accent2:#10263D;--accf:#0071E3;--accfh:#0066CC;--warn:#FFB340;--field:#2C2C2E;--na:#3A3A3C;--okbg:#12301E;--okfg:#4CD07D;--badbg:#3A1618;--badfg:#FF7B72;color-scheme:dark}
 *{box-sizing:border-box}html{touch-action:manipulation}html,body{margin:0;background:var(--bg);color:var(--ink);font:100%/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 button,input,select{font:inherit;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 28px)}
@@ -127,6 +127,8 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
 .res{background:var(--accent2);border-radius:14px;padding:14px;margin:4px 0 16px}
 .res b{font-size:1.35rem;display:block}.res small{color:var(--muted)}
+/* Treffer grün, keine Treffer rötlich (Luca 22.12.2026) */
+.res.good{background:var(--okbg)}.res.good>b{color:var(--okfg)}.res.bad{background:var(--badbg)}.res.bad>b{color:var(--badfg)}
 .qsum{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.qsum span{background:var(--field);border-radius:999px;padding:5px 11px;font-size:.84rem;font-weight:600}
 .bar{display:flex;gap:8px;align-items:center;margin:4px 0 6px}
 .bar select{flex:1;min-width:0;border:0;background:var(--field);border-radius:10px;padding:10px;font-weight:600}.bar .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -1866,9 +1868,9 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
       /* Rechenweg eingeklappt (Luca 21.12.2026: «Details einfahren»); bleibt beim Tippen offen, wenn geöffnet */
       if($("pres")){const P=qP(q),op=!!($("pres").querySelector("details")||{}).open;$("pres").innerHTML=sOk(q)?"<small>"+T(inv?"Geschätzter Höchstpreis":"Geschätzter maximaler Kaufpreis")+"</small><b>"+(inv?invRange(q):kchf(P))+"</b>"+(inv?"<small>"+T(qPr(q)[0]<qPr(q)[1]?"Je nach Gemeinde, weil die erwarteten Mieten verschieden hoch sind.":"Begrenzt durch dein Eigenkapital.")+"</small>":"<small>"+limitBy(q.eq,q.inc)+"</small>")+"<details class='calc'"+(op?" open":"")+"><summary>"+T("So wird gerechnet")+"</summary><small>"+(inv?T("Mindestens 25 % Eigenkapital. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und die Amortisation des Teils über ⅔ des Preises in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens plus 80 % der erwarteten Mieteinnahmen. Erwartete Miete: Mietrendite der Gemeinde (Miete einer 4-Zimmer-Wohnung, BFS, im Verhältnis zum Preisniveau). Banken rechnen unterschiedlich. Eine Schätzung, keine Bankzusage."):T("Übliche Tragbarkeitsregel der Banken: mindestens 20 % Eigenmittel. Pro Jahr 5 % kalkulatorischer Zins auf die Hypothek, 1 % des Kaufpreises für Unterhalt und Nebenkosten und die Amortisation der zweiten Hypothek (Teil über ⅔ des Preises) in 15 Jahren – zusammen höchstens ⅓ des Bruttoeinkommens. Einmalige Kaufnebenkosten sind nicht eingerechnet. Eine Schätzung, keine Bankzusage."))+"</small></details>":"<small>"+T(inv?"Bitte Eigenkapital eingeben.":"Bitte Eigenmittel und Einkommen eingeben.")+"</small>"}
       if($("smv"))$("smv").textContent=q.com?T("{0} Min.",q.max):T("egal");
-      subs();const ok=sOk(q);$("show").disabled=!ok;if(!ok){$("res").innerHTML=rent?"<small>"+T("Bitte eine Miete ab CHF 500 eingeben.")+"</small>":"";$("show").textContent=T("Gemeinden anzeigen");refreshSteps(3);return}
+      subs();const ok=sOk(q);$("show").disabled=!ok;if(!ok){$("res").className="res";$("res").hidden=!rent;$("res").innerHTML=rent?"<small>"+T("Bitte eine Miete ab CHF 500 eingeben.")+"</small>":"";$("show").textContent=T("Gemeinden anzeigen");refreshSteps(3);return}
       const was=S.q;S.q=Object.assign({},q);let k=0;try{k=compute().ok.length}finally{S.q=was}
-      $("res").hidden=!!k;$("res").innerHTML=k?"":"<b>"+T("Keine Gemeinde passt.")+"</b>"+altBtns(A2=qAlts(q));
+      $("res").hidden=false;$("res").className="res "+(k?"good":"bad");$("res").innerHTML=k?"<b>"+T(k===1?"{0} Gemeinde passt.":"{0} Gemeinden passen.",k)+"</b>":"<b>"+T("Keine Gemeinde passt.")+"</b>"+altBtns(A2=qAlts(q));
       $("res").querySelectorAll(".alt").forEach(b=>b.onclick=()=>{Object.assign(q,A2[+b.dataset.i].q);keep();vSearch(2)});
       $("show").textContent=k?T(k===1?"{0} Gemeinde anzeigen":"{0} Gemeinden anzeigen",k)+" ›":T("Trotzdem anzeigen");refreshSteps(3)};
     ["rmx","eq","inc"].forEach(id=>{const el=$(id);if(!el)return;el.addEventListener("input",()=>{upd();keep()});el.addEventListener("blur",()=>{const v=num(id);el.value=v?num0(v):""})});
