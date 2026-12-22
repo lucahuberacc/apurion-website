@@ -329,3 +329,28 @@ Object.assign(window.I18N.en,{"egal": "any"});
 Object.assign(window.I18N.fr,{"egal": "peu importe"});
 Object.assign(window.I18N.it,{"egal": "qualsiasi"});
 Object.assign(window.I18N.es,{"egal": "da igual"});
+/* Arbeitsweg-Ziel eintippen (Luca 22.12.2026) */
+Object.assign(window.I18N.en,{"Anderes Ziel": "Other destination", "Anderes Ziel: Gemeinde oder PLZ": "Other destination: town or postcode", "Ziel entfernen": "Remove destination", "oder einen Ort eintippen": "or type a place",
+  "ÖV-Zeiten zu {0} gibt es erst für {1} von {2} Gemeinden, die übrigen folgen in den nächsten Nächten. Mit dem Auto sind alle berechnet.": "Public transport times to {0} are only ready for {1} of {2} municipalities; the rest follow over the next nights. Car times are complete.",
+  "ÖV-Zeiten zu {0} werden noch berechnet. Mit dem Auto sind alle da.": "Public transport times to {0} are still being calculated. Car times are complete.",
+  "liegt ausserhalb des Kantons Zürich und weiter als {0} km von Zürich HB.": "is outside the Canton of Zurich and more than {0} km from Zurich HB.",
+  "Kein Ort gefunden – möglich sind der Kanton Zürich und {0} km um Zürich HB.": "No place found – possible are the Canton of Zurich and {0} km around Zurich HB."});
+Object.assign(window.I18N.fr,{"Anderes Ziel": "Autre destination", "Anderes Ziel: Gemeinde oder PLZ": "Autre destination : commune ou NPA", "Ziel entfernen": "Retirer la destination", "oder einen Ort eintippen": "ou saisir un lieu",
+  "ÖV-Zeiten zu {0} gibt es erst für {1} von {2} Gemeinden, die übrigen folgen in den nächsten Nächten. Mit dem Auto sind alle berechnet.": "Les temps en transports publics vers {0} ne sont prêts que pour {1} communes sur {2} ; les autres suivront les prochaines nuits. Les temps en voiture sont complets.",
+  "ÖV-Zeiten zu {0} werden noch berechnet. Mit dem Auto sind alle da.": "Les temps en transports publics vers {0} sont encore en calcul. Les temps en voiture sont complets.",
+  "liegt ausserhalb des Kantons Zürich und weiter als {0} km von Zürich HB.": "est hors du canton de Zurich et à plus de {0} km de Zurich HB.",
+  "Kein Ort gefunden – möglich sind der Kanton Zürich und {0} km um Zürich HB.": "Aucun lieu trouvé – possibles : le canton de Zurich et {0} km autour de Zurich HB."});
+Object.assign(window.I18N.it,{"Anderes Ziel": "Altra destinazione", "Anderes Ziel: Gemeinde oder PLZ": "Altra destinazione: comune o NPA", "Ziel entfernen": "Rimuovi destinazione", "oder einen Ort eintippen": "o digita un luogo",
+  "ÖV-Zeiten zu {0} gibt es erst für {1} von {2} Gemeinden, die übrigen folgen in den nächsten Nächten. Mit dem Auto sind alle berechnet.": "I tempi coi mezzi pubblici verso {0} sono pronti solo per {1} comuni su {2}; gli altri seguiranno nelle prossime notti. I tempi in auto sono completi.",
+  "ÖV-Zeiten zu {0} werden noch berechnet. Mit dem Auto sind alle da.": "I tempi coi mezzi pubblici verso {0} sono ancora in calcolo. I tempi in auto sono completi.",
+  "liegt ausserhalb des Kantons Zürich und weiter als {0} km von Zürich HB.": "è fuori dal Canton Zurigo e a più di {0} km da Zurigo HB.",
+  "Kein Ort gefunden – möglich sind der Kanton Zürich und {0} km um Zürich HB.": "Nessun luogo trovato – possibili sono il Canton Zurigo e {0} km attorno a Zurigo HB."});
+Object.assign(window.I18N.es,{"Anderes Ziel": "Otro destino", "Anderes Ziel: Gemeinde oder PLZ": "Otro destino: municipio o código postal", "Ziel entfernen": "Quitar destino", "oder einen Ort eintippen": "o escribe un lugar",
+  "ÖV-Zeiten zu {0} gibt es erst für {1} von {2} Gemeinden, die übrigen folgen in den nächsten Nächten. Mit dem Auto sind alle berechnet.": "Los tiempos en transporte público a {0} solo están listos para {1} de {2} municipios; el resto llegará en las próximas noches. Los tiempos en coche están completos.",
+  "ÖV-Zeiten zu {0} werden noch berechnet. Mit dem Auto sind alle da.": "Los tiempos en transporte público a {0} aún se están calculando. Los tiempos en coche están completos.",
+  "liegt ausserhalb des Kantons Zürich und weiter als {0} km von Zürich HB.": "está fuera del cantón de Zúrich y a más de {0} km de Zúrich HB.",
+  "Kein Ort gefunden – möglich sind der Kanton Zürich und {0} km um Zürich HB.": "No se encontró ningún lugar – son posibles el cantón de Zúrich y {0} km alrededor de Zúrich HB."});
+Object.assign(window.I18N.en,{"Für {0} gibt es in den Daten keine ÖV-Haltestelle – bitte «Auto» wählen.": "There is no public transport stop for {0} in the data – please choose «Car»."});
+Object.assign(window.I18N.fr,{"Für {0} gibt es in den Daten keine ÖV-Haltestelle – bitte «Auto» wählen.": "Aucun arrêt de transports publics pour {0} dans les données – choisis « Voiture »."});
+Object.assign(window.I18N.it,{"Für {0} gibt es in den Daten keine ÖV-Haltestelle – bitte «Auto» wählen.": "Nei dati non c'è una fermata dei mezzi pubblici per {0} – scegli «Auto»."});
+Object.assign(window.I18N.es,{"Für {0} gibt es in den Daten keine ÖV-Haltestelle – bitte «Auto» wählen.": "No hay parada de transporte público para {0} en los datos – elige «Coche»."});
