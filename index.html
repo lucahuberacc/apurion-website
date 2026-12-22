@@ -350,6 +350,8 @@ table.wt{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95rem;fon
 .hcap{position:absolute;left:0;right:0;bottom:0;padding:70px 22px 20px;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,.68) calc(100% - 66px),rgba(0,0,0,.3) calc(100% - 30px),transparent);z-index:2;display:flex;flex-direction:column}
 .hcap b{text-shadow:0 1px 3px rgba(0,0,0,.55);font-size:1.35rem;font-weight:800;letter-spacing:.01em;line-height:1.15}.hcap span{font-size:1.25rem;line-height:1.25}
 .hcta{justify-content:center;margin-top:18px}.hcta .cta{min-width:70%}
+.hgoal{max-width:520px;margin:18px auto 0}.hgoal .ipath{margin:0;gap:10px}.hgoal .dob{min-height:0;padding:11px 13px}.hgoal .dob span{font-size:.8rem}.hcont{text-align:center;margin:10px 0 0}
+.kznote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--accent2);font-size:.9rem;line-height:1.35}
 .ftab .fhd h3,.how h2{font-size:1.25rem;font-weight:700;letter-spacing:-.02em;margin:0}.how h2{padding-bottom:10px;margin:4px 0 12px}@media (min-width:700px){.ftab .fhd h3,.how h2{font-size:1.6rem}}
 .ysec .hyld{border:0;margin:0;padding:2px 0 0}.ysec{margin-top:14px}.ftab .seg{margin:0 0 6px}.fsub{margin:0 0 10px;font-size:.8rem}
 .hdots{display:flex;justify-content:center;gap:5px;margin-top:14px}.hdots i{width:22px;height:5px;border-radius:3px;background:var(--line);transition:width .3s,background .3s}.hdots i.on{width:56px;background:var(--accent)}
@@ -608,7 +610,10 @@ function stepsBar(step){const q=qCur(),K=SKEYS[q.path],ok=[1,q.focus,sOk(q),sOk(
   const it=(x,i)=>"<button class='st"+(i===step?" on":i<step?" done":"")+"' id='st"+i+"' data-h='"+x[0]+"'"+(en(x[2],i)?"":" disabled")+(i===step?" aria-current='step'":"")+"><i>"+(i<step?"✓":i)+"</i><span>"+T(x[1])+"</span></button>";
   return "<nav class='steps' aria-label='"+T("Schritte")+"'>"+K.map((x,j)=>it(x,j+1)).join("")+"</nav>"}
 function wireSteps(){$("top").querySelectorAll(".st").forEach(b=>b.onclick=()=>{const h=b.dataset.h;if(location.hash.replace(/^#\/?/,"")!==h)go(h)})}
-function refreshSteps(step){const n=document.querySelector(".steps");if(!n)return;n.outerHTML=stepsBar(step);wireSteps()}
+function refreshSteps(step){const n=document.querySelector(".steps");if(!n)return;n.outerHTML=stepsBar(step);wireSteps();kzNote()}
+/* Anderer Kanton gewählt: Hinweis auch bei Budget und Ergebnissen, nicht nur bei Ziel und Fokus (Lucas Handy-Test 22.12.2026: AG gewählt, Ergebnisse ohne Hinweis aus Zürich) */
+function kzNote(){const v=$("view"),h=location.hash.replace(/^#\/?/,"");if(!v||!KI||!/^(suche\/2|liste)$/.test(h)||$("kznote"))return;
+  v.insertAdjacentHTML("afterbegin","<p class='kznote' id='kznote' role='note'>"+T("Die Suche gibt es vorerst nur für den Kanton Zürich – sie zeigt dir Zürcher Gemeinden.")+"</p>")}
 function setHH(){const t=$("top");document.documentElement.style.setProperty("--hh",(t?t.offsetHeight:56)+"px")}
 const LOGO='<svg class="lg" viewBox="0 0 904 196" aria-hidden="true" focusable="false"><g transform="translate(0 51)"><g transform="translate(8.4 2.5) scale(0.95)" fill="var(--lgm)"><path fill-rule="evenodd" d="M22.5386 68.6659L69.0661 16.6646A19.5 19.5 0 1 1 106.9339 16.6646L153.4614 68.6659A19.5 19.5 0 1 1 137.0661 83.3354L92.8441 33.9108A6.5 6.5 0 0 0 83.1559 33.9108L38.9339 83.3354A19.5 19.5 0 1 1 22.5386 68.6659Z"/><circle cx="88" cy="79" r="14.4"/></g><g transform="translate(209 0)" fill="var(--lgt)"><path fill-rule="evenodd" transform="translate(0 0)" d="M104 0V100H83V86C76 96.2 64.3 102.1 49.5 102.1C21.4 102.1 0 79.8 0 50C0 20.2 21.4-2.1 49.5-2.1C64.2-2.1 76.1 3.8 83 14V0ZM22.3 50C22.3 68.6 35.3 82 52.4 82C70.3 82 82.6 68.1 82.6 50C82.6 31.9 70.3 18 52.4 18C35.3 18 22.3 31.4 22.3 50Z"/><path fill-rule="evenodd" transform="translate(123 0)" d="M0 0H21V14C28 3.8 39.8-2.1 54.5-2.1C82.6-2.1 104 20.2 104 50C104 79.8 82.6 102.1 54.5 102.1C40.5 102.1 29.3 96.8 22 87.6V136H0ZM21.4 50C21.4 68.1 33.7 82 51.6 82C68.7 82 81.7 68.6 81.7 50C81.7 31.4 68.7 18 51.6 18C33.7 18 21.4 31.9 21.4 50Z"/><path fill-rule="evenodd" transform="translate(241 0)" d="M0 0H22V55.6C22 72.6 30.4 82 45 82C60.7 82 71.2 70.4 71.2 52.2V0H93.2V100H72.2V86C65.1 96.9 53.9 102.1 40.2 102.1C15 102.1 0 85.6 0 58.5Z"/><path fill-rule="evenodd" transform="translate(353 0)" d="M0 0H21V17.9C27.1 5.7 38.7-1.3 54.1-1.3H59.3V20.8H52.4C33.4 20.8 22 32.3 22 53.7V100H0Z"/><path fill-rule="evenodd" transform="translate(427 0)" d="M0 0H22V100H0Z"/><path fill-rule="evenodd" transform="translate(464 0)" d="M0 50C0 20.5 22.5-2.1 52.8-2.1C83.1-2.1 105.6 20.5 105.6 50C105.6 79.5 83.1 102.1 52.8 102.1C22.5 102.1 0 79.5 0 50ZM22.3 50C22.3 68.2 34.7 82.2 52.8 82.2C70.9 82.2 83.3 68.2 83.3 50C83.3 31.8 70.9 17.8 52.8 17.8C34.7 17.8 22.3 31.8 22.3 50Z"/><path fill-rule="evenodd" transform="translate(585 0)" d="M0 0H21V14C28.1 3.1 39.3-2.1 53-2.1C78.2-2.1 93.2 14.4 93.2 41.5V100H71.2V44.4C71.2 27.4 62.8 18 48.2 18C32.5 18 22 29.6 22 47.8V100H0Z"/><circle cx="438" cy="-29" r="13.7"/></g></g></svg>';
 function setTop(backTo,label,step,tag){$("top").classList.toggle("withsteps",!!step);$("top").innerHTML="<div class='trow0'>"+(backTo!=null?"<button class='back' id='bk'>‹ "+T(label||"Zurück")+"</button>":"<div class='lgw'><a class='logo' href='#/' aria-label='apurion – Startseite'>"+LOGO+"</a>"+(tag?"<p class='tagl'>"+T("Immobilien finden. Einfache Antworten.")+" <button type='button' class='tinf' id='tinf' aria-expanded='false' aria-controls='tpop' aria-label='"+T("Wofür steht apurion?")+"'>i</button></p>":"")+"</div>")+"<span class='sp'></span>"+
@@ -1124,6 +1129,8 @@ function vAbout(){setTop("","Start");const x=apx();
     "<p class='abl'><a href='#/daten'>"+T("Daten und Quellen")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a></p></article>"}
 /* Einstieg wie apple.com (Wunsch Luca 20.12.2026: «sexy»): die Zürcher Karte färbt sich Jahr für Jahr 2008 → heute (ca. 4 s), darunter Titel, Satz und «Entdecken».
    Ohne Bewegung (prefers-reduced-motion) sofort der neuste Stand. Rein dekorativ, Tippen auf die Karte führt zu den Optionen. */
+/* Wahl Wohnen | Investieren; auch unten bei «So funktioniert's», damit jeder Einstieg in die Suche mit dieser Wahl beginnt (Claude Luca 22.12.2026, Lucas Handy-Test) */
+function goalBtns(){return "<div class='dopt ipath' role='group' aria-label='"+T("Dein Ziel")+"'>"+[["live",8,"Wohnen","Selbst wohnen – kaufen oder mieten"],["inv",1,"Investieren","Vermieten oder Wertsteigerung"]].map(([p,ic,l,sub])=>"<button type='button' class='dob' data-ip='"+p+"' aria-pressed='"+(PATH===p)+"'><b>"+dIco(ic)+T(l)+"</b><span>"+T(sub)+"</span></button>").join("")+"</div>"}
 function introHero(){const M=DATA.meta.map;
   return "<section class='pv pv0' id='intro' aria-labelledby='h1t'><div class='ihero'>"+
     "<div class='imap' id='imap' aria-hidden='true'><svg viewBox='0 0 "+M.w+" "+M.h+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg><span class='iyr' id='iyr'></span><div class='ileg' id='ileg'></div></div>"+
@@ -1133,7 +1140,7 @@ function introHero(){const M=DATA.meta.map;
     "<p class='pvsub'>"+T("Schneller Überblick über alle Gemeinden – oder eine genaue Suche nach Budget und Arbeitsweg.")+"</p>"+
     /* Eine klare erste Handlung statt drei Knöpfen, damit die Karte gross bleibt (Luca 20.12.2026); Mieten/Investieren stehen in den Optionen darunter */
     /* erste Wahl: Wohnen oder Investieren (Wunsch Luca 21.12.2026) */
-    "<div class='dopt ipath' role='group' aria-label='"+T("Dein Ziel")+"'>"+[["live",8,"Wohnen","Selbst wohnen – kaufen oder mieten"],["inv",1,"Investieren","Vermieten oder Wertsteigerung"]].map(([p,ic,l,sub])=>"<button type='button' class='dob' data-ip='"+p+"' aria-pressed='"+(PATH===p)+"'><b>"+dIco(ic)+T(l)+"</b><span>"+T(sub)+"</span></button>").join("")+"</div>"+
+    goalBtns()+
     "<p class='ihint' id='iscope'"+(KI?"":" hidden")+">"+T("Die Suche nach Budget und Arbeitsweg gibt es vorerst nur für den Kanton Zürich.")+"</p>"+
     "</div></section>"}
 function introWire(){const box=$("imap");if(!box)return;
@@ -1202,7 +1209,8 @@ function vStart(){setTop(null,null,null,true);const L=lastSearch();
     "<p><b>"+T("Zeitachse:")+"</b> "+T("Angebotspreise Eigentumswohnungen und Angebotsmieten, ganze Schweiz, {0} = 100. Wüest Partner, via Schweizerische Nationalbank (Datenwürfel plimoincha). Rückblick, keine Prognose und keine Finanzberatung.",HY0)+"</p>"+
     "<p><b>"+T("Suche:")+"</b> "+T("zusätzlich Steuerfuss {0} (Statistisches Amt Kanton Zürich), Reisezeit mit dem ÖV nach Zürich HB (Schweizer Fahrplan, schnellste Verbindung mit Abfahrt 7–8 Uhr) und mit dem Auto (OpenStreetMap-Routing, ohne Verkehr).",DATA.meta.taxYear)+"</p>"+
     "<p><b>"+T("Datenschutz:")+"</b> "+T("keine Registrierung. Deine Angaben bleiben nur in diesem Browser; die letzte Suche kannst du später fortsetzen.")+" "+T("Besuche werden anonym und ohne Cookies gezählt (GoatCounter).")+"</p></details></section>";
-  $("go").onclick=()=>{if(S.q)go("liste");else{S=fresh();save();go("suche")}};
+  /* Favoriten bleiben (vorher S=fresh() ohne saved: der Knopf löschte die Favoriten, Claude Luca 22.12.2026) */
+  if($("go"))$("go").onclick=()=>{if(S.q)go("liste");else{S=Object.assign(fresh(),{saved:S.saved});save();go("suche")}};
   if($("new"))$("new").onclick=restart;
   if($("res"))$("res").onclick=resume;
   $("view").querySelectorAll("[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go));
@@ -1234,7 +1242,7 @@ function howCards(cta,sub,nohd){return "<section class='how'"+(nohd?"":" aria-la
   HOW.map((h,i)=>"<button type='button' class='hcard' data-to='"+h[0]+"' aria-label='"+esc(T(h[1])+": "+T(h[2]))+"'><span class='hno'>0"+(i+1)+"</span>"+
     "<span class='hph'><img src='img/how/"+(i+1)+".webp' alt='' loading='"+(i?"lazy":"eager")+"' decoding='async' width='390' height='780'></span>"+
     "<span class='hcap'><b>"+esc(T(h[1]).toUpperCase())+"</b><span>"+esc(T(h[2]))+"</span></span></button>").join("")+
-  "</div><div class='hdots' id='hdots' aria-hidden='true'>"+HOW.map((_,i)=>"<i"+(i?"":" class='on'")+"></i>").join("")+"</div>"+(cta?"<div class='btns hcta'><button class='cta' type='button' id='go'>"+T(S.q?"Weiter zu deinen Gemeinden":"Passende Gemeinden finden")+"</button></div>":"")+"</section>"}
+  "</div><div class='hdots' id='hdots' aria-hidden='true'>"+HOW.map((_,i)=>"<i"+(i?"":" class='on'")+"></i>").join("")+"</div>"+(cta?"<div class='hgoal'>"+goalBtns()+(S.q?"<p class='hcont'><button class='link' type='button' id='go'>"+T("Weiter zu deinen Gemeinden")+" ›</button></p>":"")+"</div>":"")+"</section>"}
 function howWire(){const c=$("howc");if(!c)return;
   c.querySelectorAll(".hcard").forEach(b=>b.onclick=()=>{const t=b.dataset.to;if(t==="suche"){if(!S.q){S=Object.assign(fresh(),{saved:S.saved});save()}go("suche")}else if(t==="liste"){if(S.q)go("liste");else{S=Object.assign(fresh(),{saved:S.saved});save();go("suche")}}else go(t)});
   const dots=[...$("hdots").children];let raf=0;
@@ -2144,7 +2152,7 @@ function vList(){setTop("suche/2","Budget",sIdx("results"));const q=Object.assig
   $("ffab").onclick=()=>go("suche/2");
   if(window.IntersectionObserver){const io=new IntersectionObserver(es=>es.forEach(e=>$("ffab")&&$("ffab").classList.toggle("on",!e.isIntersecting&&document.documentElement.classList.contains("snap"))),{threshold:0});io.observe(document.querySelector(".lhead"))}
   document.querySelector(".lmap svg").onclick=e=>{const p=e.target.closest("path");if(p)go("gemeinde/"+p.dataset.b)};
-  listResults()}
+  listResults();kzNote()}
 /* Warum passt die Gemeinde? Und was hilft, wenn keine passt? (Pull Request B, Luca 21.12.2026)
    qCount rechnet eine Variante der Suche durch, ohne die gespeicherte Suche zu ändern. */
 function qCount(q){const w=S.q;S.q=Object.assign({},q);try{return compute().ok.length}finally{S.q=w}}
