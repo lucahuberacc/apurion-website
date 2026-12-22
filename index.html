@@ -2129,8 +2129,7 @@ function vList(){setTop("suche/2","Budget",sIdx("results"));const q=Object.assig
     "<p class='count' id='lcount'></p><button type='button' class='link' id='tolist' style='padding:2px 0 8px'>"+T("Liste unter der Karte")+" ↓</button>"+
     "<details class='card lmapd' id='lmapd'"+(S.mapShut?"":" open")+"><summary>"+T("Karte")+"</summary><div class='lmap'><svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte: passende Gemeinden")+"'>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+
       "<circle id='hb' r='14'></circle></svg></div>"+
-    "<div class='hleg'><span><i style='width:12px;background:var(--accent)'></i> "+T("passt")+"</span><span><i style='width:12px;background:var(--sky)'></i> "+T("in Reichweite, aber teurer oder gefiltert")+"</span><span><i style='width:12px;background:var(--na)'></i> "+T("weiter weg")+"</span></div>"+
-    "<p class='tleg'>"+T("Farben im Vergleich mit allen Gemeinden im Kanton:")+" <em class='tb t1'>"+T("bestes Drittel")+"</em> <em class='tb t2'>"+T("mittleres")+"</em> <em class='tb t3'>"+T("schwächstes")+"</em> <em class='tb u3'>"+T("Preisanstieg: je dunkler, desto stärker")+"</em></p></details></div>"+
+    "<div id='mleg'></div></details></div>"+
     "<div id='lbar'></div><div id='lres'></div><button class='ffab' id='ffab' aria-label='"+T("Filter")+"'>⚙︎ "+T("Filter")+" · <span id='ffn'></span></button>";
   // Zürich HB marker: centre of the city of Zurich outline
   {const c=$("hb"),hb=DATA.meta.map.hb;if(hb){c.setAttribute("cx",hb[0]);c.setAttribute("cy",hb[1])}else{const z=document.querySelector(".lmap path[data-b='261']");if(z){const bb=z.getBBox();c.setAttribute("cx",bb.x+bb.width*.52);c.setAttribute("cy",bb.y+bb.height*.55)}}}
@@ -2169,9 +2168,17 @@ function nextTxt(n){const li=(d,i,h)=>"<li"+(d?" class='done'":"")+"><span class
     li(n>=2,1,T("Tippe bei zwei oder drei Gemeinden, die dir gefallen, auf ♡.")+(n?" <b class='ncnt'>"+T("{0} gemerkt",n)+"</b>":""))+
     li(false,2,n>=2?"<button type='button' class='nbtn' id='tofav'>"+T("{0} gemerkte Gemeinden vergleichen",n)+" ›</button>":T("Vergleiche sie dann nebeneinander unter «Favoriten» in der Leiste unten."))+
     li(false,3,T("Inserate findest du direkt bei jeder Gemeinde."))+"</ol>"}
+/* Karte und Liste nach dem gewählten Schwerpunkt bzw. der Sortierung einfärben (Luca 22.12.2026: «best middle weakest verstehe ich nicht,
+   ich sehe keine Farbe»). Gibt [Art, Bezeichnung, Modus, besser wenn] oder null (Sortierung ohne eindeutiges «besser»). */
+function sortCrit(q){const k={price:"price",tax:"tax",growth:"growth",time:"time",rentc:"rent",ret:"ret",rent:"ry",m2:"m2"}[S.sort];if(!k)return null;
+  const all=crits(q.type,0).concat(crits(q.type,1)).filter(r=>r[0]===k),r=(k==="time"?all[all.length-1]:all[0]);if(!r)return null;
+  return[k,r[1],r[5]||"pt",{growth:"hi",rent:"lo"}[k]||r[3]]}
+function focTier(c,b,t){if(!c)return"";const r=pctl(c[0],b,t,c[2]);return r?ptier(r.p,c[3]).trim():""}
 function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b));
-  const M=qm(q);$("ffn").textContent=R.ok.length;
-  document.querySelectorAll(".lmap path").forEach(p=>{const b=p.dataset.b;p.style.fill=okS.has(b)?"var(--accent)":R.within.has(b)?"var(--sky)":"var(--na)"});
+  const M=qm(q),SC=sortCrit(q),TC={t1:"var(--t1i)",t2:"var(--t2i)",t3:"var(--t3i)"};$("ffn").textContent=R.ok.length;
+  document.querySelectorAll(".lmap path").forEach(p=>{const b=p.dataset.b;p.style.fill=okS.has(b)?TC[focTier(SC,b,q.type)]||"var(--accent)":R.within.has(b)?"var(--sky)":"var(--na)"});
+  if($("mleg"))$("mleg").innerHTML=(SC?"<p class='tleg' style='margin-top:6px'>"+T("Passende Gemeinden nach «{0}», verglichen mit allen Gemeinden im Kanton:",SC[1])+" <em class='tb t1'>"+T("bestes Drittel")+"</em> <em class='tb t2'>"+T("mittleres")+"</em> <em class='tb t3'>"+T("schwächstes")+"</em></p>":"")+
+    "<div class='hleg'>"+(SC?"":"<span><i style='width:12px;background:var(--accent)'></i> "+T("passt")+"</span>")+"<span><i style='width:12px;background:var(--sky)'></i> "+T("in Reichweite, aber teurer oder gefiltert")+"</span><span><i style='width:12px;background:var(--na)'></i> "+T("weiter weg")+"</span></div>";
   const c0=document.querySelector("#lbar .count");if(c0)c0.textContent=T("Liste: {0}",T(R.ok.length===1?"{0} Gemeinde":"{0} Gemeinden",R.ok.length));
   if($("lcount"))$("lcount").textContent=T(R.ok.length===1?"{0} Gemeinde passt":"{0} Gemeinden passen",R.ok.length);if($("tolist"))$("tolist").hidden=!R.ok.length;
   clearTimeout(listResults.t);if(fast){listResults.t=setTimeout(()=>listResults(),160);return}
@@ -2179,7 +2186,9 @@ function listResults(fast){const q=S.q,R=compute(),okS=new Set(R.ok.map(x=>x.b))
   document.documentElement.classList.toggle("snap",feed&&rows.length>0);
   const ph=m=>m.ph&&cssUrl(m.ph.src)!=="none"?"data-bg=\""+esc(m.ph.src)+"\"":"";
   const tx=x=>tlab(x.b,x.t,M,true)+(mdest(M)!=="hb"&&!atDest(x.b,M)&&x.t!=null?" "+T("nach {0}",tdest(M)):"");
-  const row=x=>"<li><div class='row' data-b='"+x.b+"' role='button' tabindex='0'><div class='ph' "+ph(x.m)+"></div><div class='rb'><div class='rn'>"+esc(x.m.n)+"</div>"+
+  const TT={t1:"bestes Drittel",t2:"mittleres",t3:"schwächstes"},SL={price:"Preis",tax:"Steuerfuss",growth:"Preisanstieg",time:"Reisezeit",rent:"Miete",ret:"Ertrag",ry:"Mietrendite",m2:"Preis pro m²"},best=R.ok.length>1&&SC&&S.sort===FSORT[q.focus];
+  const chip=(x,i)=>{const c=focTier(SC,x.b,q.type);return (i===0&&best?" <em class='tb t1 bestm'>★ "+T("Beste Wahl")+"</em>":"")+(c?" <em class='tb "+c+"' title='"+esc(SC[1])+"'>"+T(SL[SC[0]])+": "+T(TT[c])+"</em>":"")};
+  const row=(x,i)=>"<li><div class='row' data-b='"+x.b+"' role='button' tabindex='0'><div class='ph' "+ph(x.m)+"></div><div class='rb'><div class='rn'>"+esc(x.m.n)+chip(x,i)+"</div>"+
     "<div class='rp'>"+TL[q.type]+" "+(x.pr?pNow(x.pr)+" <span class='rm'>("+pSub(x.pr)+")</span>"+(S.sort==="m2"&&q.type==="etw"&&m2Now(x.m)?"<br><b style='white-space:nowrap'>CHF "+num0(m2Now(x.m).v)+"/m²</b> <span class='rm'>("+T(m2Now(x.m).o.k==="city"?"gemessen":"Schätzung")+")</span>":""):"– <span class='rm'>"+T("Keine bestätigten Daten verfügbar")+"</span>")+"</div>"+
     whyFits(x,q,R.P,M)+"<div class='rm'>"+(x.pr?"":tx(x)+" · ")+T("Steuerfuss")+" "+(x.m.tax!=null?x.m.tax+" %":"–")+(x.m.g&&x.m.g[q.type]?" · <span style='white-space:nowrap'>"+(x.m.g[q.type].pa>=0?"↗ +":"↘ ")+x.m.g[q.type].pa.toLocaleString(LOC())+"&nbsp;"+T("%/Jahr")+"</span>":"")+"</div>"+(x.pr||q.focus==="rent"?ofx(x):"")+"</div>"+
     "<button class='heart' data-h='"+x.b+"' aria-label='"+T(S.saved.includes(x.b)?"Von der Merkliste entfernen":"Merken")+"'>"+(S.saved.includes(x.b)?"♥":"♡")+"</button></div></li>";
