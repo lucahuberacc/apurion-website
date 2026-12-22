@@ -9,7 +9,7 @@ Car: OSRM table (routing.openstreetmap.de), no traffic, between the dwelling-wei
 (outside the four cantons there: centre of the municipality area).
 
 About 230 destinations x 159 origins are ~36,000 timetable queries. Each run therefore does at most MAX_REQ (default 3000)
-and keeps what earlier runs found; destinations nearest to Zürich HB come first. Car times are recomputed in full each run.
+and stops transit queries after TIME_BUDGET seconds (default 3000 = 50 min, within the 75-minute job limit), and keeps what earlier runs found; destinations nearest to Zürich HB come first. Car times are recomputed in full each run.
 Once every destination is complete, the destination with the oldest timetable date is recomputed (yearly timetable change).
 
 -> data/commute/index.json  {"meta": {...}, "d": {bfs: {"n": name, "k": canton, "km": distance to HB, "s": stop, "p": origins with transit}}}
@@ -28,6 +28,11 @@ HB = (47.3779, 8.5403)                 # Zürich HB (lat, lon)
 HB_SID, HB_BFS = "8503000", "261"
 RADIUS = 30.0                          # km, centre of the municipality to Zürich HB
 MAX_REQ = int(os.environ.get("MAX_REQ", "3000"))
+# Time budget (Claude Luca 22.12.2026): work_pt.py needed ~1.6 s per timetable query, so 3000 queries take ~80 min, more than
+# the 75-minute job limit; the job would be killed before anything is written. Stop transit queries after TIME_BUDGET seconds
+# from the start of the script and save what was found.
+TIME_BUDGET = int(os.environ.get("TIME_BUDGET", "3000"))
+T0 = time.monotonic()
 MIN_OUT = 30                           # fewer municipalities outside the canton means the boundary request went wrong
 STALE = 330                            # days: recompute transit after the yearly timetable change
 
@@ -231,6 +236,9 @@ def main():
             for o in todo(b):
                 if used >= MAX_REQ:
                     stopped = "request budget"
+                    raise StopIteration
+                if time.monotonic() - T0 >= TIME_BUDGET:
+                    stopped = f"time budget ({TIME_BUDGET // 60} min)"
                     raise StopIteration
                 if o == b:
                     pt[b][o] = 0
