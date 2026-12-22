@@ -72,7 +72,7 @@ html.snap{scroll-snap-type:y mandatory;scroll-padding-top:calc(var(--hh,100px) +
 .heart.fheart{border:1px solid var(--accent);border-radius:980px;color:var(--accent);font-size:1.0625rem;padding:11px 18px}.heart.fheart[aria-pressed=true]{background:var(--accf);color:#fff}
 .fhint{text-align:center;color:var(--muted);font-size:.82rem;margin:4px 0 10px}
 .vseg{flex:none}.vseg button{min-width:70px;padding:8px 10px;min-height:40px}
-.favmap{padding:10px;display:flex;justify-content:center}.fmap{width:70%;max-width:300px;height:auto}
+.favmap{padding:10px;display:flex;justify-content:center}.fmap path[data-b]{cursor:pointer}.fmap path[data-b]:hover{fill:var(--accenth);stroke:var(--accenth)}.fmap{width:70%;max-width:300px;height:auto}
 .cmp{padding:10px 8px;overflow-x:auto}.cmp table{width:100%;border-collapse:collapse;font-size:.86rem}.cmp th,.cmp td{padding:9px 5px;text-align:right;white-space:nowrap}
 .cmp thead th{color:var(--muted);font-weight:500;font-size:.75rem}
 .cmpx table{width:auto;min-width:100%}.cmpx th[scope=row]{position:sticky;left:0;background:var(--card);text-align:left;white-space:normal;min-width:120px;max-width:150px;font-weight:500;color:var(--muted);font-size:.8rem;z-index:1}
@@ -192,7 +192,7 @@ html[data-foc=afford] #dsec .dblk:not(#db0),html[data-foc=rent] #dsec .dblk:not(
 .glance{padding:16px 18px 6px}.glh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}.glh .rm{font-size:.76rem;white-space:nowrap}
 .gl .glt{display:flex;justify-content:space-between;gap:10px;font-size:.92rem}.gl .glt b{white-space:nowrap}
 .glb{position:relative;height:8px;border-radius:4px;margin:6px 0 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--t1i) 55%,transparent),color-mix(in srgb,var(--t2i) 45%,transparent),color-mix(in srgb,var(--t3i) 55%,transparent))}
-.glb.n{background:linear-gradient(90deg,var(--u1),var(--u3))}.glb i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--card);transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.glb.n{background:linear-gradient(90deg,var(--u1),var(--u3))}.glb.r{background:linear-gradient(90deg,color-mix(in srgb,var(--t3i) 55%,transparent),color-mix(in srgb,var(--t2i) 45%,transparent),color-mix(in srgb,var(--t1i) 55%,transparent))}.cmp tr.cgh th{padding-top:14px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left}.glg{margin:14px 0 8px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.glh+.glg{margin-top:4px}.gln .glt{margin-bottom:14px}.gln .glt span:first-child{color:var(--muted)}.gln .glt .rm{white-space:nowrap}.glb i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--ink);border:3px solid var(--card);transform:translate(-50%,-50%);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .more>summary{cursor:pointer;font-weight:600;color:var(--accent);list-style:none}.more>summary::-webkit-details-marker{display:none}.more>summary::after{content:" ▾"}.more[open]>summary::after{content:" ▴"}.more[open]>summary{margin-bottom:10px}
 .about>summary{cursor:pointer;font-weight:600;font-size:1rem;list-style:none;margin-bottom:.6rem}.about>summary::-webkit-details-marker{display:none}.about>summary::after{content:" ▾";color:var(--muted)}
 .sug{display:flex;flex-direction:column;gap:4px;margin-top:6px}.sug button{text-align:left;background:var(--field);border:0;border-radius:10px;padding:10px 12px;font-size:.95rem;color:inherit;cursor:pointer}.sug button:hover,.sug button:focus{outline:2px solid var(--accent)}
@@ -1967,13 +1967,20 @@ function pctl(kind,b,t,mode){const v=mval(kind,b,DATA.m[b],t,mode);if(v==null)re
   let lo=0,eq=0;for(const x of a){if(x<v)lo++;else if(x===v)eq++}return{v,p:(lo+eq/2)/a.length}}
 const ptier=(p,dir)=>p==null||!dir?"":" t"+(dir==="lo"?(p<1/3?1:p<2/3?2:3):(p>2/3?1:p>1/3?2:3));
 /* Auf einen Blick: Lage der Gemeinde unter allen Gemeinden mit Wert, als Balken (links = tiefster, rechts = höchster Wert) */
+/* Kriterien gruppiert wie die Auswahl «Was ist dir am wichtigsten?» (Luca 22.12.2026): Wohnen (Preis, Miete, Steuern), Arbeitsweg
+   (ÖV, gleich danach Auto), Investieren (Ertrag, Preisanstieg, Mietrendite); beim Investieren steht Investieren zuerst. */
+function cgroups(t){const all=crits(t,0).concat(crits(t,1)),pick=ks=>ks.flatMap(k=>all.filter(r=>r[0]===k));
+  const tm=all.filter(r=>r[0]==="time"),car=all.filter(r=>r[0]==="car");
+  const live=["Wohnen",pick(["price","m2","rent","tax"])],way=["Arbeitsweg",[tm[0],car[0]].concat(tm.slice(1),pick(["ph"])).filter(Boolean)],inv=["Investieren",pick(["ret","growth","ry"])];
+  return ((S.q||{}).path==="inv"?[inv,live,way]:[live,way,inv]).filter(g=>g[1].length)}
 function glance(b,t){
-  const rowsH=rows=>{let h="";for(const [k,l,f,dir,,md] of rows){const r=pctl(k,b,t,md||"pt");if(!r||r.p==null)continue;const p=r.p;
-    h+="<div class='gl'><div class='glt'><span>"+l+"</span><b>"+f(r.v)+"</b></div><div class='glb"+(dir!=="lo"?" n":"")+"' role='img' aria-label='"+esc(T("höher als {0} % der Gemeinden",Math.round(p*100)))+"'><i style='left:"+Math.max(3,Math.min(97,p*100))+"%'></i></div></div>"}return h};
-  const h=rowsH(crits(t,0)),hx=rowsH(crits(t,1));
-  /* weitere Kriterien aus Wohnen und Investieren, eingeklappt (Luca 22.12.2026) */
-  return h||hx?"<div class='card glance'><div class='glh'><b>"+T("Im Kantonsvergleich")+"</b><span class='rm'>"+T("tief")+" ◂ ▸ "+T("hoch")+"</span></div>"+h+
-    (hx?"<details class='glx'><summary>"+T("Weitere Kriterien")+"</summary>"+hx+"</details>":"")+"</div>":""}
+  const rowsH=rows=>{let h="";for(const [k,l,f,dir,,md] of rows){const r=pctl(k,b,t,md||"pt");
+    if(!r||r.p==null){h+="<div class='gl gln'><div class='glt'><span>"+l+"</span><span class='rm'>"+T("Keine Daten")+"</span></div></div>";continue}const p=r.p;
+    h+="<div class='gl'><div class='glt'><span>"+l+"</span><b>"+f(r.v)+"</b></div><div class='glb"+(dir==="hi"?" r":dir!=="lo"?" n":"")+"' role='img' aria-label='"+esc(T("höher als {0} % der Gemeinden",Math.round(p*100)))+"'><i style='left:"+Math.max(3,Math.min(97,p*100))+"%'></i></div></div>"}return h};
+  const G=cgroups(t).map(([g,rows])=>[g,rowsH(rows)]);
+  /* alles offen, keine «Weitere Kriterien» mehr (Luca 22.12.2026: «soll aufklappen»); fehlende Werte als «Keine Daten» statt weggelassen */
+  return "<div class='card glance'><div class='glh'><b>"+T("Im Kantonsvergleich")+"</b><span class='rm'>"+T("tief")+" ◂ ▸ "+T("hoch")+"</span></div>"+
+    G.map(([g,h])=>"<p class='glg'>"+T(g)+"</p>"+h).join("")+"</div>"}
 const TLAB={price:["günstig","mittel","teuer"],time:["kurz","mittel","lang"],tax:["tief","mittel","hoch"],growth:["schwach","mittel","stark"]};
 function tier(kind,b,type,mode){const m=DATA.m[b],v=mval(kind,b,m,type,mode);if(v==null)return null;const a=vals(kind,type,mode);if(a.length<6)return null;
   let lo=0,eq=0;for(const x of a){if(x<v)lo++;else if(x===v)eq++}const p=(lo+eq/2)/a.length,i=p<1/3?0:p<2/3?1:2;
@@ -2251,7 +2258,7 @@ function zhImg(){const cs=getComputedStyle(document.documentElement),na=cs.getPr
 function mini(bs,cls){const M=DATA.meta.map;
   if(!cls)return "<svg class='mini' viewBox='-40 -40 "+(M.w+80)+" "+(M.h+80)+"' aria-hidden='true' style=\"background-image:url('"+zhImg()+"')\">"+bs.map(b=>"<path class='me' d='"+DATA.shapes[b]+"'/>").join("")+(M.hb?"<circle cx='"+M.hb[0]+"' cy='"+M.hb[1]+"' r='22'/>":"")+"</svg>";
   zhDefs();return "<svg class='"+cls+"' viewBox='-40 -40 "+(M.w+80)+" "+(M.h+80)+"' aria-hidden='true'><use href='#zh' class='zuse'/>"+
-  bs.map(b=>"<path class='me' d='"+DATA.shapes[b]+"'/>").join("")+(M.hb?"<circle cx='"+M.hb[0]+"' cy='"+M.hb[1]+"' r='22'/>":"")+"</svg>"}
+  bs.map(b=>"<path class='me' data-b='"+b+"' d='"+DATA.shapes[b]+"'><title>"+esc(DATA.m[b].n)+"</title></path>").join("")+(M.hb?"<circle cx='"+M.hb[0]+"' cy='"+M.hb[1]+"' r='22'/>":"")+"</svg>"}
 
 /* ---------------- Schritt 3: Favoriten ---------------- */
 function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",0);const q=Object.assign({},DEF,S.q||{}),P=S.q?maxPrice(q.eq,q.inc):null;
@@ -2260,19 +2267,21 @@ function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",0);const q=Object.assi
     "<div class='btns'><button class='cta' id='fgo'>"+T(S.q?"Zum Entdecken":"Passende Gemeinden finden")+"</button></div></div>";$("fgo").onclick=()=>go(S.q?"liste":"suche");return}
   /* Vergleich nebeneinander (Luca 22.12.2026): je Favorit eine Spalte, je Kriterium eine Zeile; alle Kriterien aus Wohnen und Investieren.
      Farben: bestes / mittleres / schwächstes Drittel aller Gemeinden im Kanton (nur wo «besser» eindeutig ist). */
-  const t=q.type,R=crits(t,0).concat(crits(t,1));
+  const t=q.type;   /* Reihenfolge wie im Kantonsvergleich: cgroups() */
   const row=([k,l,f,dir,,md])=>{const cs=items.map(x=>pctl(k,x.b,t,md||"pt"));if(cs.every(c=>!c))return "";
     return "<tr><th scope='row'>"+l+"</th>"+cs.map(c=>"<td class='"+(c?ptier(c.p,dir).trim():"")+"'>"+(c?f(c.v):"–")+"</td>").join("")+"</tr>"};
   const fit=S.q&&q.focus!=="rent"?"<tr><th scope='row'>"+T("Im Budget")+"</th>"+items.map(x=>{const ok=x.pr&&x.pr.v<=qPm(q,x.b);return "<td class='"+(x.pr?ok?"t1":"t3":"")+"'>"+(x.pr?ok?"✓ "+T("ja"):T("nein"):"–")+"</td>"}).join("")+"</tr>":"";
   $("view").innerHTML="<h2>"+T("Deine Favoriten")+"</h2><p class='lead' style='margin-bottom:.6rem'>"+T("Vergleiche deine Favoriten nebeneinander und öffne eine Gemeinde, um sie zu erkunden.")+"</p>"+
-    "<div class='card favmap'>"+mini(items.map(x=>x.b),"fmap")+"</div>"+
+    "<div class='card favmap'>"+mini(items.map(x=>x.b),"fmap")+"</div><p class='hint' style='margin:-6px 0 12px;text-align:center'>"+T("Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.")+"</p>"+
     "<div class='card cmp cmpx'><table><thead><tr><th scope='col'><span class='vh'>"+T("Kriterium")+"</span></th>"+items.map(x=>"<th scope='col' data-b='"+x.b+"'><button type='button' class='link fopen' data-b='"+x.b+"'>"+esc(x.m.n)+"</button><button class='heart' data-h='"+x.b+"' aria-label='"+esc(T("{0} von der Merkliste entfernen",x.m.n))+"'>♥</button></th>").join("")+"</tr></thead><tbody>"+
-    fit+R.map(row).join("")+"</tbody></table>"+
+    fit+cgroups(t).map(([g,rows])=>{const h=rows.map(row).join("");return h?"<tr class='cgh'><th scope='colgroup' colspan='"+(items.length+1)+"'>"+T(g)+"</th></tr>"+h:""}).join("")+"</tbody></table>"+
     (items.length>2?"<p class='hint'>"+T("Seitlich wischen für weitere Favoriten.")+"</p>":"")+
     "<p class='hint'>"+T("Grün = bestes Drittel, Orange = mittleres, Rot = schwächstes Drittel aller Gemeinden im Kanton. {0}, Preise in CHF.",TL[t])+(IXQ()?" "+T("Preise indexiert auf {0} (BFS-Immobilienpreisindex).",IXQ()):"")+"</p></div>"+
     "<div class='btns'><button class='sec' id='fmore'>"+T(S.q?"Weiter entdecken":"Passende Gemeinden finden")+"</button></div>";
   $("view").querySelectorAll(".cmpx .heart").forEach(h=>h.onclick=()=>{toggleSave(h.dataset.h);vFav()});
   $("view").querySelectorAll(".cmpx .fopen").forEach(h=>h.onclick=()=>go("gemeinde/"+h.dataset.b));
+  /* Favoriten auf der Karte antippen öffnet die Gemeinde (Luca 22.12.2026: «kann die Favoriten auf der Karte nicht anklicken») */
+  $("view").querySelectorAll(".fmap path[data-b]").forEach(p=>p.onclick=()=>go("gemeinde/"+p.dataset.b));
   $("fmore").onclick=()=>go(S.q?"liste":"suche")}
 
 /* Inserate auf Homegate und ImmoScout24: nur Links auf die Suche der Portale (keine Daten von dort) */
