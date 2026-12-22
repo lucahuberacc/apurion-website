@@ -10,8 +10,9 @@ Car: OSRM table (routing.openstreetmap.de), no traffic, between the dwelling-wei
 
 About 230 destinations x 159 origins are ~36,000 timetable queries. Each run therefore does at most MAX_REQ (default 3000)
 and stops transit queries after TIME_BUDGET seconds (default 3000 = 50 min, within the 75-minute job limit), and keeps what earlier runs found; destinations nearest to Zürich HB come first. Car times are recomputed in full each run.
-Once every destination is complete, the destination with the oldest timetable date is recomputed (yearly timetable change;
-only destinations with a stop count, and not in a run limited by HTTP 429 or a failing station search).
+After the yearly timetable change (Sunday after the second Saturday in December), every destination whose timetable date
+lies before the change is recomputed, oldest first, as many per run as the budgets allow, after incomplete destinations
+(only destinations with a stop count, and not in a run limited by HTTP 429, a failing station search or the time budget).
 
 -> data/commute/index.json  {"meta": {...}, "d": {bfs: {"n": name, "k": canton, "km": distance to HB, "s": stop, "p": origins with transit,
                              "f": 1 if transit is complete, "np": 1 if no station was found}}}
@@ -36,7 +37,6 @@ MAX_REQ = int(os.environ.get("MAX_REQ", "3000"))
 TIME_BUDGET = int(os.environ.get("TIME_BUDGET", "3000"))
 T0 = time.monotonic()
 MIN_OUT = 30                           # fewer municipalities outside the canton means the boundary request went wrong
-STALE = 330                            # days: recompute transit after the yearly timetable change
 
 
 class RateLimited(Exception):
@@ -136,6 +136,15 @@ def outside_municipalities():
     sys.exit("no current boundaries from geo.admin.ch")
 
 
+def timetable_change(day):
+    """Latest Swiss timetable change on or before day: Sunday after the second Saturday in December (2026: 13.12.)."""
+    for y in (day.year, day.year - 1):
+        d1 = date(y, 12, 1)
+        ch = d1 + timedelta(days=(5 - d1.weekday()) % 7 + 8)
+        if ch <= day:
+            return ch
+
+
 def station_in(name, geom):
     """A station inside the municipality, preferring train stations (as update-data.py origin_stop)."""
     base = re.sub(r"\s*\((\w+)\)", r" \1", name)
@@ -155,9 +164,11 @@ def station_in(name, geom):
             if inside(lon, lat, geom):
                 cands.append(st)
         time.sleep(0.2)
-    if failed and not cands:
-        raise SearchFailed(name)
     train = [st for st in cands if st.get("icon") == "train"]
+    # a query without an answer and no train station: the failed query may have found the train station, and a stop once
+    # stored is kept in every later run (Claude Luca 22.12.2026), so search again next run instead of keeping a bus stop
+    if failed and not train:
+        raise SearchFailed(name)
     st = (train or cands or [None])[0]
     return (st["id"], st["name"]) if st else (None, None)
 
@@ -227,7 +238,9 @@ def main():
         w = False
         if o.get("sid"):
             sid, stop = o.get("sid"), o.get("s")
-        elif limited:
+        elif limited or time.monotonic() - T0 >= TIME_BUDGET:
+            # time budget also here (Claude Luca 22.12.2026): failures alternating with answers never reach "3 in a row"
+            limited = limited or f"time budget ({TIME_BUDGET // 60} min) in the station search"
             sid, stop, w = None, None, True
         else:
             try:
@@ -256,26 +269,35 @@ def main():
     miss = {b: set(files[b].get("x") or []) for b in dest}
     pdate = {b: files[b].get("pd") for b in dest}
     todo = lambda b: [o for o in sorted(origins, key=int) if o not in pt[b] and o not in miss[b]] if dest[b]["sid"] else []
-    # all complete: refresh the oldest. Only destinations with a stop and a timetable date count (Claude Luca 22.12.2026:
-    # otherwise a destination without a stop, e.g. Dorf, always wins and nothing is ever recomputed). Not when limited: the
-    # transit loop is skipped, so the reset would save the destination without transit times.
-    cand = [x for x in dest if dest[x]["sid"] and pdate[x]]
-    if not limited and cand and not any(todo(b) for b in dest):
-        b = min(cand, key=lambda x: pdate[x])
-        if (date.today() - date.fromisoformat(pdate[b])).days > STALE:
-            print(f"all complete; recomputing transit to {dest[b]['n']} (timetable {pdate[b]})")
-            pt[b], miss[b] = {}, set()
+    # Yearly refresh (Claude Luca 22.12.2026): a destination is due when its timetable date lies before the latest timetable
+    # change for the query day (not by age, which fell due before the change), only destinations with a stop and a date
+    # (Dorf has none). Incomplete destinations first, then the due ones oldest first, several per run until a budget ends.
+    # A due destination is emptied only when its turn comes, so the others keep their times; its date moves to the query day
+    # then, so a run stopped halfway continues it next run instead of emptying it again.
+    change = timetable_change(day).isoformat()
+    due = sorted((x for x in dest if dest[x]["sid"] and pdate[x] and pdate[x] < change), key=lambda x: (pdate[x], order.index(x)))
+    queue = [b for b in order if b not in due and todo(b)] + due
     used, fails, stopped = 0, 0, limited
+
+    def budget():
+        if used >= MAX_REQ:
+            return "request budget"
+        if time.monotonic() - T0 >= TIME_BUDGET:
+            return f"time budget ({TIME_BUDGET // 60} min)"
+
     try:
         if limited:                    # transport.opendata.ch is already limiting: no timetable queries this run
             raise StopIteration
-        for b in order:
-            for o in todo(b):
-                if used >= MAX_REQ:
-                    stopped = "request budget"
+        for b in queue:
+            if b in due:
+                stopped = budget()
+                if stopped:
                     raise StopIteration
-                if time.monotonic() - T0 >= TIME_BUDGET:
-                    stopped = f"time budget ({TIME_BUDGET // 60} min)"
+                print(f"recomputing transit to {dest[b]['n']} (timetable {pdate[b]}, change {change})")
+                pt[b], miss[b], pdate[b] = {}, set(), day.isoformat()
+            for o in todo(b):
+                stopped = budget()
+                if stopped:
                     raise StopIteration
                 if o == b:
                     pt[b][o] = 0
