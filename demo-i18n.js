@@ -396,3 +396,12 @@ Object.assign(window.I18N.en,{"Passende Gemeinden nach «{0}», verglichen mit a
 Object.assign(window.I18N.fr,{"Passende Gemeinden nach «{0}», verglichen mit allen Gemeinden im Kanton:": "Communes correspondantes colorées selon « {0} », par rapport à toutes les communes du canton :", "Beste Wahl": "Meilleur choix"});
 Object.assign(window.I18N.it,{"Passende Gemeinden nach «{0}», verglichen mit allen Gemeinden im Kanton:": "Comuni adatti colorati per «{0}», rispetto a tutti i comuni del cantone:", "Beste Wahl": "Scelta migliore"});
 Object.assign(window.I18N.es,{"Passende Gemeinden nach «{0}», verglichen mit allen Gemeinden im Kanton:": "Municipios que encajan, coloreados por «{0}», comparados con todos los municipios del cantón:", "Beste Wahl": "Mejor opción"});
+/* Kantonsvergleich gruppiert (Claude Luca 22.12.2026) */
+Object.assign(window.I18N.en,{"Keine Daten": "No data"});
+Object.assign(window.I18N.fr,{"Keine Daten": "Pas de données"});
+Object.assign(window.I18N.it,{"Keine Daten": "Nessun dato"});
+Object.assign(window.I18N.es,{"Keine Daten": "Sin datos"});
+Object.assign(window.I18N.en,{"Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.": "Tap a municipality on the map to open it."});
+Object.assign(window.I18N.fr,{"Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.": "Touche une commune sur la carte pour l’ouvrir."});
+Object.assign(window.I18N.it,{"Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.": "Tocca un comune sulla mappa per aprirlo."});
+Object.assign(window.I18N.es,{"Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.": "Toca un municipio en el mapa para abrirlo."});
