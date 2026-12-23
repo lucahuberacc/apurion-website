@@ -572,11 +572,17 @@ function go(h,replace){if(replace)location.replace("#"+h);else location.hash=h}
 function back(parent){if(STACK.length>1)history.back();else go(parent,true)}
 window.addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const b=e.target.closest(".fnr");if(!b)return;const n=$("fn"+b.dataset.fn),fd=n&&n.closest("details");if(fd)fd.open=true;if(n){n.scrollIntoView({behavior:"smooth",block:"center"});n.classList.remove("fnhi");void n.offsetWidth;n.classList.add("fnhi");clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove("fnhi"),1600)}});
+/* Seitentitel (Tab, Lesezeichen): Gemeindename auf der Gemeindeseite; mit anderem Kanton gewählt neutral statt «Wo im Kanton Zürich …»
+   (Claude Luca 22.12.2026, Lucas Handy-Test mit AG). Der feste <title> im HTML bleibt für Suchmaschinen. */
+function pageTitle(p,id){if(p==="ueber")return T("Über apurion")+" – apurion";
+  if(p==="gemeinde"&&DATA&&DATA.m[id])return DATA.m[id].n+" – apurion";
+  if(p==="gemeinde"&&KC){const k=KT.slice(1).find(k=>KC.c[k].names&&KC.c[k].names[id]);if(k)return KC.c[k].names[id]+" – apurion"}
+  return KI||p==="gemeinde"?T("apurion – Immobilienpreise und Gemeindesuche"):T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?")}
 function route(){const h=location.hash.replace(/^#\/?/,"");
   if(STACK[STACK.length-2]===h)STACK.pop();else if(STACK[STACK.length-1]!==h)STACK.push(h);
   if(!DATA)return;document.documentElement.classList.remove("snap","pvs","pvjs");window.scrollTo(0,0);
   const [p,id]=h.split("/");tabBar(p);
-  document.title=p==="ueber"?T("Über apurion")+" – apurion":T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?");
+  document.title=pageTitle(p,id);
   if(p==="ueber")return vAbout();
   if(p==="daten"){vStart();const d=$("daten");if(d){d.open=true;d.scrollIntoView({block:"start"})}return}
   if(p==="ziel")return vGoal();
@@ -679,7 +685,7 @@ function vHome(sub){const h=homeGet();
 
 /* 1. Adresse finden (Suche oder Standort) */
 function vHomeFind(hasHome){setTop(hasHome?"wohnung":null,hasHome?"Meine Wohnung":"");
-  $("view").innerHTML="<h2>"+T("Meine Wohnung")+"</h2><p class='lead' style='margin-bottom:1rem'>"+T("Adresse eingeben, Wohnung wählen – und du siehst ihren geschätzten Wert, den Wertverlauf und einen Lagebericht. Auch für ein Inserat, das du prüfen willst.")+"</p>"+
+  $("view").innerHTML="<h2>"+T("Meine Wohnung")+"</h2><p class='lead' style='margin-bottom:1rem'>"+T("Adresse eingeben, Wohnung wählen – und du siehst ihren geschätzten Wert, den Wertverlauf und einen Lagebericht. Auch für ein Inserat, das du prüfen willst.")+" "+T("Bisher für Wohnungen im Kanton Zürich.")+"</p>"+
     "<div class='card'><label class='q' for='adr'>"+T("Adresse")+"</label><div class='field'><input id='adr' autocomplete='off' placeholder='"+esc(T("Strasse Nr., Ort"))+"'></div><div id='sug' class='sug' role='listbox'></div>"+
     "<div class='btns' style='margin-top:12px'><button class='sec' id='loc' type='button'>📍 "+T("Meinen Standort verwenden")+"</button></div>"+
     "<p class='hint'>🔒 "+T("Kein Konto, keine E-Mail. Deine Wohnung und alle Angaben bleiben nur auf diesem Gerät.")+"</p></div><div id='bres'></div>";
@@ -1930,7 +1936,9 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
               if(!b){h.push("<p class='hint'>"+esc(ort)+": "+T("liegt nicht im Kanton Zürich.")+"</p>");return}
               if(seen.has(b))return;seen.add(b);h.push(nBtn(b,ort,DATA.m[b].n))});
             box.innerHTML=h.join("")||"<p class='hint'>"+T("Keine Postleitzahl gefunden.")+"</p>"})}).catch(()=>{if(id===nn)box.innerHTML="<p class='hint'>"+T("Suche gerade nicht möglich – bitte später nochmals versuchen.")+"</p>"}),250);return}
-      const r=gsFind(v).filter(x=>x.k==="zh");box.innerHTML=r.length?r.map(x=>nBtn(x.b,DATA.m[x.b].n)).join(""):"<p class='hint'>"+T("Keine Gemeinde im Kanton Zürich gefunden.")+"</p>"};
+      /* Ort aus einem anderen Kanton (z. B. Baden): sagen, wo er liegt, statt «keine Gemeinde gefunden» (Claude Luca 22.12.2026) */
+      const all=gsFind(v),r=all.filter(x=>x.k==="zh"),o=all.find(x=>x.k!=="zh");
+      box.innerHTML=r.length?r.map(x=>nBtn(x.b,DATA.m[x.b].n)).join(""):"<p class='hint'>"+(o?T("{0} liegt im Kanton {1} – die Suche gibt es bisher nur für den Kanton Zürich.",esc(o.n),T(KTN[o.k])):T("Keine Gemeinde im Kanton Zürich gefunden."))+"</p>"};
     $("nsug").onclick=e=>{const b=e.target.closest("button[data-b]");if(b)nPick(b.dataset.b,b.dataset.l)};
     nShow();
     upd();
@@ -2603,7 +2611,7 @@ function setLang(l,keepPos){
   /* beim Wechsel an derselben Stelle bleiben: sichtbare Karte bzw. Scrollposition merken */
   let anchor=null,y=window.scrollY;if(keepPos){const hh=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hh"))||100;
     let best=1e9;document.querySelectorAll(".fcard").forEach(c=>{const d=Math.abs(c.getBoundingClientRect().top-hh);if(d<best&&d<innerHeight/2){best=d;anchor=c.dataset.b}})}
-  LANG=l;document.documentElement.lang=l;document.title=T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?");
+  LANG=l;document.documentElement.lang=l;document.title=pageTitle(...location.hash.replace(/^#\/?/,"").split("/"));
   $("foot").innerHTML="© 2026 apurion · <a href='#/ueber'>"+T("Über apurion")+"</a> · <a href='/de/immobilienpreise/'>"+T("Immobilienpreise aller Zürcher Gemeinden")+"</a> · <a href='mailto:info@apurion.com'>info@apurion.com</a> · <button class='flang' id='fl'>"+LANGS[LANG]+"</button> · <a href='/app.html'>"+T("Vollversion (in Entwicklung)")+"</a>";
   $("fl").onclick=()=>langBar(true);
   if(!DATA)return;route();
