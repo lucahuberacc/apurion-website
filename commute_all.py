@@ -37,7 +37,10 @@ MAX_REQ = int(os.environ.get("MAX_REQ", "3000"))
 TIME_BUDGET = int(os.environ.get("TIME_BUDGET", "3000"))
 # Search name for destinations whose own name finds no fitting station (Claude Luca 22.12.2026, first run): Risch found the
 # bus stop "Risch, Dorf", but the train station Rotkreuz lies in the municipality. Takes precedence over a stored stop.
-STATION_QUERY = {"1707": "Rotkreuz"}
+# Villmergen: the train station Dottikon-Dintikon lies in the municipality (Claude Luca 22.12.2026, per Wikipedia; the
+# polygon test in station_in() checks it). Wollerau: same name again, forces one new search with the candidate log below
+# (first run stored the bus stop "Wollerau, Oswäldli" although the train station lies in the municipality).
+STATION_QUERY = {"1707": "Rotkreuz", "4080": "Dottikon-Dintikon", "1323": "Wollerau"}
 T0 = time.monotonic()
 MIN_OUT = 30                           # fewer municipalities outside the canton means the boundary request went wrong
 # Car matrix (Claude Luca 22.12.2026): 24 blocks of 50 x 50; a server that hangs costs ~395 s per block (5 tries with a 60 s
@@ -52,7 +55,9 @@ class RateLimited(Exception):
 
 
 class SearchFailed(Exception):         # station search got no answer (timeout, server error): not the same as "no station"
-    pass
+    def __init__(self, name, centre_only=False):
+        super().__init__(name)
+        self.centre_only = centre_only     # only the search around the centre (x/y) failed, the name search was answered
 
 
 def jget(url, tries=4):
@@ -156,18 +161,22 @@ def timetable_change(day):
 def station_in(name, geom, query=None, centre=None):
     """A station inside the municipality, preferring train stations (as update-data.py origin_stop). If the name finds
     nothing inside, the stations nearest to the centre (lat, lon) are tried (stops named after a village, e.g. Nussbaumen
-    in Obersiggenthal; Claude Luca 22.12.2026)."""
+    in Obersiggenthal; Claude Luca 22.12.2026), also when the name finds no train station inside (Wollerau: only a bus stop
+    was stored, Claude Luca 22.12.2026). With a search name (STATION_QUERY) every candidate is printed."""
     base = re.sub(r"\s*\((\w+)\)", r" \1", name)
-    cands, seen, failed = [], set(), False
+    cands, seen, failed, cfail = [], set(), False, False
     qs = [{"query": q, "type": "station"} for q in dict.fromkeys([query] if query else [base, re.split(r"[\s(.,-]", base)[0]])]
     if centre:
         qs.append({"x": f"{centre[0]:.5f}", "y": f"{centre[1]:.5f}", "type": "station"})
     for q in qs:
-        if "x" in q and (cands or failed):
+        if "x" in q and (failed or any(st.get("icon") == "train" for st in cands)):
             break
         d = jget(TRANSPORT + "locations?" + urllib.parse.urlencode(q))
         if d is None:
-            failed = True
+            if "x" in q:
+                cfail = True
+            else:
+                failed = True
             d = {}
         for st in d.get("stations") or []:
             c = st.get("coordinate") or {}
@@ -176,7 +185,10 @@ def station_in(name, geom, query=None, centre=None):
                 continue
             seen.add(st["id"])
             lat, lon = (x, y) if x > y else (y, x)
-            if inside(lon, lat, geom):
+            ins = inside(lon, lat, geom)
+            if query:
+                print(f"    candidate {st.get('name')} ({st.get('icon')}): {'inside' if ins else 'outside'}")
+            if ins:
                 cands.append(st)
         time.sleep(0.2)
     train = [st for st in cands if st.get("icon") == "train"]
@@ -184,6 +196,11 @@ def station_in(name, geom, query=None, centre=None):
     # stored is kept in every later run (Claude Luca 22.12.2026), so search again next run instead of keeping a bus stop
     if failed and not train:
         raise SearchFailed(name)
+    # only the centre search failed (Claude Luca 22.12.2026): with nothing found by the (answered) name search, search again
+    # next run, but this does not count towards "3 searches in a row without an answer" - the 3 places without a stop would
+    # otherwise stop every transit query each night if the API refuses x/y; a stop found by name is kept as before
+    if cfail and not cands:
+        raise SearchFailed(name, centre_only=True)
     st = (train or cands or [None])[0]
     return (st["id"], st["name"]) if st else (None, None)
 
@@ -221,6 +238,7 @@ def car_matrix(orig, dest):
                     if v is not None:
                         out[t][b] = round(v / 60)
             time.sleep(2)
+    print(f"  car matrix complete ({round(time.monotonic() - t0)} s)")    # duration in every log (Claude Luca 22.12.2026)
     return out
 
 
@@ -271,11 +289,13 @@ def main():
             except RateLimited:
                 limited = "rate limit (HTTP 429) in the station search"
                 sid, stop, w = None, None, True
-            except SearchFailed:
+            except SearchFailed as e:
                 sid, stop, w = None, None, True
-                sfails += 1
-                if sfails >= 3:
-                    limited = "3 station searches in a row without an answer"
+                print(f"  station for {v['n']}: no answer" + (" (centre search)" if e.centre_only else ""))
+                if not e.centre_only:      # a failing centre search alone does not count (Claude Luca 22.12.2026)
+                    sfails += 1
+                    if sfails >= 3:
+                        limited = "3 station searches in a row without an answer"
         # "w": station not searched yet (rate limit, no answer) - must not be shown as "no station" (np); the next run searches again
         if w and o.get("sid"):         # new search for a fixed name not finished: keep the stored stop until next run
             sid, stop, w, sq = o.get("sid"), o.get("s"), False, o.get("q")
