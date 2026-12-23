@@ -1628,6 +1628,8 @@ function kChart(s,unit){const ys=Object.keys(s).map(Number).sort((a,b)=>a-b);if(
   return "<svg class='pchart' viewBox='0 0 "+W+" "+H+"' style='font-size:"+FS+"px' role='img' aria-label='"+T("Werte pro Jahr")+"'>"+g+bars+xl+"</svg>"}
 function vKDetail(b){setTop("","Start");$("view").innerHTML="<div class='spin'></div>";
   kLoad().then(()=>{const k=KT.slice(1).find(x=>KC.c[x].shapes[b]);if(!k)return vStart();const c=KC.c[k],n=c.names[b],fx=(c.fx||{})[b]||{},kn=T(KTN[k]);
+    /* Direktlink #gemeinde/<Nr. AG/BL/GE/TG>: beim route() war KC noch nicht geladen, Titel jetzt nachziehen (Claude Luca 23.12.2026) */
+    if(location.hash.replace(/^#\/?/,"")==="gemeinde/"+b)document.title=pageTitle("gemeinde",b);
     const last=d=>{const ys=Object.keys(d||{}).sort();return ys.length?{y:ys[ys.length-1],v:d[ys[ys.length-1]]}:null};
     const m2=v=>"CHF "+Math.round(v).toLocaleString(LOC())+"/m²",box=(lab,val,sub)=>"<div><small>"+lab+"</small><b>"+val+"</b>"+(sub?"<span>"+sub+"</span>":"")+"</div>";
     let main="",facts="",src="";
