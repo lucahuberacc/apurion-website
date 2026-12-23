@@ -196,10 +196,11 @@ def station_in(name, geom, query=None, centre=None):
     # stored is kept in every later run (Claude Luca 22.12.2026), so search again next run instead of keeping a bus stop
     if failed and not train:
         raise SearchFailed(name)
-    # only the centre search failed (Claude Luca 22.12.2026): with nothing found by the (answered) name search, search again
-    # next run, but this does not count towards "3 searches in a row without an answer" - the 3 places without a stop would
-    # otherwise stop every transit query each night if the API refuses x/y; a stop found by name is kept as before
-    if cfail and not cands:
+    # only the centre search failed (Claude Luca 22.12.2026): search again next run, but this does not count towards "3 searches
+    # in a row without an answer" - the 3 places without a stop would otherwise stop every transit query each night if the API
+    # refuses x/y. Also with a bus stop from the name search (Claude Luca 23.12.2026, Wollerau): the failed centre search may
+    # have found the train station, and a stop returned here is stored and never searched again (main: o["q"] == sq)
+    if cfail and not train:
         raise SearchFailed(name, centre_only=True)
     st = (train or cands or [None])[0]
     return (st["id"], st["name"]) if st else (None, None)
