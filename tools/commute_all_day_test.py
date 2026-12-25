@@ -1,6 +1,6 @@
 """Offline test of commute_all.query_day() and festive() (no network).
 Run: python3 tools/commute_all_day_test.py [path/to/commute_all.py]
-Claude Luca 24.12.2026: the query day must not fall between 20.12. and 06.01.; files with such a date are due again."""
+Claude Luca 24./25.12.2026: queue order (make_queue); the query day must not fall between 20.12. and 06.01.; files with such a date are due again."""
 import os, sys, importlib.util
 from datetime import date
 spec = importlib.util.spec_from_file_location("ca", sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "commute_all.py")); ca = importlib.util.module_from_spec(spec); spec.loader.exec_module(ca)
@@ -17,6 +17,9 @@ cases = [
   ("festive('2027-01-07')", ca.festive("2027-01-07"), False),
   ("festive('2026-12-19')", ca.festive("2026-12-19"), False),
   ("query day never festive (whole year)", all(not ca.festive(ca.query_day(date.fromordinal(date(2026, 1, 1).toordinal() + i))) for i in range(800)), True),
+  ("queue: due and incomplete first", ca.make_queue(["a", "b", "c", "d"], ["d", "b"], lambda x: {"a": [1], "b": [1], "c": [], "d": []}[x]), ["b", "a", "d"]),
+  ("queue: no due -> incomplete by order", ca.make_queue(["a", "b", "c"], [], lambda x: [1] if x != "b" else []), ["a", "c"]),
+  ("queue: each destination once", sorted(ca.make_queue(list("abcdef"), list("fd"), lambda x: [1] if x in "adf" else [])), list("adf")),
   ("query day always a Tuesday", all(ca.query_day(date.fromordinal(date(2026, 1, 1).toordinal() + i)).weekday() == 1 for i in range(800)), True),
 ]
 ok = 0

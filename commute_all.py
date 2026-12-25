@@ -158,6 +158,14 @@ def timetable_change(day):
             return ch
 
 
+def make_queue(order, due, todo):
+    """Transit queue (Claude Luca 25.12.2026): due destinations that are still incomplete first (otherwise a half-done
+    destination such as Bassersdorf waits until all others are complete), then the incomplete ones nearest first, then
+    the remaining due ones in their order (oldest timetable first)."""
+    return ([b for b in due if todo(b)] + [b for b in order if b not in due and todo(b)]
+            + [b for b in due if not todo(b)])
+
+
 def festive(d):
     """Christmas to Epiphany (20.12.-06.01.): reduced peak-hour timetable and school holidays, not a typical commuting day
     (Claude Luca 24.12.2026: all transit times were queried for Tuesday 29.12.2026). d: date or ISO string."""
@@ -348,7 +356,7 @@ def main():
     # times queried for a day between 20.12. and 06.01. (festive timetable, Claude Luca 24.12.2026) are due as well
     due = sorted((x for x in dest if dest[x]["sid"] and pdate[x] and (pdate[x] < change or festive(pdate[x]))),
                  key=lambda x: (pdate[x], order.index(x)))
-    queue = [b for b in order if b not in due and todo(b)] + due
+    queue = make_queue(order, due, todo)
     used, fails, stopped = 0, 0, limited
 
     def budget():
