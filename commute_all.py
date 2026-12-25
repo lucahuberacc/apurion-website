@@ -3,7 +3,7 @@
 municipality in the Canton of Zurich and to every municipality whose centre lies within 30 km of Zürich HB.
 
 Transit: same method as work_pt.py and update-data.py: one fixed stop per origin municipality (data/zh.json transit.sid,
-Zürich HB for the city of Zurich), fastest trip leaving 07:00-07:59 on a Tuesday (transport.opendata.ch). Destination stop:
+Zürich HB for the city of Zurich), fastest trip leaving 07:00-07:59 on a Tuesday outside 20.12.-06.01. (transport.opendata.ch). Destination stop:
 for Zurich municipalities the same fixed stop, outside the canton a station inside the municipality (train first).
 Car: OSRM table (routing.openstreetmap.de), no traffic, between the dwelling-weighted points of data/features_ch.json
 (outside the four cantons there: centre of the municipality area).
@@ -158,6 +158,22 @@ def timetable_change(day):
             return ch
 
 
+def festive(d):
+    """Christmas to Epiphany (20.12.-06.01.): reduced peak-hour timetable and school holidays, not a typical commuting day
+    (Claude Luca 24.12.2026: all transit times were queried for Tuesday 29.12.2026). d: date or ISO string."""
+    if isinstance(d, str):
+        d = date.fromisoformat(d)
+    return (d.month == 12 and d.day >= 20) or (d.month == 1 and d.day <= 6)
+
+
+def query_day(today):
+    """Next Tuesday after today; if it falls between 20.12. and 06.01., the first Tuesday after 06.01."""
+    day = today + timedelta(days=(1 - today.weekday()) % 7 or 7)
+    while festive(day):
+        day += timedelta(days=7)
+    return day
+
+
 def station_in(name, geom, query=None, centre=None):
     """A station inside the municipality, preferring train stations (as update-data.py origin_stop). If the name finds
     nothing inside, the stations nearest to the centre (lat, lon) are tried (stops named after a village, e.g. Nussbaumen
@@ -213,7 +229,8 @@ def car_matrix(orig, dest):
     t0, failed = time.monotonic(), 0
     for i in range(0, len(ok), 50):
         for j in range(0, len(dk), 50):
-            if failed >= CAR_FAILS or time.monotonic() - t0 >= CAR_BUDGET:
+            # also stop at TIME_BUDGET since the job start (the station search runs first; Claude Luca 24.12.2026)
+            if failed >= CAR_FAILS or time.monotonic() - t0 >= CAR_BUDGET or time.monotonic() - T0 >= TIME_BUDGET:
                 print(f"  car matrix stopped ({failed} failed blocks in a row, {round(time.monotonic() - t0)} s); saved car times kept")
                 return out
             so, de = ok[i:i + 50], dk[j:j + 50]
@@ -310,7 +327,7 @@ def main():
     car = car_matrix({b: pts[b] for b in origins if b in pts}, {b: dest[b]["c"] for b in dest})
 
     # transit: continue where earlier runs stopped
-    day = date.today() + timedelta(days=(1 - date.today().weekday()) % 7 or 7)    # next Tuesday
+    day = query_day(date.today())    # next Tuesday outside 20.12.-06.01.
     files = {b: load(os.path.join(OUT, b + ".json"), {}) for b in dest}
     pt = {b: {o: v[0] for o, v in (files[b].get("t") or {}).items() if v and v[0] is not None} for b in dest}
     miss = {b: set(files[b].get("x") or []) for b in dest}
@@ -328,7 +345,9 @@ def main():
     # change on or before today, not the query day (Claude Luca 22.12.2026): the week before the change the API may not
     # have the new timetable yet; empty answers would mark every origin "x" and the destination as done until next year
     change = timetable_change(date.today()).isoformat()
-    due = sorted((x for x in dest if dest[x]["sid"] and pdate[x] and pdate[x] < change), key=lambda x: (pdate[x], order.index(x)))
+    # times queried for a day between 20.12. and 06.01. (festive timetable, Claude Luca 24.12.2026) are due as well
+    due = sorted((x for x in dest if dest[x]["sid"] and pdate[x] and (pdate[x] < change or festive(pdate[x]))),
+                 key=lambda x: (pdate[x], order.index(x)))
     queue = [b for b in order if b not in due and todo(b)] + due
     used, fails, stopped = 0, 0, limited
 
@@ -346,7 +365,7 @@ def main():
                 stopped = budget()
                 if stopped:
                     raise StopIteration
-                print(f"recomputing transit to {dest[b]['n']} (timetable {pdate[b]}, change {change})")
+                print(f"recomputing transit to {dest[b]['n']} (timetable {pdate[b]}, change {change}, query day {day})")
                 pt[b], miss[b], pdate[b] = {}, set(), day.isoformat()
             for o in todo(b):
                 stopped = budget()
