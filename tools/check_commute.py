@@ -8,8 +8,9 @@ Claude Luca 26.12.2026 08:54: for data/commute a report is enough, the next nigh
 
 Checks:
   - every *.json in data/commute loads
-  - index.json has "meta" and "d"; every entry in "d" is an object with a non-empty name "n" (the page's cFind()
-    reads e.n for every entry, one null entry breaks the destination search), has its <bfs>.json and every
+  - index.json has "meta" and "d"; every entry in "d" is an object with a non-empty name "n" and canton "k" (the page's
+    cFind() reads e.n for every entry and dBtn()/dName() call e.k.toUpperCase() for every hit, so one null entry or a
+    missing name or canton breaks the destination search; "k" added after Claude Luca 26.12.2026 09:51), has its <bfs>.json and every
     <bfs>.json has an entry
   - <bfs>.json: "pd" is null or YYYY-MM-DD, "t" maps origin numbers to [transit, car] with whole minutes >= 0 or null,
     "x" (optional) is a list of origin numbers
@@ -59,8 +60,11 @@ def check(base):
     for b, e in d.items():
         if not isinstance(e, dict):
             err("index.json", f"$.d.{b}", f"kein Objekt: {str(e)[:40]!r}")
-        elif not (isinstance(e.get("n"), str) and e["n"].strip()):
-            err("index.json", f"$.d.{b}.n", "Name fehlt oder leer")
+        else:
+            if not (isinstance(e.get("n"), str) and e["n"].strip()):
+                err("index.json", f"$.d.{b}.n", "Name fehlt oder leer")
+            if not (isinstance(e.get("k"), str) and e["k"].strip()):
+                err("index.json", f"$.d.{b}.k", "Kanton fehlt oder leer")
         if b + ".json" not in files and not any(e.startswith(b + ".json ") for e in errs):
             err("index.json", f"$.d.{b}", "Datei fehlt")
     for name, f in files.items():

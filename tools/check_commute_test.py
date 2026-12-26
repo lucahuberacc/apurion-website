@@ -71,6 +71,12 @@ i = cp(GOOD_IDX); del i["d"]["141"]["n"]
 expect("index entry without name", run(i, GOOD), False)
 i = cp(GOOD_IDX); i["d"]["141"]["n"] = " "
 expect("index entry with empty name", run(i, GOOD), False)
+i = cp(GOOD_IDX); del i["d"]["141"]["k"]
+expect("index entry without canton", run(i, GOOD), False)
+i = cp(GOOD_IDX); i["d"]["141"]["k"] = None
+expect("index entry with canton null", run(i, GOOD), False)
+i = cp(GOOD_IDX); i["d"]["141"]["k"] = ""
+expect("index entry with empty canton", run(i, GOOD), False)
 
 print("check_commute_test: " + ("ok" if not fails else f"{fails} failed"))
 sys.exit(1 if fails else 0)
