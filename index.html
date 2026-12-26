@@ -499,7 +499,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 function bgSet(el,src,tries){if(!el||!src)return;el.removeAttribute("data-bg");const im=new Image();im.decoding="async";let done=0;
   const again=()=>{if(done||tries)return;done=1;bgSet(el,src+(src.includes("?")?"&":"?")+"r=1",1)};   /* one retry on a fresh request */
   const to=setTimeout(again,8000);
-  im.onload=()=>{if(done&&tries===undefined)return;done=1;clearTimeout(to);el.style.backgroundImage=cssUrl(im.src);el.classList.add("bgok")};
+  im.onload=()=>{if(done&&tries===undefined)return;done=1;clearTimeout(to);el.style.backgroundImage=cssUrl(src);/* src, not im.src: im.src is absolute (http://… locally) and cssUrl only allows https:// or img/ */el.classList.add("bgok")};
   im.onerror=()=>{clearTimeout(to);setTimeout(again,1500)};im.src=src}
 const bgIO=window.IntersectionObserver?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){bgIO.unobserve(e.target);bgSet(e.target,e.target.dataset.bg)}}),{rootMargin:"300px"}):null;
 function bgScan(root){(root||document).querySelectorAll("[data-bg]").forEach(el=>{if(el.dataset.bgw)return;el.dataset.bgw="1";if(bgIO)bgIO.observe(el);else bgSet(el,el.dataset.bg)})}
