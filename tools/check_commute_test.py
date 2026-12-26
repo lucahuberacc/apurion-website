@@ -65,6 +65,12 @@ f = cp(GOOD); f["141"]["x"] = [3]
 expect("x not strings", run(GOOD_IDX, f), False)
 f = cp(GOOD); del f["141"]["t"]
 expect("t missing", run(GOOD_IDX, f), False)
+i = cp(GOOD_IDX); i["d"]["141"] = None
+expect("index entry null", run(i, GOOD), False)
+i = cp(GOOD_IDX); del i["d"]["141"]["n"]
+expect("index entry without name", run(i, GOOD), False)
+i = cp(GOOD_IDX); i["d"]["141"]["n"] = " "
+expect("index entry with empty name", run(i, GOOD), False)
 
 print("check_commute_test: " + ("ok" if not fails else f"{fails} failed"))
 sys.exit(1 if fails else 0)
