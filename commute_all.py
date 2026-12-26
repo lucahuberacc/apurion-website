@@ -30,6 +30,11 @@ RADIUS = 30.0                          # km, centre of the municipality to Züri
 MAX_REQ = int(os.environ.get("MAX_REQ", "3000"))
 MIN_OUT = 30                           # fewer municipalities outside the canton means the boundary request went wrong
 STALE = 330                            # days: recompute transit after the yearly timetable change
+# Car matrix (Claude Luca 22.12.2026): 24 blocks of 50 x 50; a server that hangs costs ~395 s per block (5 tries with a 60 s
+# timeout), ~2.6 h in all, and the job would be killed at 75 min before anything is written. Stop after CAR_FAILS failed
+# blocks in a row or CAR_BUDGET seconds; car times that are missing in this run are taken from the saved files.
+CAR_FAILS = 2
+CAR_BUDGET = int(os.environ.get("CAR_BUDGET", "900"))
 
 
 class RateLimited(Exception):
@@ -150,8 +155,12 @@ def car_matrix(orig, dest):
     """orig, dest: {bfs: (lat, lon)} -> {dest: {orig: minutes}}; blocks of 50 x 50 points (server table limit)."""
     out = {d: {} for d in dest}
     ok, dk = list(orig), list(dest)
+    t0, failed = time.monotonic(), 0
     for i in range(0, len(ok), 50):
         for j in range(0, len(dk), 50):
+            if failed >= CAR_FAILS or time.monotonic() - t0 >= CAR_BUDGET:
+                print(f"  car matrix stopped ({failed} failed blocks in a row, {round(time.monotonic() - t0)} s); saved car times kept")
+                return out
             so, de = ok[i:i + 50], dk[j:j + 50]
             pts = [orig[b] for b in so] + [dest[b] for b in de]
             url = (OSRM + ";".join(f"{lo:.5f},{la:.5f}" for la, lo in pts) + "?sources=" + ";".join(map(str, range(len(so)))) +
@@ -167,7 +176,9 @@ def car_matrix(orig, dest):
                 time.sleep(5 * (a + 1))
             else:
                 print("  car block failed", i, j)
+                failed += 1
                 continue
+            failed = 0
             for b, row in zip(so, d["durations"]):
                 for t, v in zip(de, row):
                     if v is not None:
@@ -264,7 +275,10 @@ def main():
 
     index = {}
     for b in dest:
-        t = {o: [pt[b].get(o), car[b].get(o)] for o in sorted(set(pt[b]) | set(car[b]), key=int)}
+        # a car time missing in this run (OSRM block failed or stopped) keeps the saved one instead of becoming null
+        oldcar = {o: v[1] for o, v in (files[b].get("t") or {}).items() if v and len(v) > 1 and v[1] is not None}
+        carb = {**oldcar, **car[b]}
+        t = {o: [pt[b].get(o), carb.get(o)] for o in sorted(set(pt[b]) | set(carb), key=int)}
         for o in origins:
             if o == b:
                 t[o] = [0, 0]
@@ -283,7 +297,7 @@ def main():
     print("no station found:", [dest[b]["n"] for b in dest if not dest[b]["sid"]] or "none")
     for b in ("230", "1711"):
         if b in dest:
-            print(f"  {dest[b]['n']}: Adliswil {pt[b].get('131')} min transit, {car[b].get('131')} min car")
+            print(f"  {dest[b]['n']}: Adliswil {pt[b].get('131')} min transit, {car[b].get('131')} min car (this run)")
 
 
 if __name__ == "__main__":
