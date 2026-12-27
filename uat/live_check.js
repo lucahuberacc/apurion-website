@@ -27,7 +27,7 @@ async function walk(kind,lang,w,h){const tag=`${kind} ${lang} ${w}: `,b=await pw
     await p.click('[data-dq]');await p.fill('[data-dq]','Seestrasse 10 Thalwil');let found=true;await p.waitForSelector('.kds [data-ll]').catch(()=>{found=false});
     if(ok(found,tag+'amtliche Strassensuche antwortet')){await p.click('.kds [data-ll]');const got=await p.waitForFunction(()=>/Thalwil/.test((document.querySelector('.kdn')||{}).textContent||'')).then(()=>1,()=>0);ok(got,tag+'Strasse wird der Gemeinde zugeordnet: '+await p.innerText('.kdz'))}
     await wait(400);ok(/[1-9]/.test(await p.innerText('.kn')),tag+'Gemeinden zur Strasse: '+await p.innerText('.kn'));await shot('4-standort');
-    await p.$eval('#kres',e=>e.scrollIntoView());await wait(1500);ok(await p.$$eval('.kph[data-bg]',e=>e.some(x=>getComputedStyle(x).backgroundImage!=='none')),tag+'Fotos geladen');await shot('5-gemeinden');
+    await p.$eval('#kres',e=>e.scrollIntoView());await wait(1500);ok(await p.$$eval('#kres .kph',e=>e.some(x=>getComputedStyle(x).backgroundImage!=='none')),tag+'Fotos geladen');await shot('5-gemeinden');
     const fav=await p.$eval('.kh',e=>{e.click();return 1});await wait(200);ok(fav&&await p.evaluate(()=>S.saved.length>0),tag+'Favorit gemerkt');
     await to('kaufen/3/1','.kq');ok(await p.$$eval('.kq a.kb',a=>a.length===3&&a.every(x=>x.href.startsWith('https://'))),tag+'drei Portale');await shot('6-angebote');
     await to('kaufen/brief/bank','#kta');ok((await p.inputValue('#kta')).includes('Guten Tag'),tag+'Bankanfrage');await shot('7-bank');
@@ -36,7 +36,7 @@ async function walk(kind,lang,w,h){const tag=`${kind} ${lang} ${w}: `,b=await pw
     await p.reload();await p.waitForSelector('.kauf');ok(await p.evaluate(()=>S.saved.length>0),tag+'Favorit bleibt nach Neuladen');
     await to('','.kin');await p.click('[data-ip=rent]');await p.waitForSelector('#show:not([disabled])');await shot('9-mieten');await p.click('#show');await p.waitForSelector('#lres .row');ok((await p.$$('#lres .row')).length>0,tag+'Mietliste');
     await to('','.kin');await p.click('[data-ip=inv]');await p.click('#fopt [data-f=ret]');await p.click('#next');await p.waitForSelector('#show:not([disabled])');await p.click('#show');await p.waitForSelector('#lres .row');await shot('10-anlage');
-    await to('markt','#msec');await wait(2500);ok(/\d[.,]\d+ ?%/.test(await p.innerText('#view')),tag+'Zinsen angezeigt');await shot('11-markt');
+    await to('markt','#msec');await wait(2500);ok(/\d[.,]\d+\s?%/.test(await p.innerText('#view')),tag+'Zinsen angezeigt');await shot('11-markt');
     await to('karte','#view svg path');await shot('12-karte');await to('favoriten','#view .cmp,#view .empty');await shot('13-favoriten');await to('wohnung','#view input');
     await to('gemeinde/261','#mnews');await wait(2500);const nw=await p.innerText('#mnews');ok(nw.length>30,tag+'Bauprojekte Zürich');ok(!/organänderung|gartengestaltung|klimaanlage/i.test(nw),tag+'nur relevante Bauprojekte');await p.$eval('#mnews',e=>e.scrollIntoView());await shot('14-bauprojekte');
   }catch(e){ok(false,tag+'Abbruch '+e.message.slice(0,250));await p.screenshot({path:`${OUT}/${kind}-${lang}-${w}-abbruch.png`}).catch(()=>{});if(process.env.PRINT)console.log(`IMG ${kind}-abbruch `+(await p.screenshot({type:'jpeg',quality:45,scale:'css'}).catch(()=>Buffer.from(''))).toString('base64'))}
