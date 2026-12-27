@@ -23,9 +23,11 @@ jobs:
         with:
           node-version: "22"
       - name: Ampel (nur Anzeige)
-        run: python tools/pr_zone.py origin/main | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          git show origin/main:tools/pr_zone.py > "$RUNNER_TEMP/pr_zone.py"   # Fassung von main, nicht aus dem PR
+          python "$RUNNER_TEMP/pr_zone.py" origin/main | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Cache-Version
-        run: python tools/pr_zone.py --cache origin/main
+        run: python "$RUNNER_TEMP/pr_zone.py" --cache origin/main
       - name: Daten und Python-Selbsttests
         run: |
           python tools/check_data.py
@@ -46,6 +48,7 @@ jobs:
           done
           exit $bad
       # Diese drei schlagen am 27.12.2026 schon auf main fehl. Sobald sie dort grün sind: oben aus der Ausnahme nehmen.
+      # cost_check ist veraltet (app.html hat kein [data-h=start] mehr) und läuft deshalb nicht mit.
       - name: Browser-Tests (nur Meldung)
         if: always()
         env:

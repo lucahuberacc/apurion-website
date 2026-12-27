@@ -11,7 +11,7 @@ add = lambda f, mode="100644": ("A", f, mode, "", "")
 mod = lambda f: ("M", f, "100644", "a", "b")
 
 GREEN = {
-    "Farbe und Abstand mit Cache-Erhöhung": ok(page("#777", "#555"), ("M", "sw.js", "100644", SW(158), SW(159))),
+    "Abstand mit Cache-Erhöhung": ok(page("4px", "6px 12px"), ("M", "sw.js", "100644", SW(158), SW(159))),
     "neuer Browser-Test": ok(add("uat/neu_check.js")),
     "neuer Python-Test": ok(add("tools/neu_test.py")),
 }
@@ -23,7 +23,9 @@ RED = {
     "Selektor ändern": ok(page(".b{", ".a{")),
     "Text unsichtbar machen": ok(page("#777", "transparent")),
     "fremde Adresse im CSS": ok(page("#777", "url(//x.org)")),
-    "aus dem Bild schieben": ok(page("4px", "-999px")),
+    # Befunde von Apurion, 27.12.2026 05:24
+    **{f"CSS-Wert {v}": ok(page("4px", v)) for v in ("-999px", "9999px", "100vw", "calc(1px*9999)", "")},
+    **{f"Farbe {v}": ok(page("#777", v)) for v in ("rgba(0,0,0,0)", "#0000", "#fff")},
     "sw.js mehr als die Version": ok(("M", "sw.js", "100644", SW(158), SW(159).replace("/x/", "/y/"))),
     "Cache-Version zurück": ok(("M", "sw.js", "100644", SW(158), SW(157))),
     "Verknüpfung statt Datei": ok(add("uat/neu_check.js", "120000")),
