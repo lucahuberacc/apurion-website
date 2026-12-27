@@ -1151,7 +1151,7 @@ function goalBtns(){return Kaufen.goals()}
 function introHero(){const M=DATA.meta.map,L=S.q?null:lastSearch();
   return "<section class='pv pv0' id='intro' aria-labelledby='h1t'><div class='ihero'>"+
     /* Wohnen und Investieren zuerst, auf dem Handy über der Karte, ab 900 px links daneben (Luca 27.12.2026) */
-    "<div class='itx'><h1 class='htitle' id='h1t'>"+Kaufen.t("Was ist das Ziel?")+"</h1>"+goalBtns()+
+    "<div class='itx'><h1 class='vh' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"/* nur für Vorleser: die drei Tasten sagen es selbst (Luca 27.12.2026) */+goalBtns()+
     "<p class='ihint' id='iscope'"+(KI?"":" hidden")+">"+T("Die Suche nach Budget und Arbeitsweg gibt es vorerst nur für den Kanton Zürich.")+"</p>"+
     (S.q&&!isBuy(S.q)?"<p class='icont'><button class='link' type='button' id='icon'>"+T("Weiter zu deinen Gemeinden")+" ›</button></p>":L&&!isBuy(L.q)?"<p class='icont'><button class='link' type='button' id='res'>"+T("Letzte Suche fortsetzen")+" ›</button></p>":"")+"</div>"+
     "<div class='imx'><div class='imap' id='imap' aria-hidden='true'><svg viewBox='0 0 "+M.w+" "+M.h+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg><span class='iyr' id='iyr'></span><div class='ileg' id='ileg'></div></div>"+
@@ -1782,7 +1782,7 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
   const head=(i,t,l)=>"<p class='sstep'>"+T("Schritt {0} von {1}",i,4)+"</p><h2 id='sh' tabindex='-1'>"+T(t)+"</h2><p class='lead' style='margin-bottom:1rem'>"+T(l)+"</p>";
   if(step===1){
     const O=FOC.inv.map(([k,ic,l,sb])=>[k,TICO(ic),l,sb,q.focus===k]);
-    $("view").innerHTML=head(1,"Was ist dein Investitionsziel?","Danach werden die Gemeinden sortiert.")+
+    $("view").innerHTML="<h2 id='sh' tabindex='-1'>"+Kaufen.t("Anlageobjekt kaufen")+"</h2>"+
       "<div class='alts foc' id='fopt' role='group' aria-labelledby='sh'>"+O.map(([k,ic,l,sb,on])=>"<button type='button' class='alt' data-f='"+k+"' aria-pressed='"+on+"'><span class='fl'>"+dIco(ic)+"<span><b>"+T(l)+"</b><small>"+T(sb)+"</small></span></span><i aria-hidden='true'>›</i></button>").join("")+"</div>";
     document.querySelectorAll("#fopt [data-f]").forEach(b=>b.onclick=()=>{const k=b.dataset.f;setPath(q.path);if(!(k==="afford"&&q.focus==="tax"))q.focus=k;if(FETW.includes(k))q.type="etw";keep();go("suche/2")});
   }else{
