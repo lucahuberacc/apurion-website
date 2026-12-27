@@ -210,6 +210,7 @@ html[data-foc=afford] #dsec .dblk:not(#db0),html[data-foc=rent] #dsec .dblk:not(
 .loc circle{fill:var(--ink);stroke:var(--card);stroke-width:5}.loc circle.ring{fill:none;stroke:var(--accent);stroke-width:9;opacity:.9;animation:pulse 1.6s ease-out 2}
 @keyframes pulse{0%{opacity:0;stroke-width:30}100%{opacity:.9;stroke-width:9}}@media (prefers-reduced-motion:reduce){.loc circle.ring{animation:none}}.loc small{display:block;color:var(--muted);font-size:.78rem}.loc b{display:block;font-size:1.1rem;margin:2px 0}.loc span{display:block;font-size:.9rem}
 .loc .lkey{font-size:.75rem;color:var(--muted);margin-top:8px}.loc .lkey span{display:inline-block;white-space:nowrap;font-size:inherit;margin-right:10px}.lkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px -1px 0}.lkey .k1{background:var(--accent)}.lkey .k2{background:var(--ink);border-radius:50%}
+.nws .btns .chip{max-width:100%;white-space:normal;text-align:left}
 .nws h3{margin:0 0 .5rem;font-size:1.05rem}.rtt[hidden]{display:none}.nzh{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.nzh:first-child{margin-top:0;padding-top:0;border-top:0}.mtabs{margin:0 0 12px;overflow-x:auto;scrollbar-width:none}.mtabs::-webkit-scrollbar{display:none}.mtabs button{flex:1 0 auto;white-space:nowrap;font-size:.9rem;padding-left:14px;padding-right:14px}.mtabs button[hidden]{display:none}.nic .nhl{font-weight:600;margin:0 0 2px}.nic .ns{margin:0}.nic .ndb{padding:0;font-size:inherit}.ndt{margin-top:6px}.spin.sm{width:20px;height:20px;margin:12px auto}
 .nsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}.nsum div{background:var(--field);border-radius:12px;padding:8px 10px}.nsum b{display:block;font-size:1.2rem}.nsum small{font-size:.72rem;color:var(--muted)}
 .ni{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:start}.nb{min-width:0}
@@ -890,15 +891,13 @@ function homeMapDraw(h,show,rest){const el=$("tmap");if(!el||!h.pos)return;const
 function homeNews(h){news().then(N=>{const box=$("hnews");if(!box)return;
   if(!N){box.querySelector(".spin").outerHTML="<p class='hint'>"+T("Bauprojekte konnten nicht geladen werden.")+"</p>";return}
   const near=[];if(h.pos)Object.entries(N.m).forEach(([b,o])=>o.items.forEach(i=>{if(i.p){const d=distKm(h.pos,i.p);if(d<=.5)near.push(Object.assign({dist:d,b},i))}}));
-  near.sort((a,b)=>(b.r-a.r)||(a.dist-b.dist));const rel=near.filter(i=>i.r),show=(rel.length?rel:near).slice(0,6),o=N.m[h.b];
+  const rel=near.filter(i=>i.r!==0).sort((a,b)=>a.dist-b.dist),show=rel.slice(0,3);
   const dl=d=>d<.15?T("ganz nah"):T("~{0} m",Math.round(d*10)*100);
-  box.querySelector(".spin").outerHTML=(h.pos?"<p class='rm' style='margin:-4px 0 8px'>"+T("Letzte 12 Monate, Umkreis 500 m (Luftlinie): {0} Gesuche, davon {1} wichtige.",near.length,rel.length)+"</p>":"")+
-    (h.pos?homeMapHtml():"")+
-    (show.length?"<ul class='nl'>"+show.map((i,n)=>nItem(i,i.b!==h.b).replace("<li class='ni'>","<li class='ni' data-i='"+(n+1)+"'>").replace("<div class='nh'>","<div class='nh'><span class='nnum"+(i.r?" r":"")+"'>"+(n+1)+"</span><span class='ndist'>"+dl(i.dist)+"</span>")).join("")+"</ul>":"<p class='rm'>"+T("Keine Baugesuche im Umkreis von 500 m in den letzten 12 Monaten.")+"</p>")+
-    (o?"<p class='hint'>"+T("In ganz {0}: {1} Gesuche in 12 Monaten, davon {2} für Wohnbau.",esc(DATA.m[h.b].n),o.n365,o.w365)+"</p>":"")+
+  box.querySelector(".spin").outerHTML=(h.pos?homeMapHtml():"")+
+    (show.length?"<ul class='nl'>"+show.map((i,n)=>nItemC(i).replace("<li class='ni nic'>","<li class='ni nic' data-i='"+(n+1)+"'>").replace("<p class='ns'>","<p class='ns'><span class='nnum r'>"+(n+1)+"</span> <span class='ndist'>"+dl(i.dist)+"</span> · ")).join("")+"</ul>":"<p class='rm'>"+T("Keine grösseren Bauprojekte im Umkreis von 500 m.")+"</p>")+
     "<div class='btns' style='justify-content:flex-start'><button type='button' class='chip' data-rss='"+h.b+"'>🔔 "+T("Neue Baugesuche in {0} erhalten",esc(DATA.m[h.b].n))+"</button></div>"+
     "<p class='hint'>"+T("Lage der Gesuche auf rund 100 m gerundet; Gesuche ohne Hausnummer fehlen in der Umkreissuche.")+"</p>"+nFoot(N);
-  if(h.pos){const sh=new Set(show),rest=near.filter(i=>!sh.has(i));homeMapDraw(h,show,rest);
+  if(h.pos){const sh=new Set(show),rest=rel.filter(i=>!sh.has(i));homeMapDraw(h,show,rest);
     let rt;const ro=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!$("tmap"))return removeEventListener("resize",ro);homeMapDraw(h,show,rest)},150)};addEventListener("resize",ro)}})}
 
 /* ---------------- Ertrag: ersparte Miete + Preisanstieg (Wohnungen, Gemeinden mit BFS-Miete) ----------------
@@ -2320,17 +2319,12 @@ function headline(it){const h=Object.assign({},it.h||{}),p=[];if(!own(HO,h.o))h.
   return (h.n?"«"+esc(h.n)+"» – ":"")+a+sep+p.join(", ")}
 /* Kategorie nur aus KL, Gemeinde nur mit bekannter BFS-Nummer verlinken (Werte aus build_news.py; Prüfung ChatGPT 18.12.2026) */
 /* Kompakte Neubau-Meldung für die Startseite (Wunsch Luca 20.12.2026, «weniger ist mehr»): Titel, Gemeinde und Datum; Original, Zone, Einsprachefrist und PDF unter «Details» */
-function nItemC(it){const gm=/^\d{1,5}$/.test(String(it.b))&&DATA.m[it.b],hl=LANG!=="de"&&headline(it);
+function nItemC(it){const gm=/^\d{1,5}$/.test(String(it.b))&&DATA.m[it.b],hl=headline(it);
   const ns=[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ");
   return "<li class='ni nic'>"+nico(own(KL,it.k)?it.k:"andere")+"<div class='nb'><p class='nt nhl'>"+(hl||"<span lang='de'>"+esc(it.t)+"</span>")+"</p>"+
     "<p class='ns'>"+(gm?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(gm.n)+"</a> · ":"")+fdate(it.d)+" · <button type='button' class='link ndb' aria-expanded='false'>"+T("Details")+"</button></p>"+
     "<div class='ndt' hidden>"+(hl?"<p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"")+(ns?"<p class='ns'>"+ns+"</p>":"")+
     (it.id?"<a class='nlink' href='https://amtsblatt.zh.ch/api/v1/publications/"+encodeURIComponent(it.id)+"/pdf' target='_blank' rel='noopener'>"+T("Publikation im Amtsblatt (PDF)")+" ↗</a>":"")+"</div></div></li>"}
-function nItem(it,withName){const k=own(KL,it.k)?it.k:"andere",gm=/^\d{1,5}$/.test(String(it.b))&&DATA.m[it.b];
-  return "<li class='ni'>"+nico(k)+"<div class='nb'><div class='nh'><span class='nk k-"+k+"'>"+T(KL[k])+"</span><span class='nd'>"+fdate(it.d)+"</span>"+
-  (withName&&gm?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(gm.n)+"</a>":"")+"</div>"+(()=>{const hl=LANG!=="de"&&headline(it);return hl?"<p class='nt nhl'>"+hl+"</p><p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"<p class='nt' lang='de'>"+esc(it.t)+"</p>"})()+
-  "<p class='ns'>"+[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ")+"</p>"+
-  (it.id?"<a class='nlink' href='https://amtsblatt.zh.ch/api/v1/publications/"+encodeURIComponent(it.id)+"/pdf' target='_blank' rel='noopener'>"+T("Publikation im Amtsblatt (PDF)")+" ↗</a>":"")+"</div></li>"}
 function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.src)),new Date(N.updated).toLocaleDateString(LOC()))+(LANG!=="de"?" "+T("Projekttexte im Original (Deutsch)."):"")+
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+(httpsUrl(N.mapUrl)?" <a href='"+esc(httpsUrl(N.mapUrl))+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a>":"")+"</p>"}
 /* Gekürzte Meldungen: sichtbare Schaltfläche «Mehr anzeigen» mit aria-expanded, damit das Aufklappen auch per Tastatur geht (Prüfung ChatGPT 13.12.2026) */
@@ -2359,20 +2353,18 @@ function ntMark(){let add=false;document.querySelectorAll(".nl .nt").forEach(p=>
 let ntRaf=0;const ntQ=()=>{if(!ntRaf)ntRaf=requestAnimationFrame(()=>{ntRaf=0;ntMark()})};
 new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches(".nl,.ni,.nt")||n.querySelector&&n.querySelector(".nt")))))ntQ()}).observe(document.documentElement,{childList:true,subtree:true});
 addEventListener("resize",ntQ);
-document.addEventListener("click",e=>{const b=e.target.closest(".ntm");if(b){const p=document.getElementById(b.getAttribute("aria-controls"));if(p)ntSet(p,!p.classList.contains("open"));return}
+document.addEventListener("click",e=>{const nd=e.target.closest(".ndb");if(nd){const x=nd.closest(".nb").querySelector(".ndt"),op=x.hidden;x.hidden=!op;nd.setAttribute("aria-expanded",op);nd.textContent=T(op?"Weniger":"Details");return}
+  const b=e.target.closest(".ntm");if(b){const p=document.getElementById(b.getAttribute("aria-controls"));if(p)ntSet(p,!p.classList.contains("open"));return}
   const t=e.target.closest(".nt");if(t)ntSet(t,!t.classList.contains("open"))});
 function newsMuni(b){const el=$("mnews");if(!el)return;if(!el.querySelector(".spin"))el.innerHTML="<h3>🏗 "+T("Bauprojekte in {0}",esc(DATA.m[b].n))+"</h3><div class='spin sm'></div>";news().then(N=>{if(!$("mnews"))return;const box=$("mnews");
   const pc=document.querySelector(".portals");if(pc&&N&&N.names&&N.names[b])pc.outerHTML=portals(b,(S.q||DEF).type);
   if(!N){box.querySelector(".spin").outerHTML="<p class='hint'>"+T("Bauprojekte konnten nicht geladen werden.")+"</p>";return}
-  const o=N.m[b];if(!o||!o.items.length){box.querySelector(".spin").outerHTML="<p class='rm'>"+T("Keine Baugesuche in den letzten 12 Monaten.")+"</p>"+nFoot(N);return}
-  const rel=o.items.filter(i=>i.r!==0),all=S.newsAll;
-  box.querySelector(".spin").outerHTML="<p class='nsh'>"+T("Baugesuche")+"</p><div class='nsum'><div><b>"+o.n90+"</b><small>"+T("90 Tage")+"</small></div><div><b>"+o.n365+"</b><small>"+T("12 Monate")+"</small></div><div><b>"+o.w365+"</b><small>"+T("Wohnbau, 12 Mt.")+"</small></div></div>"+
-    "<div class='seg nseg' id='nf'><button type='button' data-v='rel' aria-pressed='"+!all+"'>"+T("Wichtige")+" ("+rel.length+")</button><button type='button' data-v='all' aria-pressed='"+!!all+"'>"+T("Alle")+" ("+o.items.length+")</button></div>"+
-    "<ul class='nl' id='nlist'>"+(all?o.items:rel).map(i=>nItem(i)).join("")+"</ul>"+
-    (!all&&!rel.length?"<p class='rm'>"+T("Keine wichtigen Vorhaben – nur kleinere Umbauten (z. B. Bad, Küche, Wärmepumpe).")+"</p>":"")+
-    "<div class='btns' style='justify-content:flex-start'><button type='button' class='chip' data-rss='"+b+"'>🔔 "+T("Neue Baugesuche in {0} erhalten",esc(DATA.m[b].n))+"</button></div>"+
-    "<p class='hint'>"+T("«Wichtige»: neue Wohnungen, Abbrüche, grössere Umbauten, Schulen, Strassen, Mobilfunk, Gewerbe. Kleinere private Umbauten wie Bad oder Küche sind ausgeblendet.")+"</p>"+nFoot(N);
-    $("nf").onclick=e=>{const bt=e.target.closest("button");if(!bt)return;S.newsAll=bt.dataset.v==="all";save();newsMuni(b)}})}
+  /* Nur was Käufer betrifft (news_relevance.py), höchstens drei; ohne relevante Vorhaben fällt die Karte weg (Wunsch Luca 27.12.2026) */
+  const o=N.m[b],rel=o?o.items.filter(i=>i.r!==0):[];if(!rel.length){box.hidden=true;return}
+  box.querySelector(".spin").outerHTML="<ul class='nl' id='nlist'>"+rel.slice(0,3).map(nItemC).join("")+"</ul>"+
+    (rel.length>3?"<button class='link' type='button' id='nmm'>"+T("Weitere {0} anzeigen",rel.length-3)+"</button>":"")+
+    "<div class='btns' style='justify-content:flex-start'><button type='button' class='chip' data-rss='"+b+"'>🔔 "+T("Neue Baugesuche in {0} erhalten",esc(DATA.m[b].n))+"</button></div>"+nFoot(N);
+  if($("nmm"))$("nmm").onclick=()=>{$("nlist").innerHTML=rel.map(nItemC).join("");$("nmm").remove()}})}
 /* Top News: nur Meldungen der letzten 14 Tage (Entscheid Luca 11.12.2026).
    Oben «Zinsen und Markt» (SNB-Medienmitteilungen, data/fin_news.json aus build_fin_news.py, gilt für alle Kantone),
    darunter die Zürcher Wohnbau-Baugesuche (nur bei gewähltem Kanton Zürich). */
@@ -2447,7 +2439,6 @@ function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateDat
       (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)+"</div><p class='hint nzhn' hidden>"+T("Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.")+"</p>":"";
   /* News: Übersicht = die neusten Meldungen; Details = Quelle und neue Wohnbauprojekte */
   m2.innerHTML=(FL.length?"<ul class='nl nfl'>"+F3.map(fItem).join("")+"</ul>":"")+"<div>"+src+nb+"</div>";
-  m2.onclick=e=>{const d=e.target.closest(".ndb");if(!d)return;const x=d.closest(".nb").querySelector(".ndt"),op=x.hidden;x.hidden=!op;d.setAttribute("aria-expanded",op);d.textContent=T(op?"Weniger":"Details")};
   if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(nItemC).join("");$("nmore").remove()};
   if(!FL.length&&L.length){/* ohne Meldungen: die ersten Neubauten als Übersicht */const z=m2.querySelector(".nzh");if(z){m2.insertBefore(z,m2.firstChild)}}
   newsVis();mcarWire();if(mcarWire.upd)mcarWire.upd();

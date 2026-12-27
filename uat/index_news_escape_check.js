@@ -28,8 +28,8 @@ let j=await inj();ok(j.img===0&&j.x===0&&j.on===0,'start page after load: no inj
 // 1) + 2) render the news functions with bad values into a test box
 r=await p.evaluate(()=>{const box=document.createElement('div');box.id='tbox';document.body.appendChild(box);const out={};
   const it={k:"x' onmouseover='window.__x=1",d:'2026-12-01',b:"261' onfocus='window.__x=1",t:'Neubau <img id=p4>',s:'Str. 1',z:'W3',h:{a:'new',b:[['2<img id=p5>','mfh'],[1,'zzz']],w:'3<img id=p6>',o:'evil'}};
-  box.innerHTML="<ul>"+nItem(it,true)+"</ul>";out.cls=box.querySelector('.nk').className;out.link=box.querySelectorAll('a.nm').length;
-  const it2=Object.assign({},it,{b:'261',k:'umbau'});box.innerHTML+="<ul>"+nItem(it2,true)+"</ul>";out.link2=box.querySelectorAll('a.nm').length;
+  box.innerHTML="<ul>"+nItemC(it)+"</ul>";out.cls=box.querySelector('.nico').className;out.link=box.querySelectorAll('a.nm').length;
+  const it2=Object.assign({},it,{b:'261',k:'umbau'});box.innerHTML+="<ul>"+nItemC(it2)+"</ul>";out.link2=box.querySelectorAll('a.nm').length;
   LANG='fr';const hl=headline(it);LANG='de';out.hl=hl;
   box.innerHTML+=nFoot({src:'Kanton Zürich',updated:'2026-12-01',mapUrl:"javascript:alert(1)"});out.mapA=box.querySelectorAll('.hint a').length;
   box.innerHTML+=nFoot({src:'Kanton Zürich',updated:'2026-12-01',mapUrl:"https://example.org/x' onmouseover='window.__x=1"});const a=[...box.querySelectorAll('.hint a')];out.mapB=a.length;out.mapHref=a.length?a[0].getAttribute('href'):'';
@@ -38,7 +38,7 @@ r=await p.evaluate(()=>{const box=document.createElement('div');box.id='tbox';do
   return out});
 j=await inj();
 ok(j.img===0&&j.x===0&&j.on===0&&j.js===0,'news test box: no injected element, attribute or javascript: link '+JSON.stringify(j));
-ok(r.cls==='nk k-andere','unknown category falls back to "andere" ('+r.cls+')');
+ok(r.cls==='nico k-andere','unknown category falls back to "andere" ('+r.cls+')');
 ok(r.link===0&&r.link2===1,'municipality link only for a known BFS number');
 ok(!/[<>]|img/.test(r.hl)&&!/\d/.test(r.hl),'headline: non-numeric counts dropped, unknown keys ignored ('+r.hl+')');
 ok(r.mapA===0&&r.mapB===1&&r.mapHref==="https://example.org/x' onmouseover='window.__x=1",'map link: javascript: dropped, https link kept as one escaped attribute');
