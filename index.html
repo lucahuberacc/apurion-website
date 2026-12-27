@@ -607,7 +607,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="daten"){vStart();const d=$("daten");if(d){d.open=true;d.scrollIntoView({block:"start"})}return}
   if(p==="ziel")return go("suche/1",true);
   if(p==="markt")return vMarket();
-  if(p==="kaufen")return Kaufen.view();/* geführter Kauf in sechs Schritten: kaufen.js (Luca 27.12.2026) */
+  if(p==="kaufen")return Kaufen.view();/* Kaufhilfe: kaufen.js (Luca 27.12.2026) */
   if(p==="suche")return vSearch(+id||1);
   if(p==="angebote")return go(S.q?"liste":"suche",true);/* Angebote stehen jetzt direkt bei den Gemeinden (Luca 21.12.2026) */
   if(p==="liste"){if(!S.q)return go("suche",true);return vList()}
@@ -2511,9 +2511,10 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,t=q.type,pr=latest(m,t),la=last
       "<li>"+T("Steuerfuss: {0}, {1}.",esc(T(DATA.meta.src.tax)),DATA.meta.taxYear)+"</li>"+
       "<li>"+T("Auto: {0}. Zu Stosszeiten länger.",esc(T(DATA.meta.src.car)))+"</li>"+(DATA.meta.work&&DATA.meta.work.date?"<li>"+T("Weitere Arbeitsorte: gleiche Methode, ÖV abgefragt für den {0}.",new Date(DATA.meta.work.date).toLocaleDateString(LOC()))+"</li>":"")+"<li>"+T("ÖV: {0} (abgefragt für den {1})",esc(T(DATA.meta.src.transit)),new Date(DATA.meta.transit.date).toLocaleDateString(LOC()))+(m.pt&&m.pt.stop?T(", ab Haltestelle {0}",esc(m.pt.stop)):"")+".</li>"+
       "<li>"+T("Daten aktualisiert am {0}.",new Date(DATA.meta.updated).toLocaleDateString(LOC()))+"</li></ul></div></details>"+
+    (S.q&&!isBuy(S.q)?"":"<div class='btns'>"+Kaufen.start(b)+"</div>")+/* Kauf nur bei Bedarf, direkt für diese Gemeinde (Luca 27.12.2026) */
     portals(b,t)+
     "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
-    "<div class='btns'>"+(S.q?"<button class='cta' id='bl'>"+T("Zurück zur Liste")+"</button><button class='sec' id='chg2'>"+T("Angaben ändern")+"</button>":"<button class='cta' id='bl'>"+T("Passende Gemeinden finden")+"</button>")+"</div>";
+    "<div class='btns'>"+(S.q?"<button class='"+(isBuy(S.q)?"sec":"cta")+"' id='bl'>"+T("Zurück zur Liste")+"</button><button class='sec' id='chg2'>"+T("Angaben ändern")+"</button>":"<button class='cta' id='bl'>"+T("Passende Gemeinden finden")+"</button>")+"</div>";
   locWire(b);newsMuni(b);yieldWire();
   dropEmpty();
   $("sv").onclick=()=>{toggleSave(b);vDetail(b)};
