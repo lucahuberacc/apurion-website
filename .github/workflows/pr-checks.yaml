@@ -43,11 +43,11 @@ jobs:
         run: |
           bad=0
           for t in uat/*_check.js; do   # neue Tests laufen automatisch mit
-            case "$t" in */index_data_keys_check.js|*/index_home_escape_check.js|*/cost_check.js) continue;; esac
+            case "$t" in */cost_check.js) continue;; esac
             echo "== $t"; timeout 180 node "$t" || bad=1
           done
           exit $bad
-      # Diese drei schlagen am 27.12.2026 schon auf main fehl. Sobald sie dort grün sind: oben aus der Ausnahme nehmen.
+      # demo_flow ist veraltet (ersetzt durch index_flow_check) und läuft nur als Meldung.
       # cost_check ist veraltet (app.html hat kein [data-h=start] mehr) und läuft deshalb nicht mit.
       - name: Browser-Tests (nur Meldung)
         if: always()
@@ -55,6 +55,6 @@ jobs:
           URL: http://localhost:8765/
           OUT: uat-out
         run: |
-          for t in index_data_keys_check index_home_escape_check demo_flow; do
+          for t in demo_flow; do
             echo "== $t"; timeout 180 node "uat/$t.js" || echo "::warning::$t meldet Fehler (siehe Log)"
           done
