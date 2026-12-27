@@ -41,6 +41,12 @@ for(const so of ['m2','rent','ret']){const p=await open(390,844);await p.click('
   await p.selectOption('#sort',so);await T(p);await p.click('#st2');await T(p);await p.click('#view .seg[data-k=type] [data-v=efh]');await T(p);await p.click('#next');await T(p);await p.click('#show');await T(p,700);
   const st=await p.evaluate(()=>({t:S.q.type,s:S.sort,v:document.getElementById('sort')&&document.getElementById('sort').value}));ok(st.t==='efh'&&st.s==='price'&&st.v==='price',`Sortierung ${so} → Haus: ${st.s}/${st.v}`);
   ok(!p.errs.length,'keine Seitenfehler '+p.errs.join('|'));await p.context().close()}
+/* «Letzte Suche fortsetzen» mit gespeicherter ungültiger Sortierung (Haus + Preis pro m², Befund Claude Luca 27.12.2026 06:54) */
+{const p=await open(390,844);await p.click('#intro [data-ip=live]');await T(p);await p.click('#fopt [data-f=afford]');await T(p);await p.click('#view .seg[data-k=type] [data-v=efh]');await T(p);await p.click('#next');await T(p);await p.fill('#eq','300000');await p.click('#show');await T(p,700);
+  const had=await p.evaluate(()=>{const l=JSON.parse(localStorage.getItem('apurion.demo.last'));if(!l||!l.q||l.q.type!=='efh')return false;l.sort='m2';localStorage.setItem('apurion.demo.last',JSON.stringify(l));sessionStorage.clear();return true});
+  await p.goto(URL+'?alt');await p.waitForSelector('#res');await p.click('#res');await T(p,700);
+  const st=await p.evaluate(()=>({t:S.q.type,s:S.sort,v:document.getElementById('sort')&&document.getElementById('sort').value}));ok(had&&st.t==='efh'&&st.s==='price'&&st.v==='price',`alte Suche Haus/m2 fortsetzen: ${st.s}/${st.v}`);
+  ok(!p.errs.length,'keine Seitenfehler '+p.errs.join('|'));await p.context().close()}
 /* Alte Adressen, Sprachen, schmales Handy */
 {const p=await open(390,844);for(const [a,z] of [['#ziel','#suche/1'],['#suche/3','#suche/1'],['#liste','#suche']]){await p.evaluate(h=>{location.hash=h},a);await T(p,500);ok(await hash(p)===z,`alte Adresse ${a} → ${z}`)}await p.context().close()}
 for(const l of ['fr','it','en','es']){const p=await open(320,640,l);let w=await wide(p);await p.click('#intro [data-ip=inv]');await T(p);w=Math.max(w,await wide(p));await p.click('#fopt [data-f=ret]');await T(p);w=Math.max(w,await wide(p));await p.click('#next');await T(p);await p.fill('#eq','400000');await p.click('#show');await T(p,700);w=Math.max(w,await wide(p));

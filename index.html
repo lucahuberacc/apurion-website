@@ -2119,7 +2119,7 @@ function compute(){const q=Object.assign({},DEF,S.q),inv=q.path==="inv",P=qP(q),
   const key={rentc:x=>x.r??1e9,ret:x=>yMap()[x.b]?-yMap()[x.b].t:999,price:x=>x.pr?x.pr.v:1e9,time:x=>x.t??999,tax:x=>x.m.tax??999,growth:x=>gr(x)!=null?-gr(x):999,value:x=>vg(x)??999,rent:x=>ryv(x)??9999,m2:x=>(m2Now(x.m)||{}).v??1e9,name:x=>0}[S.sort]||(x=>x.pr?x.pr.v:1e9);
   ok.sort((a,c)=>key(a)-key(c)||a.m.n.localeCompare(c.m.n,"de"));
   return{P,ok,noPrice,tooFar,tooDear,filtered,within,noData,away}}
-function vList(){setTop("suche/3","Budget",sIdx("results"));const q=Object.assign({},DEF,S.q);if(q.path==="inv"&&FETW.includes(q.focus))q.type="etw";S.q=q;const P=qP(q),M=DATA.meta.map,FL_=Object.fromEntries(FOC.live.concat(FOC.inv).map(f=>[f[0],f[2]]));
+function vList(){setTop("suche/3","Budget",sIdx("results"));const q=Object.assign({},DEF,S.q);if(q.path==="inv"&&FETW.includes(q.focus))q.type="etw";S.q=q;if(!sortOk(S.sort,q))S.sort=sortOk(FSORT[q.focus],q)?FSORT[q.focus]:"price";const P=qP(q),M=DATA.meta.map,FL_=Object.fromEntries(FOC.live.concat(FOC.inv).map(f=>[f[0],f[2]]));
   const tv=vals("tax",q.type,q.mode),gv=vals("growth",q.type,q.mode),TX=[Math.floor(tv[0]),Math.ceil(tv[tv.length-1])],GX=[Math.floor(gv[0]*2)/2,Math.ceil(gv[gv.length-1]*2)/2];
   const GK=gKind(q),yv=Object.values(yMap()).map(d=>d.t).sort((a,c)=>a-c),YX=yv.length?[Math.floor(yv[0]*2)/2,Math.ceil(yv[yv.length-1]*2)/2]:[0,0];
   if(q.tax!=null&&q.tax>=TX[1])q.tax=null;if(q.gmin!=null&&q.gmin<=GX[0])q.gmin=null;if(q.ymin!=null&&q.ymin<=YX[0])q.ymin=null;
