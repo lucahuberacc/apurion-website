@@ -36,6 +36,11 @@ for(const [name,w,h] of [['Handy',390,844],['Desktop',1280,860]]){
   await p.click('#tabbar [data-h=""]');await T(p);await p.click('#icon');await T(p,600);ok(await hash(p)==='#liste','Startseite führt zurück zu den Gemeinden');
   await p.evaluate(()=>sessionStorage.clear());await p.goto(URL+'?x');await p.waitForSelector('#res');await p.click('#res');await T(p,600);ok(await hash(p)==='#liste'&&await p.evaluate(()=>S.q.type==='efh'),'letzte Suche fortsetzen');
   ok(!p.errs.length,'keine Seitenfehler '+p.errs.join('|'));await p.context().close()}
+/* Sortierung passt nach Wechsel Wohnung → Haus (Befund Claude Luca 27.12.2026) */
+for(const so of ['m2','rent','ret']){const p=await open(390,844);await p.click('#intro [data-ip=live]');await T(p);await p.click('#fopt [data-f=afford]');await T(p);await p.click('#next');await T(p);await p.fill('#eq','300000');await p.click('#show');await T(p,700);
+  await p.selectOption('#sort',so);await T(p);await p.click('#st2');await T(p);await p.click('#view .seg[data-k=type] [data-v=efh]');await T(p);await p.click('#next');await T(p);await p.click('#show');await T(p,700);
+  const st=await p.evaluate(()=>({t:S.q.type,s:S.sort,v:document.getElementById('sort')&&document.getElementById('sort').value}));ok(st.t==='efh'&&st.s==='price'&&st.v==='price',`Sortierung ${so} → Haus: ${st.s}/${st.v}`);
+  ok(!p.errs.length,'keine Seitenfehler '+p.errs.join('|'));await p.context().close()}
 /* Alte Adressen, Sprachen, schmales Handy */
 {const p=await open(390,844);for(const [a,z] of [['#ziel','#suche/1'],['#suche/3','#suche/1'],['#liste','#suche']]){await p.evaluate(h=>{location.hash=h},a);await T(p,500);ok(await hash(p)===z,`alte Adresse ${a} → ${z}`)}await p.context().close()}
 for(const l of ['fr','it','en','es']){const p=await open(320,640,l);let w=await wide(p);await p.click('#intro [data-ip=inv]');await T(p);w=Math.max(w,await wide(p));await p.click('#fopt [data-f=ret]');await T(p);w=Math.max(w,await wide(p));await p.click('#next');await T(p);await p.fill('#eq','400000');await p.click('#show');await T(p,700);w=Math.max(w,await wide(p));

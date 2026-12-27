@@ -622,7 +622,9 @@ function stepsBar(step){const q=qCur(),K=SKEYS[q.path];
   return "<nav class='steps' aria-label='"+T("Schritte")+"'>"+K.map((x,j)=>it(x,j+1)).join("")+"</nav>"}
 function wireSteps(){$("top").querySelectorAll(".st").forEach(b=>b.onclick=()=>{const h=b.dataset.h;if(location.hash.replace(/^#\/?/,"")===h)return;if(h==="liste")commitQ();go(h)})}
 /* Entwurf (S.qd) als Suche übernehmen; die Sortierung folgt dem Kriterium, sobald es wechselt */
-function commitQ(){const d=S.qd;if(!d||!sOk(d))return false;const was=S.q,ch=JSON.stringify(was)!==JSON.stringify(d);if(!was||was.focus!==d.focus)S.sort=FSORT[d.focus]||"price";S.q=Object.assign({},d);delete S.qd;S.onlySaved=false;save();return ch}
+/* Sortierung nur behalten, wenn es sie für Typ und Ziel gibt (Befund Claude Luca 27.12.2026: nach Wechsel Wohnung → Haus blieb «Preis pro m²», «Jahresmieten» oder «Ertrag» aktiv, Auswahlfeld leer) */
+function sortOk(s,q){return ["price","time","tax","growth","value"].includes(s)||(s==="rentc"&&q.focus==="rent")||(["ret","rent","m2"].includes(s)&&q.type==="etw")}
+function commitQ(){const d=S.qd;if(!d||!sOk(d))return false;const was=S.q,ch=JSON.stringify(was)!==JSON.stringify(d);if(!was||was.focus!==d.focus||!sortOk(S.sort,d))S.sort=sortOk(FSORT[d.focus],d)?FSORT[d.focus]:"price";S.q=Object.assign({},d);delete S.qd;S.onlySaved=false;save();return ch}
 function refreshSteps(step){const n=document.querySelector(".steps");if(!n)return;n.outerHTML=stepsBar(step);wireSteps();kzNote()}
 /* Anderer Kanton gewählt: Hinweis auch bei Budget und Ergebnissen, nicht nur bei Ziel und Fokus (Lucas Handy-Test 22.12.2026: AG gewählt, Ergebnisse ohne Hinweis aus Zürich) */
 function kzNote(){const v=$("view"),h=location.hash.replace(/^#\/?/,"");if(!v||!KI||!/^(suche\/[23]|liste)$/.test(h)||$("kznote"))return;
