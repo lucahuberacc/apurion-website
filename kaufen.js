@@ -82,7 +82,7 @@ const B=(s,...a)=>{const x=MAP.get(s);let r=x&&COL[LANG]?x[COL[LANG]]:x?s:T(s);r
 const U={lex:"https://www.zh.ch/de/wirtschaft-arbeit/grundstueckerwerb-durch-personen-im-ausland.html",
   oereb:"https://www.zh.ch/de/planen-bauen/geoinformation/kataster/oeffentlich-rechtliche-eigentumsbeschraenkungs-kataster/anleitung-oereb-kataster-auszug.html",
   ebau:"https://www.zh.ch/de/planen-bauen/baubewilligung/elektronische-baugesuche.html",not:"https://www.zh.ch/de/planen-bauen/geoinformation/kataster/grundbuch.html",
-  chv:"https://www.ch.ch/de/wohnen/wohneigentum/immobilien-kaufen/kaufvertrag-fur-wohneigentum/",geak:"https://www.geak.ch/experten/experten-finden/",
+  chv:"https://www.ch.ch/de/wohnen/wohneigentum/immobilien-kaufen/kaufvertrag-fur-wohneigentum/",geak:"https://www.geak.ch/",
   foe:"https://www.zh.ch/de/umwelt-tiere/energie/energiefoerderung.html",bund:"https://www.admin.ch/de/newnsb/yGTqBPowRqyVh0zPokW-q",
   reg:"https://www.reg.ch/",svit:"https://www.svit.ch/",finma:"https://www.finma.ch/",stec:"https://suissetec.ch/",stb:"https://www.zh.ch/content/dam/zhweb/bilder-dokumente/themen/steuern-finanzen/steuern/vertreter/steuerbuch/zstb-nr-225-1.pdf"};
 
