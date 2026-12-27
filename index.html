@@ -498,6 +498,7 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
 </div>
 <div class="toast" id="toast" role="status"></div>
 <script src="/demo-i18n.js"></script>
+<script src="/kaufen.js"></script>
 <script>
 "use strict";
 /* apurion demo: Startseite → wenige Eingaben → Gemeindeliste → Gemeindedetail.
@@ -592,6 +593,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="daten"){vStart();const d=$("daten");if(d){d.open=true;d.scrollIntoView({block:"start"})}return}
   if(p==="ziel")return go("suche/1",true);
   if(p==="markt")return vMarket();
+  if(p==="kaufen")return Kaufen.view();/* geführter Kauf in sechs Schritten: kaufen.js (Luca 27.12.2026) */
   if(p==="suche")return vSearch(+id||1);
   if(p==="angebote")return go(S.q?"liste":"suche",true);/* Angebote stehen jetzt direkt bei den Gemeinden (Luca 21.12.2026) */
   if(p==="liste"){if(!S.q)return go("suche",true);return vList()}
@@ -1148,7 +1150,7 @@ function introHero(){const M=DATA.meta.map,L=S.q?null:lastSearch();
   return "<section class='pv pv0' id='intro' aria-labelledby='h1t'><div class='ihero'>"+
     /* Wohnen und Investieren zuerst, auf dem Handy über der Karte, ab 900 px links daneben (Luca 27.12.2026) */
     "<div class='itx'><h1 class='htitle' id='h1t'>"+T("Wo wohnen oder investieren?")+"</h1>"+
-    "<p class='pvsub'>"+T("In vier Schritten zu Gemeinden, die zu dir passen.")+"</p>"+goalBtns()+
+    /* Ein klarer Haupteinstieg statt Untertitel (Luca 27.12.2026) */Kaufen.card()+goalBtns()+
     "<p class='ihint' id='iscope'"+(KI?"":" hidden")+">"+T("Die Suche nach Budget und Arbeitsweg gibt es vorerst nur für den Kanton Zürich.")+"</p>"+
     (S.q?"<p class='icont'><button class='link' type='button' id='icon'>"+T("Weiter zu deinen Gemeinden")+" ›</button></p>":L?"<p class='icont'><button class='link' type='button' id='res'>"+T("Letzte Suche fortsetzen")+" ›</button></p>":"")+"</div>"+
     "<div class='imx'><div class='imap' id='imap' aria-hidden='true'><svg viewBox='0 0 "+M.w+" "+M.h+"'><g>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+"</g></svg><span class='iyr' id='iyr'></span><div class='ileg' id='ileg'></div></div>"+
