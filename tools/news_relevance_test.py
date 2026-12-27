@@ -26,6 +26,13 @@ CASES = [
     ("wohnen", "Überbauung Weihermatt: Abbruch 11 Wohngebäude, Tiefgaragen, Kindergarten und Neubau 11 Wohngebäude mit Tiefgaragen"),
     ("schule", "Schulraumerweiterung Schulanlage Weiher"),
     ("schule", "Neubau Kindergarten Eggwies"),
+    (None, "Neubau Werkhof"),
+    (None, "Abbruch Einfamilienhaus"),
+    (None, "Teilabbruch und Erweiterung Einstellhalle"),
+    ("gewerbe", "Rückbau Gebäude Nr. 1332 und Neubau Hochhaus für Gewerbe-, Büro- und Hotelnutzung"),
+    ("gewerbe", "Erstellung Gewerbebau mit Büro und Betriebswohnung, Kat.-Nr. 2679"),
+    ("abbruch", "Arealüberbauung Widacher, Abbruch bestehende Gebäude"),
+    ("abbruch", "Rückbau der Liegenschaften Heuelstrasse 100, 100.1, 100.2, 100.3"),
     ("versorgung", "Abbruch bestehende Gebäude / Neubau Pflegezentrum Peteracker"),
 ]
 bad = [(w, relevance(t), t) for w, t in CASES if relevance(t) != w]

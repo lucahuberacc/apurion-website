@@ -1,7 +1,8 @@
 """Welche Baugesuche für Käufer und Mieter wirklich zählen (Entscheid Luca 27.12.2026: «Besser wenig, aber dafür wirklich relevante Sachen»).
 Positivliste statt Stichwortsuche: Bau-Wort und Gebäude müssen direkt zusammengehören. «Orgelrevision Reformierte Kirche» oder
 «Neubau Klimaanlage bei Wohnhaus» zählen nicht, «Neubau von 2 Mehrfamilienhäusern» schon. Im Zweifel weglassen.
-Rückgabe: "wohnen", "schule", "versorgung", "verkehr" oder None."""
+Rückgabe: "wohnen", "schule", "versorgung", "verkehr", "gewerbe", "abbruch" oder None.
+"gewerbe" und "abbruch" nur, wenn das Vorhaben erkennbar gross ist (Vorschlag ChatGPT 27.12.2026: Verkehr und Baulärm); Werkhöfe, Lagerhallen und einzelne Abbrüche nicht."""
 import re
 
 NUM = {"drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12}
@@ -14,6 +15,8 @@ HOMES = r"(?:mehrfamilien\w*|mfh\b|terrassenh\w*|wohn(?:über|ge)bau\w*|wohnhäu
 SCHOOL = r"(?:(?:primar|sekundar|kantons|berufs|tages|heilpädagogische\s+)?schul(?:haus\w*|häuser\w*|anlage\w*|raum\w*|pavillon\w*|gebäude\w*|trakt\w*)?\b|(?:doppel|dreifach)?kindergarten\w*|kindergärten)"
 SUPPLY = r"(?:einkaufszent\w+|supermarkt\w*|alters(?:zentrum|heim|- und pflege)\w*|pflege(?:zentrum|heim)\w*|spital\w*|ärztezentrum\w*|gesundheitszentrum\w*)"
 TRAFFIC = r"(?:bahnhof\w*|tram(?:linie|bahn|strecke)?\b|stadtbahn\w*|umfahrung\w*|s-bahn\w*)"
+BUSINESS = r"(?:gewerbe(?:haus|häuser|bau|bauten|gebäude|park|zentrum|überbauung)\w*|industrie(?:bau|gebäude|halle|park)\w*|logistik\w*|büro(?:gebäude|haus|hochhaus)\w*|geschäftshaus\w*|produktions(?:halle|gebäude)\w*|hotel\w*|rechenzentrum\w*|datacenter\w*|parkhaus\w*|hochhaus\w*)"
+DEMOLISH = re.compile(r"^arealüberbauung\b.*\babbruch|\babbruch\b.*\(arealüberbauung\)|\b(?:abbruch|rückbau)\s+(?:der|von|bestehende[rn]?|\s)*(?:liegenschaften|(?:[3-9]|\d\d|" + "|".join(NUM) + r")\s+(?:\w+\s+)?(?:\w*gebäude|\w*häuser\w*|\w*bauten|liegenschaften))\b", re.I)
 SKIP = re.compile(r"projektänderung|projektanpassung|änderungseingabe|nachträglich|abänderung|umgebungsgestaltung|umgebungsaufwertung|reklame|velo\w+ bahnhof|bushaltestelle", re.I)
 
 def _has(verb, obj, d):
@@ -52,4 +55,8 @@ def relevance(desc):
         return "versorgung"
     if _has(GROW, TRAFFIC, d):
         return "verkehr"
+    if _has(BUILD, BUSINESS, d):
+        return "gewerbe"
+    if DEMOLISH.search(d):
+        return "abbruch"
     return None
