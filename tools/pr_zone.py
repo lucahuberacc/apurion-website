@@ -11,9 +11,21 @@ PAGES = HTML | {"demo-i18n.js"}
 NEW_TEST = re.compile(r"uat/[a-z0-9_]+_check\.js|tools/[a-z0-9_]+_test\.py")
 CACHE = re.compile(r'const CACHE = "apurion-v(\d+)";')
 # nur Werte dieser Eigenschaften dürfen sich ändern; Selektoren, Reihenfolge und alles andere bleiben gleich
-STYLE = re.compile(r"(?<![\w-])((?:color|background-color|(?:padding|margin)(?:-(?:top|right|bottom|left))?|gap|border-radius|"
-                   r"font-weight|outline|outline-offset)\s*:)([^;{}]*)")
-BAD_VALUE = re.compile(r"[^\w\s.,#%()!-]|url|transparent|(?<![\w-])-[\d.]", re.I)
+STYLE = re.compile(r"(?<![\w-])((?:(?:padding|margin)(?:-(?:top|right|bottom|left))?|gap|border-radius|font-weight)\s*:)([^;{}]*)")
+
+
+def value_ok(v):
+    """Kleine, sichtbare Werte: 0–48px, 0–3rem/em, Schriftstärke 400–900. Farben sind nicht dabei (könnten Text verstecken)."""
+    for t in v.replace("!important", "").split():
+        m = re.fullmatch(r"(\d+(?:\.\d+)?)(px|rem|em)?", t)
+        if not m:
+            return False
+        n = float(m[1])
+        if not (n <= {"px": 48, "rem": 3, "em": 3}[m[2]] if m[2] else n == 0 or 400 <= n <= 900):
+            return False
+    return bool(v.strip())
+
+
 BLOCK = re.compile(r"(<!--.*?-->|<script\b.*?</script>)|(<style\b[^>]*>)(.*?)(</style>)", re.S | re.I)
 
 
@@ -30,7 +42,7 @@ def look_only(old, new):
         rest = BLOCK.sub(lambda m: m[1] or m[2] + css(m[3]) + m[4], html)
         return rest, vals
     (a, va), (b, vb) = split(old), split(new)
-    return a == b and len(va) == len(vb) and not any(x != y and BAD_VALUE.search(y) for x, y in zip(va, vb))
+    return a == b and len(va) == len(vb) and not any(x != y and not value_ok(y) for x, y in zip(va, vb))
 
 
 def green(st, f, mode, old, new):
@@ -79,7 +91,7 @@ def main():
     lines = sum(int(x) for row in git("diff", "--no-renames", "--numstat", start, "HEAD").splitlines()
                 for x in row.split("\t")[:2] if x != "-")
     why = zone(changes, lines)
-    print("ROT – kein automatischer Merge" if why else "GRÜN – darf automatisch gemergt werden, wenn die Tests grün sind")
+    print("ROT – Diff mit der Liste in AGENTS.md vergleichen" if why else "GRÜN – eindeutig unkritisch, mergen sobald die Tests grün sind")
     for w in why:
         print(" -", w)
 
