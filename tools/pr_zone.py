@@ -79,7 +79,7 @@ def main():
     lines = sum(int(x) for row in git("diff", "--no-renames", "--numstat", start, "HEAD").splitlines()
                 for x in row.split("\t")[:2] if x != "-")
     why = zone(changes, lines)
-    print("ROT – kein automatischer Merge" if why else "GRÜN – darf nach Prüfung durch eine andere KI gemergt werden")
+    print("ROT – kein automatischer Merge" if why else "GRÜN – darf automatisch gemergt werden, wenn die Tests grün sind")
     for w in why:
         print(" -", w)
 

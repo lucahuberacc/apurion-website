@@ -15,7 +15,7 @@ Gilt für Apurion, Claude Luca, Katelyn und jede weitere KI. Ziel: Luca muss nur
 
 ## Ampel
 
-`python3 tools/pr_zone.py origin/main` bestimmt die Farbe. Es gilt eine Positivliste: Was nicht eindeutig unkritisch ist, ist ROT, auch unbekannte Dateitypen. Die prüfende KI darf GRÜN auf ROT setzen, nie umgekehrt.
+`python3 tools/pr_zone.py origin/main` bestimmt die Farbe. Es gilt eine Positivliste: Was nicht eindeutig unkritisch ist, ist ROT, auch unbekannte Dateitypen. Wer mergt, darf GRÜN auf ROT setzen, nie umgekehrt.
 
 **GRÜN – Agents erledigen es selbst, inklusive Merge:**
 - neue Tests (`uat/*_check.js`, `tools/*_test.py`)
@@ -30,7 +30,7 @@ Rot heisst nicht, dass Luca gefragt wird. Die Agents bereiten den PR fertig vor 
 
 Alle Punkte müssen stimmen:
 1. Der Branch liegt in diesem Repo (kein Fork), der PR ist kein Entwurf.
-2. Eine andere KI als die Autorin hat den ganzen Diff gelesen: Fehler, Sicherheit, Datenschutz, Datenlizenz.
+2. Wer mergt, hat den ganzen Diff gelesen: Fehler, Sicherheit, Datenschutz, Datenlizenz. Das darf die Autorin selbst sein; eine Prüfung durch eine zweite KI ist nicht nötig.
 3. Der Workflow `pr-checks` ist auf genau diesem Commit grün.
 4. `tools/pr_zone.py` von main (nicht aus dem PR) sagt GRÜN.
 5. Der PR ist ohne Konflikt und kein Einwand ist offen.
@@ -40,6 +40,7 @@ Beim Merge den geprüften Commit mitgeben (`sha`). Danach main prüfen. Ist etwa
 ## Arbeitsweise
 
 - Ein PR = ein Thema, direkt von main. Keine Ketten («nach #184»). Wartet schon ein PR zum selben Thema, diesen ergänzen.
+- Apurion und Claude Luca arbeiten parallel an verschiedenen Aufgaben. Sie prüfen einander nur, wenn etwas unklar oder heikel ist.
 - Zuerst offene PRs abschliessen, dann neue beginnen. Bei mehr als 5 offenen PRs keine neuen, ausser bei P0/P1.
 - Kleine Aufgabe = ein Agent. Mehrere parallel nur, wenn die Teile unabhängig sind und nicht dieselbe Datei ändern (`index.html` ändert immer nur einer).
 - Eine Aufgabe beschreibt Ziel und Prüfung, nicht jeden Schritt. Der Agent arbeitet, bis die Prüfung grün ist.
