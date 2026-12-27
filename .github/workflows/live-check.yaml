@@ -9,7 +9,7 @@ on:
     - cron: "37 6 * * *"
   workflow_dispatch:
   pull_request:
-    paths: ["uat/live_check.js", ".github/workflows/live-check.yaml"]
+    paths: ["uat/live_site.js", ".github/workflows/live-check.yaml"]
 permissions:
   contents: read
 concurrency:
@@ -31,7 +31,7 @@ jobs:
       - name: Stand von main zum Vergleich
         run: mkdir -p "$RUNNER_TEMP/ref" && for f in index.html kaufen.js demo-i18n.js sw.js; do git show origin/main:$f > "$RUNNER_TEMP/ref/$f"; done
       - name: Live-Seite prüfen
-        run: node uat/live_check.js
+        run: node uat/live_site.js
         env:
           URL: https://apurion.com/
           REF: ${{ runner.temp }}/ref
