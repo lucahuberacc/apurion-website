@@ -16,6 +16,8 @@ SCHOOL = r"(?:(?:primar|sekundar|kantons|berufs|tages|heilpädagogische\s+)?schu
 SUPPLY = r"(?:einkaufszent\w+|supermarkt\w*|alters(?:zentrum|heim|- und pflege)\w*|pflege(?:zentrum|heim)\w*|spital\w*|ärztezentrum\w*|gesundheitszentrum\w*)"
 TRAFFIC = r"(?:bahnhof\w*|tram(?:linie|bahn|strecke)?\b|stadtbahn\w*|umfahrung\w*|s-bahn\w*)"
 BUSINESS = r"(?:gewerbe(?:haus|häuser|bau|bauten|gebäude|park|zentrum|überbauung)\w*|industrie(?:bau|gebäude|halle|park)\w*|logistik\w*|büro(?:gebäude|haus|hochhaus)\w*|geschäftshaus\w*|produktions(?:halle|gebäude)\w*|hotel\w*|rechenzentrum\w*|datacenter\w*|parkhaus\w*|hochhaus\w*)"
+# Gewerbe nur mit belegter Grösse: Hochhaus, Park, Zentrum … oder eine genannte Zahl ab 50 Plätzen, 20 Zimmern oder 1000 m² (Prüfung ChatGPT 27.12.2026)
+LARGE = re.compile(r"hochhaus|gewerbepark|industriepark|gewerbezentrum|logistikzentrum|rechenzentrum|datacenter|überbauung|\b(?:[5-9]\d|\d{3,})\s+(?:auto\w*|park\w*|arbeits)plätze|\b(?:[2-9]\d|\d{3,})\s+(?:hotel)?zimmer|\b(?:\d{4,}|\d{1,3}['’]\d{3})\s*m(?:2|²)", re.I)
 DEMOLISH = re.compile(r"^arealüberbauung\b.*\babbruch|\babbruch\b.*\(arealüberbauung\)|\b(?:abbruch|rückbau)\s+(?:der|von|bestehende[rn]?|\s)*(?:liegenschaften|(?:[3-9]|\d\d|" + "|".join(NUM) + r")\s+(?:\w+\s+)?(?:\w*gebäude|\w*häuser\w*|\w*bauten|liegenschaften))\b", re.I)
 SKIP = re.compile(r"projektänderung|projektanpassung|änderungseingabe|nachträglich|abänderung|umgebungsgestaltung|umgebungsaufwertung|reklame|velo\w+ bahnhof|bushaltestelle", re.I)
 
@@ -55,7 +57,7 @@ def relevance(desc):
         return "versorgung"
     if _has(GROW, TRAFFIC, d):
         return "verkehr"
-    if _has(BUILD, BUSINESS, d):
+    if _has(BUILD, BUSINESS, d) and LARGE.search(d):
         return "gewerbe"
     if DEMOLISH.search(d):
         return "abbruch"
