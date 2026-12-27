@@ -3,24 +3,43 @@
 import sys
 from pr_zone import cache_ok, zone
 
-V = lambda n: f'const CACHE = "apurion-v{n}";'
-T = [
-    ("kleine Seitenänderung ist grün", not zone([("M", "index.html", 12), ("M", "sw.js", 2)])),
-    ("neuer Test ist grün", not zone([("A", "uat/neu_check.js", 40)])),
-    ("bestehender Test ist rot", bool(zone([("M", "uat/uat.js", 1)]))),
-    ("bestehender Python-Test ist rot", bool(zone([("M", "tools/check_data_test.py", 1)]))),
-    ("Workflow ist rot, auch neu", bool(zone([("A", ".github/workflows/x.yaml", 5)]))),
-    ("Regeln sind rot", bool(zone([("M", "AGENTS.md", 1)]))),
-    ("Ampel selbst ist rot", bool(zone([("M", "tools/pr_zone.py", 1)]))),
-    ("Modell ist rot", bool(zone([("M", "forecast_model.py", 1)]))),
-    ("Löschen ist rot", bool(zone([("D", "img/a.png", 0)]))),
-    ("grosse Änderung ist rot", bool(zone([("M", "index.html", 201)]))),
-    ("grosse Datendatei allein ist grün", not zone([("M", "data/demo.json", 5000)])),
-    ("Cache: Seite ohne Erhöhung fällt durch", not cache_ok(["index.html"], V(158), V(158))),
-    ("Cache: Seite mit Erhöhung ok", cache_ok(["index.html"], V(158), V(159))),
-    ("Cache: ohne Seite egal", cache_ok(["tools/x.py"], V(158), V(158))),
+P = '<h1>Titel</h1><style>.a{color:#777;padding:4px}.b{display:none}</style><script>const s="<style>";let zins=1;color:1</script><style>.c{gap:1px}</style>'
+SW = lambda n: f'const CACHE = "apurion-v{n}";\nconst LIVE = /x/;'
+ok = lambda *c, n=9: not zone(list(c), n)
+page = lambda a, b, f="index.html": ("M", f, "100644", P, P.replace(a, b))
+add = lambda f, mode="100644": ("A", f, mode, "", "")
+mod = lambda f: ("M", f, "100644", "a", "b")
+
+GREEN = {
+    "Farbe und Abstand mit Cache-Erhöhung": ok(page("#777", "#555"), ("M", "sw.js", "100644", SW(158), SW(159))),
+    "neuer Browser-Test": ok(add("uat/neu_check.js")),
+    "neuer Python-Test": ok(add("tools/neu_test.py")),
+}
+RED = {
+    "Text der Startseite": ok(page("Titel", "Neu")),
+    "Berechnung in der Seite": ok(page("zins=1", "zins=2")),
+    "Skript, das wie CSS aussieht": ok(page("color:1", "color:2")),
+    "Element ausblenden": ok(page("padding:4px", "display:none")),
+    "Selektor ändern": ok(page(".b{", ".a{")),
+    "Text unsichtbar machen": ok(page("#777", "transparent")),
+    "fremde Adresse im CSS": ok(page("#777", "url(//x.org)")),
+    "aus dem Bild schieben": ok(page("4px", "-999px")),
+    "sw.js mehr als die Version": ok(("M", "sw.js", "100644", SW(158), SW(159).replace("/x/", "/y/"))),
+    "Cache-Version zurück": ok(("M", "sw.js", "100644", SW(158), SW(157))),
+    "Verknüpfung statt Datei": ok(add("uat/neu_check.js", "120000")),
+    "gelöschter Test": ok(("D", "uat/uat.js", "000000", "", "")),
+    "zu gross": ok(add("uat/neu_check.js"), n=201),
+    "grün und rot gemischt": ok(add("uat/neu_check.js"), mod("commute_all.py")),
+    "leerer PR": ok(),
+    **{f"{f} ändern": ok(mod(f)) for f in (
+        "data/demo.json", "demo-i18n.js", "build_rents.py", "value_model.py", "uat/uat.js", "tools/check_data.py",
+        "tools/pr_zone.py", "AGENTS.md", ".github/workflows/uat.yaml", "LICENSE", "docs/ai-review.md")},
+    **{f"{f} neu": ok(add(f)) for f in ("neu.xyz", "ohne_endung", "img/neu.jpg", ".github/workflows/x.yaml")},
+}
+T = [(f"grün: {n}", r) for n, r in GREEN.items()] + [(f"rot: {n}", not r) for n, r in RED.items()] + [
+    ("Cache: Seite ohne Erhöhung fällt durch", not cache_ok(["index.html"], SW(158), SW(158))),
+    ("Cache: Seite mit Erhöhung ok", cache_ok(["index.html"], SW(158), SW(159))),
 ]
-bad = [n for n, ok in T if not ok]
-for n, ok in T:
-    print("PASS" if ok else "FAIL", n)
-sys.exit(1 if bad else 0)
+for n, r in T:
+    print("PASS" if r else "FAIL", n)
+sys.exit(0 if all(r for _, r in T) else 1)

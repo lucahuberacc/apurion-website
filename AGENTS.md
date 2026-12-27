@@ -15,17 +15,16 @@ Gilt für Apurion, Claude Luca, Katelyn und jede weitere KI. Ziel: Luca muss nur
 
 ## Ampel
 
-`python3 tools/pr_zone.py origin/main` bestimmt die Farbe anhand der Dateien. Die prüfende KI darf GRÜN auf ROT setzen, nie umgekehrt.
+`python3 tools/pr_zone.py origin/main` bestimmt die Farbe. Es gilt eine Positivliste: Was nicht eindeutig unkritisch ist, ist ROT, auch unbekannte Dateitypen. Die prüfende KI darf GRÜN auf ROT setzen, nie umgekehrt.
 
-**GRÜN – Agents erledigen es selbst, inklusive Merge:** Fehlerbehebung, Übersetzung, Barrierefreiheit, Tests, Datenprüfung, Tempo.
+**GRÜN – Agents erledigen es selbst, inklusive Merge:**
+- neue Tests (`uat/*_check.js`, `tools/*_test.py`)
+- reine Darstellungswerte im CSS der Seiten (Farbe, Abstand, Rundung, Schriftstärke, Umrandung)
+- die dazugehörige Cache-Version in `sw.js`
 
-**ROT – Luca entscheidet:**
-- Rechtliches, Datenschutz, Impressum, Datenlizenzen, neue Datenquelle oder neuer externer Dienst
-- Geld: Preise, Bezahlfunktionen, Werbung, alles was etwas kostet
-- Berechnung von Kosten, Prognose, Rendite oder Rangliste
-- Aufbau und Hauptaussagen der Startseite, neue oder entfernte Funktionen
-- Workflows, bestehende Tests und Prüfskripte, diese Regeln, Domain, Lizenz
-- Grosse Änderungen (über 200 Zeilen Code) und gelöschte Dateien
+**ROT – kein automatischer Merge:** alles andere, zum Beispiel Daten, Datenrechte, Berechnungen, Texte und Aufbau der Seiten, Skripte, Workflows, bestehende Tests, diese Regeln, gelöschte Dateien und mehr als 200 Zeilen.
+
+Rot heisst nicht, dass Luca gefragt wird. Die Agents bereiten den PR fertig vor (geprüft, Tests grün, ohne Konflikt) und legen ihn gesammelt zum Merge vor.
 
 ## Wann ein grüner PR gemergt werden darf
 
@@ -50,4 +49,4 @@ Beim Merge den geprüften Commit mitgeben (`sha`). Danach main prüfen. Ist etwa
 
 ## Fragen an Luca
 
-Höchstens einmal pro Tag und höchstens 3 Fragen, gebündelt. Jede mit Ja/Nein beantwortbar, mit Empfehlung und Folge in einfachen Worten. Rote Punkte ohne Antwort bleiben liegen.
+Nur bei echten Produkt-, Kosten-, Rechts- oder Sicherheitsentscheidungen. Höchstens einmal pro Tag und höchstens 3 Fragen, jede mit Ja/Nein beantwortbar, mit Empfehlung und Folge in einfachen Worten. Fertige rote PRs ohne solche Frage kommen als eine Sammelfrage («alle mergen?»). Ohne Antwort bleiben sie liegen.
