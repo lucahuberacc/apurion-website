@@ -30,7 +30,7 @@ for(const [name,w,h] of [['Handy',390,844],['Desktop',1280,860]]){
     ok(await wide(p)<=0,n+'nichts ragt seitlich heraus');ok(!p.errs.length,n+'keine Seitenfehler '+p.errs.join('|'));await p.context().close()}}
 /* Kriterien wirken bis in die Liste; Wechsel des Wegs und Fortsetzen */
 {const p=await open(390,844);await p.evaluate(()=>localStorage.setItem('apurion.buy',JSON.stringify({eq:600000,inc:300000,type:'efh',max:45,calc:1})));await p.click('#intro [data-ip=buy]');await T(p);await p.evaluate(()=>{location.hash='kaufen/2'});await T(p);await p.click('.kfi>summary');
-  await p.click('[data-do="pri:tax"]');await p.click('[data-do="pri:price"]');await T(p);await p.click('[data-do=all]');await T(p,700);
+  for(const k of ['tax','price','price'])await p.click(`[data-do="pri:${k}"]`);await T(p);await p.click('[data-do=all]');await T(p,700);
   ok(await p.evaluate(()=>S.q.type==='efh'&&S.q.focus==='tax'&&S.sort==='tax'),'Haus und tiefe Steuern kommen in der Liste an');
   await p.click('#tabbar [data-h=markt]');await p.waitForSelector('.rsrc');ok(/Stand/.test(await p.textContent('.rsrc'))&&await p.$('#tabbar [data-h=markt][aria-current]'),'Markt direkt erreichbar, mit Quelle und Stand');
   await p.click('#tabbar [data-h=""]');await T(p);ok(!(await p.$('#icon')),'Eigenheim: kein zweiter Einstieg neben der Kachel');await p.click('#intro [data-ip=rent]');await T(p);await p.click('#show');await T(p,600);await p.click('#tabbar [data-h=""]');await T(p);await p.click('#icon');await T(p,600);ok(await hash(p)==='#liste','Startseite führt zurück zu den Gemeinden');
