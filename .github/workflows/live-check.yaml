@@ -18,7 +18,7 @@ concurrency:
 jobs:
   live:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # WebKit braucht Pakete, die es auf neueren Abbildern noch nicht gibt
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm i -q --no-save playwright@1.49.1 && npx playwright install --with-deps chromium webkit
+      - run: npm i -q --no-save playwright@1.56.1 && npx playwright install --with-deps chromium webkit
       - name: Stand von main zum Vergleich
         run: mkdir -p "$RUNNER_TEMP/ref" && for f in index.html kaufen.js demo-i18n.js sw.js; do git show origin/main:$f > "$RUNNER_TEMP/ref/$f"; done
       - name: Live-Seite prüfen
