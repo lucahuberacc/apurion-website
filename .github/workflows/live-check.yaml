@@ -1,10 +1,9 @@
 name: live-check
 # Prüft die echte Seite apurion.com mit Chromium und WebKit (Technik von Safari): nach jeder Veröffentlichung, täglich und auf Knopfdruck (Luca 27.12.2026).
 on:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
+  push:   # «workflow_run» startet bei der eingebauten Pages-Veröffentlichung nicht; der Test wartet selbst, bis die neue Fassung ausgeliefert ist
     branches: [main]
+    paths: ["index.html", "kaufen.js", "demo-i18n.js", "sw.js", "uat/live_site.js", ".github/workflows/live-check.yaml"]
   schedule:
     - cron: "37 6 * * *"
   workflow_dispatch:
@@ -17,7 +16,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   live:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04   # WebKit braucht Pakete, die es auf neueren Abbildern noch nicht gibt
     timeout-minutes: 25
     steps:
