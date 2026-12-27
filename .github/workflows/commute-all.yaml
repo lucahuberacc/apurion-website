@@ -1,6 +1,7 @@
 name: commute-all
 # Travel times for a commute destination the user types in (commute_all.py, Luca 22.12.2026).
-# Transit needs ~36,000 timetable queries; each nightly run does at most MAX_REQ and continues where the last one stopped.
+# Transit needs ~46,000 timetable queries; each nightly run does at most MAX_REQ, stops transit queries after TIME_BUDGET
+# seconds (60 min, so the files are written and committed before the 75-minute limit) and continues where the last one stopped.
 on:
   schedule:
     - cron: "37 1 * * *"
@@ -21,9 +22,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python commute_all.py
+      - run: python -u commute_all.py      # unbuffered: log lines appear when written, also if the job is killed
         env:
           MAX_REQ: ${{ github.event.inputs.max_req || '3000' }}
+          TIME_BUDGET: "3600"
+      - name: Data check (report only, see tools/check_commute.py)   # Claude Luca 26.12.2026; stop the commit only after Luca's decision 42 (then drop continue-on-error)
+        continue-on-error: true
+        run: python tools/check_commute.py || { echo "::warning::check_commute failed – data/commute (see log above)"; exit 1; }
       - name: Commit
         run: |
           git config user.name "apurion-data-bot"
