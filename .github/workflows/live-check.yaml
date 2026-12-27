@@ -1,0 +1,45 @@
+name: live-check
+# Prüft die echte Seite apurion.com mit Chromium und WebKit (Technik von Safari): nach jeder Veröffentlichung, täglich und auf Knopfdruck (Luca 27.12.2026).
+on:
+  workflow_run:
+    workflows: ["pages build and deployment"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: "37 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: ["uat/live_check.js", ".github/workflows/live-check.yaml"]
+permissions:
+  contents: read
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+jobs:
+  live:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm i -q --no-save playwright@1.49.1 && npx playwright install --with-deps chromium webkit
+      - name: Stand von main zum Vergleich
+        run: mkdir -p "$RUNNER_TEMP/ref" && for f in index.html kaufen.js demo-i18n.js sw.js; do git show origin/main:$f > "$RUNNER_TEMP/ref/$f"; done
+      - name: Live-Seite prüfen
+        run: node uat/live_check.js
+        env:
+          URL: https://apurion.com/
+          REF: ${{ runner.temp }}/ref
+          OUT: live-out
+          PRINT: "1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-check
+          path: live-out
+          retention-days: 7
