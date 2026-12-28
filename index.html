@@ -1374,7 +1374,7 @@ function yieldAt(y){y=Math.max(HYS,Math.min(yLast(),y));if(HYD[y])return HYD[y];
     const S_=ySer(m,y);const R_=gTrend(S_,y);if(!R_)continue;   // Preisanstieg = Trendlinie 2008…y (gTrend)
     const zs=[y-2,y-1,y].map(k=>S_[k]).filter(Boolean),z=zs.reduce((a,c)=>a+c,0)/zs.length;   // Preisniveau für die ersparte Miete: Mittel der verfügbaren Jahresmediane y−2…y
     const g=R_.pa,yl=1200*r4*rentF(y)/z;   // Miete auf das Jahr y zurückgerechnet (rentF)
-    out.push({b,n:m.n,y:yl,g,se:R_.se,t:yl+g,f:[],o:R_.o.slice().sort(),e})}
+    out.push({b,n:m.n,y:yl,g,se:R_.se,t:yl+g,f:[],o:R_.o.slice().sort(),e,r4:r4*rentF(y),z,zy:[y-2,y-1,y].filter(k=>S_[k])})}   // r4, z, zy: Miete, Preis und Jahre dieser Rechnung (yieldWhy)
   return HYD[y]=out.sort((p,q)=>q.t-p.t)}
 function yieldRange(){if(HYR)return HYR;let xs=[],gs=[];for(let y=HYY0+1;y<=HY1;y++)yieldAt(y).forEach(d=>{xs.push(d.y);gs.push(d.g)});
   return HYR={x0:Math.floor(Math.min(...xs)*2)/2,x1:Math.ceil(Math.max(...xs)*2)/2,y0:Math.floor(Math.min(...gs)),y1:Math.ceil(Math.max(...gs))}}
@@ -1959,6 +1959,12 @@ function pscale(b,t){const x=tier("price",b,t,"pt");if(!x)return "";const a=vals
    1) Preis im Vergleich zu Lage und Steuern (räumliches Regressionsmodell, value_model.py)
    2) Kaufpreis in Jahresmieten (Medianpreis ÷ 12 × Durchschnittsmiete 4 Zimmer, BFS) */
 function rentYears(m,t){if(t!=="etw"||!m.rent||!m.rent.r4)return null;const p=latest(m,"etw");return p?Math.round(10*p.v/(12*m.rent.r4*rIx(RYR())))/10:null}
+/* Mietrendite erklärt (28.12.2026): dieselben Werte wie yieldAt, nur Jahre mit Preis; geschätzte Mieten heissen auch so. */
+function yieldWhy(d){const ys=d.zy,n=ys.length,rent="≈ CHF "+num0(Math.round(d.r4/10)*10),per=n>1&&ys[n-1]-ys[0]===n-1?yrs(ys):ys.join(", ");
+  return "<div class='wide'><small>"+T("Mietrendite")+"</small><b>"+(d.e?"≈ ":"")+pct1(d.y)+"</b>"+EST(d.e)+"<span>"+T(d.e?"Jahresmiete 12 × {0} (4 Zimmer, geschätzte Miete, {1})":"Jahresmiete 12 × {0} (4 Zimmer, bestehende Mieten, {1})",rent,HY1)+" ÷ "+T(n>1?"Mittel der Medianpreise {0}: {1}":"Medianpreis {0}: {1}",per,kchf(d.z))+"</span></div>"}
+/* Quelle der Miete, nur wo eine Miete in die Zahlen eingeht */
+function rentSrc(b){const R_=DATA.meta.rent,m=DATA.m[b],d=yMap()[b];if(!R_||!(d||rentYears(m,"etw")))return "";
+  return "<li>"+(d&&d.e?T("Miete: geschätzt aus dem Preisniveau. Grundlage sind die {0} Gemeinden mit BFS-Miete ({1}, Stand {2}).",(DATA.meta.rentE||{}).n||"",esc(T(R_.src)),esc(R_.period)):T("Miete: {0}, Stand {1}. Netto, ohne Nebenkosten; alle bestehenden Mietverhältnisse inklusive Genossenschaften.",esc(T(R_.src)),esc(R_.period)))+(d?" "+T("Für die Mietrendite auf {0} hochgerechnet mit der Kantonsmiete und dem Mietpreisindex (BFS).",HY1):"")+"</li>"}
 function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.meta.vm[t],ry=rentYears(m,t),f1=x=>x.toLocaleString(LOC(),{maximumFractionDigits:1});
   let h="<div class='kv ratios'>";
   /* 1: Lage und Steuern */
@@ -1980,10 +1986,11 @@ function ratios(b,t,pr){const m=DATA.m[b],v=m.v&&m.v[t],M=DATA.meta.vm&&DATA.met
       "<p>"+T("Was das Modell nicht kennt – Seesicht, Wohnungsgrösse, Bauqualität, Schulen – steckt in der Abweichung. Sie heisst also «teurer als Lage und Steuern erklären», nicht automatisch «überteuert». Keine Prognose, keine Finanzberatung.")+"</p></details>"}
   h+="</div>";
   /* 2: Jahresmieten */
-  if(t==="etw"&&S.q&&S.q.path==="inv"){const R_=DATA.meta.rent,all=Object.values(DATA.m).map(x=>rentYears(x,"etw")).filter(x=>x!=null).sort((a,b2)=>a-b2);
+  if(t==="etw"&&S.q&&S.q.path==="inv"){const yd=yMap()[b];if(yd)h+=yieldWhy(yd);
+    const R_=DATA.meta.rent,all=Object.values(DATA.m).map(x=>rentYears(x,"etw")).filter(x=>x!=null).sort((a,b2)=>a-b2);
     let rc="";if(ry!=null&&all.length>5){const p=all.filter(x=>x<ry).length/all.length;rc=p<1/3?" t1":p<2/3?" t2":" t3"}
     h+="<div class='wide"+rc+"'><small>"+T("Kaufpreis in Jahresmieten")+"</small>";
-    if(ry!=null)h+="<b>"+T("{0} Jahre",f1(ry))+"</b><span>"+(rIx(RYR())!==1&&(pr||latest(m,"etw")).ix!==1?T("Preis {0} ÷ (12 × {1} Monatsmiete einer 4-Zimmer-Wohnung), beide auf {2} indexiert",pNow(pr||latest(m,"etw")),"≈ CHF "+num0(Math.round(m.rent.r4*rIx(RYR())/10)*10),IXQ()):T("Medianpreis {0} ÷ (12 × {1} Monatsmiete einer 4-Zimmer-Wohnung)",kchf((pr||latest(m,"etw")).v0),"CHF "+num0(m.rent.r4)))+"</span>"+(all.length?"<span>"+T("Spanne der {0} Gemeinden mit Mietangabe: {1}–{2} Jahre",all.length,f1(all[0]),f1(all[all.length-1]))+"</span>":"");
+    if(ry!=null)h+="<b>"+T("{0} Jahre",f1(ry))+"</b><span>"+(rIx(RYR())!==1&&(pr||latest(m,"etw")).ix!==1?T("Preis {0} ÷ (12 × {1} Monatsmiete einer 4-Zimmer-Wohnung), beide auf {2} indexiert",pNow(pr||latest(m,"etw")),"≈ CHF "+num0(Math.round(m.rent.r4*rIx(RYR())/10)*10),IXQ()):T("Medianpreis {0} ÷ (12 × {1} Monatsmiete einer 4-Zimmer-Wohnung)",kchf((pr||latest(m,"etw")).v0),"CHF "+num0(m.rent.r4)))+"</span>"+(yd?"<span>"+T("Mit Preis und Miete von heute, darum nicht der Kehrwert der Mietrendite.")+"</span>":"")+(all.length?"<span>"+T("Spanne der {0} Gemeinden mit Mietangabe: {1}–{2} Jahre",all.length,f1(all[0]),f1(all[all.length-1]))+"</span>":"");
     else h+="<b style='font-size:1rem'>"+T("keine offizielle Mietangabe")+"</b><span>"+T("Das BFS weist Mieten nur für die {0} grösseren Zürcher Gemeinden aus.",Object.values(DATA.m).filter(x=>x.rent).length)+"</span>";
     if(R_)h+="<details class='frm'><summary>"+T("So wird gerechnet")+"</summary><p class='fx'>"+T("Jahre = Medianpreis Wohnungen ÷ (12 × durchschnittliche Monatsmiete einer 4-Zimmer-Wohnung)")+"</p>"+
       "<p>"+T("Miete: {0}, Stand {1}. Netto, ohne Nebenkosten; alle bestehenden Mietverhältnisse inklusive Genossenschaften.",esc(T(R_.src)),R_.period)+(rIx(RYR())!==1?" "+T("Für den Vergleich auf {0} hochgerechnet mit dem BFS-Mietpreisindex ({1}); der Preis ist mit dem BFS-Immobilienpreisindex auf denselben Stand indexiert.",IXQ(),pctS(rIx(RYR()))):"")+"</p>"+
@@ -2567,7 +2574,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
 
     "<div class='card'><b>"+T("Quellen")+"</b><ul class='src'>"+
       (rent?"<li>"+T("Neue Miete: bestehende Mieten einer 4-Zimmer-Wohnung (BFS, {0}) plus 20 %, geschätzt.",yRentP())+"</li>":"<li>"+T("Preise: {0}, {1}–{2}. Der Median ist der mittlere Verkaufspreis: Die Hälfte der Objekte war günstiger, die Hälfte teurer.",esc(T(DATA.meta.src.prices)),DATA.meta.priceYears[0],DATA.meta.priceYears[1])+"</li>"+
-      (DATA.meta.impi?"<li>"+T("Indexierung: {0}, Stand {1} (Mittel der letzten zwei Quartale).",esc(T(DATA.meta.impi.src)),IXQ())+"</li>":""))+
+      (DATA.meta.impi?"<li>"+T("Indexierung: {0}, Stand {1} (Mittel der letzten zwei Quartale).",esc(T(DATA.meta.impi.src)),IXQ())+"</li>":"")+(inv&&t==="etw"?rentSrc(b):""))+
       "<li>"+T("Steuerfuss: {0}, {1}.",esc(T(DATA.meta.src.tax)),DATA.meta.taxYear)+"</li>"+
       "<li>"+T("Auto: {0}. Zu Stosszeiten länger.",esc(T(DATA.meta.src.car)))+"</li>"+(DATA.meta.work&&DATA.meta.work.date?"<li>"+T("Weitere Arbeitsorte: gleiche Methode, ÖV abgefragt für den {0}.",new Date(DATA.meta.work.date).toLocaleDateString(LOC()))+"</li>":"")+"<li>"+T("ÖV: {0} (abgefragt für den {1})",esc(T(DATA.meta.src.transit)),new Date(DATA.meta.transit.date).toLocaleDateString(LOC()))+(m.pt&&m.pt.stop?T(", ab Haltestelle {0}",esc(m.pt.stop.replace(/\.$/,""))):"")+".</li>"+
       "<li>"+T("Daten aktualisiert am {0}.",new Date(DATA.meta.updated).toLocaleDateString(LOC()))+"</li></ul></div></details>"+
