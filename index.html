@@ -2012,15 +2012,22 @@ function vList(){setTop("filter","Zurück");$("bk").onclick=()=>go("filter");con
 /* Was hilft, wenn keine Gemeinde passt? (Luca 21.12.2026)
    qCount rechnet eine Variante der Suche durch, ohne die gespeicherte Suche zu ändern. */
 function qCount(q){const w=S.q;S.q=Object.assign({},q);try{return compute().ok.length}finally{S.q=w}}
-function qAlts(q){const out=[],seen=new Set(),add=(l,ch)=>{const q2=Object.assign({},q,ch),k=JSON.stringify(q2);if(seen.has(k))return;seen.add(k);const n=qCount(q2);if(n>0)out.push({l,q:q2,n})};
-  if(q.focus==="rent"){add(T("CHF {0} mehr Miete",300),{rmax:q.rmax+300});add(T("CHF {0} mehr Miete",600),{rmax:q.rmax+600})}
-  if(q.path==="inv"){add(T("CHF {0} mehr Eigenkapital","50'000"),{eq:q.eq+50000});add(T("CHF {0} mehr Eigenkapital","100'000"),{eq:q.eq+100000})}
-  else if(q.com){if(qm2(q))add(Kaufen.t("Ohne zweiten Ort"),{d2:null});if(q.max<90)add(T("{0} Min. mehr Reisezeit",15),{max:Math.min(90,q.max+15)});
-  if(q.max<75)add(T("{0} Min. mehr Reisezeit",30),{max:Math.min(90,q.max+30)});
-  if(q.mode==="pt")add(T("Mit dem Auto statt ÖV"),{mode:"car"});
-  if(q.type==="efh"&&q.focus!=="rent")add(T("Wohnung statt Haus"),{type:"etw"})}
+function qAlts(q){const out=[],seen=new Set(),rent=isRent(q),inv=q.path==="inv",off={tax:null,gmin:null,ymin:null,rymin:null};
+  /* nur Lockerungen mit mindestens einem Treffer, auch ohne Höchstzeit; first = der kleinste Schritt, der reicht */
+  const add=(l,ch)=>{const q2=Object.assign({},q,ch),k=JSON.stringify(q2);if(seen.has(k))return false;seen.add(k);const n=qCount(q2);if(n>0)out.push({l,q:q2,n});return n>0};
+  const first=(k,l,S)=>S.some(d=>add(l(d),{[k]:(q[k]||0)+d}));
+  if(rent){add(T("CHF {0} mehr Miete",300),{rmax:q.rmax+300});add(T("CHF {0} mehr Miete",600),{rmax:q.rmax+600});
+    if(!out.length){const w=S.q;let r=[];S.q=Object.assign({},q,{rmax:1e9});try{r=compute().ok.map(x=>x.r)}finally{S.q=w}
+      if(r.length){const d=Math.ceil((Math.min(...r)-q.rmax)/100)*100;add(T("CHF {0} mehr Miete",num0(d)),{rmax:q.rmax+d})}}}
+  else if(q.type==="efh"&&!inv)add(T("Wohnung statt Haus"),{type:"etw"});
+  if(q.tax!=null||q.gmin!=null||q.ymin!=null||q.rymin!=null)add(T("Filter zurücksetzen"),off);
   if(nearOk(q)){if(+q.km<20)add(T("Umkreis {0} km",20),{km:20});add(T("Ganzer Kanton"),{near:null})}
-  if(q.tax!=null||q.gmin!=null||q.ymin!=null||q.rymin!=null)add(T("Filter zurücksetzen"),{tax:null,gmin:null,ymin:null,rymin:null});
+  if(q.com){if(qm2(q))add(Kaufen.t("Ohne zweiten Ort"),{d2:null});if(q.max<90)add(T("{0} Min. mehr Reisezeit",15),{max:Math.min(90,q.max+15)});
+    if(q.max<75)add(T("{0} Min. mehr Reisezeit",30),{max:Math.min(90,q.max+30)});
+    if(q.mode==="pt")add(T("Mit dem Auto statt ÖV"),{mode:"car"});add(Kaufen.t("Reisezeit")+": "+T("{0} Min.","90+"),{com:false})}
+  if(!rent){first("eq",d=>T("CHF {0} mehr Eigenkapital",num0(d)),[50000,100000,200000,500000]);first("inc",d=>Kaufen.t("CHF {0} mehr Einkommen",num0(d)),[20000,50000,100000,200000])}
+  /* reicht nichts allein: alle freiwilligen Grenzen zusammen weg */
+  const alle=Object.assign({near:null,com:false,d2:null},off);if(!out.length&&!add(T("Filter zurücksetzen"),alle)&&q.type==="efh"&&!rent&&!inv)add(T("Wohnung statt Haus")+" + "+T("Filter zurücksetzen"),Object.assign({type:"etw"},alle));
   return out.slice(0,4)}
 const altBtns=A=>A.length?"<p class='altt'>"+T("So würden Gemeinden passen:")+"</p><div class='alts'>"+A.map((a,i)=>"<button type='button' class='alt' data-i='"+i+"'>"+a.l+"<b>"+T(a.n===1?"{0} Gemeinde":"{0} Gemeinden",a.n)+" ›</b></button>").join("")+"</div>":"";
 /* Nächster Schritt: merken, dann vergleichen. Die Leiste erscheint ab zwei Favoriten. */
@@ -2057,7 +2064,7 @@ function listResults(){const q=S.q,rent=isRent(q),inv=q.path==="inv";if(rent&&!R
   $("lbar").innerHTML=rows.length?"<label for='sort' class='vh'>"+T("Sortieren nach")+"</label><select id='sort'>"+so.map(([k,l])=>"<option value='"+k+"'>"+esc(l)+"</option>").join("")+"</select>":"";
   const np=S.showNoPrice?R.noPrice.map(b=>({b,m:DATA.m[b],pr:null,t:tmin(b,DATA.m[b],M),t2:M2?tmin(b,DATA.m[b],M2):null})):[],top=rows.length>1?topLab(q,S.sort):"";
   $("lres").innerHTML=(R.ok.length?"<ul class='list kgv'>"+rows.map((x,i)=>Kaufen.card(x,q,i?"":top)).join("")+"</ul>"
-     :"<div class='empty card'><b>"+T("Keine Gemeinde passt.")+"</b><p>"+(R.tooDear?T("{0} Gemeinden in Reichweite sind teurer als {1}.",R.tooDear,kchf(R.P))+" ":"")+"</p>"+altBtns(qAlts(q))+"</div>")+
+     :"<div class='empty card'><b>"+T("Keine Gemeinde passt.")+"</b><p>"+(R.tooDear&&(rent?q.rmax:R.P)>0?T("{0} Gemeinden in Reichweite sind teurer als {1}.",R.tooDear,rent?chf(q.rmax):kchf(R.P))+" ":"")+"</p>"+(altBtns(qAlts(q))||"<button type='button' class='alt' data-i='-1'>"+Kaufen.t("Filter lockern")+"<b>›</b></button>")+"</div>")+
     (R.noPrice.length?"<div class='card'><p class='rm' style='margin:0'>"+T("{0} Gemeinden in Reichweite haben keinen aktuellen bestätigten Medianpreis (seit {1} zu wenige Verkäufe).",R.noPrice.length,RECENT)+"</p>"+
       "<button class='link' id='np'>"+T(S.showNoPrice?"Ausblenden":"Trotzdem anzeigen")+"</button>"+(S.showNoPrice?"<ul class='list kgv'>"+np.map(x=>Kaufen.card(x,q,"")).join("")+"</ul>":"")+"</div>":"")+
     (R.ok.length?dataKey(q):"")+
@@ -2067,7 +2074,7 @@ function listResults(){const q=S.q,rent=isRent(q),inv=q.path==="inv";if(rent&&!R
   if($("np"))$("np").onclick=()=>{S.showNoPrice=!S.showNoPrice;save();listResults()};
   favBar();
   if($("mkd"))$("mkd").ontoggle=()=>{if($("mkd").open&&!$("mkd").dataset.on){$("mkd").dataset.on=1;$("mkd").querySelectorAll(".dlm").forEach(x=>x.hidden=true);newsStart()}};
-  if(!R.ok.length){const A=qAlts(q);$("lres").querySelectorAll(".alt").forEach(b=>b.onclick=()=>{const a=A[+b.dataset.i];S.q=a.q;save();toast(T(a.n===1?"{0} Gemeinde passt.":"{0} Gemeinden passen.",a.n));vList()})}
+  if(!R.ok.length){const A=qAlts(q);$("lres").querySelectorAll(".alt").forEach(b=>b.onclick=()=>{const a=A[+b.dataset.i];if(!a)return goEdit();S.q=a.q;save();toast(T(a.n===1?"{0} Gemeinde passt.":"{0} Gemeinden passen.",a.n));vList()})}
   bgScan($("lres"));}
 function toggleSave(b){const i=S.saved.indexOf(b);if(i<0){S.saved.push(b);toast(T("{0} gemerkt.",DATA.m[b].n))}else{S.saved.splice(i,1);toast(T("{0} von der Merkliste entfernt.",DATA.m[b].n))}save();tabBar(location.hash.replace(/^#\/?/,"").split("/")[0])}
 
