@@ -427,3 +427,7 @@ Object.assign(window.I18N.en,{"Preisanstieg: Rückblick seit 2008, keine Prognos
 Object.assign(window.I18N.fr,{"Preisanstieg: Rückblick seit 2008, keine Prognose.": "Hausse des prix : rétrospective depuis 2008, pas une prévision."});
 Object.assign(window.I18N.it,{"Preisanstieg: Rückblick seit 2008, keine Prognose.": "Aumento dei prezzi: retrospettiva dal 2008, non una previsione."});
 Object.assign(window.I18N.es,{"Preisanstieg: Rückblick seit 2008, keine Prognose.": "Subida de precios: retrospectiva desde 2008, no es un pronóstico."});
+Object.assign(window.I18N.en,{"Wachstum + Mietrendite": "Growth + rental yield"});
+Object.assign(window.I18N.fr,{"Wachstum + Mietrendite": "Croissance + rendement locatif"});
+Object.assign(window.I18N.it,{"Wachstum + Mietrendite": "Crescita + rendimento da affitto"});
+Object.assign(window.I18N.es,{"Wachstum + Mietrendite": "Crecimiento + rentabilidad del alquiler"});
