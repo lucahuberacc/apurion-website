@@ -30,7 +30,7 @@ async function walk(kind,lang,w,h){const tag=`${kind} ${lang} ${w}: `,b=await pw
     await wait(400);ok(/[1-9]/.test(await p.innerText('#show')),tag+'Gemeinden zur Strasse: '+await p.innerText('#show'));await shot('4-strasse');await p.click('#show');await p.waitForSelector('#lres .kg');
     await wait(1500);ok(await p.$$eval('#lres .kph',e=>e.some(x=>getComputedStyle(x).backgroundImage!=='none')),tag+'Fotos geladen');await shot('5-gemeinden');
     const fav=await p.$eval('.kh',e=>{e.click();return 1});await wait(200);ok(fav&&await p.evaluate(()=>S.saved.length>0),tag+'Favorit gemerkt');
-    await to('gemeinde/141','.kwf');ok((await p.$$('.kwf a')).length>=2,tag+'Abläufe zur Gemeinde');await to('kaufen/3/141','.kwe');ok((await p.$$('.kwe li')).length===4,tag+'Kauf auf einer Seite');ok(await p.$$eval('.kauf .ko a',a=>a.length===3&&a.every(x=>x.href.startsWith('https://'))),tag+'drei Portale');await shot('6-kauf');
+    await to('gemeinde/141','#gbar');ok((await p.$$('#gbar .g2>*')).length===2,tag+'nächster Schritt zur Gemeinde');await to('kaufen/3/141','.kwe');ok((await p.$$('.kwe li')).length===4,tag+'Kauf auf einer Seite');ok(await p.$$eval('.kauf .ko a',a=>a.length===3&&a.every(x=>x.href.startsWith('https://'))),tag+'drei Portale');await shot('6-kauf');
     await to('kaufen/brief/bank','#kta');ok((await p.inputValue('#kta')).includes('Guten Tag'),tag+'Bankanfrage');await shot('7-bank');
     await to('kaufen/steuer','.kbars');await shot('8-steuer');
     await p.reload();await p.waitForSelector('.kauf');ok(await p.evaluate(()=>S.saved.length>0),tag+'Favorit bleibt nach Neuladen');
