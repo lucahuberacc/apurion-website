@@ -3,17 +3,20 @@ import json, urllib.parse, urllib.request
 def get(u, n=None):
     r = urllib.request.Request(u, headers={"User-Agent": "apurion-probe"})
     with urllib.request.urlopen(r, timeout=60) as f: return f.read(n) if n else f.read()
-seen = set()
-for q in ("maturitätsquote", "maturitatsquoten", "gymnasiale maturitätsquoten zürich", "ausländeranteil"):
+API = "https://ckan.opendata.swiss/api/3/action/"
+def show(p, sample):
+    print("PAKET", p.get("name"), "|", p.get("identifier"), "|", (p.get("title") or {}).get("de") if isinstance(p.get("title"), dict) else p.get("title"))
+    for r in p.get("resources", []): print("RES", r.get("format"), r.get("license") or r.get("rights"), r.get("download_url") or r.get("url"), r.get("modified"))
+    if sample:
+        print("TEXT", json.dumps(p.get("description"), ensure_ascii=False)[:900])
+        for r in p.get("resources", []):
+            u = r.get("download_url") or r.get("url")
+            try:
+                L = get(u).decode("utf-8", "replace").splitlines(); print("DATEI", u, len(L), "Zeilen")
+                for x in L[:4] + L[-3:]: print("ZEILE", x[:300])
+            except Exception as e: print("FEHLER", u, repr(e))
+for q in ("organization:bildungsstatistik-kanton-zuerich", "name:auslanderanteil"):
     try:
-        d = json.loads(get("https://ckan.opendata.swiss/api/3/action/package_search?rows=8&q=" + urllib.parse.quote(q)))
-    except Exception as e: print("SUCHE", q, repr(e)); continue
-    for p in d["result"]["results"]:
-        if p["id"] in seen: continue
-        seen.add(p["id"]); print("PAKET", p.get("name"), "|", p.get("identifier"), "|", json.dumps(p.get("title"), ensure_ascii=False)[:160])
-        for r in p.get("resources", []): print("   ", r.get("format"), r.get("license") or r.get("rights"), r.get("download_url") or r.get("url"), r.get("modified"))
-        if "maturit" in p.get("name", "") or p.get("identifier", "").startswith("68@"):
-            for r in p.get("resources", [])[:3]:
-                u = r.get("download_url") or r.get("url")
-                try: print("---", u); print(get(u, 1500).decode("utf-8", "replace"))
-                except Exception as e: print("FEHLER", u, repr(e))
+        for p in json.loads(get(API + "package_search?rows=100&fq=" + urllib.parse.quote(q)))["result"]["results"]:
+            show(p, "matur" in p.get("name", "") or p.get("name") == "auslanderanteil")
+    except Exception as e: print("FEHLER", q, repr(e))
