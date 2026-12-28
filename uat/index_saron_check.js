@@ -1,0 +1,15 @@
+// SARON-Hypothek: «ab 0.80 %», als Schätzung erkennbar, verschwindet nach Ablauf (Luca 28.12.2026).
+// Aufruf: PW=… CHROME=… URL=http://localhost:8765/ [OUT=/tmp/bilder] node uat/index_saron_check.js
+const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/',OUT=process.env.OUT;
+let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
+const W={de:['SARON-Hypothek','ab','geschätzt'],en:['SARON mortgage','from','estimated'],fr:['Hypothèque SARON','dès','estimé'],it:['Ipoteca SARON','da','stimato'],es:['Hipoteca SARON','desde','estimado']};
+(async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
+ const open=async(l,w,tag)=>{const c=await b.newContext({viewport:{width:w,height:844},locale:l+'-CH',reducedMotion:'reduce'}),p=await c.newPage();p.err=[];p.on('pageerror',e=>p.err.push(e.message));await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());await p.clock.setFixedTime(new Date(tag+'T12:00:00Z'));
+  await c.addInitScript(x=>localStorage.setItem('apurion.lang',x),l);await p.goto(URL);await p.waitForSelector('#dbz .dtop li',{state:'attached'});return p};
+ for(const l of Object.keys(W))for(const w of [320,390]){const p=await open(l,w,'2026-12-28'),t=l+' '+w+' ',[a,ab,e]=W[l];
+  const r=await p.evaluate(()=>{document.querySelectorAll('.pv').forEach(x=>x.classList.add('in'));const z=document.querySelector('#dbz'),L=[...z.querySelectorAll('.dtop li')];return{L:L.map(x=>x.textContent.replace(/\s+/g,' ')),cut:L.some(x=>[...x.querySelectorAll('div,span,b')].some(y=>y.scrollWidth>y.clientWidth+1&&y.clientWidth)),wide:document.documentElement.scrollWidth>innerWidth+1}});
+  ok(r.L.length===3&&r.L[2].startsWith(a)&&r.L[2].includes(e)&&new RegExp(ab+' 0[.,]80 ?%$').test(r.L[2]),t+'Zeile '+r.L);ok(!r.cut&&!r.wide,t+'Darstellung '+JSON.stringify(r));if(OUT){const z=await p.$('#dbz');await z.scrollIntoViewIfNeeded();await p.waitForTimeout(200);await z.screenshot({path:`${OUT}/saron-${l}-${w}.png`})}
+  await p.evaluate(()=>{location.hash='markt'});await p.waitForSelector('.rtr');const m=await p.evaluate(()=>({t:document.querySelector('.rtk').textContent.replace(/\s+/g,' '),wide:document.documentElement.scrollWidth>innerWidth+1,cut:[...document.querySelectorAll('.rch,.rch *')].some(x=>x.scrollWidth>x.clientWidth+1&&x.clientWidth)}));
+  ok(m.t.includes(a)&&/2[.,]75/.test(m.t)&&m.t.includes(e)&&(l==='de'||!/Eigene Schätzung/.test(m.t))&&!m.wide&&!m.cut,t+'Markt '+JSON.stringify({...m,t:0}));if(OUT)await(await p.$('.rtk')).screenshot({path:`${OUT}/saron-markt-${l}-${w}.png`});ok(!p.err.length,t+p.err[0]);await p.context().close()}
+ {const p=await open('de',390,'2027-05-01');ok(await p.$$eval('#dbz .dtop li',x=>x.length===3&&/Variabel/.test(x[2].textContent)),'nach Ablauf auf der Startseite weg');await p.evaluate(()=>{location.hash='markt'});await p.waitForSelector('.rtr');ok(!/SARON/.test(await p.innerText('.rtk')),'nach Ablauf auf der Seite Markt weg');await p.context().close()}
+ await b.close();console.log(`${n-f}/${n}`);process.exit(f?1:0)})();
