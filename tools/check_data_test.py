@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECK = os.path.join(HERE, "check_data.py")
-FILES = ["demo.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "news.json", "fin_news.json"]
+FILES = ["demo.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "news.json", "fin_news.json"]
 
 
 def run(base):
@@ -111,6 +111,14 @@ def m_price_years(d):
     d["meta"]["priceYears"] = [2007]
 
 
+def m_plz_bfs(d):
+    d["r"][0][2] = "261"
+
+
+def m_plz_name(d):
+    d["r"][0][1] = "<img src=x>"
+
+
 def main():
     ok = True
     code, out = run(os.path.join(ROOT, "data"))
@@ -132,6 +140,8 @@ def main():
         ("bund spread.months mit Tag", lambda b: edit(b, "bund.json", m_bund_months)),
         ("bund now.date mit Attribut", lambda b: edit(b, "bund.json", m_bund_date)),
         ("bund now.y als Text", lambda b: edit(b, "bund.json", m_bund_y)),
+        ("plz BFS-Nr. als Text", lambda b: edit(b, "plz.json", m_plz_bfs)),
+        ("plz Ortschaft mit Tag", lambda b: edit(b, "plz.json", m_plz_name)),
         ("demo.json fehlt", lambda b: os.remove(os.path.join(b, "demo.json"))),
     ]
     for name, fn in bad:

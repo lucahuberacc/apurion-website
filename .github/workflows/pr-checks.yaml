@@ -32,6 +32,8 @@ jobs:
         run: |
           python tools/check_data.py
           for t in tools/*_test.py; do echo "== $t"; python "$t"; done
+      - name: JavaScript-Syntax (sw.js und Skripte; Befund #208: verlorene Zeile nach Konfliktlösung)
+        run: for f in sw.js kaufen.js netz.js demo-i18n.js; do node --check "$f" || exit 1; done
       - run: npm i -q --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - name: Lokale Kopie starten
         run: |
