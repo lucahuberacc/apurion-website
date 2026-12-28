@@ -32,9 +32,9 @@ ok(r.m.length===0&&r.mn>=150,'demo.json m: bad key dropped, '+r.mn+' kept');
 ok(r.c.length===0&&r.cn.every(n=>n>=40),'cantons.json per-municipality objects: bad keys dropped '+JSON.stringify(r.cn));
 ok(r.lab===0&&r.labBad===0&&r.labN>=10,'labels.json: bad entries dropped, '+r.labN+' kept');
 // 1) source links: start page (finance news, canton maps) then each canton tab
-await p.waitForSelector('#cnews .nfin',{timeout:10000}).catch(()=>{});
-r=await p.evaluate(()=>{const h=[...document.querySelectorAll('#cnews .nfin > .hint')].pop();return h?{t:h.textContent,a:h.querySelectorAll('a').length}:{t:'',a:-1}});
-ok(/Nationalbank/.test(r.t)&&r.a===0,'finance news footer: srcUrl javascript: -> source as plain text ('+r.t.slice(0,60)+', links '+r.a+')');
+await p.evaluate(()=>go('markt'));await p.waitForFunction(()=>/Testmeldung/.test(document.querySelector('#msec').textContent),null,{timeout:10000}).catch(()=>{});/* News stehen auf der Seite Markt */
+r=await p.evaluate(()=>{const h=[...document.querySelectorAll('#msec .hint')].filter(x=>/Nationalbank/.test(x.textContent)).pop();return h?{t:h.textContent,a:h.querySelectorAll('a').length}:{t:'',a:-1}});
+ok(/Nationalbank/.test(r.t)&&r.a===0,'finance news footer: srcUrl javascript: -> source as plain text ('+r.t.slice(0,60)+', links '+r.a+')');await p.evaluate(()=>go(''));await p.waitForSelector('#intro');await p.waitForTimeout(300);
 for(let i=1;i<5;i++){await p.evaluate(i=>kSet(i,true),i);await p.waitForTimeout(400)}
 j0=await inj();ok(j0.x===0&&j0.on===0&&j0.js===0,'start page and canton tabs: no injected attribute or javascript: link '+JSON.stringify(j0));
 r=await p.evaluate(()=>[...document.querySelectorAll('.ksrc')].map(e=>e.textContent));

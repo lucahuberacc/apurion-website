@@ -19,7 +19,7 @@ let r=await p.evaluate(()=>({er:document.getElementById('er')&&document.getEleme
 let j=await inj();
 ok(j.img===0&&j.x===0&&j.af===0,'form: no injected element or attribute '+JSON.stringify(j));
 ok(r.er===''&&r.eb===''&&r.ebal==='','form: invalid stored numbers are left empty '+JSON.stringify([r.er,r.eb,r.ebal]));
-ok(/Baujahr\s*–/.test(r.txt),'form: invalid construction year shows "–"');
+ok(r.txt.length>50&&!/Baujahr\s*\S*(img|<|\d)/.test(r.txt)&&!/p3>|<img/.test(r.txt),'form: invalid construction year is not shown (no data, no line) '+(r.txt.match(/Baujahr.{0,20}/)||[''])[0]);
 // 1b) report
 await p.evaluate(()=>go('wohnung'));await p.waitForTimeout(600);
 j=await inj();r=await p.evaluate(()=>document.getElementById('view').textContent);
@@ -54,9 +54,9 @@ ok(r[4]===''&&r[5]==='https://commons.wikimedia.org/x','httpsUrl only allows htt
 await p.evaluate(()=>go('gemeinde/141'));await p.waitForTimeout(800);
 r=await p.evaluate(()=>{const d=document.querySelector('.dimg');return d?{bg:getComputedStyle(d).backgroundImage,a:(d.querySelector('a')||{}).href||''}:null});
 ok(r&&/img\/ph\/141\.jpg/.test(r.bg)&&/^https:\/\/commons\.wikimedia\.org\//.test(r.a),'municipality page: photo and credit link still shown '+JSON.stringify(r));
-await p.setViewportSize({width:1280,height:900});await p.evaluate(()=>go('suche'));await p.waitForTimeout(500);
-await p.evaluate(()=>{const c=document.querySelector('#view button.cta');c&&c.click()});await p.waitForTimeout(800);
-r=await p.evaluate(()=>{const f=[...document.querySelectorAll('.fph')].find(e=>e.style.backgroundImage);return f?f.style.backgroundImage:'(no feed photo loaded)'});
+await p.setViewportSize({width:1280,height:900});await p.evaluate(()=>go('filter'));await p.waitForTimeout(500);
+await p.evaluate(()=>{document.querySelector('#show').click()});await p.waitForTimeout(800);
+r=await p.evaluate(()=>{const f=[...document.querySelectorAll('#lres .kph')].find(e=>e.style.backgroundImage);return f?f.style.backgroundImage:'(no feed photo loaded)'});
 ok(/img\/ph\/\d+\.jpg/.test(r),'result cards: lazy photo still loads via cssUrl: '+r);
 ok(errs.length===0,'no page errors '+JSON.stringify(errs.slice(0,3)));
 console.log(res.join('\n'));const f=res.filter(x=>x.startsWith('FAIL')).length;console.log((res.length-f)+'/'+res.length+' OK');await b.close();process.exit(f?1:0)})();

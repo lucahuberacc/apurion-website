@@ -1,4 +1,4 @@
-// Prüfung der echten Seite nach dem Live-Schalten: richtige Fassung, alle drei Wege, echte Ortssuche, Bilder, Links. Schreibt nichts, sendet nichts.
+// Prüfung der echten Seite nach dem Live-Schalten: richtige Fassung, alle drei Sichten, echte Ortssuche, Bilder, Links. Schreibt nichts, sendet nichts.
 // Name bewusst ohne «_check»: pr-checks startet alle uat/*_check.js gegen den lokalen Stand, dieser Test braucht die echte Seite mit Netz.
 // URL=https://apurion.com/ node uat/live_site.js   (optional REF=<Ordner mit Soll-Dateien>, OUT, PRINT=1 Bilder ins Protokoll, PW, CHROME, ONLY=chromium)
 const pw=require(process.env.PW||'playwright'),fs=require('fs');
@@ -20,22 +20,22 @@ async function walk(kind,lang,w,h){const tag=`${kind} ${lang} ${w}: `,b=await pw
   const shot=async k=>{await wait(500);const f=`${OUT}/${kind}-${lang}-${w}-${k}.png`;await p.screenshot({path:f});if(process.env.PRINT&&w<500&&lang==='de'){const j=await p.screenshot({type:'jpeg',quality:45,scale:'css'});console.log(`IMG ${kind}-${k} ${j.toString('base64')}`)}
     const o=await p.evaluate(w=>[Math.max(document.documentElement.scrollWidth,innerWidth)-w,[...document.querySelectorAll('#view *,#tabbar *')].filter(e=>e.getBoundingClientRect().right>w+1&&!e.closest('svg')&&getComputedStyle(e).position!=='absolute').slice(0,4).map(e=>e.className||e.tagName)],w);ok(o[0]<=1,tag+k+' passt in die Breite'+(o[0]>1?' (+'+o[0]+' px: '+o[1]+')':''));const t=await p.innerText('#view');ok(!/undefined|NaN|\{\d\}/.test(t),tag+k+' ohne fehlerhaften Text')};
   const to=async(x,s)=>{await p.evaluate(v=>{location.hash=v},x);await p.waitForSelector(s);await wait(250)};
-  try{const t0=Date.now();await p.goto(URL);await p.waitForSelector('.kin');console.log(tag+'geladen in '+(Date.now()-t0)+' ms');ok((await p.$$('.kin')).length===3,tag+'drei Einstiege');await shot('1-start');
-    await p.click('[data-ip=buy]');await p.waitForSelector('.ksum');
+  try{const t0=Date.now();await p.goto(URL);await p.waitForSelector('.kin');console.log(tag+'geladen in '+(Date.now()-t0)+' ms');ok((await p.$$('.kin')).length===2,tag+'zwei Einstiege');await shot('1-start');
+    await p.click('[data-do="tile:buy"]');await p.waitForSelector('#show');
     const r=await (await p.$('.ksl[data-g=eq] input[type=range]')).boundingBox();await p.mouse.move(r.x+r.width*.36,r.y+r.height/2);await p.mouse.down();await p.mouse.move(r.x+r.width*.6,r.y+r.height/2,{steps:8});await p.mouse.up();
-    const eq=await p.$eval('.ksl[data-g=eq]',e=>+e.dataset.v);ok(eq>200000&&eq%50000===0,tag+'Regler lässt sich ziehen: '+eq);await shot('3-budget');
-    await to('kaufen/2','.kn');await shot('2-resultate');await p.click('.kfi>summary');ok(/[1-9]/.test(await p.innerText('.kn')),tag+'Gemeinden: '+await p.innerText('.kn'));
+    const eq=await p.$eval('.ksl[data-g=eq]',e=>+e.dataset.v);ok(eq>200000&&eq%50000===0,tag+'Regler lässt sich ziehen: '+eq);await shot('2-filter');
+    ok(/[1-9]/.test(await p.innerText('#show')),tag+'Gemeinden: '+await p.innerText('#show'));
     await p.click('[data-dq]');await p.fill('[data-dq]','Seestrasse 10 Thalwil');let found=true;await p.waitForSelector('.kds [data-ll]').catch(()=>{found=false});
     if(ok(found,tag+'amtliche Strassensuche antwortet')){await p.click('.kds [data-ll]');const got=await p.waitForFunction(()=>/Thalwil/.test((document.querySelector('.kdn')||{}).textContent||'')).then(()=>1,()=>0);ok(got,tag+'Strasse wird der Gemeinde zugeordnet: '+await p.innerText('.kdz'))}
-    await wait(400);ok(/[1-9]/.test(await p.innerText('.kn')),tag+'Gemeinden zur Strasse: '+await p.innerText('.kn'));await shot('4-standort');
-    await p.$eval('#kres',e=>e.scrollIntoView());await wait(1500);ok(await p.$$eval('#kres .kph',e=>e.some(x=>getComputedStyle(x).backgroundImage!=='none')),tag+'Fotos geladen');await shot('5-gemeinden');
+    await wait(400);ok(/[1-9]/.test(await p.innerText('#show')),tag+'Gemeinden zur Strasse: '+await p.innerText('#show'));await shot('4-strasse');await p.click('#show');await p.waitForSelector('#lres .kg');
+    await wait(1500);ok(await p.$$eval('#lres .kph',e=>e.some(x=>getComputedStyle(x).backgroundImage!=='none')),tag+'Fotos geladen');await shot('5-gemeinden');
     const fav=await p.$eval('.kh',e=>{e.click();return 1});await wait(200);ok(fav&&await p.evaluate(()=>S.saved.length>0),tag+'Favorit gemerkt');
-    ok((await p.$$('.kwf a')).length>=2,tag+'Abläufe zur Gemeinde');await to('kaufen/3/141','.kwe');ok((await p.$$('.kwe li')).length===4,tag+'Kauf auf einer Seite');ok(await p.$$eval('.kauf .ko a',a=>a.length===3&&a.every(x=>x.href.startsWith('https://'))),tag+'drei Portale');await shot('6-kauf');
+    await to('gemeinde/141','.kwf');ok((await p.$$('.kwf a')).length>=2,tag+'Abläufe zur Gemeinde');await to('kaufen/3/141','.kwe');ok((await p.$$('.kwe li')).length===4,tag+'Kauf auf einer Seite');ok(await p.$$eval('.kauf .ko a',a=>a.length===3&&a.every(x=>x.href.startsWith('https://'))),tag+'drei Portale');await shot('6-kauf');
     await to('kaufen/brief/bank','#kta');ok((await p.inputValue('#kta')).includes('Guten Tag'),tag+'Bankanfrage');await shot('7-bank');
     await to('kaufen/steuer','.kbars');await shot('8-steuer');
     await p.reload();await p.waitForSelector('.kauf');ok(await p.evaluate(()=>S.saved.length>0),tag+'Favorit bleibt nach Neuladen');
-    await to('','.kin');await p.click('[data-ip=rent]');await p.waitForSelector('#show:not([disabled])');await shot('9-mieten');await p.click('#show');await p.waitForSelector('#lres .row');ok((await p.$$('#lres .row')).length>0,tag+'Mietliste');
-    await to('','.kin');await p.click('[data-ip=inv]');await p.click('#fopt [data-f=ret]');await p.click('#next');await p.waitForSelector('#show:not([disabled])');await p.click('#show');await p.waitForSelector('#lres .row');await shot('10-anlage');
+    await to('','.kin');await p.click('[data-do="tile:rent"]');await p.waitForSelector('#show');await shot('9-mieten');await p.click('#show');await p.waitForSelector('#lres .kg');ok((await p.$$('#lres .kg')).length>0,tag+'Mietliste');
+    await to('','.kin');await p.click('[data-do="tile:buy"]');await p.click('[data-do="use:inv"]');await p.click('#show');await p.waitForSelector('#lres .kg');await shot('10-anlage');
     await to('markt','#msec');await wait(2500);ok(/\d[.,]\d+\s?%/.test(await p.innerText('#view')),tag+'Zinsen angezeigt');await shot('11-markt');
     await to('karte','#view svg path');await shot('12-karte');await to('favoriten','#view .cmp,#view .empty');await shot('13-favoriten');await to('wohnung','#view input');
     await to('gemeinde/261','#mnews');await wait(2500);const nw=await p.innerText('#mnews');ok(nw.length>30,tag+'Bauprojekte Zürich');ok(!/organänderung|gartengestaltung|klimaanlage/i.test(nw),tag+'nur relevante Bauprojekte');await p.$eval('#mnews',e=>e.scrollIntoView());await shot('14-bauprojekte');

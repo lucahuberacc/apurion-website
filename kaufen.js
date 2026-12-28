@@ -226,7 +226,7 @@ const photo=(m,c)=>"<span class='"+c+"'"+(m.ph&&cssUrl(m.ph.src)!=="none"?" data
 const WF=[["home","Kauf starten","In vier Schritten",b=>"#kaufen/3/"+b],["pin","Hauspreis prüfen","Mit Adresse",()=>"#wohnung"]];
 const flows=b=>DATA.m[b]?"<section class='kwf' data-b='"+b+"'><h2>"+B("Weiter mit {0}",esc(DATA.m[b].n))+"</h2><div>"+WF.map(([i,l,s,h])=>"<a href='"+h(b)+"'>"+ic(i)+"<b>"+B(l)+"</b><small>"+B(s)+"</small></a>").join("")+"</div></section>":"";
 /* Eine Zeile Zusammenfassung über den Resultaten */
-const chips=()=>{sync();const q=query(),r=isRent(q);return[r?B("Bis {0}",chf(q.rmax)):range(),r?B("Mieten"):q.path==="inv"?B("Vermieten"):B(Z.type==="efh"?"Haus":"Wohnung"),nearOk(q)?esc(q.near.l||DATA.m[q.near.b].n):"",qm2(q)?dBoth(q):Z.max?B("{0} Min.",Z.max):"",sumV("fi")?B("Weitere Filter"):""].filter(Boolean).map(x=>"<span>"+x+"</span>").join(" · ")};
+const chips=()=>{sync();const q=query(),r=isRent(q);return[r?B("Bis {0}",chf(q.rmax)):range(),r?B("Mieten"):q.path==="inv"?B("Vermieten"):B(Z.type==="efh"?"Haus":"Wohnung"),nearOk(q)?esc(q.near.l||DATA.m[q.near.b].n):"",qm2(q)?Z.max?dBoth(q):dShort(q.dest)+" + "+dShort(q.d2.dest):Z.max?B("{0} Min.",Z.max):"",sumV("fi")?B("Weitere Filter"):""].filter(Boolean).map(x=>"<span>"+x+"</span>").join(" · ")};
 /* Grosse Fotokarte, gleich für alle Sichten: Preis oder Miete, dazu zwei bis drei Zahlen mit Symbol. Vermieten: Wachstum + Mietrendite = Bruttorendite */
 const fact=(i,v,l)=>"<div><b>"+ic(i)+v+"</b><small>"+B(l)+"</small></div>";
 function card(x,q,top){const m=x.m,r=isRent(q),sv=S.saved.includes(x.b),g=m.g&&m.g[q.type];
