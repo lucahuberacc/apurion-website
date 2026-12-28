@@ -2470,7 +2470,7 @@ function wert(b,t){if(isRent(S.q))return;fcLoad().then(d=>{const el=$("wert"),w=
   el.innerHTML="<section class='card galt wrt'>"+T2(T(w.sgn<0?"Unter dem Modellwert":w.sgn>0?"Über dem Modellwert":"Nahe am Modellwert"),w.sgn?T("Um {0} %",pc(w.own)):"")+
     "<div class='g3'>"+c(pNow(w.pr).replace("≈ ","≈\u00a0"),T("Preis heute"))+c("≈\u00a0"+kchf(w.now),T("Modellwert"),1)+(w.f?c(span(w.f),T("Im Jahr {0}",w.y),1):"")+"</div>"+
     "<details class='sinf'><summary>Info</summary><ul><li>"+T("Eigene Preisgeschichte")+": <b>"+say(w.own,Math.abs(w.own)>=.1)+"</b></li>"+(w.loc==null?"":"<li>"+T("Steuern und Lage")+": <b>"+say(w.loc,w.locClear)+"</b></li>")+"</ul>"+
-    (w.sgn?"<p>"+T("Solche Abweichungen haben sich in den letzten Jahren meist wieder ausgeglichen. Oft wurden nur andere Wohnungen verkauft.")+"</p>":"")+"<p>"+T("Preis heute: mittlerer Preis der letzten Verkäufe, auf heute gerechnet. Modellwert: Preisniveau der Gemeinde über acht Jahre, auf heute gerechnet.")+"</p>"+
+    (w.sgn?"<p>"+T("Solche Abweichungen haben sich in den letzten Jahren meist wieder ausgeglichen.")+"</p>":"")+"<p>"+T("Preis heute: mittlerer Preis der letzten Verkäufe, auf heute gerechnet. Modellwert: Preisniveau der Gemeinde über acht Jahre, auf heute gerechnet.")+"</p>"+
     (w.f?"<p>"+T("Im Jahr {0}: Annahme mit Spanne, keine Vorhersage. Die Preise können auch ausserhalb liegen.",w.y)+"</p>":"")+"<p>"+T("Gilt für die Gemeinde, nicht für eine einzelne Wohnung. Keine Anlageberatung.")+"</p></details></section>";el.hidden=false;
   const z=document.querySelector(".nzml");if(z)z.hidden=true})}
 /* Drei Kennzahlen, gleich gross: Mieter Miete, Weg, Steuerfuss · Selbst wohnen Preis, Weg, Steuerfuss · Investieren Preis, Mietrendite, Wachstum */
