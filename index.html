@@ -505,7 +505,14 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 .ent button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;height:50px;padding:0;border:0;border-radius:16px;background:none;color:var(--ink);font:inherit;font-size:.66rem;font-weight:600;letter-spacing:-.01em;line-height:1.2;cursor:pointer}
 .pv0 .kgl{padding-bottom:0;margin-bottom:10px}.ent .dico{width:20px;height:20px;color:var(--accent)}.ent .erate{height:20px;line-height:20px;font-size:.84rem;letter-spacing:-.03em;color:var(--accent);white-space:nowrap}.ent button:disabled{opacity:.4;cursor:default}.ent button:focus-visible,.dtop :focus-visible,.dlmb:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @media(max-width:899px){.ihero{min-height:0}.pv0{padding:2px 18px 18px}.pv0 .kgl{margin-top:0}.pv0 .kpick{margin-bottom:6px}.imx .imap{margin-top:0}}
-@media(max-width:379px){.ent{grid-auto-columns:minmax(20vw,1fr);overflow-x:auto;scrollbar-width:none}.ent::-webkit-scrollbar{display:none}}
+@media(max-width:379px){.ent{grid-auto-columns:minmax(20vw,1fr)}}
+/* Kantone und Themen zum Wischen (Luca 28.12.2026): bis fünf Kantone und sechs Themen wie bisher; ab dann rastet die Reihe ein und der letzte Eintrag ist angeschnitten */
+.pv0 .kpick:has(button:nth-of-type(6)),.ksw .kpick:has(button:nth-of-type(6)),.ktabs.mkt:has(button:nth-of-type(6)){--n:5.5;justify-content:start;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(calc((100% - 40px)/var(--n)),1fr)}
+.ent:has(button:nth-of-type(7)){--n:5.5;grid-auto-columns:minmax(calc(100%/var(--n)),1fr)}
+.pv0 .kpick,.ksw .kpick,.ktabs.mkt,.ent{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}.kpick::-webkit-scrollbar,.ent::-webkit-scrollbar{display:none}.kpick button,.ktabs.mkt button,.ent button{scroll-snap-align:start}
+.ent:is(.swl,.swr){box-shadow:inset 0 0 0 1px var(--line)}.swl,.swr{--l:0px;--r:0px;-webkit-mask:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent);mask:linear-gradient(90deg,transparent,#000 var(--l),#000 calc(100% - var(--r)),transparent)}.swl{--l:22px}.swr{--r:22px}.kpick:is(.swl,.swr) button:focus-visible{outline-offset:-3px}
+@media(max-width:379px){.pv0 .kpick:has(button:nth-of-type(6)),.ksw .kpick:has(button:nth-of-type(6)),.ktabs.mkt:has(button:nth-of-type(6)){--n:4.5}.ent:has(button:nth-of-type(7)){--n:4.5}}
+@media(min-width:900px){.kpick:is(.swl,.swr),.ktabs.mkt:is(.swl,.swr),.ent:is(.swl,.swr){scrollbar-width:thin}}
 @media(max-width:899px) and (max-height:700px){.pv0 .kin{height:64px}.imx .imap{padding-top:1.5rem}.iyr{font-size:1.5rem}}
 #dsec{padding-top:24px;padding-bottom:28px}#dsec>h2.t2{margin:0 0 14px}#dsec .pvb{display:grid;gap:12px}
 #dsec .dblk{display:block;min-height:0;min-width:0;margin:0;padding:16px 18px 4px;border-radius:22px;background:var(--card);scroll-margin-top:calc(var(--hh,58px) + 12px)}#dsec .dblk::before{display:none}#dsec .dblk[hidden]{display:none}
@@ -1108,7 +1115,7 @@ function mSrc(){const s=DATA.meta.src||{};return MS.l==="miete"?(DATA.meta.rent|
 /* Kantonsfahne (Quadrat) vor dem Kürzel, damit der Kanton sofort erkennbar ist (Luca 28.12.2026). Bewusst Fahnen, keine Wappenschilde: Art. 8 und 10 WSchG. */
 const KF=k=>"<i class='kf' aria-hidden='true' style='background-image:url(/icons/kantone/"+k+".svg)'></i>";
 function mTabs(){return "<div class='ktabs mkt' role='tablist' aria-label='"+T("Kanton wählen")+"'>"+KT.map((k,i)=>"<button type='button' role='tab' data-k='"+k+"' aria-selected='"+(i===KI)+"' title='"+esc(T(KTN[k]))+"'>"+KF(k)+k.toUpperCase()+"</button>").join("")+"</div>"}
-function mTabsWire(){const t=$("view").querySelector(".mkt");if(t)t.onclick=e=>{const b=e.target.closest("button[data-k]");if(b&&b.dataset.k!==KT[KI])go("karte/"+b.dataset.k,true)}}
+function mTabsWire(){const t=$("view").querySelector(".mkt");if(t)t.onclick=e=>{const b=e.target.closest("button[data-k]");if(b&&b.dataset.k!==KT[KI])go("karte/"+b.dataset.k,true)};swSync()}
 /* Symbol je Kartenebene */
 const MIC={preis:"tag",veraenderung:"trend",steuern:"steuer",reisezeit:"bahn",verbindungen:"bahn",miete:"key"};
 function vKMap(k){setTop(null);
@@ -1403,7 +1410,19 @@ DICO.push('<path d="M6.5 16.2A6 5 0 0 1 9.5 7.6h4a6 5 0 0 1 4.3 2.4H20v4h-1.8a6 
 const dIco=i=>"<svg class='dico' viewBox='0 0 24 24' aria-hidden='true' focusable='false'>"+DICO[i]+"</svg>";
 /* Kantonswahl direkt bei den Optionen und über der Rangliste (Wunsch Luca 20.12.2026), damit sie nicht übersprungen wird; synchron mit den Karten-Tabs über kSet */
 function kPick(){return "<div class='kpick' role='group' aria-label='"+T("Kanton wählen")+"'><span>"+T("Kanton")+"</span>"+KT.map((k,i)=>"<button type='button' data-ki='"+i+"' aria-pressed='"+(i===KI)+"' title='"+esc(T(KTN[k]))+"'>"+KF(k)+k.toUpperCase()+"</button>").join("")+"</div>"}
-function kPickSync(){document.querySelectorAll(".kpick button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.ki===KI))}
+function kPickSync(){document.querySelectorAll(".kpick button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.ki===KI));swSync()}
+/* Reihen zum Wischen: Ränder blenden aus, solange dort noch etwas kommt; der gewählte Kanton bleibt sichtbar; beim Wischen mit dem Finger ein kurzes Ticken je Eintrag.
+   Ticken geht nur mit navigator.vibrate (Android). iPhone-Browser bieten das nicht; der frühere Umweg über einen versteckten Schalter reagiert seit iOS 26.5 nur noch auf echtes Tippen, nie auf Wischen (geprüft 28.12.2026). */
+const SWQ=".ent,.kpick,.ktabs.mkt";
+function swEdge(r){const m=r.scrollWidth-r.clientWidth;r.classList.toggle("swl",m>2&&r.scrollLeft>2);r.classList.toggle("swr",m>2&&r.scrollLeft<m-2)}
+function swIx(r){const b=r.querySelectorAll("button"),w=b.length>1?b[1].offsetLeft-b[0].offsetLeft:0;return w?Math.round(r.scrollLeft/w):0}
+function swTick(){if(!navigator.vibrate||matchMedia("(prefers-reduced-motion: reduce)").matches||navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;navigator.vibrate(10)}
+function swSync(){document.querySelectorAll(SWQ).forEach(r=>{const a=r.querySelector("[aria-pressed=true],[aria-selected=true]");
+  if(a&&r.scrollWidth>r.clientWidth+2){const x=a.getBoundingClientRect(),y=r.getBoundingClientRect();if(x.left<y.left-1||x.right>y.right+1){r.swT=0;r.scrollTo({left:r.scrollLeft+x.left-y.left-(y.width-x.width)/2,behavior:r.swI==null||matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}
+  r.swI=swIx(r);swEdge(r)})}
+document.addEventListener("touchstart",e=>{const r=e.target.closest&&e.target.closest(SWQ);if(r){r.swT=1;r.swI=swIx(r)}},{passive:true});
+document.addEventListener("scroll",e=>{const r=e.target;if(!r.matches||!r.matches(SWQ))return;swEdge(r);const i=swIx(r);if(i!==r.swI){r.swI=i;if(r.swT)swTick()}},{capture:true,passive:true});
+addEventListener("resize",()=>swSync());
 /* Reihenfolge (Wunsch Luca 20.12.2026): links Wohnen – Günstig, Miete, Steuern; rechts Investieren – Ertrag, Wachstum, Markt. Indizes der Ranglisten bleiben (dp0–dp4). */
 const DORD=[0,3,4,1,2,5];
 /* Pfad Wohnen/Investieren als erste Wahl (Wunsch Luca 21.12.2026): alles danach folgt dem Pfad; Umschalter oben, Markt und Meine Wohnung immer.
@@ -1545,7 +1564,7 @@ function entGo(id){const el=$("db"+id);if(!el||el.hidden)return go("markt");cons
   el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});const h=el.querySelector("h2.t2");h.tabIndex=-1;h.focus({preventScroll:true})}
 function entStart(){$("ent").onclick=e=>{const b=e.target.closest("button[data-e]");if(b&&!b.disabled)entGo(b.dataset.e)};
   $("dsec").querySelectorAll(".dtop").forEach(u=>u.onclick=e=>{const b=e.target.closest("button[data-b]");if(b)go("gemeinde/"+b.dataset.b)});
-  $("dsec").querySelectorAll(".dlmb[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();go("markt")});entNews()}
+  $("dsec").querySelectorAll(".dlmb[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();go("markt")});swSync();entNews()}
 function entNews(){Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const z=$("dbz"),n=$("dbn");if(!z||!n)return;
   const M=R&&R.med||{},p=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",Q=R&&R.q&&R.q.fix10&&R.q.fix10.med&&Object.keys(R.q.fix10.med).length;/* gleiche Wahl wie rateTicker */
   const L=R&&R.fix10?[["Fest 10 Jahre",Q&&M.fix10||R.fix10],["Fest 5 Jahre",Q&&M.fix5||R.fix5],["SARON-Hypothek",saron()],["Variabel",Q&&M.variable||R.variable]].filter(x=>x[1]&&typeof x[1].rate==="number").slice(0,3)/* drei Zeilen wie jeder Block; «Variabel» steht auf der Seite Markt */:[];
