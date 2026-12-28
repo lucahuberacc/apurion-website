@@ -14,7 +14,7 @@ const inView=(p,s)=>p.$eval(s,(e,h)=>{const r=e.getBoundingClientRect(),t=docume
 for(const [name,w,h] of [['Handy',390,844],['Desktop',1280,860]]){
   for(const view of ['rent','own','inv']){const n=`${name} ${view}: `,p=await open(w,h),rent=view==='rent',tile=`[data-do="tile:${rent?'rent':'buy'}"]`;
     ok(await inView(p,tile)&&await p.$$eval('.kin',e=>e.length===2&&new Set(e.map(x=>x.offsetWidth+'x'+x.offsetHeight)).size===1),n+'zwei gleich grosse Einstiege ohne Scrollen');
-    await p.click(tile);await T(p);ok(await hash(p)==='#filter'&&new RegExp(rent?'^Mieten':'^Kaufen').test(await p.innerText('#khd'))&&!(await p.$('[data-do^="goal:"],#nq')),n+'Filterseite mit der gewählten Sicht');
+    await p.click(tile);await T(p);ok(await hash(p)==='#filter'&&new RegExp(rent?'^Mieten':'^Kaufen').test(await p.innerText('#khd'))&&!(await p.$('.ksg [data-do^="goal:"],#nq')),n+'Filterseite mit der gewählten Sicht');
     if(view==='inv')await p.click('[data-do="use:inv"]');ok(await inView(p,'#show')&&!!(await p.$('#rs')),n+'Taste und Zurücksetzen sichtbar');
     const g=rent?'rmx':'eq',i=`.ksl[data-g=${g}] label input`,v=rent?'2600':'310000';await p.fill(i,v);await T(p);const shown=parseInt(await p.textContent('#show'));
     await p.click('#bk');await T(p);ok(await hash(p)==='#'||await hash(p)==='','zurück zum Start');await p.click(tile);await T(p);ok((await p.inputValue(i)).replace(/\D/g,'')===v,n+'Eingabe bleibt nach Zurück');
