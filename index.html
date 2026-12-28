@@ -642,7 +642,7 @@ const isCity=b=>b==="261";
 /* ---------------- Navigation (Hash-Routen, Browser-Zurück funktioniert) ---------------- */
 /* Jeder Eintrag im Browser-Verlauf merkt sich die Seite davor (history.state.p, null = keine). So stimmt «vorherige Seite» auch nach Zurück, Vorwärts und Neuladen. */
 let CUR=null,CG=null,REP;const prev=()=>history.state&&typeof history.state.p==="string"?history.state.p:null;
-/* state.g: «Hauspreis prüfen» von einer Gemeinde aus, b = Gemeinde, d = Schritte zurück bis zu ihrer Seite (0 = nicht im Verlauf) */
+/* state.g: «Wohnungspreis prüfen» von einer Gemeinde aus, b = Gemeinde, d = Schritte zurück bis zu ihrer Seite (0 = nicht im Verlauf) */
 function track(h){if(!history.state||!("p" in history.state)){const r=REP!==undefined,p=r?REP:CUR,x=/^wohnung\/neu\/(\d{1,5})$/.exec(h);
     history.replaceState({p,g:x?{b:x[1],d:p==="gemeinde/"+x[1]?1:0}:CG&&/^wohnung(\/|$)/.test(h)?{b:CG.b,d:CG.d&&CG.d+(r?0:1)}:null},"")}
   REP=undefined;CG=history.state.g||null;CUR=h}
@@ -765,10 +765,10 @@ function vHome(sub){const h=homeGet();
   return vHomeReport(h)}
 
 /* 1. Adresse finden (Suche oder Standort) */
-/* «Hauspreis prüfen» von einer Gemeinde aus (#wohnung/neu/<BFS>): Gemeinde und Weg zurück bleiben bis zum Bericht erhalten */
+/* «Wohnungspreis prüfen» von einer Gemeinde aus (#wohnung/neu/<BFS>): Gemeinde und Weg zurück bleiben bis zum Bericht erhalten */
 function homeFrom(){const g=history.state&&history.state.g;return g&&Object.hasOwn(DATA.m,g.b)?g:null}
 function vHomeFind(hasHome){const g=/^#\/?wohnung\/neu\//.test(location.hash)&&homeFrom(),gn=g?DATA.m[g.b].n:"";setTop(g?"gemeinde/"+g.b:hasHome?"wohnung":null,g?"Zurück":hasHome?"Meine Wohnung":"");
-  $("view").innerHTML=(g?"<h2 class='t2'>"+Kaufen.t("Hauspreis prüfen")+". <span id='hgm'>"+esc(gn)+"</span></h2>":T2(T("Meine Wohnung"),T("Wert schätzen")))+
+  $("view").innerHTML=(g?"<h2 class='t2'>"+Kaufen.t("Wohnungspreis prüfen")+". <span id='hgm'>"+esc(gn)+"</span></h2>":T2(T("Meine Wohnung"),T("Wert schätzen")))+
     "<div class='card'><label class='q' for='adr'>"+T("Adresse")+"</label><div class='field'><input id='adr' autocomplete='off' placeholder='"+esc(g?T("Strasse Nr., {0}",gn):T("Strasse Nr., Ort"))+"'></div><div id='sug' class='sug' role='listbox'></div>"+
     "<div class='btns' style='margin-top:12px'><button class='sec' id='loc' type='button'>📍 "+T("Meinen Standort verwenden")+"</button></div>"+
     "<p class='hint'>🔒 "+T("Kein Konto, keine E-Mail. Deine Wohnung und alle Angaben bleiben nur auf diesem Gerät.")+"</p></div><div id='bres'></div>";
@@ -2546,7 +2546,8 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
     (rent?"":"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div><div id='wert' hidden></div>")+
     "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
     "<div id='alltag' hidden></div>"+locator(b)+
-    (rent?"":"<a class='ghp' href='#wohnung/neu/"+b+"'>"+Kaufen.icon("tag")+"<span>"+Kaufen.t("Hauspreis prüfen")+"</span></a>")+
+    /* nur bei Wohnungen: für Häuser gibt es keine Schätzung (homeValue), darum keine Taste (28.12.2026) */
+    (rent||t==="efh"?"":"<a class='ghp' href='#wohnung/neu/"+b+"'>"+Kaufen.icon("tag")+"<span>"+Kaufen.t("Wohnungspreis prüfen")+"</span></a>")+
     "<details class='card more'><summary>"+T("Alle Zahlen und Quellen")+"</summary>"+
     (!rent&&fit?"<p class='rm gbud'>"+fit+"</p>":"")+Netz.modLine(b,t)+glance(b,t)+
     "<div class='kv'>"+
