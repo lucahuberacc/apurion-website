@@ -84,7 +84,7 @@ function load(){let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch(e
   const q=S.q&&S.q.path!=="inv"&&S.q.focus!=="rent"?S.q:null,d=q?Object.assign({},FRESH,{eq:q.eq,inc:q.inc,type:q.type}):FRESH;
   const de=/^(hb|win|apt|zug|bad|g\d{1,5})$/.test(o.dest||"")?o.dest:"hb",tx=x=>typeof x==="string"?x.slice(0,120):"";
   Z={dest:de,dn:tx(o.dn),da:tx(o.da),mode:o.mode==="car"?"car":"pt",w:wOf(o.w,priOf(o.pri)),pri:PRI.filter(p=>wOf(o.w,priOf(o.pri))[p]),eq:amount(o.eq,d.eq),inc:amount(o.inc,d.inc),type:o.type==="efh"||o.type==="etw"?o.type:d.type,max:o.max===0?0:list(o.max,MIN)||d.max,calc:o.calc?1:0,gm:typeof o.gm==="string"&&DATA.m[o.gm]?o.gm:"",
-    arb:Array.isArray(o.arb)?[...new Set(o.arb.filter(i=>Number.isInteger(i)&&i>=0&&i<8))]:[],when:list(o.when,[0,1,2])||0,eng:o.eng===0?0:1,geld:0}}
+    arb:Array.isArray(o.arb)?[...new Set(o.arb.filter(i=>Number.isInteger(i)&&i>=0&&i<8))]:[],when:list(o.when,[0,1,2])||0,eng:o.eng===0||o.eng==null&&LANG==="de"?0:1,geld:0}}
 function store(){try{const o=Object.assign({},Z);delete o.geld;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 const price=()=>maxPrice(Z.eq,Z.inc);
 /* Gemeinden: dieselbe Suche wie auf der Ergebnisseite, damit Zahl und Preise übereinstimmen */
