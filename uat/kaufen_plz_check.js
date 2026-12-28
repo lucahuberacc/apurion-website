@@ -19,8 +19,9 @@ const reach=await p.evaluate(()=>cIx().then(()=>PLZ.filter(x=>CIX.d[x.b]||DFIX[x
 for(const v of ['8','80','84','5','62','Wint','Hirz','Ba']){L=await typ(v);ok(L.length>0&&L.every(x=>!x.db||R.has(x.db)||!/^\d{4} /.test(x.t)),'«'+v+'» nur Orte mit Reisezeiten: '+JSON.stringify(L.filter(x=>x.db&&!R.has(x.db))))}
 for(const v of ['8200','1003','5000','8280','9999']){await typ(v);const t=await p.$$eval('.kds > *',e=>e.map(x=>x.textContent.trim()));
   ok(t.length===1&&t[0]==='Zu weit von Zürich entfernt','«'+v+'» zeigt «Zu weit»: '+JSON.stringify(t))}
-await p.click('h2, .kauf h1, body',{position:{x:5,y:5}}).catch(()=>{});await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(600);
-ok((await p.$$eval('.kds p',e=>e.map(x=>x.textContent))).includes('Zu weit von Zürich entfernt'),'Hinweis bleibt nach dem Verlassen des Felds');
+await typ('8200');await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(600);
+{const t=await p.$$eval('.kds p',e=>e.map(x=>x.textContent)),v=await p.inputValue('[data-dq]');
+ ok(t.length===1&&t[0]==='Keine Reisezeiten für 8200. Es gilt weiter '+v+'.'&&v.length>0,'nach dem Verlassen: Hinweis passt zum alten Ziel im Feld: '+JSON.stringify([t,v]))}
 /* «Kloten»: Gemeinde vor dem Flughafen; «Zürich» und «Flughafen»: feste Ziele bleiben vorne (Prüflauf 28.12.2026) */
 L=await typ('Kloten');ok(L[0]&&L[0].t.startsWith('Kloten')&&L.some(x=>/Flughafen/.test(x.t)),'«Kloten»: Gemeinde zuerst, Flughafen danach: '+JSON.stringify(L.map(x=>x.t)));
 L=await typ('Flughafen');ok(L[0]&&/Flughafen/.test(L[0].t),'«Flughafen»: Flughafen zuerst: '+JSON.stringify(L.map(x=>x.t)));
