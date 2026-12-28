@@ -1936,7 +1936,7 @@ function mval(kind,b,m,type,mode){if(kind==="price"){const p=latest(m,type);retu
 const f1_=v=>v.toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1});
 function crits(t,more){const q=S.q||{},d=q.dest&&q.dest!=="hb"&&(isG(q.dest)?CT[q.dest.slice(1)]:dests().includes(q.dest))?(q.mode||"pt")+":"+q.dest:null;
   const base=[["price","Preis",v=>kchf(v),"lo"],["m2","Preis pro m²",v=>"CHF "+num0(v),"lo",1],["time","ÖV nach Zürich HB",v=>T("{0} Min.",v),"lo",0,"pt"],["tax","Steuerfuss",v=>v+" %","lo"],
-    ["growth","Preisanstieg pro Jahr seit 2008",v=>(v>=0?"+":"")+v.toLocaleString(LOC())+" %",null]];
+    ["growth","Preisanstieg pro Jahr seit 2008",v=>(v>=0?"+":"")+v.toLocaleString(LOC())+" %","hi"]];/* höher = grün (Luca 28.12.2026), Rückblick, keine Prognose */
   const ext=(d?[["time",T(q.mode==="car"?"Auto":"ÖV")+" "+T("nach {0}",dName(q.dest)),v=>T("{0} Min.",v),"lo",0,d]]:[]).concat([["car","Auto nach Zürich HB",v=>T("{0} Min.",v),"lo"],["ph","ÖV-Verbindungen pro Stunde (7–8 Uhr)",v=>String(v),"hi"],
     ["rent","Miete 4 Zimmer pro Monat",v=>"CHF "+num0(v),isRent(S.q)?"lo":null],["ry","Mietrendite brutto",v=>f1_(v)+" %","hi",1],["ret","Bruttorendite (Mietrendite + Preisanstieg)",v=>f1_(v)+" %","hi",1]]);
   return (more?ext:base).filter(r=>!r[4]||t==="etw").map(r=>r[5]&&r[5].includes(":")?r:[r[0],T(r[1])].concat(r.slice(2)))}   // Bezeichnung übersetzt (Ziel-Zeile schon HTML)
@@ -2272,7 +2272,7 @@ function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",0);const q=Object.assi
     "<div class='card cmp cmpx'><table><thead><tr><th scope='col'><span class='vh'>"+T("Kriterium")+"</span></th>"+items.map(x=>"<th scope='col' data-b='"+x.b+"'><button type='button' class='link fopen' data-b='"+x.b+"'>"+esc(x.m.n)+"</button><button class='heart' data-h='"+x.b+"' aria-label='"+esc(T("{0} von der Merkliste entfernen",x.m.n))+"'>♥</button></th>").join("")+"</tr></thead><tbody>"+
     fit+cgroups(t).map(([g,rows])=>{const h=rows.map(row).join("");return h?"<tr class='cgh'><th scope='colgroup' colspan='"+(items.length+1)+"'>"+T(g)+"</th></tr>"+h:""}).join("")+"</tbody></table>"+
     (items.length>2?"<p class='hint'>"+T("Seitlich wischen für weitere Favoriten.")+"</p>":"")+
-    "<p class='hint'>"+(isRent(S.q)?T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel)."):T("Grün = bestes Drittel, Orange = mittleres, Rot = schwächstes Drittel aller Gemeinden im Kanton. {0}, Preise in CHF.",TL[t])+(IXQ()?" "+T("Preise indexiert auf {0} (BFS-Immobilienpreisindex).",IXQ()):""))+"</p></div>"+
+    "<p class='hint'>"+(isRent(S.q)?T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel)."):T("Grün = bestes Drittel, Orange = mittleres, Rot = schwächstes Drittel aller Gemeinden im Kanton. {0}, Preise in CHF.",TL[t])+(IXQ()?" "+T("Preise indexiert auf {0} (BFS-Immobilienpreisindex).",IXQ()):"")+" "+T("Preisanstieg: Rückblick seit 2008, keine Prognose."))+"</p></div>"+
     "<div class='btns'><button class='sec' id='fmore'>"+T(S.q?"Weiter entdecken":"Passende Gemeinden finden")+"</button></div>";
   $("view").querySelectorAll(".cmpx .heart").forEach(h=>h.onclick=()=>{toggleSave(h.dataset.h);vFav()});
   $("view").querySelectorAll(".cmpx .fopen").forEach(h=>h.onclick=()=>go("gemeinde/"+h.dataset.b));
