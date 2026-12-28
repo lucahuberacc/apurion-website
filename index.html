@@ -1159,6 +1159,20 @@ function gsFind(q){const a=gsNorm(q),u=gsNorm(q,1);if(!a)return[];
   return gsIndex().map(x=>[sc(x),x]).filter(r=>r[0]<9).sort((p,q)=>p[0]-q[0]||p[1].n.localeCompare(q[1].n,"de")).slice(0,8).map(r=>r[1])}
 function gsKnown(b){return b&&(DATA.m[b]?"zh":KC&&KT.slice(1).find(k=>KC.c[k].shapes[b]))}
 function gsBtn(b,k,n,sub){return "<button type='button' role='option' data-b='"+esc(b)+"'>"+esc(n)+" <small>"+esc((sub?sub+" · ":"")+T(KTN[k]))+"</small></button>"}
+/* PLZ und Ortschaften lokal (Wunsch Luca 21.12.2026: beim Tippen einer PLZ den Ort zeigen, beim Tippen eines Orts ergänzen).
+   data/plz.json aus dem amtlichen Ortschaftenverzeichnis (swisstopo, build_plz.py): [PLZ, Ortschaft, BFS-Nr., Kanton, Gemeinde falls anders]. */
+let PLZ=null,PLZP=null;
+const plzLoad=()=>PLZ?Promise.resolve(PLZ):PLZP||(PLZP=gj("data/plz.json").then(d=>PLZ=(d.r||[]).filter(r=>Array.isArray(r)&&/^\d{4}$/.test(r[0])&&typeof r[1]==="string"&&Number.isInteger(r[2])).map(r=>({p:r[0],o:r[1],b:String(r[2]),kt:String(r[3]||""),g:typeof r[4]==="string"?r[4]:r[1],s:gsNorm(r[1]),u:gsNorm(r[1],1)}))).catch(()=>{PLZP=null;return null}));
+/* Ziffern: PLZ, die so beginnen; gibt es keine (z. B. 8000), die nächstgelegenen Nummern. Text: Ortschaften, deren Name oder ein Wort darin so beginnt. */
+function plzFind(v,n){if(!PLZ)return[];n=n||8;v=String(v).trim();
+  if(/^\d+$/.test(v)){const L=PLZ.filter(x=>x.p.startsWith(v));if(L.length||v.length<4)return L.slice(0,n);
+    const t=+v;return PLZ.slice().sort((a,b)=>Math.abs(+a.p-t)-Math.abs(+b.p-t)||a.p.localeCompare(b.p)).slice(0,n)}
+  const a=gsNorm(v),u=gsNorm(v,1);if(!a)return[];
+  const sc=x=>{for(const t of [a,u]){if(x.s.startsWith(t)||x.u.startsWith(t))return 0}for(const t of [a,u]){if((" "+x.s).includes(" "+t)||(" "+x.u).includes(" "+t))return 1}return 9};
+  const seen=new Set();return PLZ.map(x=>[sc(x),x]).filter(r=>r[0]<9).sort((p,q)=>p[0]-q[0]||p[1].o.localeCompare(q[1].o,"de")||p[1].p.localeCompare(q[1].p))
+    .map(r=>r[1]).filter(x=>{const k=x.o+"|"+x.b;if(seen.has(k))return false;seen.add(k);return true}).slice(0,n)}
+/* Gemeinde auf apurion zur Ortschaft: BFS-Nr., sonst gleicher Gemeindename (Fusionen) */
+function plzMuni(x){let b=x.b,k=gsKnown(b);if(!k){const y=gsFind(x.g).find(y=>y.s===gsNorm(x.g));if(y){b=y.b;k=y.k}}return k?{b,k,n:k==="zh"?DATA.m[b].n:KC.c[k].names[b]}:null}
 function gsField(vis){return "<div class='gsr'>"+/* sichtbare Beschriftung weg (Wunsch Luca 20.12.2026: «unruhig»); für Vorleser bleibt sie */"<label class='vh' for='gsq'>"+T(vis?"Oder direkt die Preise einer Gemeinde nachschlagen":"Gemeinde oder PLZ suchen")+"</label>"+"<div class='field'><span aria-hidden='true'>🔍</span>"+
   "<input id='gsq' type='search' autocomplete='off' enterkeyhint='search' placeholder='"+esc(T("Gemeinde oder PLZ suchen"))+"' aria-controls='gss' aria-autocomplete='list'></div>"+
   "<div id='gss' class='sug' role='listbox' aria-live='polite'></div></div>"}
