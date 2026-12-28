@@ -15,7 +15,7 @@ const X={de:['Filter','Wohnung mieten','Eigenheim kaufen','Anlageobjekt kaufen',
   await to('gemeinde/141');await ist('Thalwil','Gemeinde');await to('gemeinde/4001');await ist('Aarau','Gemeinde Aargau');
   await p.goBack();await ist('Thalwil','Zurück');await p.goBack();await ist(x[10],'Zurück');await p.goForward();await ist('Thalwil','Vorwärts');
   // Bedienung: Kachel, Filter, Resultate, dann Sprache wechseln
-  await to('');await p.waitForSelector('[data-do="tile:rent"]');await p.click('[data-do="tile:rent"]');await ist(x[0],'Kachel Mieten');await p.waitForSelector('#show');await p.click('#show');await ist(x[1],'Resultate Mieten');
+  await to('');await p.waitForSelector('[data-do="tile:rent"]');await p.click('.kpick [data-ki="0"]');await p.click('[data-do="tile:rent"]');await ist(x[0],'Kachel Mieten');await p.waitForSelector('#show');await p.click('#show');await ist(x[1],'Resultate Mieten');
   const k=l==='fr'?'it':'fr';await p.evaluate(k=>{localStorage.setItem('apurion.lang',k);setLang(k,true)},k);{const s=X[k][1]+' – apurion',i=await p.title();ok(i===s,`${l}→${k} Sprachwechsel ${i}`)}await p.goBack();{const s=X[k][0]+' – apurion';await p.waitForFunction(s=>document.title===s,s,{timeout:4000}).catch(()=>{});ok(await p.title()===s,`${l}→${k} zurück zum Filter`)}
   // Name aus den Daten bleibt Text
   await p.evaluate(()=>{DATA.m['141'].n='<b>A&B</b>';location.hash='gemeinde/141'});await p.waitForFunction(()=>/^<b>A&B<\/b> – apurion$/.test(document.title),null,{timeout:4000}).catch(()=>{});ok(await p.title()==='<b>A&B</b> – apurion',l+' Name als Text');
