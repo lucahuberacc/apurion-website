@@ -32,18 +32,20 @@ await run('zweites Feld leer, Adresse ausserhalb',{g:2939},async({p})=>{await p.
   const t=await p.$eval(F+'.kds',e=>e.innerText.trim());ok(t==='Zu weit von Zürich entfernt','zweites Feld: Hinweis bleibt: '+JSON.stringify(t))});
 /* Späte Antworten (Prüflauf 28.12.2026): eine langsame Antwort überschreibt keine neuere Wahl im selben Feld, auch nach Wechsel Wohnung/Haus;
    blosses Antippen verwirft eine gültige Wahl nicht. geo = Verzögerung der Gemeinde am Punkt, load = Verzögerung der Reisezeiten von Thalwil (141) */
-const seq=async(name,want,{geo=0,load=0},f)=>{const c=await b.newContext({viewport:{width:390,height:844},locale:'de-CH',reducedMotion:'reduce'});
+const seq=async(name,want,{geo=0,load=0,load2=0},f)=>{const c=await b.newContext({viewport:{width:390,height:844},locale:'de-CH',reducedMotion:'reduce'});
  await c.addInitScript(()=>{localStorage.setItem('apurion.lang','de');if(!localStorage.getItem('apurion.buy'))localStorage.setItem('apurion.buy','{"calc":1,"eq":900000,"inc":400000,"max":45}')});
  const R=(r,x)=>r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify(x)});
  await c.route('**/*',async r=>{const u=r.request().url();
   if(/SearchServer/.test(u))return R(r,{results:[{attrs:{label:'Seestrasse 10 <b>8800 Thalwil</b>',lat:47.29,lon:8.56}}]});
   if(/identify/.test(u)){await new Promise(z=>setTimeout(z,geo));return R(r,{results:[{attributes:{gde_nr:141,gemname:'Thalwil',kanton:'ZH'}}]})}
   if(/commute\/141\.json/.test(u)&&load)await new Promise(z=>setTimeout(z,load));
+  if(/commute\/198\.json/.test(u)&&load2)await new Promise(z=>setTimeout(z,load2));
   return u.startsWith(U)?r.continue():r.abort()});
  const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(U+'?y#filter');await p.waitForSelector('.kdz',{state:'attached'});
  const auf=()=>p.evaluate(()=>document.querySelectorAll('.kvo').forEach(d=>d.open=true));await auf();const F=i=>".kdf[data-i='"+i+"'] ";
  const pick=async(i,txt,sel)=>{await p.click(F(i)+'[data-dq]');await p.fill(F(i)+'[data-dq]',txt);await p.waitForSelector(F(i)+'.kds '+sel);if(/ll/.test(sel))await p.waitForTimeout(100);await p.click(F(i)+'.kds '+sel)};
- try{await f({p,pick,auf,w:t=>p.waitForTimeout(t)});await p.waitForTimeout(2300);
+ const V=async(i,t,n)=>{const v=await p.evaluate(s=>{const x=document.querySelector(s+'[data-dq]');return [x&&x.value,document.activeElement===x,document.querySelectorAll(s+'.kds button').length]},F(i));ok(v[0]===t&&v[1]&&v[2]>0,n+': Text, Fokus und Vorschläge im anderen Feld bleiben '+JSON.stringify(v))};
+ try{await f({p,pick,auf,F,V,w:t=>p.waitForTimeout(t)});await p.waitForTimeout(2300);
   const s=await p.evaluate(()=>{const q=JSON.parse(localStorage.getItem('apurion.buy'));return [q.dest||'hb',q.d2?q.d2.dest:null]});ok(s.join(',')===want,name+': erwartet '+want+', erhalten '+s.join(','))}catch(e){ok(false,name+': '+e.message)}
  ok(!errs.length,name+': keine Skriptfehler '+errs.join(' | '));await c.close()};
 const A='[data-ll]',TH='[data-db="141"]',AP='[data-dk=apt]',WI='[data-db="230"]';
@@ -52,4 +54,9 @@ await seq('Adresse F1 langsam, F2 Flughafen, F1 Winterthur','win,apt',{geo:1800}
 await seq('Adresse F1 langsam, nur F2','g141,apt',{geo:1500},async({p,pick})=>{await p.click('.kdp');await pick(0,'Seestrasse',A);await pick(1,'',AP)});
 await seq('Thalwil langsam, Wohnung/Haus, dann Flughafen','apt,',{load:2000},async({p,pick,auf,w})=>{await pick(0,'Thalwil',TH);await p.click('[data-do="set:type:efh"]');await w(200);await auf();await pick(0,'',AP)});
 await seq('Thalwil langsam, Feld nochmals antippen, verlassen','g141,',{load:1500},async({p,pick,w})=>{await pick(0,'Thalwil',TH);await p.evaluate(()=>document.activeElement.blur());await w(100);await p.click('[data-dq]');await w(100);await p.evaluate(()=>document.activeElement.blur())});
+await seq('Thalwil langsam, Neue Suche','hb,',{load:1500},async({p,pick,w})=>{await pick(0,'Thalwil',TH);await w(100);await p.evaluate(()=>restart())});
+await seq('Thalwil langsam, im zweiten Feld Uster tippen','g141,',{load:1500},async({p,pick,w,F,V})=>{await p.click('.kdp');await pick(0,'Thalwil',TH);await p.click(F(1)+'[data-dq]');await p.fill(F(1)+'[data-dq]','Uster');await w(2000);await V(1,'Uster','zweites Feld')});
+await seq('wie oben, zweites Feld erst danach geöffnet','g141,',{load:1500},async({p,pick,w,F,V})=>{await pick(0,'Thalwil',TH);await p.click('.kdp');await p.fill(F(1)+'[data-dq]','Uster');await w(2000);await V(1,'Uster','zweites Feld später')});
+await seq('zweites Feld Thalwil langsam, im ersten Uster tippen','hb,g141',{load:1500},async({p,pick,w,F,V})=>{await p.click('.kdp');await pick(1,'Thalwil',TH);await p.click(F(0)+'[data-dq]');await p.fill(F(0)+'[data-dq]','Uster');await w(2000);await V(0,'Uster','erstes Feld')});
+await seq('Thalwil langsam, im zweiten Feld Uster per Enter (noch langsamer)','g141,g198',{load:1500,load2:2400},async({p,pick,w,F})=>{await p.click('.kdp');await pick(0,'Thalwil',TH);await p.click(F(1)+'[data-dq]');await p.fill(F(1)+'[data-dq]','Uster');await p.waitForSelector(F(1)+'[data-db="198"]');await p.keyboard.press('Enter');await w(1500)});
 console.log((bad?'FEHLER ':'OK ')+(n-bad)+'/'+n);await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});

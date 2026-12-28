@@ -140,7 +140,10 @@ const dq=el=>JSON.parse(el.dataset.q);
 const dOf=q=>({dest:q.dest||"hb",dn:q.dn||"",da:q.da||"",mode:q.mode,d2:cleanD2(q.d2,q.dest)});
 function setD(el,n){const live=document.contains(el),q=dOf(Object.assign(live||!Z?dq(el):dOf(Z),n));if(!dPt(q))q.mode="car";
   if(!live){if($("kst")&&Z){Object.assign(Z,q);store();push();redraw()}return}const had=el.contains(document.activeElement)||setD.key;setD.key=0;
-  el.dataset.q=JSON.stringify(q);if(q.d2)delete el.dataset.o2;el.innerHTML=dInner(q,el.dataset.o2);if(had){const f=el.querySelector("[data-dm][aria-pressed=true]");if(f)f.focus({preventScroll:true})}el.dispatchEvent(new CustomEvent("kd",{bubbles:true,detail:q}))}
+  /* Antwort für das eine Feld, während im anderen getippt wird: Fokus und Text dort behalten */
+  const a=document.activeElement,i=a&&el.contains(a)&&a.matches("[data-dq]")?a.closest(".kdf").dataset.i:"",keep=i!==""&&(i==="1"?"dest" in n:"d2" in n&&n.d2)?a.value:null;
+  el.dataset.q=JSON.stringify(q);if(q.d2)delete el.dataset.o2;el.innerHTML=dInner(q,el.dataset.o2);const g=keep!==null&&el.querySelector(".kdf[data-i='"+i+"'] [data-dq]");
+  if(g){g.focus({preventScroll:true});if(keep){g.value=keep;dType(g)}}else if(had){const f=el.querySelector("[data-dm][aria-pressed=true]");if(f)f.focus({preventScroll:true})}el.dispatchEvent(new CustomEvent("kd",{bubbles:true,detail:q}))}
 /* Zweites Feld öffnen oder entfernen; dRm verwirft eine Auswahl, die beim Entfernen noch lädt */
 let dRm=0;
 function dTwo(b){const el=b.closest(".kdz");if(b.dataset.d2==="1"){el.dataset.o2="1";el.innerHTML=dInner(dq(el),1);return el.querySelector(".kdf[data-i='1'] [data-dq]").focus()}
@@ -158,7 +161,7 @@ function dFar(f,n){const el=f.closest(".kdz"),q=dq(el),o=f.dataset.i==="1"?q.d2:
 /* Zähler je Feld: eine späte Antwort (Gemeinde zur Adresse, Reisezeiten) gilt nur, wenn im selben Feld seither nichts gewählt oder getippt wurde.
    Nicht am Element, denn die Felder werden neu aufgebaut (z. B. Wechsel Wohnung/Haus); blosses Antippen zählt nicht */
 const dPk=[0,0];
-function dType(inp){const el=inp.closest(".kdf"),kz=el.closest(".kdz"),box=el.querySelector(".kds"),Q=dq(kz),no=el.dataset.i==="1"?Q.dest:Q.d2&&Q.d2.dest,v=inp.value.trim(),id=++dSeq;clearTimeout(dTm);if(v)dPk[el.dataset.i]++;
+function dType(inp){const el=inp.closest(".kdf"),kz=el.closest(".kdz"),box=el.querySelector(".kds"),Q=dq(kz),no=el.dataset.i==="1"?Q.dest:Q.d2&&Q.d2.dest,v=inp.value.trim(),id=++dSeq;clearTimeout(dTm);
   if(!v){box.innerHTML=dests().filter(x=>x!==no).map(x=>sBtn(T(DSTN[x]),"","data-dk='"+x+"'")).join("");return}
   /* PLZ und Ortschaften aus der lokalen amtlichen Liste (Luca 21.12.2026): PLZ ab der ersten Ziffer, Orte ohne eigene Gemeinde (z. B. Hirzel) */
   Promise.all([cIx(),plzLoad()]).then(([,P])=>{if(id!==dSeq)return;const zip=/^\d+$/.test(v),G=/\d/.test(v)?[]:cFind(v).slice(0,4),names=new Set(G.map(b=>gsNorm(CIX.d[b].n))),
@@ -313,7 +316,7 @@ function click(e){const dp=e.target.closest(".kds button");if(dp)return dPick(dp
   if(a==="copy"){const t=$("kta"),no=()=>{t.focus();t.select();$("kmsg").textContent=B("Bitte markierten Text kopieren")};try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent=B("Kopiert")},no)}catch(x){no()}return}
   if(!DO[a])return;DO[a](k,v);store();push();const s="[data-do='"+b.dataset.do+"']";redraw();const f=document.querySelector(a==="goal"?".kgs":".kauf "+s);if(f)f.focus({preventScroll:true});}
 function input(e){const t=e.target;if(t.type==="radio"&&/^kw-/.test(t.name))return weigh(t);
-  if(t.id==="kta"){if(DR[t.dataset.k])DR[t.dataset.k].t=t.value;return}if(t.matches&&t.matches("[data-dq]"))return dType(t);const sl=t.closest&&t.closest(".ksl");if(!sl)return;const g=sl.dataset.g;
+  if(t.id==="kta"){if(DR[t.dataset.k])DR[t.dataset.k].t=t.value;return}if(t.matches&&t.matches("[data-dq]")){if(t.value.trim())dPk[t.closest(".kdf").dataset.i]++;return dType(t)}const sl=t.closest&&t.closest(".ksl");if(!sl)return;const g=sl.dataset.g;
   if(t.type==="range"){const v=near(g,+t.value);if(v!==+sl.dataset.v)setSl(sl,v,"range");return}
   const v=+t.value.replace(/\D/g,"").slice(0,8)||0;if(t===document.activeElement||+sl.dataset.v!==v){const af=t===document.activeElement?t.value.slice(t.selectionStart).replace(/\D/g,"").length:-1;t.value=v?num0(v):"";if(af>=0){let i=t.value.length,c=0;while(i>0&&c<af)if(/\d/.test(t.value[--i]))c++;t.setSelectionRange(i,i)}sl.dataset.v=v;sl.classList.toggle("lg",v>=1e7);const r=sl.querySelector("input[type=range]");r.value=at(g,v);r.style.setProperty("--p",at(g,v)/10+"%");r.setAttribute("aria-valuetext",num0(v))}
   if(!t.closest(".kauf")||!Z)return;Z[g==="rmx"?"rmax":g]=v;live()}
@@ -374,7 +377,7 @@ return{view(){loc="";sync();if(late())return dLoad([Z]).then(()=>{if(/^#\/?kaufe
     /* gespeichertes Ziel nachladen */
     if(late())dLoad([Z]).then(()=>{if($("kst"))redraw()})},
   /* Neue Suche: Angaben zurück auf Anfang, Mieten oder Kaufen bleibt */
-  reset(){sync();const{goal,use}=Z;try{localStorage.removeItem(KEY);localStorage.removeItem("apurion.demo.last")}catch(e){}S.q=null;load();Object.assign(Z,{goal,use});OP.vo=OP.hy=0;store()},
+  reset(){sync();const{goal,use}=Z;try{localStorage.removeItem(KEY);localStorage.removeItem("apurion.demo.last")}catch(e){}S.q=null;load();Object.assign(Z,{goal,use});OP.vo=OP.hy=0;dPk[0]++;dPk[1]++;setD.key=0;store()},
   t:B,
   /* Zuletzt gewählte Sicht aus dem Gespeicherten (load() prüft die Werte), null wenn nichts bekannt ist */
   last(){try{const o=JSON.parse(localStorage.getItem(KEY));if(!o||!["rent","buy"].includes(o.goal))return null}catch(e){return null}sync();return query()},
