@@ -7,6 +7,7 @@ gespeichert (Feld p = [Breite, Länge], 3 Nachkommastellen); der Cache enthält 
 Zusätzlich je Gemeinde ein RSS-Feed data/rss/<BFS-Nr>.xml mit den wichtigen Gesuchen."""
 import csv, io, json, re, os, hashlib, time, urllib.parse, urllib.request, datetime as dt
 import news_history
+from news_relevance import relevance
 from email.utils import format_datetime
 from xml.sax.saxutils import escape as xesc
 
@@ -44,13 +45,7 @@ def kind(d):
     if ENERGY.search(d): return "energie"
     if re.search(r"umbau|anbau|sanierung|renovation|erweiterung|umnutzung|ausbau", d, re.I): return "umbau"
     return "andere"
-# Was Käufer interessiert: neue Wohnungen, Abbrüche, grössere Umbauten, öffentliche Bauten, Mobilfunk, Gewerbe.
-# Kleine private Vorhaben (Bad, Küche, Fenster, Pergola, Wärmepumpe …) gelten als «weniger wichtig».
-IMPORTANT = re.compile(r"mehrfamilien|\bmfh\b|wohnungen|aufstockung|umnutzung|überbauung|siedlung|areal|gestaltungsplan|schul|kindergarten|hort\b|alters|pflege|spital|"
-                       r"strassen|bahnhof|haltestelle|zentrum|gewerbe|industrie|büro|verkauf|laden|hotel|restaurant|mobilfunk|antenne|sendeanlage|"
-                       r"park\b|sportanlage|turnhalle|schwimm|kirche|gemeindehaus|feuerwehr|werkhof|parkhaus|tiefgarage für \d{2,}", re.I)
-def relevant(d, k):
-    return 1 if k in ("wohnbau", "abbruch") or IMPORTANT.search(d) else 0
+# Was Käufer interessiert, steht als Positivliste in news_relevance.py (Entscheid Luca 27.12.2026); alles andere wird nicht gezeigt.
 # Bausteine für übersetzbare Schlagzeilen (die Seite setzt sie je Sprache zusammen; Originaltext bleibt deutsch)
 NUM = {"ein": 1, "eine": 1, "einem": 1, "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12}
 BTYPES = [("defh", r"doppel-?einfamilienh\w*|doppelh\w*"), ("rh", r"reihen(einfamilien)?h\w*"), ("mfh", r"mehrfamilienh\w*|\bmfh\b"),
@@ -115,7 +110,7 @@ for r in rows:
     HIST.append({"b": b, "d": d, "k": k, "h": facts(desc), "key": key})  # whole source period, for data/news_history.json
     if age > 365:
         continue
-    rel = relevant(desc, k)
+    rel = 1 if relevance(desc) else 0
     o = out.setdefault(b, {"n90": 0, "n365": 0, "w90": 0, "w365": 0, "r365": 0, "items": []})
     o["r365"] += rel
     o["n365"] += 1; o["w365"] += k == "wohnbau"
@@ -125,19 +120,20 @@ for r in rows:
           "z": (r.get("districtCadastre_relation_buildingZone") or "").strip()[:40], "f": (r.get("entryDeadline") or "")[:10],
           "_a": "{} {}, {} {}".format(street(r.get("projectLocation_address_street")), (r.get("projectLocation_address_houseNumber") or "").strip(),
                                        (r.get("projectLocation_address_swissZipCode") or "").strip(), (r.get("projectLocation_address_town") or "").strip())}
+    if not rel:  # zählt nur in den Summen, wird nicht gezeigt
+        continue
     o["items"].append(it)
     head = desc[:110]
     if k == "wohnbau" and BIG.search(desc) and HOUSE.search(head) and re.search(r"neubau|ersatzneubau|überbauung|erstellung", head, re.I) and age <= 60:
         canton.append(dict(it, b=b))
 
-for o in out.values():  # neueste zuerst; dieselbe Publikation mehrfach (Projektänderung) nur einmal; kleine Energie-/Sonstige zuletzt
+for o in out.values():  # neueste zuerst; dieselbe Publikation mehrfach (Projektänderung) nur einmal; nur relevante (news_relevance.py)
     items, keys = [], set()
     for i in sorted(o["items"], key=lambda i: i["d"], reverse=True):
-        k2 = (i["t"][:60].lower(), i["s"])
+        k2 = (re.sub(r"[^a-zäöü0-9]", "", i["t"].lower())[:60], i["s"])
         if k2 in keys: continue
         keys.add(k2); items.append(i)
-    o["items"] = ([i for i in items if i["r"]][:8] + [i for i in items if not i["r"]][:4])
-    o["items"].sort(key=lambda i: i["d"], reverse=True)
+    o["items"] = items[:8]
 canton.sort(key=lambda i: i["d"], reverse=True)
 
 # --- Geokodierung (gerundet auf ~100 m), mit Cache nach Adress-Hash ---
@@ -181,14 +177,14 @@ print("geocoded new", n_new, "failed", n_fail, "cache", len(used), "with positio
 KL_DE = {"wohnbau": "Wohnbau", "umbau": "Umbau", "abbruch": "Abbruch", "energie": "Energie", "andere": "Weiteres"}
 os.makedirs("data/rss", exist_ok=True)
 for b, o in out.items():
-    its = [i for i in o["items"] if i["r"]] or o["items"]
+    its = o["items"]
     def pd(d): return format_datetime(dt.datetime.fromisoformat(d + "T06:00:00+00:00"))
     xs = "".join("<item><title>{}</title><link>{}</link><guid isPermaLink=\"false\">{}</guid><pubDate>{}</pubDate><description>{}</description></item>".format(
         xesc(KL_DE.get(i["k"], "Baugesuch") + (": " + i["s"] if i["s"] else "") + " – " + i["t"][:90]),
         xesc("https://amtsblatt.zh.ch/api/v1/publications/{}/pdf".format(i["id"]) if i["id"] else res_src_url),
         xesc(i["id"] or i["d"] + i["t"][:30]), pd(i["d"]),
         xesc(i["t"] + (" (Zone: " + i["z"] + ")" if i["z"] else "") + (". Einsprachefrist bis " + i["f"] if i["f"] else ""))) for i in its)
-    last = pd(max(i["d"] for i in its)) if its else pd(TODAY.isoformat())
+    last = pd(max(i["d"] for i in its)) if its else pd("2026-12-27")  # fester Tag: leerer Feed ändert sich nicht täglich
     rss = ('<?xml version="1.0" encoding="UTF-8"?>\n<?xml-stylesheet type="text/xsl" href="rss.xsl"?>\n<rss version="2.0"><channel><title>{}</title><link>https://apurion.com/#gemeinde/{}</link>'
            '<description>{}</description><language>de-ch</language><lastBuildDate>{}</lastBuildDate>{}</channel></rss>\n').format(
         xesc("Baugesuche " + demo["m"][b]["n"] + " – apurion"), b,
