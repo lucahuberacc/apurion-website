@@ -217,7 +217,7 @@ const form=()=>{const g=view();if(KI)return other();return "<div class='ksw'>"+k
 const cta=()=>{if(KI)return Z.goal==="rent"?"<button type='button' class='kb' data-do='kt:0'>"+B("Kanton Zürich wählen")+"</button>":"<button type='button' class='kb' data-do='prices'>"+B("Preise ansehen")+": "+T(KTN[KT[KI]])+"</button>";const n=found().ok.length;return(view()==="rent"?"":"<p><span>"+B("Geschätzter Preisrahmen")+"</span><b>"+range()+"</b></p>")+"<button type='button' class='kb' id='show' data-do='show'>"+(n?T(n===1?"{0} Gemeinde anzeigen":"{0} Gemeinden anzeigen",n):B("Filter lockern"))+"</button>"};
 /* Nach einer Änderung nur Zahlen und Taste neu zeichnen, damit Regler und Tastatur im Fluss bleiben */
 function live(){store();push();if($("kph"))$("kph").hidden=Z.mode==="car";if($("kphz"))$("kphz").textContent=B(phZ());if($("sbar"))$("sbar").innerHTML=cta();if($("kmx"))$("kmx").innerHTML=mix();document.querySelectorAll("#kst [data-v]").forEach(e=>{if(e.matches("summary>span"))e.textContent=sumV(e.dataset.v)})}
-function redraw(){if(!$("kst"))return draw();$("khd").innerHTML=kHead();$("kst").innerHTML=form();$("sbar").innerHTML=cta()}
+function redraw(){if(!$("kst"))return draw();$("khd").innerHTML=kHead();$("kst").innerHTML=form();$("sbar").innerHTML=cta();swSync()}
 function goShow(){Z.calc=1;store();S.q=query();S.sort=qSort(S.q);S.onlySaved=false;save();go("liste")}
 /* Ansichten */
 const photo=(m,c)=>"<span class='"+c+"'"+(m.ph&&cssUrl(m.ph.src)!=="none"?" data-bg=\""+esc(m.ph.src)+"\"":"")+"></span>";
@@ -360,7 +360,7 @@ return{view(){loc="";sync();if(late())return dLoad([Z]).then(()=>{if(/^#\/?kaufe
   /* Einstieg: zwei gleich grosse Kacheln */
   /* zwei Tasten, die weiterführen; nie eine vorgewählt, auch nicht mit gespeicherter Suche (Luca 28.12.2026) */
   goals(){boot();return "<div class='kauf kgl' role='group' aria-label='"+esc(B("Was ist das Ziel?"))+"'>"+[["buy","tag","Kaufen"],["rent","key","Mieten"]].map(([g,i,l])=>"<button type='button' class='kin' data-do='tile:"+g+"'>"+ic(i)+"<b>"+B(l)+" <span aria-hidden='true'>›</span></b></button>").join("")+"</div>"},
-  filter(){sync();setTop("","Start");$("view").innerHTML="<div class='kauf'><div id='khd'>"+kHead()+"</div><div id='kst'>"+form()+"</div><div class='offbar' id='sbar' aria-live='polite'>"+cta()+"</div></div>";setTitle();
+  filter(){sync();setTop("","Start");$("view").innerHTML="<div class='kauf'><div id='khd'>"+kHead()+"</div><div id='kst'>"+form()+"</div><div class='offbar' id='sbar' aria-live='polite'>"+cta()+"</div></div>";swSync();setTitle();
     /* gespeichertes Ziel nachladen */
     if(late())dLoad([Z]).then(()=>{if($("kst"))redraw()})},
   /* Neue Suche: Angaben zurück auf Anfang, Mieten oder Kaufen bleibt */
