@@ -217,7 +217,7 @@ const form=()=>{const g=view();if(KI)return other();return "<div class='ksw'>"+k
 const cta=()=>{if(KI)return Z.goal==="rent"?"<button type='button' class='kb' data-do='kt:0'>"+B("Kanton Zürich wählen")+"</button>":"<button type='button' class='kb' data-do='prices'>"+B("Preise ansehen")+": "+T(KTN[KT[KI]])+"</button>";const n=found().ok.length;return(view()==="rent"?"":"<p><span>"+B("Geschätzter Preisrahmen")+"</span><b>"+range()+"</b></p>")+"<button type='button' class='kb' id='show' data-do='show'>"+(n?T(n===1?"{0} Gemeinde anzeigen":"{0} Gemeinden anzeigen",n):B("Filter lockern"))+"</button>"};
 /* Nach einer Änderung nur Zahlen und Taste neu zeichnen, damit Regler und Tastatur im Fluss bleiben */
 function live(){store();push();if($("kph"))$("kph").hidden=Z.mode==="car";if($("kphz"))$("kphz").textContent=B(phZ());if($("sbar"))$("sbar").innerHTML=cta();if($("kmx"))$("kmx").innerHTML=mix();document.querySelectorAll("#kst [data-v]").forEach(e=>{if(e.matches("summary>span"))e.textContent=sumV(e.dataset.v)})}
-function redraw(){if(!$("kst"))return draw();$("khd").innerHTML=kHead();$("kst").innerHTML=form();$("sbar").innerHTML=cta()}
+function redraw(){if(!$("kst"))return draw();$("khd").innerHTML=kHead();$("kst").innerHTML=form();$("sbar").innerHTML=cta();swSync()}
 function goShow(){Z.calc=1;store();S.q=query();S.sort=qSort(S.q);S.onlySaved=false;save();go("liste")}
 /* Ansichten */
 const photo=(m,c)=>"<span class='"+c+"'"+(m.ph&&cssUrl(m.ph.src)!=="none"?" data-bg=\""+esc(m.ph.src)+"\"":"")+"></span>";
@@ -229,9 +229,9 @@ const fact=(i,v,l)=>"<div><b>"+ic(i)+v+"</b><small>"+B(l)+"</small></div>";
 const under=(x,q)=>{const d=x.pr?Math.round((qPm(q,x.b)-x.pr.v)/1000)*1000:0;return d>0?B("{0} unter deinem Limit","<b>"+B("Rund {0}",chf(d))+"</b>"):""};
 /* «Zürich HB 29 Min. · Zug 55 Min.», HTML-sicher (dName escapt); Umbruch nur zwischen den Orten */
 const times=(x,M,M2)=>"<span>"+[[x.t,M]].concat(M2?[[x.t2,M2]]:[]).map(([t,m])=>"<span>"+dName(mdest(m))+" "+tlab(x.b,t,m)+"</span>").join(" · ")+"</span>";
-function card(x,q,top){const m=x.m,r=isRent(q),inv=q.path==="inv",sv=S.saved.includes(x.b),g=m.g&&m.g[q.type],M=qm(q),M2=qm2(q),per=HY0+"–"+HY1,mark=r||top==="Daten unvollständig"?top&&B(top):under(x,q);
+function card(x,q,top){const m=x.m,r=isRent(q),inv=q.path==="inv",sv=S.saved.includes(x.b),g=gShow(m,q.type),M=qm(q),M2=qm2(q),per=HY0+"–"+HY1,mark=r||top==="Daten unvollständig"?top&&B(top):under(x,q);
   const W=(M2||x.t!=null)&&(!inv||M2||q.com)?"<div class='ifx kgz'>"+fact(q.mode==="car"?"auto":"bahn",times(x,M,M2),"Reisezeit")+"</div>":"",one=W&&!inv&&!M2;/* ein Ziel: alle Zahlen in einer Reihe, damit mehr Gemeinden auf den Schirm passen */
-  const F=inv?invFacts(x,q)+"<small class='kgj'>"+B("Pro Jahr")+" · "+B("Wachstum")+" "+per+"</small>"+W:(one?"":W)+"<div class='ifx"+(one?" kg1":"")+"'>"+(one?fact(q.mode==="car"?"auto":"bahn",times(x,M,M2),"Reisezeit").replace("<div>","<div class='kgz'>"):"")+(m.tax!=null?fact("steuer",m.tax+" %","Steuerfuss"):"")+(!r&&g?"<div><b>"+ic("trend")+(g.pa>=0?"+":"")+f1_(g.pa)+" %</b><small>"+B("Wachstum pro Jahr")+"</small><small>"+per+"</small></div>":"")+"</div>";
+  const F=inv?invFacts(x,q)+"<small class='kgj'>"+B("Pro Jahr")+" · "+B("Wachstum")+" "+per+"</small>"+W:(one?"":W)+"<div class='ifx"+(one?" kg1":"")+"'>"+(one?fact(q.mode==="car"?"auto":"bahn",times(x,M,M2),"Reisezeit").replace("<div>","<div class='kgz'>"):"")+(m.tax!=null?fact("steuer",m.tax+" %","Steuerfuss"):"")+(!r&&g?"<div><b>"+ic("trend")+gSay(g,f1_)+" %</b><small>"+B("Wachstum pro Jahr")+"</small><small>"+(gFrom(g)||per)+"</small></div>":"")+"</div>";
   /* Mieten: Miete, sonst Preis; beim Vermieten steht die Bruttorendite in der Rechnung darunter */
   const P=(v,l)=>"<span class='kgp'><b>"+v+"</b><small>"+l+"</small></span>",pr=r?P(rentTxt(m)+EST(1),B("Neue Miete. Pro Monat, 4 Zimmer")):P(x.pr?pNow(x.pr):"–",B("Typischer Preis, {0}",B(q.type==="efh"?"Haus":"Wohnung")));
   return "<li class='kg'><button type='button' class='kgo' data-b='"+x.b+"' data-to='gemeinde/"+x.b+"'><span class='kpw'>"+photo(m,"kph")+(mark?"<em class='kgm'>"+mark+"</em>":"")+"</span><span class='kgt'><b class='rn'>"+esc(m.n)+"</b>"+pr+F+"</span></button><button type='button' class='kh' data-do='fav:"+x.b+"' aria-pressed='"+sv+"' aria-label='"+esc(m.n+": "+B(sv?"Nicht mehr merken":"Merken"))+"'>"+(sv?"♥":"♡")+"</button></li>"}
@@ -360,7 +360,7 @@ return{view(){loc="";sync();if(late())return dLoad([Z]).then(()=>{if(/^#\/?kaufe
   /* Einstieg: zwei gleich grosse Kacheln */
   /* zwei Tasten, die weiterführen; nie eine vorgewählt, auch nicht mit gespeicherter Suche (Luca 28.12.2026) */
   goals(){boot();return "<div class='kauf kgl' role='group' aria-label='"+esc(B("Was ist das Ziel?"))+"'>"+[["buy","tag","Kaufen"],["rent","key","Mieten"]].map(([g,i,l])=>"<button type='button' class='kin' data-do='tile:"+g+"'>"+ic(i)+"<b>"+B(l)+" <span aria-hidden='true'>›</span></b></button>").join("")+"</div>"},
-  filter(){sync();setTop("","Start");$("view").innerHTML="<div class='kauf'><div id='khd'>"+kHead()+"</div><div id='kst'>"+form()+"</div><div class='offbar' id='sbar' aria-live='polite'>"+cta()+"</div></div>";setTitle();
+  filter(){sync();setTop("","Start");$("view").innerHTML="<div class='kauf'><div id='khd'>"+kHead()+"</div><div id='kst'>"+form()+"</div><div class='offbar' id='sbar' aria-live='polite'>"+cta()+"</div></div>";swSync();setTitle();
     /* gespeichertes Ziel nachladen */
     if(late())dLoad([Z]).then(()=>{if($("kst"))redraw()})},
   /* Neue Suche: Angaben zurück auf Anfang, Mieten oder Kaufen bleibt */
