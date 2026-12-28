@@ -258,7 +258,9 @@ function letter(k,e){const D=(d,n)=>e?n:d,f=v=>"CHF "+Math.round(v).toString().r
 /* Eigene Änderungen bleiben: beim Umschalten werden nur die betroffenen Absätze ersetzt, ergänzt oder entfernt */
 const DR={};
 function draft(k){const g=letter(k,0),d=DR[k];if(!d)return(DR[k]={g,t:g}).t;if(d.g!==g){const P=x=>x.split("\n\n"),o=P(d.g),n=P(g),out=o.filter(x=>!n.includes(x)),neu=n.filter(x=>!o.includes(x));let t=d.t;
-    out.forEach(x=>{const y=neu.length?neu.shift():null;if(t.includes(x))t=y==null?t.replace("\n\n"+x,"").replace(x,""):t.replace(x,()=>y);else if(y!=null)neu.push(y)});
+    /* Ein geänderter Absatz ersetzt seinen alten Stand. Hat die Person den alten Absatz selbst bearbeitet, bleibt ihr Text stehen und nichts wird angehängt
+       (Prüflauf 28.12.2026: sonst zweite Zeile «Objekt: [Adresse], …» nach Wechsel der Gemeinde). Angehängt wird nur, was der neue Brief wirklich mehr hat. */
+    out.forEach(x=>{const y=neu.length?neu.shift():null;if(t.includes(x))t=y==null?t.replace("\n\n"+x,"").replace(x,""):t.replace(x,()=>y)});
     neu.forEach(y=>{const i=t.lastIndexOf("\n\nFreundliche Grüsse");t=i<0?t+"\n\n"+y:t.slice(0,i)+"\n\n"+y+t.slice(i)});DR[k]={g,t}}return DR[k].t}
 const tog=(k,l)=>"<button type='button' class='kl' data-do='tog:"+k+"' aria-pressed='"+!!Z[k]+"'><b>"+B(l)+"</b><span>"+B(Z[k]?"Ja":"Nein")+"</span></button>";
 /* Drei Schritte in der Reihenfolge der Arbeit, am Schluss immer «Übersicht» und die nächste Stelle (Luca 28.12.2026: «process is not quite clear») */
