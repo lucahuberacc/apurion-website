@@ -16,6 +16,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python build_plz.py
+      - name: Data check (must pass before the commit, see tools/check_data.py)
+        run: python tools/check_data.py
       - name: Commit
         run: |
           git config user.name "apurion-data-bot"

@@ -12,3 +12,5 @@ secrets/
 __pycache__/
 *.pyc
 .DS_Store
+# Bilder aus uat/demo_flow.js
+demo-out/

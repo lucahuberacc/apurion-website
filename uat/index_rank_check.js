@@ -31,6 +31,11 @@ const W={de:['geschätzt','Daten unvollständig','ohne Daten','Mietdaten fehlen'
   await p.evaluate(()=>{S.q=Object.assign({},DEF,{path:'live',focus:'rent',pri:['price'],w:{price:2,tax:0,time:0}});save()});const M=await fav(p,nr);ok(M.no==='Mietdaten fehlen'&&M.r.length===3&&M.r.every(x=>x.s==='–'&&x.i==='–'&&!x.m)&&!/ %/.test(await p.innerText('.nzr')),'Mietdaten fehlen '+JSON.stringify(M));await shot(p,'mietdaten-fehlen');
   // ohne Angaben: alle Achsen gleich, fehlende zählen nicht
   await p.evaluate(()=>{S.q=Object.assign({},DEF,{path:'live',focus:'rent'});save()});const N=await fav(p,nr);ok(!N.no&&N.r.every(x=>/^\d+ %$/.test(x.s))&&N.r[0].m==='Passt am besten','ohne Gewichtung wie bisher');
+  // ohne Suche und ohne Gewichte: wer eine gezeigte Achse nicht hat, wird nie Sieger (Lufingen und Opfikon, 28.12.2026)
+  await p.reload();await p.waitForSelector('.cmpx');const id=await p.evaluate(()=>['Lufingen','Opfikon','Uster'].map(n=>Object.keys(DATA.m).find(b=>DATA.m[b].n===n)));ok(id.every(Boolean),'Gemeinden gefunden '+id);
+  for(const q of [null,{path:'live',focus:'afford'},{path:'inv',focus:'ret'},{path:'live',focus:'rent'}])for(const s of [[id[0],id[1]],[id[1],id[0],id[2]]]){await p.evaluate(q=>{S.q=q&&Object.assign({},DEF,q);save()},q);const G=(await fav(p,s)).r,t='ohne Gewichte '+JSON.stringify(q)+' '+s+' '+JSON.stringify(G);
+   const no=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.nzr li')].map(e=>[e.querySelector('button').dataset.nzgo,!!e.querySelector('.nzno')])));if(!q)ok(Object.values(no).some(Boolean),t+' Fall deckt eine Lücke ab');
+   ok(G.length===s.length&&G.every((x,i)=>no[x.b]?x.m==='Daten unvollständig'&&x.s==='–'&&x.i==='–':/^\d+ %$/.test(x.s)&&x.m!=='Daten unvollständig'&&(!i||!no[G[i-1].b])),t+' Marke');ok(!!no[G[0].b]||G[0].m==='Passt am besten',t+' Sieger vollständig');ok(!!(await p.$('.nz .nzs')),t+' Zeichnung bleibt')}
   ok(!err.length,'Fehler '+err[0]);await c.close()}
  // Schätzungen am Wert und Zahl ohne Daten, fünf Sprachen, schmal
  for(const l of Object.keys(W))for(const w of l==='de'?[320,390,1280]:[320]){const {c,p,err}=await open(l,w),t=l+' '+w+' ',[E,,O]=W[l];

@@ -1,12 +1,12 @@
 "use strict";
 /* Favoriten-Vergleich als Rangliste und Netz (Luca 28.12.2026, wie bei Wahlhilfen): welche Gemeinde passt am besten?
    Jede Achse = Lage unter allen Gemeinden im Kanton, 0 bis 100, 100 = am besten für diese Person (gleiche Grundlage wie die Tabelle: pctl, crits).
-   Fehlt ein Wert, bleibt die Achse leer. Fehlt ein gewichteter Wert, gibt es keine Prozentzahl und keinen Sieger, nur «Daten unvollständig».
+   Fehlt ein Wert, bleibt die Achse leer. Fehlt ein gewichteter Wert (ohne Gewichte: eine gezeigte Achse), gibt es keine Prozentzahl und keinen Sieger, nur «Daten unvollständig».
    fit() ist die einzige Rangberechnung, auch für die Liste («Passt am besten», compute in index.html). Benutzt S, T, esc, pctl, crits und Reisezeiten aus index.html. */
 window.Netz=(()=>{
 /* Achsen: [Schlüssel, Beschriftung, Art für pctl, Gewicht aus S.q.w, Stärke im besten Drittel]. Lange Wörter oben oder unten, dort ist Platz. */
-const AX={rent:["Miete","rent","price","tiefe Miete"],price:["Preis","price","price","tiefer Preis"],tax:["Steuern","tax","tax","tiefe Steuern"],pt:["ÖV|Netz","time","time","kurzer Weg"],car:["Auto","time","time","kurzer Weg"],
-  ph:["Verbindungen","ph","ph","viele Verbindungen"],value:["Wertentwicklung","growth","growth","hoher Wertzuwachs"],growth:["Wachstum","growth","growth","starkes Wachstum"],ry:["Mietrendite","ry","ry","hohe Mietrendite"]};
+const AX={rent:["Miete","rent","price","tiefe Miete"],price:["Preis","price","price","tiefer Preis"],tax:["Steuern","tax","tax","tiefe Steuern"],pt:["ÖV|Netz","time","time","kurze Reisezeit"],car:["Auto","time","time","kurze Reisezeit"],
+  ph:["Verbindungen","ph","ph","viele Verbindungen"],value:["Wachstum","growth","growth","starkes Wachstum"],growth:["Wachstum","growth","growth","starkes Wachstum"],ry:["Mietrendite","ry","ry","hohe Mietrendite"]};
 const SETS={rent:["rent","tax","pt","ph","car"],buy:["value","price","tax","ph","pt","car"],inv:["ry","growth","price","pt","car","tax"]};
 const who=()=>S.q&&S.q.path==="inv"?"inv":isRent(S.q)?"rent":"buy",MAX=5,START=3;
 /* Ziel der Reisezeit wie in der Suche: ein Ort, oder zwei Orte mit dem Mittel beider Zeiten; solange Zeiten fehlen, Zürich HB */
@@ -26,11 +26,13 @@ function strong(v,w,ks){const o=[];let way=0;for(const k of ks.filter(k=>w[k]&&v
 function fit(bs,t,wo){const all=SETS[who()],u=weights(all),w=u||Object.fromEntries(all.map(k=>[k,1])),ks=wo?all.filter(k=>w[k]):all;
   const R=bs.map(b=>{const v=Object.fromEntries(ks.map(k=>[k,val(b,k,t)])),miss=u?ks.filter(k=>w[k]&&v[k]==null):[];let s=0,g=0;for(const k of ks)if(v[k]!=null){s+=w[k]*v[k];g+=w[k]}
     const p=g?Math.round(s/g*1e9)/1e9:null;return{b,v,p,s:miss.length?null:p,miss}});
-  return{ks,w,R:R.sort((a,b)=>(b.s!=null)-(a.s!=null)||(b.p??-1)-(a.p??-1)||DATA.m[a.b].n.localeCompare(DATA.m[b.b].n,"de"))}}
-/* Favoriten: Achse ohne einen einzigen Wert wird nicht gezeichnet; ist sie gewichtet, steht sie in lost */
+  return{ks,w,u:!!u,R:R.sort((a,b)=>(b.s!=null)-(a.s!=null)||(b.p??-1)-(a.p??-1)||DATA.m[a.b].n.localeCompare(DATA.m[b.b].n,"de"))}}
+/* Favoriten: Achse ohne einen einzigen Wert wird nicht gezeichnet; ist sie gewichtet, steht sie in lost.
+   Ohne Gewichte zählt jede gezeigte Achse: Fehlt eine, gibt es keine Prozentzahl und keinen Sieger, und die Gemeinde steht hinter den vollständigen (28.12.2026). */
 function rank(bs,t){const o=fit(bs,t),ks=o.ks.filter(k=>o.R.some(r=>r.v[k]!=null)),lost=o.ks.filter(k=>!ks.includes(k)&&o.R.length&&o.R.every(r=>r.miss.includes(k)));
-  for(const r of o.R){r.why=strong(r.v,o.w,ks);r.no=ks.filter(k=>r.v[k]==null)}return{ks,w:o.w,R:o.R,lost}}
-const LOST={rent:"Mietdaten fehlen",price:"Preisdaten fehlen",tax:"Steuerdaten fehlen",pt:"Reisezeiten fehlen",car:"Reisezeiten fehlen",value:"Wertentwicklung fehlt",growth:"Wachstum fehlt",ry:"Mietrendite fehlt"};
+  for(const r of o.R){r.why=strong(r.v,o.w,ks);r.no=ks.filter(k=>r.v[k]==null);if(!o.u&&r.no.length){r.miss=r.no;r.s=null}}
+  return{ks,w:o.w,R:o.R.filter(r=>r.s!=null).concat(o.R.filter(r=>r.s==null)),lost}}
+const LOST={rent:"Mietdaten fehlen",price:"Preisdaten fehlen",tax:"Steuerdaten fehlen",pt:"Reisezeiten fehlen",car:"Reisezeiten fehlen",value:"Wachstum fehlt",growth:"Wachstum fehlt",ry:"Mietrendite fehlt"};
 /* Zeichnung */
 const W=360,H=308,CX=180,CY=154,RD=100,DASH=["","7 4","2 4","11 3 2 3","16 5"];
 const pt=(i,n,v)=>{const a=2*Math.PI*i/n;return[CX+Math.sin(a)*RD*v/100,CY-Math.cos(a)*RD*v/100]},xy=p=>p.map(z=>z.toFixed(1)).join(",");
@@ -60,7 +62,7 @@ function view(bs,t){boot();const o=LAST=rank(bs,t);if(!o.ks.length&&!o.lost.leng
 function click(e){const x=e.target.closest&&e.target.closest("[data-nz],[data-nzgo]");if(!x)return;if(x.dataset.nzgo)return go("gemeinde/"+x.dataset.nzgo);
   const b=x.dataset.nz;if(ON.includes(b))ON=ON.filter(z=>z!==b);else put(b);$("nzb").innerHTML=chart();const f=$("nzb").querySelector("[data-nz='"+b+"']");if(f)f.focus({preventScroll:true})}
 /* Erklärungen: nur unter «Info» */
-const info=()=>[T("Passt zu dir: Durchschnitt der Achsen nach deiner Gewichtung. Ohne Gewichtung zählt jede Achse gleich viel."),T("Netz: Lage unter allen Gemeinden im Kanton, 0 = am schwächsten, 100 = am besten. Die Fläche ist keine Gesamtnote. Ohne Daten bleibt die Achse leer und zählt nicht."),
+const info=()=>[T("Passt zu dir: Durchschnitt der Achsen nach deiner Gewichtung. Ohne Gewichtung zählt jede Achse gleich viel."),T("Netz: Lage unter allen Gemeinden im Kanton, 0 = am schwächsten, 100 = am besten. Die Fläche ist keine Gesamtnote. Ohne Daten bleibt die Achse leer."),
   T("Fehlt ein gewichteter Wert, gibt es keine Prozentzahl: Die Gemeinde steht hinter den vollständigen."),T("Die genannten Stärken liegen im besten Drittel des Kantons."),T("Reisezeit nach {0}. Gewichtet zählt nur das gewählte Verkehrsmittel. Verbindungen: ÖV pro Stunde nach Zürich HB, 7–8 Uhr.",goals())];
 /* Preis gegenüber der Modellschätzung (value_model.py): v.a = bezahlter Preis im Mittel, v.e = Modell, v.s = Unterschied deutlich */
 const mod=(b,t)=>{const v=DATA.m[b].v&&DATA.m[b].v[t];return v&&v.e>0&&v.a>0?v:null};
