@@ -176,7 +176,7 @@ const info=(...a)=>"<details class='ki'><summary>Info</summary>"+a.concat("Orien
 const row=(x,to)=>"<button type='button' class='kr' data-to='"+to+"'><b>"+x+"</b><span aria-hidden='true'>›</span></button>";
 const out=(x,u)=>"<a class='kr' href='"+esc(httpsUrl(u))+"' target='_blank' rel='noopener'><b>"+B(x)+"</b><span aria-hidden='true'>↗</span></a>";
 function page(html,back,label){setTop(back,label);$("bk").onclick=()=>go(back);const y=scrollY,same=loc===location.hash;$("view").innerHTML="<div class='kauf'>"+html+"</div>";
-  if(same)scrollTo(0,y);loc=location.hash;bgScan&&bgScan($("view"));document.title=B(Z.use==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen")+" – apurion"}
+  if(same)scrollTo(0,y);loc=location.hash;bgScan&&bgScan($("view"));setTitle()}
 /* Filterseite (Luca 28.12.2026): alle Angaben auf einer Seite, unten fest die Taste mit der Anzahl Gemeinden */
 const OP={vo:0,hy:0,fi:0};/* offene Bereiche bleiben offen */
 const seg=(l,k,v,o)=>"<div class='ksg' role='group' aria-label='"+esc(B(l))+"'>"+o.map(([a,x,i])=>"<button type='button' data-do='"+k+":"+a+"' aria-pressed='"+(String(v)===String(a))+"'>"+(i?ic(i):"")+"<span>"+x+"</span></button>").join("")+"</div>";
@@ -351,7 +351,7 @@ return{view(){loc="";sync();if(late())return dLoad([Z]).then(()=>{if(/^#\/?kaufe
   open:v=>v?open(v):go("filter",true),card,chips,icon:ic,known(){sync();return !!(S.q||Z.calc)},
   /* Einstieg: zwei gleich grosse Kacheln */
   goals(){boot();return "<div class='kauf kgl' role='group' aria-label='"+esc(B("Was ist das Ziel?"))+"'>"+[["rent","key","Mieten","Nach Miete und Reisezeit"],["buy","tag","Kaufen","Selbst wohnen oder vermieten"]].map(([g,i,l,z])=>"<button type='button' class='kin' data-do='tile:"+g+"'>"+ic(i)+"<b>"+B(l)+"</b><small>"+B(z)+"</small></button>").join("")+"</div>"},
-  filter(){sync();setTop("","Start");$("view").innerHTML="<div class='kauf'><h1 class='vh'>"+B("Filter")+"</h1><div id='kst'>"+form()+"</div><div class='offbar' id='sbar' aria-live='polite'>"+cta()+"</div></div>";document.title=B("Filter")+" – apurion";kzNote();
+  filter(){sync();setTop("","Start");$("view").innerHTML="<div class='kauf'><h1 class='vh'>"+B("Filter")+"</h1><div id='kst'>"+form()+"</div><div class='offbar' id='sbar' aria-live='polite'>"+cta()+"</div></div>";setTitle();kzNote();
     /* gespeichertes Ziel nachladen */
     if(late())dLoad([Z]).then(()=>{if($("kst"))redraw()})},
   /* Neue Suche: Angaben zurück auf Anfang, Mieten oder Kaufen bleibt */
