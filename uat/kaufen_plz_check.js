@@ -14,6 +14,13 @@ L=await typ('8000');ok(L.length>0&&L[0].t.startsWith('8001 Zürich'),'«8000» z
 L=await typ('8304');ok(L.length===1&&L[0].t==='8304 Wallisellen'&&L[0].db==='69','«8304» = Wallisellen: '+JSON.stringify(L));
 L=await typ('Hirz');ok(L.some(x=>x.t.startsWith('8816 Hirzel')&&x.db==='295'),'«Hirz» ergänzt Hirzel (Horgen): '+JSON.stringify(L));
 L=await typ('Wint');ok(L[0]&&L[0].t.startsWith('Winterthur')&&L.filter(x=>/^Winterthur/.test(x.t)).length===1,'«Wint»: Gemeinde Winterthur zuerst, nicht doppelt: '+JSON.stringify(L));
+/* Befund Prüflauf 28.12.2026: nur Orte mit Reisezeiten; weit weg = Hinweis, der beim Verlassen des Felds stehen bleibt */
+const reach=await p.evaluate(()=>cIx().then(()=>PLZ.filter(x=>CIX.d[x.b]||DFIX[x.b]).map(x=>x.b)));const R=new Set(reach);
+for(const v of ['8','80','84','9','5','Wint','Hirz','Ba']){L=await typ(v);ok(L.every(x=>!x.db||R.has(x.db)||!/^\d{4} /.test(x.t)),'«'+v+'» nur Orte mit Reisezeiten: '+JSON.stringify(L.filter(x=>x.db&&!R.has(x.db))))}
+for(const v of ['8200','1003','5000','8280']){await typ(v);const t=await p.$$eval('.kds > *',e=>e.map(x=>x.textContent.trim()));
+  ok(t.length===1&&t[0]==='Zu weit von Zürich entfernt','«'+v+'» zeigt «Zu weit»: '+JSON.stringify(t))}
+await p.click('h2, .kauf h1, body',{position:{x:5,y:5}}).catch(()=>{});await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(600);
+ok((await p.$$eval('.kds p',e=>e.map(x=>x.textContent))).includes('Zu weit von Zürich entfernt'),'Hinweis bleibt nach dem Verlassen des Felds');
 await typ('8816');await p.click('.kds button[data-db="295"]');await p.waitForTimeout(1200);
 ok(await p.inputValue('[data-dq]')==='8816 Hirzel','Auswahl steht im Feld');
 ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('apurion.buy')||'{}').dest)==='g295','Ziel = Gemeinde Horgen');
