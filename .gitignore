@@ -12,3 +12,5 @@ secrets/
 __pycache__/
 *.pyc
 .DS_Store
+# Local demo screenshots (uat/demo_flow.js)
+demo-out/
