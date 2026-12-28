@@ -1526,10 +1526,11 @@ function dCanton(i,force){if(!$("dsec"))return;if(dCanton.i===i&&!force)return;c
   dAv=av;$("dsec").querySelector("h2.t2 span").textContent=T(KTN[k])+".";
   document.querySelectorAll("#dopt button[data-i]").forEach(b=>{const j=+b.dataset.i;b.disabled=!av[j];b.title=tip(j)});const gb=$("go");if(gb)gb.disabled=!zh;
   dShow();dMore();yieldWire();entNews()}
-/* Mietrendite brutto = 12 × Miete 4 Zimmer (BFS, indexiert) ÷ Medianpreis Wohnung (Wunsch Luca 21.12.2026). Gleiche Grundlage wie «Jahresmieten». */
-function dYieldRent(){const D=Object.entries(DATA.m).map(([b,m])=>{const ry=rentYears(m,"etw");return ry?{b,n:m.n,v:Math.round(1000/ry)/10}:null}).filter(Boolean).sort((p,q)=>q.v-p.v||p.n.localeCompare(q.n,"de"));if(D.length<6)return "";
-  D.forEach(d=>d.t="≈ "+d.v.toLocaleString(LOC(),{minimumFractionDigits:1})+" %");
-  const note=T("Jahresmiete einer 4-Zimmer-Wohnung (BFS, bestehende Mieten) ÷ Medianpreis aller Wohnungen. Bestehende Mieten sind tiefer als bei Neuvermietung, darum eher zu tief. Brutto, vor Kosten und Leerstand – keine Nettorendite, keine Prognose. Nur die {0} Gemeinden mit BFS-Miete.",D.length);
+/* Mietrendite brutto: überall derselbe Wert wie auf der Gemeindeseite (yieldAt): Jahresmiete 4 Zimmer im letzten Jahr ÷ Mittel der Medianpreise der letzten drei Jahre (28.12.2026).
+   «Kaufpreis in Jahresmieten» (rentYears) ist eine eigene Zahl mit Preis und Miete von heute. */
+function dYieldRent(){const D=Object.entries(DATA.m).map(([b,m])=>{const d=yMap()[b];return d&&!d.e&&d.y>0?{b,n:m.n,v:d.y}:null}).filter(Boolean).sort((p,q)=>q.v-p.v||p.n.localeCompare(q.n,"de"));if(D.length<6)return "";
+  D.forEach(d=>d.t="≈ "+pct1(d.v));
+  const note=T("Jahresmiete einer 4-Zimmer-Wohnung {1} (bestehende Mieten, BFS) ÷ Mittel der Medianpreise aller Wohnungen {2}–{1}. Bestehende Mieten sind tiefer als bei Neuvermietung, darum eher zu tief. Brutto, vor Kosten und Leerstand – keine Nettorendite, keine Prognose. Nur die {0} Gemeinden mit BFS-Miete.",D.length,HY1,HY1-2);
   return dCard(T("Mietrendite"),note,dHist(D.map(d=>d.v),.5,v=>v.toLocaleString(LOC())+" %",T("Mietrendite"),v=>v.toLocaleString(LOC(),{maximumFractionDigits:1})+" %"))+
     dCard(T("Höchste Mietrendite"),T("Brutto, höchste zuerst."),dRank("dr5",D,D[0].v,"y"))}
 function dTax(){const D=Object.entries(DATA.m).filter(([b,m])=>m.tax!=null).map(([b,m])=>({b,n:m.n,v:m.tax})).sort((p,q)=>p.v-q.v||p.n.localeCompare(q.n,"de"));if(D.length<6)return "";
@@ -2107,7 +2108,7 @@ function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",
     else if(gKind(q)==="ry"){if(q.rymin!=null){const yd=yMap()[b];if(!yd||yd.y<q.rymin){filtered++;continue}}}
     else if(q.gmin!=null){const g=m.g&&m.g[q.type];if(!g||g.pa<q.gmin){filtered++;continue}}
     if(q.focus==="rent"){const r=rentCHF(m);if(r==null){noData++;blank.add(b);continue}if(r>q.rmax){tooDear++;continue}ok.push({b,m,pr,t,t2,tm,r});continue}
-    if(inv){const has=q.focus==="ret"?yMap()[b]:q.focus==="ryield"?rentYears(m,"etw"):m.g&&m.g.etw;if(!has){noData++;blank.add(b);continue}}
+    if(inv){const has=q.focus==="ret"?yMap()[b]:q.focus==="ryield"?yMap()[b]&&!yMap()[b].e:m.g&&m.g.etw;if(!has){noData++;blank.add(b);continue}}
     if(!pr){noPrice.push(b);blank.add(b);continue}
     if(inv?!qFit(q,b,pr.v):pr.v>P){tooDear++;continue}
     ok.push({b,m,pr,t,t2,tm})}
@@ -2159,9 +2160,9 @@ const altBtns=A=>A.length?"<p class='altt'>"+T("So würden Gemeinden passen:")+"
 /* Nächster Schritt: merken, dann vergleichen. Die Leiste erscheint ab zwei Favoriten. */
 function favBar(){const f=$("favbar"),n=S.saved.length;if(!f)return;f.hidden=n<2;$("fvn").textContent=n}
 /* Investieren: Miete und Preis getrennt, jede Zahl mit ihrer Art (Luca 27.12.2026). Geschätzte Miete trägt «≈». */
-function invFacts(x,q){const d=q.type==="etw"?yMap()[x.b]:null,sg=d?null:gShow(x.m,q.type),g=d?d.g:sg?sg.pa:null,ry=q.type==="etw"?rentYears(x.m,"etw"):null;
+function invFacts(x,q){const d=q.type==="etw"?yMap()[x.b]:null,sg=d?null:gShow(x.m,q.type),g=d?d.g:sg?sg.pa:null;
   /* Rechnung sichtbar: Wachstum + Mietrendite = Bruttorendite (Luca 28.12.2026), dieselben Werte wie in Rangliste und Vergleich */
-  const y=d?d.y:ry?100/ry:null,est=!!(d&&d.e);if(y==null&&g==null)return "";
+  const y=d?d.y:null,est=!!(d&&d.e);if(y==null&&g==null)return "";
   const c=(l,v,t,e)=>"<div"+(t||"")+"><b>"+v+"</b><small>"+T(l)+"</small>"+EST(e)+"</div>",k=d?pctl("ret",x.b,"etw","pt"):null;
   return "<div class='ifx'>"+[g==null?"":"<div><b>"+(sg?gSay(sg,pct1):(g>=0?"+":"")+pct1(g))+"</b><small>"+T("Wachstum")+"</small>"+(sg&&sg.few?"<small class='est'>"+gFrom(sg)+"</small>":"")+"</div>",y==null?"":c("Mietrendite",(est?"≈ ":"")+pct1(y),"",est),d&&g!=null?c("Bruttorendite",(est?"≈ ":"")+pct1(d.t)," class='sum"+(k?ptier(k.p,"hi"):"")+"'",est):""].filter(Boolean).map((z,i,a)=>(i&&a.length>2/* Rechenzeichen nur, wenn die Summe dasteht */?"<i aria-hidden='true'>"+(i===2?"=":"+")+"</i>":"")+z).join("")+"</div>"}
 /* Was ist gemessen, was geschätzt, was angenommen? */
