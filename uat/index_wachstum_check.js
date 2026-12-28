@@ -19,20 +19,23 @@ const AUS={de:'aus {0} Jahren',en:'from {0} years',fr:'sur {0} années',it:'su {
   const t=l+' '+w;ok(!X.bad.length,t+' Regel verletzt: '+X.bad.slice(0,5));ok(X.sg&&X.sg.few&&X.sg.pa>1.5&&X.sg.pa<3,t+' Langnau '+JSON.stringify(X.sg));
   ok(!X.rank&&X.crit==null,t+' Langnau darf nicht in Rangliste oder Vergleich');ok(X.y13&&!X.y13b,t+' Rangliste 2013 braucht weiterhin 4 von 6 Jahren');
   const low=s=>s.toLowerCase().replace(/\u00a0/g,' '),aus=low(AUS[l].replace('{0}',X.sg&&X.sg.n)),wen=low(WEN[l]);
-  const look=()=>p.evaluate(()=>{const s=document.querySelector('.pchart'),a=[...s.querySelectorAll('.avt')],W=s.viewBox.baseVal.width;return{avt:a.map(e=>e.textContent).join(' '),line:!!s.querySelector('.trd'),fit:a.every(e=>{const b=e.getBBox();return b.x>=-.5&&b.x+b.width<=W+.5}),txt:document.querySelector('#view').textContent,wide:document.documentElement.scrollWidth-innerWidth,
+  const look=()=>p.evaluate(()=>{const s=document.querySelector('.pchart'),a=[...s.querySelectorAll('.avt')],W=s.viewBox.baseVal.width;return{aria:s.getAttribute('aria-label'),avt:a.map(e=>e.textContent).join(' '),line:!!s.querySelector('.trd'),fit:a.every(e=>{const b=e.getBBox();return b.x>=-.5&&b.x+b.width<=W+.5}),txt:document.querySelector('#view').textContent,wide:document.documentElement.scrollWidth-innerWidth,
     cut:[...document.querySelectorAll('.g3 *,.ifx b,.ifx small')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1&&!e.closest('svg')).map(e=>e.textContent),top:(document.querySelector('.gd>.ifx,.gd>.g3')||{}).textContent||''}});
   for(const v of ['own','inv']){
    await to(V[v],'gemeinde/136','.pchart');let r=await look();
    ok(r.line&&r.avt.includes('≈')&&low(r.avt).includes(aus),t+' '+v+' Diagramm: '+r.avt);ok(r.fit,t+' '+v+' Beschriftung ragt hinaus');ok(r.wide<=0&&!r.cut.length,t+' '+v+' abgeschnitten '+r.cut);
+   const say=r=>r.aria.includes(r.avt)&&r.aria.length>r.avt.length+3;/* Screenreader hören dasselbe, was im Diagramm steht */ok(say(r),t+' '+v+' Screenreader: '+r.aria);
    if(v==='inv')ok(r.top.includes('≈')&&low(r.top).includes(aus),t+' Kachel: '+r.top);
    ok(low(r.txt).split(aus).length>2,t+' '+v+' Alle Zahlen: Anzahl Jahre fehlt');
    if(OUT&&w===390)await p.screenshot({path:`${OUT}/langnau-${v}-${l}.png`});
    await to(V[v],'gemeinde/'+X.few,'.pchart');r=await look();
-   ok(!r.line&&low(r.avt).includes(wen),t+' '+v+' zu wenig, Diagramm: '+r.avt);ok(r.fit&&r.wide<=0&&!r.cut.length,t+' '+v+' zu wenig abgeschnitten '+r.cut);
+   ok(say(r),t+' '+v+' zu wenig, Screenreader: '+r.aria);ok(!r.line&&low(r.avt).includes(wen),t+' '+v+' zu wenig, Diagramm: '+r.avt);ok(r.fit&&r.wide<=0&&!r.cut.length,t+' '+v+' zu wenig abgeschnitten '+r.cut);
    ok(!r.top.includes('–'),t+' '+v+' zu wenig, leere Kachel: '+r.top);
    if(OUT&&w===390)await p.screenshot({path:`${OUT}/wenig-${v}-${l}.png`});
    await to(V[v],'gemeinde/'+X.full,'.pchart');r=await look();
    ok(r.line&&!r.avt.includes('≈')&&!low(r.avt).includes(wen),t+' '+v+' voll: '+r.avt);
+   ok(say(r),t+' '+v+' voll, Screenreader: '+r.aria);
+   await to(V[v],'gemeinde/84','.pchart');r=await look();ok(say(r)&&low(r.aria).includes(wen),t+' '+v+' Dällikon, Screenreader: '+r.aria);
    /* Resultate */
    await to(V[v],'liste','.kg');const K=await p.evaluate(([a])=>{const g=b=>{const e=document.querySelector(".kgo[data-b='"+b+"']");return e?e.textContent.replace(/\u00a0/g,' '):null};return{s:g('136'),f:g(a),wide:document.documentElement.scrollWidth-innerWidth,cut:[...document.querySelectorAll('.kg .ifx b,.kg .ifx small')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)}},[X.few]);
    if(v==='own'){ok(K.s&&K.s.includes('≈')&&low(K.s).includes(aus),t+' Karte Langnau: '+K.s);ok(K.f&&!/–(?!\d)/.test(K.f)&&!K.f.includes('2008'),t+' Karte ohne Wachstum: '+K.f)}
