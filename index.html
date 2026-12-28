@@ -151,13 +151,14 @@ html[data-foc=afford] #dsec .dblk:not(#db0),html[data-foc=rent] #dsec .dblk:not(
 .lcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.lcol{display:flex;flex-direction:column;gap:8px;transition:opacity .2s}.lcol .dob{min-height:0;height:100%}#lad .dob>b,#lad .dob>span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcol.dim{opacity:.5}.lcol .dcol{margin:0 0 0 4px}
 .calc{margin-top:8px}.calc summary{cursor:pointer;color:var(--accent);font-size:.9rem;min-height:32px;display:flex;align-items:center;list-style:none}.calc summary::-webkit-details-marker{display:none}.calc summary::after{content:" ▾";margin-left:4px}.calc[open] summary::after{content:" ▴"}.calc small{display:block;margin-top:4px}
 .comh{display:flex;align-items:center;justify-content:space-between;gap:12px}.sw{flex:none;width:52px;height:32px;border-radius:16px;border:0;background:var(--line);position:relative;cursor:pointer;transition:background .2s}.sw i{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}.sw[aria-checked=true]{background:var(--accent)}.sw[aria-checked=true] i{transform:translateX(20px)}.sw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.offbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto;padding:10px 16px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:.5px solid var(--line)}
+.offbar{position:fixed;left:0;right:0;bottom:var(--tbh,calc(58px + env(safe-area-inset-bottom)));z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:640px;margin:0 auto;padding:10px 16px;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:.5px solid var(--line)}
 .offbar span{display:flex;align-items:center;gap:8px;font-weight:600;font-size:.92rem;min-width:0}.offbar span b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:.78rem}.offbar .cta{padding:9px 16px;font-size:.95rem;white-space:nowrap}.acc{padding:0;margin:12px 0}.acc>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;cursor:pointer;-webkit-tap-highlight-color:transparent}.acc>summary::-webkit-details-marker{display:none}
 .acc>summary span{display:flex;flex-direction:column;gap:3px;min-width:0}.acc>summary b{font-size:1.15rem}.acc>summary small{color:var(--muted);font-size:.9rem}
 .acc>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s}.acc[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .accb{padding:0 18px 18px}.acc #msec{margin-top:0!important}.acc #msec>h2{display:none}
 .lmapd{padding:12px 18px}.lmapd>summary{cursor:pointer;font-weight:600;color:var(--accent)}.lmapd .lmap{margin-top:10px}
 .ofx{margin:6px 0 0;font-size:.85rem;color:var(--muted)}.ofx a{color:var(--accent);font-weight:600;text-decoration:none;white-space:nowrap}
+.qs{float:right;font-weight:400;font-size:.88rem;color:var(--muted);line-height:1.6}.sinf{margin:6px 2px 14px;color:var(--muted);font-size:.9rem}.sinf summary{min-height:44px;line-height:44px;cursor:pointer}.sinf p{margin:0 0 8px;line-height:1.4}
 .offsp{height:72px}body:has(#sbar) .toast{bottom:calc(env(safe-area-inset-bottom) + var(--tbh,64px) + 78px)}
 .lstep{display:block;text-align:left;margin:0 0 22px;transition:opacity .2s}.lstep.off{opacity:.45}.lh{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-weight:650;font-size:1.05rem}
 .lh i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:.85rem}.lstep.off .lh i{background:var(--line);color:var(--muted)}
@@ -486,7 +487,7 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
 @media (min-width:900px){.lvt{display:none}.lgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}.lgrid[data-v] .lmapd,.lgrid[data-v] .lgl{display:block}.lgrid .lmapd{position:sticky;top:calc(var(--hh,100px) + 12px);margin:0}}
 .row .why span{white-space:normal}p.nextp{margin:6px 2px 0;padding:0;background:none;font-size:.8rem;color:var(--muted)}.card>p.q:first-child{margin-top:0}.lgl .row{align-items:flex-start}.lgl .row .rp .rm{font-size:.78rem;font-weight:500}@media (min-width:900px){.offbar{max-width:1040px}}.favbar[hidden]{display:none}
 .ifx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.ifx>div{background:var(--field);border-radius:10px;padding:7px 9px}.ifx small,.ifx em{display:block;font-style:normal;font-size:.72rem;line-height:1.25;color:var(--muted)}.ifx b{display:block;font-size:.98rem}.ifx b.na{font-size:.82rem;font-weight:500}
-.dkey ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.dkey li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;font-size:.84rem;line-height:1.4}.dkey li span{color:var(--muted)}
+.dkey summary{font-weight:600;cursor:pointer}.dkey ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.dkey li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;font-size:.84rem;line-height:1.4}.dkey li span{color:var(--muted)}
 .rsrc{margin:6px 0 0;font-size:.74rem;color:var(--muted)}.tabbar button{padding:1px 2px}
 @media (min-width:900px){.mcar{margin:0;padding:4px 0 8px;overflow:visible}.mcar>.dblk{flex:1 1 0;min-width:0}.mdots{display:none}}
 </style>
@@ -627,7 +628,7 @@ function tabBar(p){let t=$("tabbar");if(!t){t=document.createElement("nav");t.id
   const on=p==="karte"||(p==="gemeinde"&&/^karte/.test(STACK[STACK.length-2]||""))?1:p==="markt"?2:p==="favoriten"?3:p==="wohnung"?4:0,ic=["<circle cx='12' cy='12' r='9'/><path d='m15.5 8.5-2 5-5 2 2-5z'/>","<path d='M9 4 3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5 9 4zM9 4v13M15 6.5v13'/>","<path d='M4 20h16'/><path d='M6.5 16.5v-4M12 16.5v-9M17.5 16.5V5'/>","<path d='M12 20.5s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z'/>","<path d='M4 21V9l8-5 8 5v12z'/><path d='M12 18s-3.2-1.9-3.2-4.2a1.7 1.7 0 0 1 3.2-.8 1.7 1.7 0 0 1 3.2.8c0 2.3-3.2 4.2-3.2 4.2z'/>"];/* Entdecken Kompass, Meine Wohnung Haus mit Herz: kein Haus doppelt mit «Wohnen» (Luca 21.12.2026) */
   t.setAttribute("aria-label",T("Navigation"));
   t.innerHTML=[["","Entdecken"],["karte","Karte"],["markt","Markt"],["favoriten","Favoriten"],["wohnung","Meine Wohnung"]].map(([h,l],i)=>"<button type='button' data-h='"+h+"'"+(i===on?" aria-current='page'":"")+"><svg viewBox='0 0 24 24' aria-hidden='true'>"+ic[i]+"</svg><span>"+T(l)+(i===3&&S.saved.length?" <b>"+S.saved.length+"</b>":"")+"</span></button>").join("");
-  document.documentElement.style.setProperty("--tbh",t.offsetHeight+"px")}
+  const th=()=>document.documentElement.style.setProperty("--tbh",t.offsetHeight+"px");th();if(window.ResizeObserver&&!tabBar.ro){tabBar.ro=new ResizeObserver(th);tabBar.ro.observe(t)}}
 /* Schrittleiste: 1 Budget → 2 Arbeitsweg → 3 Gemeinden → 4 Favoriten; jeder Schritt antippbar (vorher 3 Schritte, Arbeitsweg nur in der Liste) */
 /* Schrittleiste je Pfad (Luca 21.12.2026): Wohnen Fokus → Budget → Arbeitsweg → Gemeinden, Investieren Fokus → Budget → Gemeinden. Favoriten stehen in der Tab-Leiste. */
 /* Ein Weg pro Ziel (Luca 27.12.2026, «Doppelspurigkeiten»): Eigenheim = geführter Weg (kaufen.js, eigene Leiste), Mieten = Angaben → Gemeinden, Anlageobjekt = Ziel → Kriterien → Budget → Gemeinden */
@@ -1789,7 +1790,10 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
   const s2=step===2,s3=step===3||one;
   const keep=()=>{S.qd=Object.assign({},q);save()};
   const seg=(k,opts)=>"<div class='seg' data-k='"+k+"' role='group' aria-labelledby='"+k+"l'>"+opts.map(([v,l])=>"<button type='button' data-v='"+v+"' aria-pressed='"+(String(q[k])===String(v))+"'>"+T(l)+"</button>").join("")+"</div>";
-  const head=(i,t,l)=>"<p class='sstep'>"+T("Schritt {0} von {1}",i,4)+"</p><h2 id='sh' tabindex='-1'>"+T(t)+"</h2><p class='lead' style='margin-bottom:1rem'>"+T(l)+"</p>";
+  /* Nur Titel und Eingaben; Erklärungen stehen gesammelt unter «Info» am Schluss (Luca 28.12.2026: «weniger Text») */
+  const head=t=>"<h2 id='sh' tabindex='-1'>"+T(t)+"</h2>";
+  const less=()=>{const v=$("view"),x=[...v.querySelectorAll(".card p.hint")].map(p=>{const s=p.textContent.trim();p.remove();return s}).filter(Boolean);if(inv&&FETW.includes(q.focus))x.push(T("Miete, Ertrag und Mietrendite gibt es nur für Wohnungen."));if(!x.length)return;
+    const d=document.createElement("details");d.className="sinf";const s=document.createElement("summary");s.textContent="Info";d.append(s,...x.map(t=>{const p=document.createElement("p");p.textContent=t;return p}));const r=$("res");r?r.after(d):v.insertBefore(d,v.querySelector(".offsp"))};
   if(step===1){
     const O=FOC.inv.map(([k,ic,l,sb])=>[k,TICO(ic),l,sb,q.focus===k]);
     $("view").innerHTML="<h2 id='sh' tabindex='-1'>"+Kaufen.t("Anlageobjekt kaufen")+"</h2>"+
@@ -1802,8 +1806,8 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
     const field=(id,v)=>Kaufen.slider(id,v,id,T(id==="rmx"?"Miete pro Monat, höchstens":id==="eq"?"Eigenkapital":"Bruttoeinkommen des Haushalts pro Jahr"));/* derselbe Regler wie in der Kaufhilfe */
     const bud=rent?"<div class='card'><label class='q' for='rmx'>"+T("Miete pro Monat, höchstens")+"</label>"+field("rmx",q.rmax)+
         "<p class='hint'>"+T("Netto, ohne Nebenkosten, verglichen mit der durchschnittlichen Miete einer 4-Zimmer-Wohnung. Mietwerte gibt es nur für die grösseren Gemeinden (BFS).")+"</p></div>"
-      :inv?"<div class='card'><label class='q' for='eq'>"+T("Eigenkapital")+"</label>"+field("eq",q.eq)+
-        "<p class='hint'>"+T("Mindestens 25 % des Kaufpreises, aus eigenen Mitteln – Pensionskassengeld zählt bei Renditeobjekten nicht.")+"</p>"+
+      :inv?"<div class='card'><label class='q' for='eq'>"+T("Eigenkapital")+"<small class='qs'>"+T("Üblich: mindestens 25 %")+"</small></label>"+field("eq",q.eq)+
+        "<p class='hint'>"+T("Eigenkapital: Banken verlangen für ein Anlageobjekt üblicherweise mindestens 25 % des Kaufpreises, teils mehr; für das Eigenheim 20 %. Der formelle Mindestwert der Schweizerischen Bankiervereinigung beträgt seit 2025 10 %. Geld aus der Pensionskasse zählt in der Regel nicht.")+"</p>"+
         /* Einkommen auch beim Investieren (Luca 22.12.2026: «für die Bank wichtig») */
         "<label class='q' for='inc' style='margin-top:14px'>"+T("Bruttoeinkommen des Haushalts pro Jahr")+"</label>"+field("inc",q.inc)+
         "<p class='hint'>"+T("Die Bank rechnet dazu 80 % der erwarteten Mieteinnahmen.")+"</p><div class='res' id='pres' style='margin-top:14px'></div></div>"
@@ -1818,7 +1822,7 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
        "<p class='hint' style='margin:0 0 8px'>"+T("PLZ oder Gemeinde – dann nur Gemeinden in der Nähe.")+"</p><div id='nsel'></div>"+
        "<input id='nq' type='search' autocomplete='off' enterkeyhint='search' inputmode='text' placeholder='"+esc(T("z. B. 8400 oder Winterthur"))+"' aria-controls='nsug' style='width:100%'>"+
        "<div id='nsug' class='sug' role='listbox' aria-live='polite'></div>"+
-       "<div id='nkm'><p class='q' id='kml' style='margin-top:12px;font-weight:500'>"+T("Umkreis")+" <small class='hint' id='kmh' style='font-weight:400'></small></p>"+seg("km",KMS.map(k=>[k,T("{0} km",k)]))+"</div></div>";
+       "<div id='nkm'><p class='q' id='kml' style='margin-top:12px;font-weight:500'>"+T("Umkreis")+"</p>"+seg("km",KMS.map(k=>[k,T("{0} km",k)]))+"</div></div>";
     /* Filter aus der Liste, hier unter «Sonst noch etwas?» */
     const tv=vals("tax",q.type,q.mode),gv=vals("growth",q.type,q.mode),TX=[Math.floor(tv[0]),Math.ceil(tv[tv.length-1])],GX=[Math.floor(gv[0]*2)/2,Math.ceil(gv[gv.length-1]*2)/2];
     const GK=gKind(q),yv=Object.values(yMap()).map(d=>d.t).sort((a,c)=>a-c),YX=yv.length?[Math.floor(yv[0]*2)/2,Math.ceil(yv[yv.length-1]*2)/2]:[0,0];
@@ -1838,16 +1842,15 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
     const bar=(l,id)=>"<div class='offsp'></div><div class='offbar sbar' id='sbar'><button class='link' id='prev'>‹ "+T("Zurück")+"</button><button class='cta' id='"+id+"'>"+l+"</button></div>";
     if(one){
       $("view").innerHTML="<h2 id='sh' tabindex='-1'>"+Kaufen.t(rent?"Wohnung mieten":"Weitere Kriterien")+"</h2>"+(rent?acc("bud","Wie viel Miete?",bud):"")+
-        (rent?acc("com","Arbeitsweg",pref):"")+/* beim Eigenheim steht der Weg auf der Seite Standort */acc("area","Wo?",area)+acc("more","Sonst noch etwas?",more)+"<div class='res' id='res' aria-live='polite'></div>"+bar("","show");
+        (rent?acc("com","Reisezeit",pref):"")+/* beim Eigenheim steht der Weg auf der Seite Standort */acc("area","Wo?",area)+acc("more","Sonst noch etwas?",more)+"<div class='res' id='res' aria-live='polite'></div>"+bar("","show");
     }else if(step===2){const flat=FETW.includes(q.focus);
-      $("view").innerHTML=head(2,"Was ist dir wichtig?","Alles freiwillig – ohne Angaben zählt der ganze Kanton.")+
-        "<div class='card'>"+(flat?"<p class='hint' style='margin:0'>"+T("Miete, Ertrag und Mietrendite gibt es nur für Wohnungen.")+"</p>":"<p class='q' id='typel'>"+T("Was suchst du?")+"</p>"+seg("type",[["etw","Wohnung"],["efh","Haus"]]))+
-        "</div>"+
+      $("view").innerHTML=head("Was ist dir wichtig?")+
+        (flat?"":"<div class='card'><p class='q' id='typel'>"+T("Was suchst du?")+"</p>"+seg("type",[["etw","Wohnung"],["efh","Haus"]])+"</div>")+
         acc("area","Wo?",area)+acc("more","Sonst noch etwas?",more)+bar(T("Weiter zum Budget")+" ›","next");
-    }else $("view").innerHTML=head(3,"Dein Eigenkapital und der Arbeitsweg",
-        editing?"Ändere, was du willst – die Liste wird danach neu berechnet.":"Für ein Renditeobjekt verlangen Banken mehr Eigenkapital als fürs eigene Zuhause.")+chips+
-      acc("bud","Wie viel Eigenkapital?",bud)+acc("com","Arbeitsweg der Mieter",pref)+
+    }else $("view").innerHTML="<h2 id='sh' tabindex='-1'>"+Kaufen.t("Budget")+"</h2>"+chips+
+      acc("bud","Wie viel Eigenkapital?",bud)+acc("com","Reisezeit",pref)+
       "<div class='res' id='res' aria-live='polite'></div>"+bar("","show");
+    less();
     document.querySelectorAll("#view details.acc").forEach(d=>d.ontoggle=()=>{d.open?ACCO.add(d.dataset.a):ACCO.delete(d.dataset.a)});
     const sub=(k,v)=>{const e=$("as_"+k);if(e)e.textContent=v};
     const subs=()=>{const f1=v=>v.toLocaleString(LOC());
@@ -1878,7 +1881,7 @@ function vSearch(step){const editing=!!S.q;const q=qCur();
     document.querySelectorAll("#view .seg[data-k]").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;q[g.dataset.k]=g.dataset.k==="km"?+b.dataset.v:b.dataset.v;g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));keep();if(g.dataset.k==="type"){vSearch(2);return}upd()});
     /* Gegend: Name lokal (nur Kanton Zürich), PLZ über die amtliche Suche wie im Suchfeld der Startseite */
     if(s2){
-    const nShow=()=>{const on=nearOk(q);$("kmh").textContent=on?"":T("gilt, sobald eine Gegend gewählt ist");$("nq").hidden=on;$("nsel").innerHTML=on?"<div class='qsum' style='margin:0'><span>"+esc(q.near.l||DATA.m[q.near.b].n)+"</span><button type='button' class='link' id='nx' style='padding:5px 4px' aria-label='"+esc(T("Gegend entfernen"))+"'>"+T("entfernen")+"</button></div>":"";
+    const nShow=()=>{const on=nearOk(q);$("nkm").hidden=!on;$("nq").hidden=on;$("nsel").innerHTML=on?"<div class='qsum' style='margin:0'><span>"+esc(q.near.l||DATA.m[q.near.b].n)+"</span><button type='button' class='link' id='nx' style='padding:5px 4px' aria-label='"+esc(T("Gegend entfernen"))+"'>"+T("entfernen")+"</button></div>":"";
       if(on)$("nx").onclick=()=>{q.near=null;keep();nShow();upd();$("nq").focus()}};
     const nPick=(b,l)=>{q.near={b,l};if(!KMS.includes(+q.km))q.km=10;$("nq").value="";$("nsug").innerHTML="";keep();nShow();upd()};
     const nBtn=(b,l,sub)=>"<button type='button' role='option' data-b='"+esc(b)+"' data-l=\""+esc(l)+"\">"+esc(l)+(sub?" <small>"+esc(sub)+"</small>":"")+"</button>";
@@ -2165,10 +2168,10 @@ function invFacts(x,q){const d=yMap()[x.b],g=d&&q.type==="etw"?d.g:x.m.g&&x.m.g[
   return "<div class='ifx'>"+(y==null?"":"<div><small>"+T("Mietrendite brutto")+"</small><b>"+(est?"≈ ":"")+pct1(y)+"</b><em>"+T(est?"Miete geschätzt":"Miete vom BFS")+"</em></div>")+(g==null?"":"<div><small>"+T("Wertsteigerung pro Jahr")+"</small><b>"+(g>=0?"+":"")+pct1(g)+"</b><em>"+T("Rückblick {0}–{1}",2008,HY1)+"</em></div>")+"</div>"}
 /* Was ist gemessen, was geschätzt, was angenommen? */
 function dataKey(q){const rent=q.focus==="rent",inv=q.path==="inv",ix=IXQ(),row=(k,t)=>"<li><b>"+T(k)+"</b><span>"+t+"</span></li>";
-  return "<div class='card dkey'><p class='q'>"+T("So liest du die Zahlen")+"</p><ul>"+
+  return "<details class='card dkey'><summary>"+T("So liest du die Zahlen")+"</summary><ul>"+
     row("Beobachtet",rent?T("Durchschnittliche Miete einer 4-Zimmer-Wohnung, {0}. Quelle: BFS.",yRentP()):T("Median der tatsächlichen Verkaufspreise, neuste Werte {0}. Quelle: Statistisches Amt Kanton Zürich.",HY1)+(inv?" "+T("Wertsteigerung: Trend {0}–{1}, keine Prognose.",2008,HY1):""))+
     (ix?row("Schätzung|Titel",T(rent?"Miete auf {0} hochgerechnet mit dem BFS-Mietpreisindex.":"≈ Preis auf {0} hochgerechnet mit dem BFS-Immobilienpreisindex.",ix)+(inv?" "+T("Mietrendite aus Miete und Preisniveau; ≈ steht, wo das BFS keine Miete ausweist.")+" "+T("Ohne Unterhalt, Leerstand und Steuern."):"")):"")+
-    (rent?"":row("Annahme",T(inv?"Höchstpreis nach üblicher Bankregel: 25 % Eigenkapital, 5 % kalkulatorischer Zins.":"Budget nach üblicher Bankregel: 20 % Eigenmittel, 5 % kalkulatorischer Zins.")))+"</ul></div>"}
+    (rent?"":row("Annahme",T(inv?"Höchstpreis nach üblicher Bankregel: 25 % Eigenkapital, 5 % kalkulatorischer Zins.":"Budget nach üblicher Bankregel: 20 % Eigenmittel, 5 % kalkulatorischer Zins.")))+"</ul></details>"}
 /* Karte und Liste nach dem gewählten Schwerpunkt bzw. der Sortierung einfärben (Luca 22.12.2026: «best middle weakest verstehe ich nicht,
    ich sehe keine Farbe»). Gibt [Art, Bezeichnung, Modus, besser wenn] oder null (Sortierung ohne eindeutiges «besser»). */
 function sortCrit(q){const k={price:"price",tax:"tax",growth:"growth",time:"time",rentc:"rent",ret:"ret",rent:"ry",m2:"m2"}[S.sort];if(!k)return null;
