@@ -210,7 +210,7 @@ html[data-foc=afford] #dsec .dblk:not(#db0),html[data-foc=rent] #dsec .dblk:not(
 .psb i{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:var(--card);border:3px solid var(--ink);transform:translate(-50%,-50%)}
 .psl{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:6px;line-height:1.25}.psl span:last-child{text-align:right}
 .kv .psx{font-size:.8rem;margin:6px 0 0;color:var(--ink)}
-.loc{display:flex;gap:14px;align-items:center;padding:12px 16px 12px 12px}.loc svg{width:50%;max-width:220px;height:auto;flex:none}
+.loc{display:flex;gap:14px;align-items:center;padding:12px 16px 12px 12px}.loc svg{width:50%;max-width:220px;height:auto;flex:none}.loc>div{min-width:0;overflow-wrap:anywhere;hyphens:auto}
 .loc path{fill:var(--na);stroke:var(--card);stroke-width:2}.loc path.city{fill:color-mix(in srgb,var(--na) 70%,var(--muted))}.loc path.me{fill:var(--accent);stroke:var(--ink);stroke-width:5}
 .loc circle{fill:var(--ink);stroke:var(--card);stroke-width:5}.loc circle.ring{fill:none;stroke:var(--accent);stroke-width:9;opacity:.9;animation:pulse 1.6s ease-out 2}
 @keyframes pulse{0%{opacity:0;stroke-width:30}100%{opacity:.9;stroke-width:9}}@media (prefers-reduced-motion:reduce){.loc circle.ring{animation:none}}.loc small{display:block;color:var(--muted);font-size:.78rem}.loc b{display:block;font-size:1.1rem;margin:2px 0}.loc span{display:block;font-size:.9rem}
@@ -642,7 +642,7 @@ const isCity=b=>b==="261";
 /* ---------------- Navigation (Hash-Routen, Browser-Zurück funktioniert) ---------------- */
 /* Jeder Eintrag im Browser-Verlauf merkt sich die Seite davor (history.state.p, null = keine). So stimmt «vorherige Seite» auch nach Zurück, Vorwärts und Neuladen. */
 let CUR=null,CG=null,REP;const prev=()=>history.state&&typeof history.state.p==="string"?history.state.p:null;
-/* state.g: «Hauspreis prüfen» von einer Gemeinde aus, b = Gemeinde, d = Schritte zurück bis zu ihrer Seite (0 = nicht im Verlauf) */
+/* state.g: «Wohnungspreis prüfen» von einer Gemeinde aus, b = Gemeinde, d = Schritte zurück bis zu ihrer Seite (0 = nicht im Verlauf) */
 function track(h){if(!history.state||!("p" in history.state)){const r=REP!==undefined,p=r?REP:CUR,x=/^wohnung\/neu\/(\d{1,5})$/.exec(h);
     history.replaceState({p,g:x?{b:x[1],d:p==="gemeinde/"+x[1]?1:0}:CG&&/^wohnung(\/|$)/.test(h)?{b:CG.b,d:CG.d&&CG.d+(r?0:1)}:null},"")}
   REP=undefined;CG=history.state.g||null;CUR=h}
@@ -765,10 +765,10 @@ function vHome(sub){const h=homeGet();
   return vHomeReport(h)}
 
 /* 1. Adresse finden (Suche oder Standort) */
-/* «Hauspreis prüfen» von einer Gemeinde aus (#wohnung/neu/<BFS>): Gemeinde und Weg zurück bleiben bis zum Bericht erhalten */
+/* «Wohnungspreis prüfen» von einer Gemeinde aus (#wohnung/neu/<BFS>): Gemeinde und Weg zurück bleiben bis zum Bericht erhalten */
 function homeFrom(){const g=history.state&&history.state.g;return g&&Object.hasOwn(DATA.m,g.b)?g:null}
 function vHomeFind(hasHome){const g=/^#\/?wohnung\/neu\//.test(location.hash)&&homeFrom(),gn=g?DATA.m[g.b].n:"";setTop(g?"gemeinde/"+g.b:hasHome?"wohnung":null,g?"Zurück":hasHome?"Meine Wohnung":"");
-  $("view").innerHTML=(g?"<h2 class='t2'>"+Kaufen.t("Hauspreis prüfen")+". <span id='hgm'>"+esc(gn)+"</span></h2>":T2(T("Meine Wohnung"),T("Wert schätzen")))+
+  $("view").innerHTML=(g?"<h2 class='t2'>"+Kaufen.t("Wohnungspreis prüfen")+". <span id='hgm'>"+esc(gn)+"</span></h2>":T2(T("Meine Wohnung"),T("Wert schätzen")))+
     "<div class='card'><label class='q' for='adr'>"+T("Adresse")+"</label><div class='field'><input id='adr' autocomplete='off' placeholder='"+esc(g?T("Strasse Nr., {0}",gn):T("Strasse Nr., Ort"))+"'></div><div id='sug' class='sug' role='listbox'></div>"+
     "<div class='btns' style='margin-top:12px'><button class='sec' id='loc' type='button'>📍 "+T("Meinen Standort verwenden")+"</button></div>"+
     "<p class='hint'>🔒 "+T("Kein Konto, keine E-Mail. Deine Wohnung und alle Angaben bleiben nur auf diesem Gerät.")+"</p></div><div id='bres'></div>";
@@ -2441,6 +2441,9 @@ function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateDat
 
 /* ---------------- Gemeindedetail ---------------- */
 /* Balken mit Skala: y-Achse ab 0 in CHF, ein Balken pro Jahr 2008–2025, fehlende Jahre markiert */
+/* Wie gut ist der Preis belegt? (28.12.2026) Jahr des Preises und Zahl der letzten 10 Jahre mit veröffentlichtem Median; nur gezählt, nichts gerechnet */
+const PTHIN=3;
+function pSure(s,pr){let k=0;for(let y=HY1-9;y<=HY1;y++)if(s[y])k++;return k<=PTHIN?T("≈ Preis aus {0} · nur {1} von 10 Jahren mit Preis",pr.y,k):T("Preis aus {0} · {1} von 10 Jahren mit Preis",pr.y,k)}
 function priceChart(s,pr){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);const PJ=pr&&pr.ix!==1&&IXQ()?pr:null,vals=ys.map(y=>s[y]||null).filter(Boolean).concat(PJ?[PJ.v]:[]);
   if(!vals.length)return "<p>"+NA_()+"</p>";
   /* viewBox = tatsächliche Breite (Seitenrand 2×36 px), damit 12 px Schrift auch auf schmalen Handys 12 px bleibt */
@@ -2473,10 +2476,11 @@ function priceChart(s,pr){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);cons
   const xl=(PJ?[2008,2012,2016,2020].filter(y=>X(ys.indexOf(y))+bw/2+2*FS*.62<pjl):[2008,2012,2016,2020,2025]).map(y=>{const e=y===2025;return "<text x='"+(X(ys.indexOf(y))+(e?bw+1:bw/2))+"' y='"+(H-6)+"' text-anchor='"+(e?"end":"middle")+"' class='ax'>"+y+"</text>"}).join("")+
     (PJ?"<text x='"+(X(ys.length)+bw+1)+"' y='"+(H-6)+"' text-anchor='end' class='ax'>"+esc(IXQ())+"</text>":"");
   const last=Math.max(...Object.keys(s).map(Number).filter(y=>y<=2025));
-  return "<svg class='pchart' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+T("Medianpreis pro Jahr in CHF")+"'>"+g+av+bars+pj+gl+(TR?"<path class='trd' d='"+ys.map((y,i)=>(i?"L":"M")+(X(i)+bw/2).toFixed(1)+","+Y(TR.fit(y)).toFixed(1)).join(" ")+"'/><text class='avt' x='"+(W-R)+"' y='"+FS+"' text-anchor='end'>"+T("Trend {0} pro Jahr",(FEW?"≈ ":"")+(TR.pa>=0?"+":"")+(Math.round(10*TR.pa)/10).toLocaleString(LOC())+" %")+(FEW?" · "+T("aus {0} Jahren",TR.n):"")+"</text>":"<text class='avt no' x='"+(W-R)+"' y='"+FS+"' text-anchor='end'>"+T("Wachstum")+": "+gNone()+"</text>")+xl+"</svg>"+"<p class='hint' id='pv'>"+T("{0}: Median {1}",last,kchf(s[last]))+"</p>"+
+  return "<svg class='pchart' viewBox='0 0 "+W+" "+H+"' role='img' aria-label='"+T("Medianpreis pro Jahr in CHF")+"'>"+g+av+bars+pj+gl+(TR?"<path class='trd' d='"+ys.map((y,i)=>(i?"L":"M")+(X(i)+bw/2).toFixed(1)+","+Y(TR.fit(y)).toFixed(1)).join(" ")+"'/><text class='avt' x='"+(W-R)+"' y='"+FS+"' text-anchor='end'>"+T("Trend {0} pro Jahr",(FEW?"≈ ":"")+(TR.pa>=0?"+":"")+(Math.round(10*TR.pa)/10).toLocaleString(LOC())+" %")+(FEW?" · "+T("aus {0} Jahren",TR.n):"")+"</text>":"<text class='avt no' x='"+(W-R)+"' y='"+FS+"' text-anchor='end'>"+T("Wachstum")+": "+gNone()+"</text>")+xl+"</svg>"+"<p class='hint' id='pv'>"+T("{0}: Median {1}",last,kchf(s[last]))+"</p>"+(pr?"<p class='hint' id='psure'>"+pSure(s,pr)+"</p>":"")+
     /* Erklärungen eingeklappt (Luca 22.12.2026: «zu viel Text») */"<details class='calc'><summary>"+T("Details")+"</summary>"+(TR?"<p class='hint'>"+T("Linie: Trend 2008–2025, gleichmässiges Wachstum pro Jahr, das am besten zu allen Jahrespreisen passt. Gleich gerechnet wie bei «Wo hat sich Kaufen gelohnt?».")+(TR.o.length?" "+T("Ausreisser (mehr als 30 % neben der Linie): {0}.",TR.o.join(", ")):"")+"</p>":"")+
     (TV?"":"<p class='hint'>"+(FEW?T("Nur {0} von {1} Jahren haben genug Verkäufe für einen Preis. Das Wachstum ist darum ungenauer (≈) und zählt nicht für Ranglisten und Bruttorendite.",TR.n,ys.length):T("Für ein Wachstum braucht es Preise aus mindestens {0} Jahren, davon eines in 2008–2010 und eines in den letzten drei Jahren.",GFEW))+"</p>")+
     (PJ?"<p class='hint'>"+T("Heller Balken: Median {0} auf {1} indexiert (BFS-Immobilienpreisindex), noch keine Verkaufszahlen.",PJ.y,IXQ())+"</p>":"")+
+    (pr?"<p class='hint'>"+T("Gezählt sind die Jahre {0}–{1}. Je mehr Jahre mit genug Verkäufen, desto verlässlicher ist der Preis. Bei höchstens {2} Jahren steht ≈.",HY1-9,HY1,PTHIN)+"</p>":"")+
     "<p class='hint'>"+T("Kleine graue Markierung: Jahr mit zu wenigen Verkäufen, kein veröffentlichter Wert. Jeder Balken ist der Median aller Verkäufe dieses Jahres – die Mischung der verkauften Objekte ändert sich, darum schwanken einzelne Jahre.")+"</p>"+"</details>"}
 /* Lage im Kanton: kleine Karte mit der Gemeinde hervorgehoben, Zürich HB als Punkt, Luftlinie und Himmelsrichtung */
 function locator(b){const M=DATA.meta.map,n=esc(DATA.m[b].n);
@@ -2542,7 +2546,8 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
     (rent?"":"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div><div id='wert' hidden></div>")+
     "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
     "<div id='alltag' hidden></div>"+locator(b)+
-    (rent?"":"<a class='ghp' href='#wohnung/neu/"+b+"'>"+Kaufen.icon("tag")+"<span>"+Kaufen.t("Hauspreis prüfen")+"</span></a>")+
+    /* nur bei Wohnungen: für Häuser gibt es keine Schätzung (homeValue), darum keine Taste (28.12.2026) */
+    (rent||t==="efh"?"":"<a class='ghp' href='#wohnung/neu/"+b+"'>"+Kaufen.icon("tag")+"<span>"+Kaufen.t("Wohnungspreis prüfen")+"</span></a>")+
     "<details class='card more'><summary>"+T("Alle Zahlen und Quellen")+"</summary>"+
     (!rent&&fit?"<p class='rm gbud'>"+fit+"</p>":"")+Netz.modLine(b,t)+glance(b,t)+
     "<div class='kv'>"+
