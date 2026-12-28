@@ -1,0 +1,14 @@
+// «Reisezeit zu»: Zürich HB und Flughafen bleiben beim Tippen wählbar, auch wenn die Adresssuche antwortet (Befund Katelyn 28.12.2026).
+// Aufruf: PW=… CHROME=… URL=http://localhost:8765/ node uat/kaufen_ziel_check.js
+const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/';
+let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
+const W=[['en','Zurich Airport','apt'],['en','airport','apt'],['en','ZRH','apt'],['en','Zurich main station','hb'],['de','Flughafen','apt'],['de','Zürich Flughafen','apt'],['de','Zürich HB','hb'],['fr','aéroport','apt'],['it','aeroporto','apt'],['es','aeropuerto','apt']];
+(async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
+ for(const [l,v,k] of W){const c=await b.newContext({viewport:{width:390,height:844},locale:l+'-CH'}),p=await c.newPage(),err=[],t=l+' «'+v+'» ';p.on('pageerror',e=>err.push(e.message));
+  await c.route('**/*',r=>{const u=r.request().url();if(u.startsWith(URL))return r.continue();if(/SearchServer/.test(u))return r.fulfill({json:{results:[{attrs:{label:'Rue de Zurich 1 <b>2504 Biel/Bienne</b>',lat:47.1,lon:7.2}},{attrs:{label:'Rue de Zurich 1 <b>1201 Genève</b>',lat:46.2,lon:6.1}}]}});return r.abort()});
+  await c.addInitScript(x=>localStorage.setItem('apurion.lang',x),l);await p.goto(URL);await p.waitForSelector('#intro .kin');await p.evaluate(()=>{S.q=Object.assign({},DEF,{path:'live',focus:'rent',rmax:2500,dest:'win'});save();location.hash='filter'});
+  await p.waitForSelector('[data-dq]');await p.click('[data-dq]');await p.fill('[data-dq]',v);await p.waitForTimeout(900);
+  const o=await p.$$eval('.kds button',e=>e.map(x=>x.dataset.dk||x.textContent));ok(o[0]===k,t+'zuerst '+JSON.stringify(o));ok(!o.some(x=>/Biel|Genève/.test(x))||v.length<=6,t+'keine fremden Adressen '+o);
+  const q=await p.$(`.kds [data-dk="${k}"]`);if(q){await q.click();await p.waitForTimeout(400);ok(await p.evaluate(()=>S.q.dest)===k,t+'gewählt '+await p.evaluate(()=>S.q.dest))}else ok(false,t+'nicht wählbar');ok(!err.length,t+err[0]);await c.close()}
+ {const c=await b.newContext({viewport:{width:390,height:844}}),p=await c.newPage();await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());await c.addInitScript(()=>localStorage.setItem('apurion.lang','de'));await p.goto(URL);await p.waitForSelector('#intro .kin');await p.evaluate(()=>{S.q=Object.assign({},DEF,{path:'live',focus:'afford'});save();location.hash='filter'});await p.waitForSelector('[data-dq]');await p.click('[data-dq]');await p.fill('[data-dq]','Uster');await p.waitForTimeout(600);ok((await p.$$('.kds [data-dk]')).length===0,'Uster ohne feste Ziele');await c.close()}
+ await b.close();console.log(`${n-f}/${n}`);process.exit(f?1:0)})();
