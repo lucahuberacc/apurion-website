@@ -1,0 +1,17 @@
+// Neue Miete = bestehende Miete (BFS) auf heute hochgerechnet plus 20 %, überall gleich und als Schätzung erkennbar; Mietrendite rechnet weiter mit BFS-Werten (Luca 28.12.2026).
+// Aufruf: PW=… CHROME=… URL=http://localhost:8765/ [OUT=/tmp/bilder] node uat/index_neumiete_check.js
+const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/',OUT=process.env.OUT;
+let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
+const W={de:['Neue Miete','geschätzt'],en:['New rent','estimated'],fr:['Nouveau loyer','estimé'],it:['Nuovo affitto','stimato'],es:['Alquiler nuevo','estimado']},B='230';
+(async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
+ for(const l of Object.keys(W))for(const w of [320,390]){const c=await b.newContext({viewport:{width:w,height:844},locale:l+'-CH',reducedMotion:'reduce'}),p=await c.newPage(),err=[],t=l+' '+w+' ';p.on('pageerror',e=>err.push(e.message));
+  await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());await c.addInitScript(x=>localStorage.setItem('apurion.lang',x),l);await p.goto(URL);await p.waitForSelector('#intro .kin');
+  const v=await p.evaluate(b=>{const m=DATA.m[b],r=m.rent.r4,i=rIx(RYR());return{neu:rentCHF(m),soll:Math.round(r*i*1.2/10)*10,alt:r,txt:'CHF '+num0(rentCHF(m)),altT:num0(r),ry:yMap()[b].y,ryS:rentYears(m,'etw')}},B);
+  ok(v.neu===v.soll&&v.neu>v.alt*1.15,t+'Rechnung '+JSON.stringify(v));ok(await p.evaluate(b=>{const m=DATA.m[b],y=rentYears(m,'etw'),p=latest(m,'etw');return Math.abs(y-Math.round(10*p.v/(12*m.rent.r4*rIx(RYR())))/10)<.001},B),t+'Jahresmieten mit BFS-Wert');
+  const cut=()=>p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1||[...document.querySelectorAll('.kgp b,.kgp small,.g3 b,.g3 small,.gd .wide b')].some(e=>e.getClientRects().length&&e.scrollWidth>e.clientWidth+1));
+  // Budget genau auf der neuen Miete: Gemeinde passt, 10 Franken weniger: passt nicht mehr
+  const drin=x=>p.evaluate(([x,b])=>{S.q=Object.assign({},DEF,{path:'live',focus:'rent',rmax:x});return compute().ok.some(z=>z.b===b)},[x,B]);ok(await drin(v.neu)&&!(await drin(v.neu-10)),t+'Filter');
+  await p.evaluate(()=>{S.q=Object.assign({},DEF,{path:'live',focus:'rent',rmax:9000});save();location.hash='liste'});await p.waitForSelector('.kgp');const L=await p.$$eval('.kgp',e=>e.map(x=>x.innerText));ok(L.length>10&&L.every(x=>x.includes('≈')&&x.includes(W[l][0])&&x.includes(W[l][1])),t+'Liste '+L[0]);ok(!(await cut()),t+'Liste abgeschnitten');if(OUT)await p.screenshot({path:`${OUT}/neu-liste-${l}-${w}.png`});
+  await p.evaluate(b=>{location.hash='gemeinde/'+b},B);await p.waitForSelector('.g3');const G=await p.evaluate(()=>({g:document.querySelector('.g3').innerText,a:document.querySelector('#view').textContent}));ok(G.g.includes(W[l][0])&&G.g.replace(/\s/g,' ').includes(v.txt.replace(/\s/g,' ')),t+'Kennzahl '+G.g);ok(G.a.includes(v.altT)&&(l==='de'||!/Bestehende Mieten/.test(G.a)),t+'bestehende Miete steht dabei');ok(!(await cut()),t+'Gemeinde abgeschnitten');if(OUT)await p.screenshot({path:`${OUT}/neu-gem-${l}-${w}.png`});
+  await p.evaluate(()=>{location.hash='karte/zh/miete'});await p.waitForTimeout(200);ok(await p.evaluate(b=>{MS.l='miete';return mVal(b)},B)===v.neu,t+'Karte gleich');ok(!err.length,t+err[0]);await c.close()}
+ await b.close();console.log(`${n-f}/${n}`);process.exit(f?1:0)})();

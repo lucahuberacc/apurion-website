@@ -21,6 +21,10 @@ for(const v of ['8200','1003','5000','8280','9999']){await typ(v);const t=await 
   ok(t.length===1&&t[0]==='Zu weit von Zürich entfernt','«'+v+'» zeigt «Zu weit»: '+JSON.stringify(t))}
 await p.click('h2, .kauf h1, body',{position:{x:5,y:5}}).catch(()=>{});await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(600);
 ok((await p.$$eval('.kds p',e=>e.map(x=>x.textContent))).includes('Zu weit von Zürich entfernt'),'Hinweis bleibt nach dem Verlassen des Felds');
+/* «Kloten»: Gemeinde vor dem Flughafen; «Zürich» und «Flughafen»: feste Ziele bleiben vorne (Prüflauf 28.12.2026) */
+L=await typ('Kloten');ok(L[0]&&L[0].t.startsWith('Kloten')&&L.some(x=>/Flughafen/.test(x.t)),'«Kloten»: Gemeinde zuerst, Flughafen danach: '+JSON.stringify(L.map(x=>x.t)));
+L=await typ('Flughafen');ok(L[0]&&/Flughafen/.test(L[0].t),'«Flughafen»: Flughafen zuerst: '+JSON.stringify(L.map(x=>x.t)));
+L=await typ('Zürich');ok(L[0]&&/Zürich HB/.test(L[0].t),'«Zürich»: Zürich HB zuerst: '+JSON.stringify(L.map(x=>x.t)));
 await typ('8816');await p.click('.kds button[data-db="295"]');await p.waitForTimeout(1200);
 ok(await p.inputValue('[data-dq]')==='8816 Hirzel','Auswahl steht im Feld');
 ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('apurion.buy')||'{}').dest)==='g295','Ziel = Gemeinde Horgen');
