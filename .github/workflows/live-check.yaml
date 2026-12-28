@@ -1,0 +1,43 @@
+name: live-check
+# Prüft die echte Seite apurion.com mit Chromium und WebKit (Technik von Safari): nach jeder Veröffentlichung, täglich und auf Knopfdruck (Luca 27.12.2026).
+on:
+  push:   # «workflow_run» startet bei der eingebauten Pages-Veröffentlichung nicht; der Test wartet selbst, bis die neue Fassung ausgeliefert ist
+    branches: [main]
+    paths: ["index.html", "kaufen.js", "netz.js", "demo-i18n.js", "sw.js", "uat/live_site.js", ".github/workflows/live-check.yaml"]
+  schedule:
+    - cron: "37 6 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths: ["uat/live_site.js", ".github/workflows/live-check.yaml"]
+permissions:
+  contents: read
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-24.04   # WebKit braucht Pakete, die es auf neueren Abbildern noch nicht gibt
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm i -q --no-save playwright@1.56.1 && npx playwright install --with-deps chromium webkit
+      - name: Stand von main zum Vergleich
+        run: mkdir -p "$RUNNER_TEMP/ref" && for f in index.html kaufen.js netz.js demo-i18n.js sw.js; do if git cat-file -e origin/main:$f 2>/dev/null; then git show origin/main:$f > "$RUNNER_TEMP/ref/$f"; fi; done   # neue Datei: im PR noch nicht auf main
+      - name: Live-Seite prüfen
+        run: node uat/live_site.js
+        env:
+          URL: https://apurion.com/
+          REF: ${{ runner.temp }}/ref
+          OUT: live-out
+          PRINT: "1"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-check
+          path: live-out
+          retention-days: 7
