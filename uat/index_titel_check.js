@@ -1,7 +1,7 @@
 // Titel in zwei Tönen (Luca 28.12.2026): Schwarz + Grau in einer Zeile, übersetzt, nichts ragt heraus, Grau gut lesbar.
 // Aufruf: PW=… CHROME=… URL=http://localhost:8765/ node uat/index_titel_check.js
 const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/';
-let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
+let n=0,f=0,gross=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  for(const l of ['de','en','fr','it','es'])for(const w of [320,390])for(const scheme of l==='de'?['light','dark']:['light']){const c=await b.newContext({viewport:{width:w,height:780},locale:l+'-CH',colorScheme:scheme,reducedMotion:'reduce'});
   await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());await c.addInitScript(l=>{localStorage.setItem('apurion.lang',l);localStorage.setItem('apurion.saved','["230","198"]')},l);
@@ -12,6 +12,9 @@ let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
     return{gray:g.textContent.trim(),same:s.fontSize===a.fontSize&&s.fontWeight===a.fontWeight,diff:s.color!==a.color,k:K(s.color,bg),wide:document.documentElement.scrollWidth-innerWidth,out:Math.max(...[...g.getClientRects()].map(x=>x.right))-innerWidth}},h);
    ok(r.gray&&r.same&&r.diff,t+'zwei Töne '+JSON.stringify(r));ok(r.k>=4.5,t+'Kontrast '+r.k.toFixed(2));ok(r.wide<=0&&r.out<=0,t+'ragt heraus '+r.wide+' '+r.out);
    if(l!=='de')ok(!/Zinsen|Vergleich|schätzen|Antworten|Gemeinden/.test(r.gray),t+'übersetzt '+r.gray)}
+  /* die Farbklasse t2 (mittleres Drittel) heisst gleich wie die Titelklasse: Zahlen dürfen nicht so gross wie Titel werden */
+  for(const h of ['favoriten','gemeinde/230','gemeinde/198']){await p.evaluate(h=>{S.q=Object.assign({},DEF,{path:'live',focus:'afford',eq:400000});location.hash=h},h);await p.waitForSelector(h[0]==='f'?'.cmpx':'.gd');await p.waitForTimeout(150);
+   const g=await p.evaluate(()=>{document.querySelectorAll('#view details').forEach(d=>d.open=true);const F=c=>[...document.querySelectorAll('#view .'+c+':not(h2)')].map(e=>parseFloat(getComputedStyle(e).fontSize));return{t:Math.max(0,...F('t2')),n:F('t2').length,o:Math.max(0,...F('t1'),...F('t3'))}});ok(!g.n||g.t<=Math.max(g.o,18),`${l} ${w} #${h}: mittleres Drittel zu gross `+JSON.stringify(g));gross+=g.n}
   ok(!err.length,l+' Fehler '+err[0]);await c.close()}
  // Kanton sofort sichtbar, Suche ehrlich als «nur Zürich» bezeichnet, immer Resultate (Luca 28.12.2026)
  for(const l of ['de','en','fr','it','es'])for(const [w,h] of [[320,568],[390,600]]){const c=await b.newContext({viewport:{width:w,height:h},locale:l+'-CH',reducedMotion:'reduce'});await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());
@@ -29,4 +32,5 @@ let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
   /* alte gespeicherte Grenzen filtern nicht unsichtbar weiter */
   ok(await p.evaluate(()=>{const q=cleanQ(Object.assign({},DEF,{path:'live',focus:'afford',tax:80,gmin:9}));return q.tax==null&&q.gmin==null&&cleanQ(Object.assign({},DEF,{path:'live',focus:'rent',near:{b:'230',l:'x'}})).near==null}),t+'alte Grenzen weg');
   ok(!err.length,t+'Fehler '+err[0]);await c.close()}
+ ok(gross>5,'mittleres Drittel kommt vor');
  await b.close();console.log((n-f)+'/'+n);process.exit(f?1:0)})().catch(e=>{console.log('FAIL '+e.message);process.exit(1)});
