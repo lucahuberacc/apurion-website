@@ -439,7 +439,7 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
 .mdots{display:flex;justify-content:center;gap:7px;margin:10px 0 0}.mdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.mdots i.on{background:var(--ink);opacity:.7}
 /* Kapitelkopf Wohnen/Investieren kompakt, erstes Thema direkt darunter (Wunsch Luca 20.12.2026: zu viel Leerraum) */
 #dsec,#dsec2{padding-top:28px;padding-bottom:20px}#dsec>.pvhd,#dsec2>.pvhd{margin-bottom:0}#dsub{display:none}
-.pvb>.dblk:first-child{min-height:calc(var(--av) - 70px);justify-content:flex-start;padding-top:14px}
+.pvb>.dblk:first-child{min-height:0;justify-content:flex-start;padding-top:14px}
 .dblk{box-sizing:border-box;min-height:var(--av);display:flex;flex-direction:column;justify-content:center;margin:0;padding:20px 0}
 .dblk+.dblk{margin-top:0;padding-top:32px}
 .dblk>.dey{margin:0 0 2px}.dblk>.dbh{font-size:clamp(1.45rem,6vw,1.9rem);margin:0 0 4px}
@@ -488,7 +488,7 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
 .swp{text-align:center;margin:14px 0 0}
 .lvt{margin:2px 0 10px}.lvt button{min-height:40px;padding:7px 8px}.lgrid[data-v=list] .lmapd,.lgrid[data-v=map] .lgl{display:none}.lgrid .lmapd{padding:14px 18px}.lgrid .lmap{margin:0}.lgrid .lmap svg{max-height:52vh}
 @media (min-width:900px){.lvt{display:none}.lgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}.lgrid[data-v] .lmapd,.lgrid[data-v] .lgl{display:block}.lgrid .lmapd{position:sticky;top:calc(var(--hh,100px) + 12px);margin:0}}
-.row .why span{white-space:normal}p.nextp{margin:6px 2px 0;padding:0;background:none;font-size:.8rem;color:var(--muted)}.card>p.q:first-child{margin-top:0}.lgl .row{align-items:flex-start}.lgl .row .rp .rm{font-size:.78rem;font-weight:500}@media (min-width:900px){.offbar{max-width:1040px}}.favbar[hidden]{display:none}
+.row .why span{white-space:normal}p.nextp{margin:6px 2px 0;padding:0;background:none;font-size:.8rem;color:var(--muted)}.card>p.q:first-child{margin-top:0}.lgl .row:not(.fcard){align-items:flex-start}.lgl .row .rp .rm{font-size:.78rem;font-weight:500}@media (min-width:900px){.offbar{max-width:1040px}}.favbar[hidden]{display:none}
 .ifx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.ifx>div{background:var(--field);border-radius:10px;padding:7px 9px}.ifx small,.ifx em{display:block;font-style:normal;font-size:.72rem;line-height:1.25;color:var(--muted)}.ifx b{display:block;font-size:.98rem}.ifx b.na{font-size:.82rem;font-weight:500}
 .dkey summary{font-weight:600;cursor:pointer}.dkey ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.dkey li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;font-size:.84rem;line-height:1.4}.dkey li span{color:var(--muted)}
 .rsrc{margin:6px 0 0;font-size:.74rem;color:var(--muted)}.tabbar button{padding:1px 2px}
@@ -2503,18 +2503,18 @@ function locWire(b){const M=DATA.meta.map,me=document.querySelector(".loc .me");
   const dirs=["östlich","nordöstlich","nördlich","nordwestlich","westlich","südwestlich","südlich","südöstlich"],a=Math.atan2(-dy,dx);
   const d=dirs[(Math.round(a/(Math.PI/4))+8)%8];
   $("ldist").textContent=T("≈ {0} km {1} von Zürich HB (Luftlinie)",Math.max(1,Math.round(km)),T(d))}
-function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCHF(m):null,t=q.type,pr=latest(m,t),la=lastAny(m,t),P=S.q?maxPrice(S.q.eq,S.q.inc):null;
+function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCHF(m):null,t=q.type,pr=latest(m,t),la=lastAny(m,t),P=S.q?qPm(S.q,b):null;
   const fromFav=STACK[STACK.length-2]==="favoriten";
   setTop(fromFav?"favoriten":S.q?"liste":"",fromFav?"Favoriten":S.q?"Liste":"Start",S.q&&!fromFav?sIdx("results"):0);
   const hist=priceChart(m[t]||{},pr);
   const sv=S.saved.includes(b);
   $("view").innerHTML=(m.ph?"<div class='dimg' data-bg=\""+esc(m.ph.src)+"\"><span class='credit'>"+T("Foto:")+" "+(httpsUrl(m.ph.page)?"<a href='"+esc(httpsUrl(m.ph.page))+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>":esc(m.ph.by||"Wikimedia Commons"))+", "+esc(m.ph.lic||"")+"</span></div>":"")+
     "<div style='display:flex;align-items:center;gap:8px'><h2 style='flex:1'>"+esc(m.n)+"</h2><button class='heart' id='sv' aria-label='"+T(sv?"Von der Merkliste entfernen":"Merken")+"'>"+(sv?"♥":"♡")+"</button></div>"+
-    (rent?(rn!=null?"<p class='rm' style='margin:0 0 6px'>"+(rn<=q.rmax?"✓ "+T("{0} unter deinem Budget","CHF "+num0(q.rmax-rn)):T("{0} über deinem Budget","CHF "+num0(rn-q.rmax)))+"</p>":""):P&&pr?"<p class='rm' style='margin:0 0 6px'>"+(pr.v<=P?"✓ "+T(pr.ix!==1?"Preis (indexiert) unter deinem geschätzten Maximalpreis von {0}":"Median unter deinem geschätzten Maximalpreis von {0}",kchf(P)):T(pr.ix!==1?"Preis (indexiert) über deinem geschätzten Maximalpreis von {0}":"Median über deinem geschätzten Maximalpreis von {0}",kchf(P)))+"</p>":"")+
+    (rent?(rn!=null?"<p class='rm' style='margin:0 0 6px'>"+(rn<=q.rmax?"✓ "+T("{0} unter deinem Budget","CHF "+num0(q.rmax-rn)):T("{0} über deinem Budget","CHF "+num0(rn-q.rmax)))+"</p>":""):P&&pr?"<p class='rm' style='margin:0 0 6px'>"+(pr.v<=P?"✓ "+T("{0} unter deinem Budget",kchf(P-pr.v)):T("{0} über deinem Budget",kchf(pr.v-P)))+"</p>":"")+
     glance(b,t)+
     locator(b)+
     (rent?"":"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+hist+"</div>"+
-    (t==="etw"&&!isBuy(S.q)?yieldCard(b):""))+
+    (t==="etw"&&!S.q?yieldCard(b):""))+
     "<details class='card more'><summary>"+T("Alle Zahlen, Erklärungen und Quellen")+"</summary>"+
     "<div class='kv'>"+
       (rent?(rn!=null?"<div class='wide'><small>"+T("Miete 4 Zimmer pro Monat")+"</small><b>"+rentTxt(m)+"</b><span>"+T("Miete 4 Zimmer: CHF {0} pro Monat (BFS, Stand {1}).",num0(m.rent.r4),RYR())+" "+rentNow(m.rent.r4)+"</span></div>":""):"<div class='wide"+tcl(tier("price",b,t,"pt"))+"'><small>"+T("Medianpreis {0}",TL[t])+" "+tbg(tier("price",b,t,"pt"))+"</small>"+(pr?"<b>"+pNow(pr)+"</b>"+(pr.ix!==1?"<span>"+T("Indexiert auf {0}: Verkaufsmedian {1} {2}, angepasst um {3} gemäss BFS-Immobilienpreisindex ({4}).",IXQ(),pr.y,kchf(pr.v0),(pr.ix>=1?"+":"")+(Math.round((pr.ix-1)*1000)/10).toLocaleString(LOC())+" %",TLP[t]+", "+T(DATA.meta.impi.types[m.it]))+"</span>":"<span>"+T("Verkäufe {0}, jede Grösse und jedes Alter",pr.y)+"</span>")+
