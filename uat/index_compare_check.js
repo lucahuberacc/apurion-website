@@ -21,12 +21,13 @@ const near=(a,b,e=.06)=>Math.abs(a-b)<=e;
   ['rent',rent,['198','230',noRent]],['inv',inv,['198','230','156','261']],['inv',{...inv,w:{growth:3,ry:1,price:0,tax:0,time:0}},['198','230','156']],['buy',buy,['261']],['buy',buy,[noPrice,'198']],['buy',buy,ids.slice(0,8)]];
  for(const [who,q,s] of cases){const t=who+' '+JSON.stringify(q&&q.w||null)+' '+s;await fav(p,q,s);
   const ks=AX[who].filter(k=>s.some(x=>score(F,k,x)!=null)),K={price:'price',rent:'price',tax:'tax',pt:'time',car:'time',ph:'ph',growth:'growth',ry:'ry'};
-  let w=Object.fromEntries(ks.map(k=>[k,1]));if(q&&q.w){const z=Object.fromEntries(ks.map(k=>[k,(k==='pt'&&q.mode==='car')||(k==='car'&&q.mode!=='car')?0:q.w[K[k]]||0]));if(ks.some(k=>z[k]))w=z}
-  const E=s.map(x=>{let a=0,g=0;const v=ks.map(k=>score(F,k,x));ks.forEach((k,i)=>{if(v[i]!=null){a+=w[k]*v[i];g+=w[k]}});return{x,v,s:g?a/g:null,no:v.filter(z=>z==null).length}}).sort((a,b)=>(b.s??-1)-(a.s??-1));
-  const R=await p.$$eval('.nzr li',L=>L.map(l=>({b:l.querySelector('button').dataset.nzgo,s:l.querySelector('strong').textContent,h:l.offsetHeight,best:l.classList.contains('best')?l.querySelector('em').textContent:'',no:(l.querySelector('.nzno')||{}).textContent||'',why:l.querySelector('small').textContent})));
+  let w=Object.fromEntries(ks.map(k=>[k,1])),frei=true;if(q&&q.w){const z=Object.fromEntries(ks.map(k=>[k,(k==='pt'&&q.mode==='car')||(k==='car'&&q.mode!=='car')?0:q.w[K[k]]||0]));if(ks.some(k=>z[k])){w=z;frei=false}}
+  const E=s.map(x=>{let a=0,g=0;const v=ks.map(k=>score(F,k,x));ks.forEach((k,i)=>{if(v[i]!=null){a+=w[k]*v[i];g+=w[k]}});const no=v.filter(z=>z==null).length;return{x,v,s:g&&!(frei&&no)?a/g:null,no}}).sort(/* ohne Gewichte: fehlt eine gezeigte Achse, gibt es keine Prozentzahl (28.12.2026) */(a,b)=>(b.s??-1)-(a.s??-1));
+  const R=await p.$$eval('.nzr li',L=>L.map(l=>({b:l.querySelector('button').dataset.nzgo,s:l.querySelector('strong').textContent,h:l.offsetHeight,best:l.classList.contains('best')?l.querySelector('em').textContent:'',em:(l.querySelector('em')||{}).textContent||'',no:(l.querySelector('.nzno')||{}).textContent||'',why:l.querySelector('small').textContent})));
   ok(R.length===s.length&&E.every(e=>{const r=R.find(z=>z.b===e.x);return r&&r.s===(e.s==null?'–':Math.round(e.s)+' %')}),t+' Prozent '+JSON.stringify(R.map(r=>[r.b,r.s]))+' soll '+JSON.stringify(E.map(e=>[e.x,e.s&&Math.round(e.s)])));
   ok(R.every((r,i)=>!i||parseInt(R[i-1].s)>=(parseInt(r.s)||0)||r.s==='–'),t+' Reihenfolge');ok(new Set(R.map(r=>r.h)).size===1,t+' Zeilen gleich hoch');
-  ok(s.length===1?!R[0].best:R[0].best==='Passt am besten'&&R.every(r=>!!r.best===(r.s===R[0].s)),t+' beste markiert');
+  ok(s.length===1||E[0].s==null?R.every(r=>!r.best):R[0].best==='Passt am besten'&&R.every(r=>!!r.best===(r.s===R[0].s)),t+' beste markiert');
+  if(frei)ok(E.every(e=>(R.find(z=>z.b===e.x).em==='Daten unvollständig')===e.no>0),t+' Unvollständige gekennzeichnet');
   ok(E.every(e=>{const r=R.find(z=>z.b===e.x);return e.no?r.no.startsWith('Keine Daten: ')&&r.no.split(',').length===e.no:!r.no}),t+' fehlende Werte genannt');
   ok(E.every(e=>{const good=ks.map((k,i)=>w[k]&&e.v[i]>200/3?k:0).filter(Boolean),m=Math.min(2,new Set(good.map(k=>k==='car'?'pt':k)).size),y=R.find(z=>z.b===e.x).why;return m?y.split(' · ').length===m:y===''||y===(ks.every(k=>w[k])?'Keine Achse im besten Drittel':'Keine gewichtete Achse im besten Drittel')}),t+' Stärken');
   const G=await p.$$eval('.nz .nzs',g=>g.map(x=>({b:x.dataset.b,d:(x.querySelector('.nzl')||{getAttribute(){return''}}).getAttribute('d'),m:[...x.querySelectorAll('.nzm')].length,tt:[...x.querySelectorAll('title')].map(z=>z.textContent)})));
@@ -63,7 +64,7 @@ const near=(a,b,e=.06)=>Math.abs(a-b)<=e;
    ok(r.ov&&r.cut&&!r.lap&&r.ch===1&&r.ro===1&&!r.clip&&!r.lg.length&&r.inf&&r.fs>11,t+' Darstellung '+JSON.stringify({...r,txt:0}));
    if(l!=='de')ok(!/Passt|Aussen|Keine|Steuern|Miete|Modell/.test(r.txt),t+' übersetzt');
    if(l!=='de')ok(!/Preis zur|Passt zu|Modellsch|Netz:|Reisezeit nach/.test(await p.evaluate(()=>document.querySelector('#view').textContent)),t+' Info übersetzt');
-   if(who==='rent')ok(!/Rendite|Preisanstieg|Kaufpreis|Modell|yield|growth|rendement|rendimento|rentabil/i.test(await p.evaluate(()=>document.querySelector('#view').textContent)),t+' ohne Preisangaben')}
+   if(who==='rent')ok(!/Rendite|Wachstum|Preisanstieg|Kaufpreis|Modell|yield|growth|croissance|crescita|crecimiento|rendement|rendimento|rentabil/i.test(await p.evaluate(()=>document.querySelector('#view').textContent)),t+' ohne Preisangaben')}
   ok(!err.length,l+' '+w+' Fehler: '+err[0]);await c.close()}
  if(OUT)for(const dark of [0,1])for(const [k,q,s] of [['2',buy,['198','230']],['4',buy,['198','230','156','118']],['4-miete',rent,['198','230','156','261']],['4-anlage',inv,['198','230','156','118']]]){const {c,p}=await open('de',390,dark);await fav(p,q,s);if(k==='4')await p.click('.nzc [aria-pressed=false]');await p.screenshot({path:`${OUT}/fav${k}-${dark?'dunkel':'hell'}.png`,fullPage:true});if(k==='2'){await p.evaluate(()=>{location.hash='gemeinde/198'});await p.waitForSelector('.nzml');await p.waitForTimeout(400);await p.screenshot({path:`${OUT}/gemeinde-${dark?'dunkel':'hell'}.png`})}await c.close()}
  await b.close();console.log((n-f)+'/'+n);process.exit(f?1:0)})().catch(e=>{console.log('FAIL '+e.stack);process.exit(1)});
