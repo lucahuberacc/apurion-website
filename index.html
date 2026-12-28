@@ -2189,6 +2189,8 @@ function sortCrit(q){const k={price:"price",tax:"tax",growth:"growth",time:"time
 function focTier(c,b,t){if(!c)return"";const r=pctl(c[0],b,t,c[2]);return r?ptier(r.p,c[3]).trim():""}
 const LFAR="color-mix(in srgb,var(--muted) 55%,var(--card))";/* weiter weg: dunkler als «Keine Daten» */
 function listResults(){const q=S.q,rent=isRent(q),inv=q.path==="inv";if(rent&&!RSORT.includes(S.sort)&&!(S.sort==="mix"&&isMix(q)))S.sort="rentc";if(!rent&&S.sort==="rentc"||isBuy(q)&&["ret","ry"].includes(S.sort))S.sort="price";
+  /* «Preis pro m²» gibt es nur für Wohnungen: nach Wechsel zu Haus (auch mit Zurück) sonst leeres Auswahlfeld und keine Ordnung (Befund Apurion 28.12.2026) */
+  if(S.sort==="m2"&&q.type!=="etw")S.sort=qSort(q);
   const R=compute(),okS=new Set(R.ok.map(x=>x.b));
   const M=qm(q),M2=qm2(q),SC=sortCrit(q),TC={t1:"var(--t1i)",t2:"var(--t2i)",t3:"var(--t3i)"};
   document.querySelectorAll(".lmap path").forEach(p=>{const b=p.dataset.b;p.style.fill=okS.has(b)?TC[focTier(SC,b,q.type)]||"var(--accent)":R.blank.has(b)?"var(--na)":R.within.has(b)?"var(--sky)":LFAR});
