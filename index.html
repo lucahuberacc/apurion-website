@@ -1546,8 +1546,8 @@ function entStart(){$("ent").onclick=e=>{const b=e.target.closest("button[data-e
   $("dsec").querySelectorAll(".dlmb[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();go("markt")});entNews()}
 function entNews(){Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const z=$("dbz"),n=$("dbn");if(!z||!n)return;
   const M=R&&R.med||{},p=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",Q=R&&R.q&&R.q.fix10&&R.q.fix10.med&&Object.keys(R.q.fix10.med).length;/* gleiche Wahl wie rateTicker */
-  const L=R&&R.fix10?[["Fest 10 Jahre",Q&&M.fix10||R.fix10],["Fest 5 Jahre",Q&&M.fix5||R.fix5],["Variabel",Q&&M.variable||R.variable]].filter(x=>x[1]&&typeof x[1].rate==="number"):[];
-  z.querySelector(".dtop").innerHTML=L.map(([l,o])=>"<li><div><span>"+T(l)+"</span><b>"+p(o.rate)+"</b></div></li>").join("");z.hidden=!L.length;
+  const L=R&&R.fix10?[["Fest 10 Jahre",Q&&M.fix10||R.fix10],["Fest 5 Jahre",Q&&M.fix5||R.fix5],["SARON-Hypothek",saron()],["Variabel",Q&&M.variable||R.variable]].filter(x=>x[1]&&typeof x[1].rate==="number").slice(0,3)/* drei Zeilen wie jeder Block; «Variabel» steht auf der Seite Markt */:[];
+  z.querySelector(".dtop").innerHTML=L.map(([l,o])=>"<li><div><span>"+T(l)+(o===SARON?" "+EST(1):"")+"</span><b>"+(o===SARON?T("ab {0}",p(o.rate)):p(o.rate))+"</b></div></li>").join("");z.hidden=!L.length;
   /* aktueller Richtsatz für 10 Jahre gleich in der Taste oben (Luca 28.12.2026) */
   const zb=document.querySelector("#ent [data-e=z]");if(zb&&L.length&&L[0][0]==="Fest 10 Jahre"){const v=p(L[0][1].rate);zb.innerHTML="<b class='erate'>"+v+"</b><span>"+T("Zinsen")+"</span>";zb.setAttribute("aria-label",T("Zinsen")+", "+T("Fest 10 Jahre")+": "+v)}
   const cs=nCut(),I=finList(F,cs).slice(0,3).map(i=>{const u=httpsUrl(i.u),t="<span>"+esc(i.t)+"</span><b>"+fdate(i.d)+"</b>";return u?"<a href='"+esc(u)+"' target='_blank' rel='noopener'>"+t+"</a>":"<div>"+t+"</div>"});
@@ -2321,6 +2321,9 @@ function fItem(it){return "<li class='ni'>"+nico("fin")+"<div class='nb'><div cl
 let RTS=null;function rateData(){const j=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
   /* ein fehlgeschlagener Abruf (z. B. während eines Deploys) wird nicht gemerkt, damit der nächste Aufruf es erneut versucht */
   return RTS||(RTS=Promise.all([j("data/rates.json"),j("data/bund.json")]).then(([r,b])=>{if(!r)RTS=null;if(r&&b&&b.now)r.bund=b;return r}))}
+/* SARON-Hypothek (Luca 28.12.2026: tiefster üblicher Wert): SARON, mindestens 0 %, plus Marge ab 0.8 % gemäss Marktübersichten vom Dezember 2026. Keine amtliche Zahl, darum «ab» und «geschätzt».
+   Von Hand gepflegt: nach «bis» verschwindet die Zeile, damit kein veralteter Zins stehen bleibt. */
+const SARON={rate:.8,m:"2026-12",bis:"2027-04-30"},saron=()=>new Date().toISOString().slice(0,10)<=SARON.bis?SARON:null;
 function rateTicker(R){if(!R||!R.fix10)return "";
   /* Richtsätze (publizierte Zinssätze am Monatsende, SNB-Erhebung ZISA_B): Median und Quartile über die Bankstellen, ungewichtet; Fallback Mittelwert, solange rates.json noch keine Quantile hat */
   const pc=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",mon=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
@@ -2331,10 +2334,10 @@ function rateTicker(R){if(!R||!R.fix10)return "";
   const q25=Q&&Q.q25&&Q.q25[cur.month]!=null?{rate:Q.q25[cur.month]}:null;
   const B=R.bund,bn=B&&B.now&&typeof B.now.y==="number"?"<p class='rbn'>"+T("Bundesobligation 10 Jahre, {0}: {1}",new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric",year:"numeric"}),"<b>"+pc(B.now.y)+"</b>")+"</p>":"";
   return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T(Q?"Festhypothek 10 Jahre, Richtsatz (Median)":"Festhypothek 10 Jahre, Richtsatz (Durchschnitt)")+"</small><b>"+pc(cur.rate)+arr+"</b></span></div>"+
-    "<div class='rtr'>"+chip("Günstigere Banken (25 %)",q25)+chip("Fest 5 Jahre",Q&&M.fix5||R.fix5)+chip("Variabel",Q&&M.variable||R.variable)+"</div>"+
+    "<div class='rtr'>"+chip("Günstigere Banken (25 %)",q25)+chip("Fest 5 Jahre",Q&&M.fix5||R.fix5)+(saron()?"<span class='rch'><small>"+T("SARON-Hypothek")+"</small><b>"+T("ab {0}",pc(SARON.rate))+"</b>"+EST(1)+"</span>":"")+chip("Variabel",Q&&M.variable||R.variable)+"</div>"+
     rChart(R,Q,sm)+bn+"<p class='rsrc'>"+T("Quelle: {0}. Stand {1}.",T("Schweizerische Nationalbank"),mon(cur.month))+"</p>"+
     "<p class='hint' style='margin:6px 0 0'>"+(Q?T("Publizierte Richtsätze der Banken am Monatsende ({0}), keine ausgehandelten Zinsen – diese liegen meist tiefer. Median und Quartile über alle meldenden Bankstellen, ungewichtet. Quelle: SNB-Datenportal.",mon(cur.month))
-      :T("Publizierte Richtsätze der Banken am Monatsende ({0}), Durchschnitt aller meldenden Bankstellen, keine ausgehandelten Zinsen – diese liegen meist tiefer. Quelle: SNB-Datenportal.",mon(cur.month)))+"</p></div>"}
+      :T("Publizierte Richtsätze der Banken am Monatsende ({0}), Durchschnitt aller meldenden Bankstellen, keine ausgehandelten Zinsen – diese liegen meist tiefer. Quelle: SNB-Datenportal.",mon(cur.month)))+"</p>"+(saron()?"<p class='hint' style='margin:6px 0 0'>"+T("SARON-Hypothek: SARON (mindestens 0 %) plus Marge der Bank, meist ab 0.8 %. Eigene Schätzung aus Marktübersichten, Stand {0}, keine Offerte. Variabel: Die Bank legt den Zins selbst fest.",mon(SARON.m))+"</p>":"")+"</div>"}
 /* Zeitreihe: Richtsatz 10 J. (Median, Band 25–75 %) und Rendite 10-jähriger Bundesobligationen (Monatsmittel), gleiche Achse in % */
 let RCH=null;
 function rChart(R,Q,sm){const B=R.bund||{},bm=Object.assign({},B.monthly||{});
