@@ -15,7 +15,7 @@ const X=[
 ["Hypothek","Mortgage","Hypothèque","Ipoteca","Hipoteca"],["Bis {0}","Up to {0}","Jusqu’à {0}","Fino a {0}","Hasta {0}"],
 ["Objektart","Property type","Type de bien","Tipo di immobile","Tipo de inmueble"],["Wohnung","Flat","Appartement","Appartamento","Piso"],["Haus","House","Maison","Casa","Casa"],["Reisezeit zu","Travel time to","Temps de trajet vers","Tempo di viaggio per","Tiempo de viaje a"],["Ort, PLZ oder Strasse","Place, postcode or street","Lieu, NPA ou rue","Luogo, NPA o via","Lugar, CP o calle"],["ÖV","Transit","TP","TP","Bus/tren"],["Auto","Car","Voiture","Auto","Coche"],
 ["Zweiter Ort","Second place","Deuxième lieu","Secondo luogo","Segundo lugar"],["Zweiten Ort entfernen","Remove second place","Supprimer le deuxième lieu","Rimuovere il secondo luogo","Quitar el segundo lugar"],["Ohne zweiten Ort","Without second place","Sans deuxième lieu","Senza secondo luogo","Sin segundo lugar"],["Ort schon gewählt","Place already selected","Lieu déjà choisi","Luogo già scelto","Lugar ya elegido"],["Flughafen","Airport","Aéroport","Aeroporto","Aeropuerto"],["Zwei Orte: Die Höchstzeit gilt für beide, sortiert wird nach dem Mittel.","Two places: the maximum time applies to both, sorting uses the average.","Deux lieux : la durée maximale vaut pour les deux, le tri suit la moyenne.","Due luoghi: il tempo massimo vale per entrambi, l’ordine segue la media.","Dos lugares: el tiempo máximo vale para ambos, se ordena por la media."],
-["Zeit bis {0}","Time to {0}","Temps jusqu’à {0}","Tempo fino a {0}","Tiempo hasta {0}"],["ÖV-Zeiten folgen, vorerst Auto","Transit times coming, car for now","Horaires TP suivront, voiture pour l’instant","Orari TP in arrivo, ora auto","Bus/tren próximamente, por ahora coche"],["Kein Treffer","No match","Aucun résultat","Nessun risultato","Sin resultados"],["Zu weit von Zürich entfernt","Too far from Zurich","Trop loin de Zurich","Troppo lontano da Zurigo","Demasiado lejos de Zúrich"],["Suche gerade nicht möglich","Search currently unavailable","Recherche momentanément indisponible","Ricerca momentaneamente non disponibile","Búsqueda no disponible ahora"],
+["Keine Reisezeiten für {0}. Es gilt weiter {1}.","No travel times for {0}. {1} still applies.","Pas de temps de trajet pour {0}. {1} reste valable.","Nessun tempo di viaggio per {0}. Resta valido {1}.","Sin tiempos de viaje para {0}. Sigue valiendo {1}."],["Zeit bis {0}","Time to {0}","Temps jusqu’à {0}","Tempo fino a {0}","Tiempo hasta {0}"],["ÖV-Zeiten folgen, vorerst Auto","Transit times coming, car for now","Horaires TP suivront, voiture pour l’instant","Orari TP in arrivo, ora auto","Bus/tren próximamente, por ahora coche"],["Kein Treffer","No match","Aucun résultat","Nessun risultato","Sin resultados"],["Zu weit von Zürich entfernt","Too far from Zurich","Trop loin de Zurich","Troppo lontano da Zurigo","Demasiado lejos de Zúrich"],["Suche gerade nicht möglich","Search currently unavailable","Recherche momentanément indisponible","Ricerca momentaneamente non disponibile","Búsqueda no disponible ahora"],
 ["Orte, PLZ und Strassen aus amtlichen Verzeichnissen des Bundes (swisstopo, geo.admin.ch). Die Reisezeit gilt bis zur Haltestelle der Gemeinde, nicht bis zur Haustüre. Auto: ohne Verkehr.","Places, postcodes and streets from official federal directories (swisstopo, geo.admin.ch). Travel time is to the municipality’s stop, not to the front door. Car: without traffic.","Lieux, NPA et rues issus des répertoires officiels de la Confédération (swisstopo, geo.admin.ch). Le temps de trajet vaut jusqu’à l’arrêt de la commune, pas jusqu’à la porte. Voiture : sans trafic.","Luoghi, NPA e vie dai registri ufficiali della Confederazione (swisstopo, geo.admin.ch). Il tempo vale fino alla fermata del comune, non fino alla porta. Auto: senza traffico.","Lugares, códigos postales y calles de los registros oficiales de la Confederación (swisstopo, geo.admin.ch). El tiempo es hasta la parada del municipio, no hasta la puerta. Coche: sin tráfico."],
 ["Zeit","Time","Temps","Tempo","Tiempo"],["{0} Min.","{0} min","{0} min","{0} min","{0} min"],["1 Gemeinde","1 municipality","1 commune","1 comune","1 municipio"],["{0} Gemeinden","{0} municipalities","{0} communes","{0} comuni","{0} municipios"],["Merken","Save","Enregistrer","Salva","Guardar"],["Nicht mehr merken","Remove","Retirer","Rimuovere","Quitar"],
 ["Kanton Zürich","Canton of Zurich","Canton de Zurich","Cantone di Zurigo","Cantón de Zúrich"],
@@ -140,7 +140,10 @@ const dq=el=>JSON.parse(el.dataset.q);
 const dOf=q=>({dest:q.dest||"hb",dn:q.dn||"",da:q.da||"",mode:q.mode,d2:cleanD2(q.d2,q.dest)});
 function setD(el,n){const live=document.contains(el),q=dOf(Object.assign(live||!Z?dq(el):dOf(Z),n));if(!dPt(q))q.mode="car";
   if(!live){if($("kst")&&Z){Object.assign(Z,q);store();push();redraw()}return}const had=el.contains(document.activeElement)||setD.key;setD.key=0;
-  el.dataset.q=JSON.stringify(q);if(q.d2)delete el.dataset.o2;el.innerHTML=dInner(q,el.dataset.o2);if(had){const f=el.querySelector("[data-dm][aria-pressed=true]");if(f)f.focus({preventScroll:true})}el.dispatchEvent(new CustomEvent("kd",{bubbles:true,detail:q}))}
+  /* Antwort für das eine Feld, während im anderen getippt wird: Fokus und Text dort behalten */
+  const a=document.activeElement,i=a&&el.contains(a)&&a.matches("[data-dq]")?a.closest(".kdf").dataset.i:"",keep=i!==""&&(i==="1"?"dest" in n:"d2" in n&&n.d2)?a.value:null;
+  el.dataset.q=JSON.stringify(q);if(q.d2)delete el.dataset.o2;el.innerHTML=dInner(q,el.dataset.o2);const g=keep!==null&&el.querySelector(".kdf[data-i='"+i+"'] [data-dq]");
+  if(g){g.focus({preventScroll:true});if(keep){g.value=keep;dType(g)}}else if(had){const f=el.querySelector("[data-dm][aria-pressed=true]");if(f)f.focus({preventScroll:true})}el.dispatchEvent(new CustomEvent("kd",{bubbles:true,detail:q}))}
 /* Zweites Feld öffnen oder entfernen; dRm verwirft eine Auswahl, die beim Entfernen noch lädt */
 let dRm=0;
 function dTwo(b){const el=b.closest(".kdz");if(b.dataset.d2==="1"){el.dataset.o2="1";el.innerHTML=dInner(dq(el),1);return el.querySelector(".kdf[data-i='1'] [data-dq]").focus()}
@@ -152,7 +155,13 @@ new MutationObserver(l=>l.forEach(m=>{const b=m.target;if(!b.classList||!b.class
 /* Zürich HB und Flughafen sind keine Gemeinden und fehlen darum in cFind: beim Tippen zuerst zeigen, in jeder Sprache (Befund Katelyn 28.12.2026: «Zurich Airport» wurde von Adressen in Biel und Genf verdrängt) */
 const FEST={hb:["zurich hb","zurich hauptbahnhof","zurich main station","zurich central station","hauptbahnhof zurich"],apt:["zurich airport","zurich flughafen","flughafen zurich","airport zurich","kloten airport","zrh","aeroport zurich","aeroporto zurigo","aeropuerto zurich"]};
 const festFind=v=>{const a=gsNorm(v);return a.length<2?[]:Object.keys(FEST).filter(k=>dests().includes(k)&&FEST[k].concat(gsNorm(T(DSTN[k])),gsNorm(DSTN[k])).some(n=>n.startsWith(a)||(" "+n).includes(" "+a)))};
-function dType(inp){const el=inp.closest(".kdf"),box=el.querySelector(".kds"),Q=dq(el.closest(".kdz")),no=el.dataset.i==="1"?Q.dest:Q.d2&&Q.d2.dest,v=inp.value.trim(),id=++dSeq;clearTimeout(dTm);
+/* Hinweis «zu weit» mit dem gewählten Namen; ausserhalb des Felds mit dem Ziel, das weiter gilt (Prüfläufe 28.12.2026) */
+function dFar(f,n){const el=f.closest(".kdz"),q=dq(el),o=f.dataset.i==="1"?q.d2:q,weg=!el.contains(document.activeElement);
+  f.querySelector(".kds").innerHTML="<p data-keep data-far=\""+esc(n)+"\">"+(weg&&o?B("Keine Reisezeiten für {0}. Es gilt weiter {1}.",esc(n),esc(dLab(o))):B("Zu weit von Zürich entfernt"))+"</p>"}
+/* Zähler je Feld: eine späte Antwort (Gemeinde zur Adresse, Reisezeiten) gilt nur, wenn im selben Feld seither nichts gewählt oder getippt wurde.
+   Nicht am Element, denn die Felder werden neu aufgebaut (z. B. Wechsel Wohnung/Haus); blosses Antippen zählt nicht */
+const dPk=[0,0];
+function dType(inp){const el=inp.closest(".kdf"),kz=el.closest(".kdz"),box=el.querySelector(".kds"),Q=dq(kz),no=el.dataset.i==="1"?Q.dest:Q.d2&&Q.d2.dest,v=inp.value.trim(),id=++dSeq;clearTimeout(dTm);
   if(!v){box.innerHTML=dests().filter(x=>x!==no).map(x=>sBtn(T(DSTN[x]),"","data-dk='"+x+"'")).join("");return}
   /* PLZ und Ortschaften aus der lokalen amtlichen Liste (Luca 21.12.2026): PLZ ab der ersten Ziffer, Orte ohne eigene Gemeinde (z. B. Hirzel) */
   Promise.all([cIx(),plzLoad()]).then(([,P])=>{if(id!==dSeq)return;const zip=/^\d+$/.test(v),G=/\d/.test(v)?[]:cFind(v).slice(0,4),names=new Set(G.map(b=>gsNorm(CIX.d[b].n))),
@@ -162,21 +171,23 @@ function dType(inp){const el=inp.closest(".kdf"),box=el.querySelector(".kds"),Q=
       a0=gsNorm(v),F=zip?[]:festFind(v),gFirst=G.some(b=>gsNorm(CIX.d[b].n).startsWith(a0))&&!F.some(x=>gsNorm(T(DSTN[x])).startsWith(a0)),
       fB=F.map(x=>sBtn(T(DSTN[x]),"","data-dk='"+x+"'")),gB=G.map(pBtn),
       L=(gFirst?gB.concat(fB):fB.concat(gB)).concat(O.map(x=>sBtn(x.p+" "+x.o,x.g!==x.o?x.g:"","data-db='"+esc(x.b)+"' data-da=\""+esc(x.p+" "+x.o)+"\"")));
-    if(zip&&P&&!L.length&&v.length>=4){box.innerHTML="<p data-keep>"+B("Zu weit von Zürich entfernt")+"</p>";return}
+    if(zip&&P&&!L.length&&v.length>=4){dFar(el,v);return}
     box.innerHTML=L.join("");if(v.length<3||zip&&P||!zip&&gsNorm(v).length>6&&F.length)return;
     if(zip&&v.length<4)return;
     dTm=setTimeout(()=>gj(GEOAPI+"SearchServer?"+new URLSearchParams({searchText:v,type:"locations",origins:zip?"zipcode":"address",sr:"4326",limit:"5"})).then(d=>{if(id!==dSeq)return;
       const R=(d.results||[]).map(r=>r.attrs||{}).filter(a=>Number.isFinite(+a.lat)&&Number.isFinite(+a.lon)).map(a=>sBtn(String(a.label||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").replace(/^(\d{4}) - /,"$1 ").trim(),"","data-ll='"+(+a.lon)+","+(+a.lat)+"'"));
       box.innerHTML=L.concat(R).join("")||"<p>"+B("Kein Treffer")+"</p>"}).catch(()=>{if(id===dSeq&&!L.length)box.innerHTML="<p>"+B("Suche gerade nicht möglich")+"</p>"}),250)})}
-function dPick(b){const el=b.closest(".kdz"),fl=b.closest(".kdf"),two=fl.dataset.i==="1",rm=dRm,box=fl.querySelector(".kds"),msg=x=>{box.innerHTML="<p data-keep>"+B(x)+"</p>"};dSeq++;clearTimeout(dTm);
+function dPick(b){const el=b.closest(".kdz"),fl=b.closest(".kdf"),two=fl.dataset.i==="1",rm=dRm,box=fl.querySelector(".kds"),nr=fl.dataset.i,id=++dPk[nr],old=()=>id!==dPk[nr],msg=x=>{if(!old())box.innerHTML="<p data-keep>"+B(x)+"</p>"};dSeq++;clearTimeout(dTm);
   /* derselbe Ort zweimal bringt nichts: Auswahl bleibt, kurzer Hinweis */
-  const put=o=>{if(two&&rm!==dRm)return;const Q=document.contains(el)||!Z?dq(el):Z;if(two?!cleanD2(o,Q.dest):Q.d2&&!cleanD2(Q.d2,o.dest))return msg("Ort schon gewählt");setD(el,two?{d2:o}:o)};
+  const put=o=>{if(old()||two&&rm!==dRm)return;const Q=document.contains(el)||!Z?dq(el):Z;if(two?!cleanD2(o,Q.dest):Q.d2&&!cleanD2(Q.d2,o.dest))return msg("Ort schon gewählt");setD(el,two?{d2:o}:o)};
   if(b.dataset.dk)return put({dest:b.dataset.dk,dn:"",da:""});
-  const to=(g,da)=>{const fx=DFIX[g]&&dests().includes(DFIX[g])?DFIX[g]:null,k=fx||"g"+g;if(!fx&&!(CIX&&CIX.d[g]))return msg("Zu weit von Zürich entfernt");
+  const to=(g,da,nm)=>{const fx=DFIX[g]&&dests().includes(DFIX[g])?DFIX[g]:null,k=fx||"g"+g;if(!fx&&!(CIX&&CIX.d[g]))return old()?0:dFar(fl,nm);
     return cLoad(k).then(ok=>ok?put({dest:k,dn:fx?"":CIX.d[g].n,da}):msg("Suche gerade nicht möglich"))};
-  if(b.dataset.db)return to(b.dataset.db,b.dataset.da||"");
-  const l=b.querySelector("b").textContent,[x,y]=b.dataset.ll.split(",");box.innerHTML="<div class='spin sm'></div>";Promise.all([gsMuni(x,y),cIx()]).then(([m])=>m?to(m.b,l):msg("Kein Treffer")).catch(()=>msg("Suche gerade nicht möglich"))}
-function dBlur(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return;const el=t.closest(".kdz");setTimeout(()=>{if(!document.contains(t)||el.contains(document.activeElement))return;dSeq++;const q=dq(el),f=t.closest(".kdf"),o=f.dataset.i==="1"?q.d2:q;t.value=o?dLab(o):"";const bx=f.querySelector(".kds");if(!bx.querySelector("[data-keep]"))bx.innerHTML=""},250)}
+  if(b.dataset.db)return to(b.dataset.db,b.dataset.da||"",b.querySelector("b").textContent);
+  const l=b.querySelector("b").textContent,[x,y]=b.dataset.ll.split(",");box.innerHTML="<div class='spin sm'></div>";Promise.all([gsMuni(x,y),cIx()]).then(([m])=>m?to(m.b,l,l):msg("Kein Treffer")).catch(()=>msg("Suche gerade nicht möglich"))}
+function dBlur(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return;const el=t.closest(".kdz");setTimeout(()=>{if(!document.contains(t)||el.contains(document.activeElement))return;dSeq++;const q=dq(el),f=t.closest(".kdf"),o=f.dataset.i==="1"?q.d2:q;t.value=o?dLab(o):"";const bx=f.querySelector(".kds"),far=bx.querySelector("[data-far]");
+    /* nur «zu weit» neu schreiben (nennt das Ziel, das weiter gilt); andere Hinweise bleiben stehen */
+    if(far)dFar(f,far.dataset.far);else if(!bx.querySelector("[data-keep]"))bx.innerHTML=""},250)}
 function dFocus(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return;t.value="";dType(t);dShow(t)}
 /* Feld und Vorschläge frei halten: nicht hinter Kopfzeile, fester Taste oder Tastatur (28.12.2026) */
 function dShow(t){if(document.activeElement!==t)return;const f=t.closest(".kdf"),r=f.getBoundingClientRect(),b=$("sbar"),h=$("top"),v=window.visualViewport,top=(h?h.getBoundingClientRect().bottom:0)+8,
@@ -305,7 +316,7 @@ function click(e){const dp=e.target.closest(".kds button");if(dp)return dPick(dp
   if(a==="copy"){const t=$("kta"),no=()=>{t.focus();t.select();$("kmsg").textContent=B("Bitte markierten Text kopieren")};try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent=B("Kopiert")},no)}catch(x){no()}return}
   if(!DO[a])return;DO[a](k,v);store();push();const s="[data-do='"+b.dataset.do+"']";redraw();const f=document.querySelector(a==="goal"?".kgs":".kauf "+s);if(f)f.focus({preventScroll:true});}
 function input(e){const t=e.target;if(t.type==="radio"&&/^kw-/.test(t.name))return weigh(t);
-  if(t.id==="kta"){if(DR[t.dataset.k])DR[t.dataset.k].t=t.value;return}if(t.matches&&t.matches("[data-dq]"))return dType(t);const sl=t.closest&&t.closest(".ksl");if(!sl)return;const g=sl.dataset.g;
+  if(t.id==="kta"){if(DR[t.dataset.k])DR[t.dataset.k].t=t.value;return}if(t.matches&&t.matches("[data-dq]")){if(t.value.trim())dPk[t.closest(".kdf").dataset.i]++;return dType(t)}const sl=t.closest&&t.closest(".ksl");if(!sl)return;const g=sl.dataset.g;
   if(t.type==="range"){const v=near(g,+t.value);if(v!==+sl.dataset.v)setSl(sl,v,"range");return}
   const v=+t.value.replace(/\D/g,"").slice(0,8)||0;if(t===document.activeElement||+sl.dataset.v!==v){const af=t===document.activeElement?t.value.slice(t.selectionStart).replace(/\D/g,"").length:-1;t.value=v?num0(v):"";if(af>=0){let i=t.value.length,c=0;while(i>0&&c<af)if(/\d/.test(t.value[--i]))c++;t.setSelectionRange(i,i)}sl.dataset.v=v;sl.classList.toggle("lg",v>=1e7);const r=sl.querySelector("input[type=range]");r.value=at(g,v);r.style.setProperty("--p",at(g,v)/10+"%");r.setAttribute("aria-valuetext",num0(v))}
   if(!t.closest(".kauf")||!Z)return;Z[g==="rmx"?"rmax":g]=v;live()}
@@ -366,7 +377,7 @@ return{view(){loc="";sync();if(late())return dLoad([Z]).then(()=>{if(/^#\/?kaufe
     /* gespeichertes Ziel nachladen */
     if(late())dLoad([Z]).then(()=>{if($("kst"))redraw()})},
   /* Neue Suche: Angaben zurück auf Anfang, Mieten oder Kaufen bleibt */
-  reset(){sync();const{goal,use}=Z;try{localStorage.removeItem(KEY);localStorage.removeItem("apurion.demo.last")}catch(e){}S.q=null;load();Object.assign(Z,{goal,use});OP.vo=OP.hy=0;store()},
+  reset(){sync();const{goal,use}=Z;try{localStorage.removeItem(KEY);localStorage.removeItem("apurion.demo.last")}catch(e){}S.q=null;load();Object.assign(Z,{goal,use});OP.vo=OP.hy=0;dPk[0]++;dPk[1]++;setD.key=0;store()},
   t:B,
   /* Zuletzt gewählte Sicht aus dem Gespeicherten (load() prüft die Werte), null wenn nichts bekannt ist */
   last(){try{const o=JSON.parse(localStorage.getItem(KEY));if(!o||!["rent","buy"].includes(o.goal))return null}catch(e){return null}sync();return query()},
