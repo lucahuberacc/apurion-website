@@ -9,7 +9,7 @@ Car: OSRM table (routing.openstreetmap.de), no traffic, between the dwelling-wei
 (outside the four cantons there: centre of the municipality area).
 
 About 290 destinations x 159 origins are ~46,000 timetable queries (first run 22.12.2026: 290 destinations, 43,515 left). Each run therefore does at most MAX_REQ (default 3000)
-and stops transit queries after TIME_BUDGET seconds (default 3000 = 50 min; the workflow sets 3600 = 60 min, within the 75-minute job limit), and keeps what earlier runs found; destinations nearest to Zürich HB come first. Car times are recomputed in full each run.
+and stops transit queries after TIME_BUDGET seconds (default 3000 = 50 min; the workflow sets 6000 = 100 min, within the 120-minute job limit; Claude Luca 27.12.2026: 1.92 s per query, 1740 instead of 3000 queries in 60 min), and keeps what earlier runs found; destinations nearest to Zürich HB come first. Car times are recomputed in full each run.
 After the yearly timetable change (Sunday after the second Saturday in December), every destination whose timetable date
 lies before the change is recomputed, oldest first, as many per run as the budgets allow, after incomplete destinations
 (only destinations with a stop count, and not in a run limited by HTTP 429, a failing station search or the time budget).
@@ -41,6 +41,10 @@ TIME_BUDGET = int(os.environ.get("TIME_BUDGET", "3000"))
 # polygon test in station_in() checks it). Wollerau: same name again, forces one new search with the candidate log below
 # (first run stored the bus stop "Wollerau, Oswäldli" although the train station lies in the municipality).
 STATION_QUERY = {"1707": "Rotkreuz", "4080": "Dottikon-Dintikon", "1323": "Wollerau"}
+# Train stations accepted by exact name although the polygon test puts them just outside (Claude Luca 27.12.2026, run
+# 52076761649: "Wollerau (train): outside", so the bus stop "Wollerau, Oswäldli" was stored; Wikipedia places the station in
+# Wollerau, the boundary geometry was not checked). A stored stop other than this name is searched again each run.
+STATION_EXACT = {"1323": "Wollerau"}
 T0 = time.monotonic()
 MIN_OUT = 30                           # fewer municipalities outside the canton means the boundary request went wrong
 # Car matrix (Claude Luca 22.12.2026): 24 blocks of 50 x 50; a server that hangs costs ~395 s per block (5 tries with a 60 s
@@ -182,11 +186,12 @@ def query_day(today):
     return day
 
 
-def station_in(name, geom, query=None, centre=None):
+def station_in(name, geom, query=None, centre=None, exact=None):
     """A station inside the municipality, preferring train stations (as update-data.py origin_stop). If the name finds
     nothing inside, the stations nearest to the centre (lat, lon) are tried (stops named after a village, e.g. Nussbaumen
     in Obersiggenthal; Claude Luca 22.12.2026), also when the name finds no train station inside (Wollerau: only a bus stop
-    was stored, Claude Luca 22.12.2026). With a search name (STATION_QUERY) every candidate is printed."""
+    was stored, Claude Luca 22.12.2026). With a search name (STATION_QUERY) every candidate is printed. exact
+    (STATION_EXACT): a train station with exactly this name counts as inside."""
     base = re.sub(r"\s*\((\w+)\)", r" \1", name)
     cands, seen, failed, cfail = [], set(), False, False
     qs = [{"query": q, "type": "station"} for q in dict.fromkeys([query] if query else [base, re.split(r"[\s(.,-]", base)[0]])]
@@ -209,7 +214,7 @@ def station_in(name, geom, query=None, centre=None):
                 continue
             seen.add(st["id"])
             lat, lon = (x, y) if x > y else (y, x)
-            ins = inside(lon, lat, geom)
+            ins = inside(lon, lat, geom) or (exact is not None and st.get("icon") == "train" and st.get("name") == exact)
             if query:
                 print(f"    candidate {st.get('name')} ({st.get('icon')}): {'inside' if ins else 'outside'}")
             if ins:
@@ -301,7 +306,8 @@ def main():
         c = (feat[b]["lat"], feat[b]["lon"]) if b in feat and feat[b].get("lat") is not None else v["c"]
         o = old.get(b) or {}
         w, sq = False, STATION_QUERY.get(b)
-        if o.get("sid") and o.get("q") == sq:
+        ex = STATION_EXACT.get(b)
+        if o.get("sid") and o.get("q") == sq and (ex is None or o.get("s") == ex):
             sid, stop = o.get("sid"), o.get("s")
         elif limited or time.monotonic() - T0 >= TIME_BUDGET:
             # time budget also here (Claude Luca 22.12.2026): failures alternating with answers never reach "3 in a row"
@@ -309,7 +315,7 @@ def main():
             sid, stop, w = None, None, True
         else:
             try:
-                sid, stop = station_in(v["n"], v["geom"], sq, c)
+                sid, stop = station_in(v["n"], v["geom"], sq, c, ex)
                 sfails = 0
                 print(f"  station for {v['n']}: {stop or 'none'}" + (f" (search name {sq})" if sq else ""))
             except RateLimited:
