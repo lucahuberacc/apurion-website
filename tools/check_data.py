@@ -262,6 +262,29 @@ def check_news(f, d):
         err(f, "$.total30", f"keine Ganzzahl: {str(d['total30'])[:60]!r}")
 
 
+def check_plz(f, d):
+    """data/plz.json (build_plz.py): [PLZ, Ortschaft, BFS-Nr., Kanton(, Gemeinde)]; Namen gehen escaped ins HTML."""
+    r = d.get("r") if isinstance(d, dict) else None
+    if not isinstance(r, list) or len(r) < 3000:
+        err(f, "$.r", "fehlt oder weniger als 3000 Zeilen")
+        return
+    for i, x in enumerate(r):
+        p = f"$.r[{i}]"
+        if not isinstance(x, list) or len(x) not in (4, 5):
+            err(f, p, "keine Liste mit 4 oder 5 Werten")
+            continue
+        if not (isinstance(x[0], str) and len(x[0]) == 4 and x[0].isdigit()):
+            err(f, p, f"PLZ nicht vierstellig: {str(x[0])[:20]!r}")
+        if not (isinstance(x[1], str) and x[1].strip()):
+            err(f, p, "Ortschaft leer")
+        if not (is_int(x[2]) and 0 < x[2] < 10000):
+            err(f, p, f"BFS-Nr. ungültig: {str(x[2])[:20]!r}")
+        if not (isinstance(x[3], str) and len(x[3]) == 2 and x[3].isupper()):
+            err(f, p, f"Kanton ungültig: {str(x[3])[:20]!r}")
+        if len(x) == 5 and not (isinstance(x[4], str) and x[4].strip()):
+            err(f, p, "Gemeinde leer")
+
+
 OWN = {
     "demo.json": check_demo,
     "cantons.json": check_cantons,
@@ -269,6 +292,7 @@ OWN = {
     "rates.json": check_rates,
     "rents_canton.json": check_rents_canton,
     "bund.json": check_bund,
+    "plz.json": check_plz,
 }
 FOREIGN = {"news.json": check_news, "fin_news.json": None}
 

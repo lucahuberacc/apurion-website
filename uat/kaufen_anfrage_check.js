@@ -21,4 +21,16 @@ const W={de:'Übersicht',en:'Overview',fr:'Aperçu',it:'Panoramica',es:'Resumen'
   for(const q of ['afford','rent',null]){await p.evaluate(q=>{S.q=q?Object.assign({},DEF,{path:'live',focus:q}):null;save();location.hash='';route()},q);await p.waitForSelector('.kgl .kin');await p.mouse.move(0,0);ok(await p.$$eval('.kgl .kin',x=>{const s=x.map(y=>{const c=getComputedStyle(y);return[c.backgroundColor,c.color,c.boxShadow,c.borderColor,y.hasAttribute('aria-pressed')].join()});return s.length===2&&s[0]===s[1]&&s[0].endsWith('false')&&x.every(y=>y.innerText.includes('›'))}),t+'keine Vorwahl '+q);
    for(const g of ['buy','rent']){await p.click(`[data-do="tile:${g}"]`);await p.waitForSelector('.kgs');ok(await H()==='#filter'&&await p.getAttribute('.kgs','data-do')==='goal:'+(g==='buy'?'rent':'buy'),t+q+' Taste '+g);await p.evaluate(()=>{location.hash=''});await p.waitForSelector('.kgl .kin')}}
   await p.evaluate(()=>{location.hash='kaufen/brief/bau'});await p.waitForSelector("#kta[data-k='bau']");ok((await p.$$('.kbn button')).length===1,t+'Offerten: nur Übersicht');ok(!err.length,t+err[0]);await c.close()}
+ // Notariat: bearbeiteter Absatz bleibt, keine zweite Zeile «Objekt:» nach Wechsel der Gemeinde; nicht bearbeitete Absätze folgen weiter den Angaben (Prüflauf 28.12.2026)
+ {const c=await b.newContext({viewport:{width:390,height:844},locale:'de-CH'}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));
+  await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());await c.addInitScript(()=>localStorage.setItem('apurion.lang','de'));await p.goto(URL);await p.waitForSelector('#intro .kin');
+  const brief=async(g,k)=>{await p.evaluate(g=>{location.hash='kaufen/3/'+g},g);await p.waitForSelector('.kwe');await p.evaluate(k=>{location.hash='kaufen/brief/'+k},k);await p.waitForSelector(`#kta[data-k='${k}']`);return p.$eval('#kta',e=>e.value)};
+  const edit=(a,z)=>p.$eval('#kta',(e,[a,z])=>{e.value=e.value.replace(a,z);e.dispatchEvent(new Event('input',{bubbles:true}))},[a,z]);const cnt=(v,r)=>(v.match(r)||[]).length;
+  await p.evaluate(()=>{S.q=Object.assign({},DEF,{path:'live',focus:'afford',eq:300000,inc:200000});save()});
+  let v=await brief('96','notar');ok(/Objekt: \[Adresse\], Regensdorf/.test(v),'Notariat: Gemeinde im Text');
+  v=await brief('261','notar');ok(cnt(v,/Objekt:/g)===1&&/Objekt: \[Adresse\], Zürich/.test(v),'Notariat unbearbeitet: Gemeinde gewechselt, eine Zeile');
+  await edit('Objekt: [Adresse], Zürich','Objekt: Musterweg 1, Zürich');v=await brief('96','notar');
+  ok(cnt(v,/Objekt:/g)===1&&v.includes('Objekt: Musterweg 1, Zürich'),'Notariat bearbeitet: eigener Absatz bleibt, keine zweite Zeile '+cnt(v,/Objekt:/g));
+  const b0=await brief('96','bank');await edit('Guten Tag','Grüezi');const n0=b0.split('\n\n').length;await p.click("[data-do='tog:geld']");const b1=await p.$eval('#kta',e=>e.value);
+  ok(b1.includes('Grüezi')&&/Eigenkapital: CHF/.test(b1)&&cnt(b1,/Kaufpreis:/g)===1&&b1.split('\n\n').length===n0,'Bank: nicht bearbeiteter Absatz wird ersetzt, eigene Änderung bleibt');ok(!err.length,'Notariat '+err[0]);await c.close()}
  await b.close();console.log(`${n-f}/${n}`);process.exit(f?1:0)})();
