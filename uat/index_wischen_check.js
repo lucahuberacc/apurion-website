@@ -3,7 +3,7 @@
 const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/',OUT=process.env.OUT;
 let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
- const open=async(w,mehr,o={})=>{const c=await b.newContext({viewport:{width:w,height:844},locale:'de-CH',hasTouch:w<900,isMobile:w<900,deviceScaleFactor:OUT?2:1,...o}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));
+ const open=async(w,mehr,o={})=>{const c=await b.newContext({viewport:{width:w,height:844},locale:'de-CH',hasTouch:w<900,isMobile:w<900,deviceScaleFactor:OUT?2:1,serviceWorkers:'block',...o}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));
   await c.addInitScript(()=>{window.V=[];Object.defineProperty(navigator,'vibrate',{configurable:true,value:x=>{V.push(x);return true}})});
   await c.route('**/*',async r=>{const u=r.request().url();if(!u.startsWith(URL))return r.abort();if(!mehr||r.request().resourceType()!=='document')return r.continue();const a=await r.fetch();let t=await a.text();const vor=t;
    t=t.replace('const KT=["zh","ag","bl","ge","tg"],KTN={','const KT=["zh","ag","bl","ge","tg","be","lu","sg","vd"],KTN={be:"Bern",lu:"Luzern",sg:"St. Gallen",vd:"Waadt",').replace('["n",7,"News"]];','["n",7,"News"],["x1",3,"Wohnungen"],["x2",0,"Bauen"],["x3",5,"Lage"]];');
@@ -14,7 +14,7 @@ let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
  // echte Fingerbewegung über das DevTools-Protokoll
  const wisch=async(p,q,dx)=>{const k=await p.evaluate(q=>{const R=document.querySelector(q).getBoundingClientRect();return{x:R.left+R.width/2,y:R.top+R.height/2}},q),s=await p.context().newCDPSession(p),t=(type,x)=>s.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y:k.y}]});
   for(let z=0;z<Math.ceil(-dx/200);z++){const d=Math.min(200,-dx);await t('touchStart',k.x+d/2);for(let i=1;i<=10;i++){await t('touchMove',k.x+d/2-i*d/10);await p.waitForTimeout(16)}await t('touchEnd');/* warten, bis das Einrasten fertig ist, auch auf langsamen Rechnern */await p.evaluate(q=>new Promise(r=>{const e=document.querySelector(q);let x=-1,n=0;const i=setInterval(()=>{n=e.scrollLeft===x?n+1:0;x=e.scrollLeft;if(n>=8){clearInterval(i);r()}},50)}),q)}await s.detach()};
- for(const w of [390,1280]){const {c,p,err}=await open(w,false);for(const q of ['#ent','.pv0 .kpick']){const m=await mass(p,q);ok(m.scroll<=1&&!m.l&&!m.r&&m.w.every(x=>Math.abs(x-m.w[0])<1)&&m.w.length===(q==='#ent'?6:5),w+' heute unverändert '+q+JSON.stringify(m))}
+ for(const w of [390,1280]){const {c,p,err}=await open(w,false);for(const q of ['#ent','.pv0 .kpick']){const m=await mass(p,q),W=q==='#ent'&&w<900;/* sieben Themen: am Handy wischbar */ok((W?m.scroll>40&&m.halb&&m.r:m.scroll<=1&&!m.r)&&!m.l&&m.w.every(x=>Math.abs(x-m.w[0])<1)&&m.w.length===(q==='#ent'?7:5),w+' heute unverändert '+q+JSON.stringify(m))}
   if(OUT&&w===390)await p.screenshot({path:OUT+'/heute.png'});ok(!err.length,w+' Fehler '+err[0]);await c.close()}
  for(const w of [320,390,430]){const {c,p,err}=await open(w,true);await p.touchscreen.tap(w/2,8);/* Vibration braucht eine Berührung vorher */
   for(const q of ['#ent','.pv0 .kpick']){const t=w+' '+q+' ',m=await mass(p,q);ok(m.scroll>40&&m.reihe&&m.tap&&m.halb&&m.r&&!m.l&&m.seite<=0&&!m.cut&&m.h<56,t+'wischbar, angeschnitten '+JSON.stringify(m));
@@ -30,5 +30,5 @@ let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
   ok(!err.length,w+' mehr: Fehler '+err[0]);await c.close()}
  // weniger Bewegung: wischbar, aber kein Ticken. Ohne vibrate (iPhone): kein Fehler
  for(const wie of ['reduce','ohne']){const {c,p,err}=await open(390,true,wie==='reduce'?{reducedMotion:'reduce'}:{});await p.touchscreen.tap(195,8);if(wie==='ohne')await p.evaluate(()=>Object.defineProperty(navigator,'vibrate',{value:undefined}));await wisch(p,'#ent',-150);const m=await mass(p,'#ent');ok(m.x>60&&!(await p.evaluate(()=>V.length))&&!err.length,wie+' '+JSON.stringify(m)+err[0]);await c.close()}
- {const {c,p,err}=await open(1280,true);for(const q of ['#ent','.pv0 .kpick']){const m=await mass(p,q);ok(m.seite<=0&&m.reihe&&m.tap,'Desktop '+q+JSON.stringify(m))}if(OUT)await p.screenshot({path:OUT+'/desktop.png'});ok(!err.length,'Desktop '+err[0]);await c.close()}
+ {const {c,p,err}=await open(1280,true);for(const q of ['#ent','.pv0 .kpick']){const m=await mass(p,q);ok(m.seite<=0&&(m.reihe||q==='#ent'&&m.scroll<=1)&&m.tap,'Desktop '+q+JSON.stringify(m))}if(OUT)await p.screenshot({path:OUT+'/desktop.png'});ok(!err.length,'Desktop '+err[0]);await c.close()}
  await b.close();console.log((n-f)+'/'+n);process.exit(f?1:0)})().catch(e=>{console.log('FAIL '+e.stack);process.exit(1)});

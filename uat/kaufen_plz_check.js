@@ -19,8 +19,9 @@ const reach=await p.evaluate(()=>cIx().then(()=>PLZ.filter(x=>CIX.d[x.b]||DFIX[x
 for(const v of ['8','80','84','5','62','Wint','Hirz','Ba']){L=await typ(v);ok(L.length>0&&L.every(x=>!x.db||R.has(x.db)||!/^\d{4} /.test(x.t)),'«'+v+'» nur Orte mit Reisezeiten: '+JSON.stringify(L.filter(x=>x.db&&!R.has(x.db))))}
 for(const v of ['8200','1003','5000','8280','9999']){await typ(v);const t=await p.$$eval('.kds > *',e=>e.map(x=>x.textContent.trim()));
   ok(t.length===1&&t[0]==='Zu weit von Zürich entfernt','«'+v+'» zeigt «Zu weit»: '+JSON.stringify(t))}
-await p.click('h2, .kauf h1, body',{position:{x:5,y:5}}).catch(()=>{});await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(600);
-ok((await p.$$eval('.kds p',e=>e.map(x=>x.textContent))).includes('Zu weit von Zürich entfernt'),'Hinweis bleibt nach dem Verlassen des Felds');
+await typ('8200');await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(600);
+{const t=await p.$$eval('.kds p',e=>e.map(x=>x.textContent)),v=await p.inputValue('[data-dq]');
+ ok(t.length===1&&t[0]==='Keine Reisezeiten für 8200. Es gilt weiter '+v+'.'&&v.length>0,'nach dem Verlassen: Hinweis passt zum alten Ziel im Feld: '+JSON.stringify([t,v]))}
 /* «Kloten»: Gemeinde vor dem Flughafen; «Zürich» und «Flughafen»: feste Ziele bleiben vorne (Prüflauf 28.12.2026) */
 L=await typ('Kloten');ok(L[0]&&L[0].t.startsWith('Kloten')&&L.some(x=>/Flughafen/.test(x.t)),'«Kloten»: Gemeinde zuerst, Flughafen danach: '+JSON.stringify(L.map(x=>x.t)));
 L=await typ('Flughafen');ok(L[0]&&/Flughafen/.test(L[0].t),'«Flughafen»: Flughafen zuerst: '+JSON.stringify(L.map(x=>x.t)));
@@ -29,4 +30,17 @@ await typ('8816');await p.click('.kds button[data-db="295"]');await p.waitForTim
 ok(await p.inputValue('[data-dq]')==='8816 Hirzel','Auswahl steht im Feld');
 ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('apurion.buy')||'{}').dest)==='g295','Ziel = Gemeinde Horgen');
 ok(!errs.length,'keine Skriptfehler: '+errs.join(' | '));
+/* Prüflauf 28.12.2026 zu #227: nur «zu weit» wird umformuliert; andere Hinweise bleiben nach dem Verlassen stehen */
+{const blur=async()=>{await p.evaluate(()=>document.activeElement&&document.activeElement.blur());await p.waitForTimeout(600)},kds=(i)=>p.$$eval('.kdf[data-i="'+i+'"] .kds p',e=>e.map(x=>x.textContent));
+ const pick=async(i,v,txt)=>{const f='.kdf[data-i="'+i+'"] [data-dq]';await p.focus(f);await p.fill(f,'');await p.type(f,v,{delay:20});await p.waitForTimeout(600);await p.click('.kdf[data-i="'+i+'"] .kds button:has-text("'+txt+'")');await p.waitForTimeout(900)};
+ await pick(0,'Winterth','Winterthur');ok(await p.inputValue('.kdf[data-i="0"] [data-dq]')==='Winterthur','erster Ort Winterthur');
+ await p.click('.kdp');await p.waitForTimeout(300);await pick(1,'Uster','Uster');ok(await p.inputValue('.kdf[data-i="1"] [data-dq]')==='Uster','zweiter Ort Uster');
+ await pick(1,'Winterth','Winterthur');ok((await kds(1)).includes('Ort schon gewählt'),'Winterthur doppelt: «Ort schon gewählt»');
+ await blur();{const t=await kds(1);ok(t.length===1&&t[0]==='Ort schon gewählt','«Ort schon gewählt» bleibt nach dem Verlassen: '+JSON.stringify(t))}}
+{const c2=await b.newContext({viewport:{width:390,height:844},locale:'de-CH',reducedMotion:'reduce'});await c2.route(/api3\.geo\.admin/,r=>r.abort());
+ await c2.route(/\/data\/commute\/\d+\.json/,r=>r.abort());await c2.addInitScript(()=>{try{localStorage.setItem('apurion.lang','de')}catch(e){}});
+ const q=await c2.newPage();await q.goto(URL+'?y#filter');await q.waitForSelector('[data-dq]');await q.focus('[data-dq]');await q.fill('[data-dq]','');await q.type('[data-dq]','Uster',{delay:20});await q.waitForTimeout(600);
+ await q.click('.kds button[data-db="198"]');await q.waitForTimeout(1200);ok((await q.$$eval('.kds p',e=>e.map(x=>x.textContent))).includes('Suche gerade nicht möglich'),'Daten blockiert: «Suche gerade nicht möglich»');
+ await q.evaluate(()=>document.activeElement&&document.activeElement.blur());await q.waitForTimeout(600);{const t=await q.$$eval('.kds p',e=>e.map(x=>x.textContent));ok(t.length===1&&t[0]==='Suche gerade nicht möglich','bleibt nach dem Verlassen, wird nicht zu «Keine Reisezeiten»: '+JSON.stringify(t))}
+ await c2.close()}
 console.log((bad?'FEHLER ':'OK ')+(n-bad)+'/'+n);await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)});
