@@ -212,7 +212,7 @@ const other=()=>"<div class='ksw'>"+kan()+"</div><section class='kc'><h2>"+B(Z.g
 /* Verbindungen gibt es nur nach Zürich HB: bei einem anderen Ziel klar sagen (Befund Katelyn 28.12.2026) */
 const phZ=()=>(Z.dest||"hb")==="hb"?"Nach Zürich HB":"Nur nach Zürich HB";
 const form=()=>{const g=view();if(KI)return other();return "<div class='ksw'>"+kan()+(g==="rent"?"":seg("Was ist das Ziel?","use",Z.use,[["own",B("Selbst wohnen"),"pers"],["inv",B("Vermieten"),"coin"]]))+(g==="own"?seg("Objektart","set:type",Z.type,[["etw",B("Wohnung"),"flat"],["efh",B("Haus"),"home"]]):"")+"</div>"+
-  budget(g)+"<section class='kc'><h2>"+B("Reisezeit zu")+"</h2>"+destBox(Z)+slider("max",Z.max,"",B("Zeit"))+"<div id='kph'"+(Z.mode==="car"?" hidden":"")+"><h2>"+B("Verbindungen pro Stunde")+"<small id='kphz'>"+B(phZ())+"</small></h2>"+seg("Verbindungen pro Stunde","set:ph",Z.ph,[[0,B("Egal")],[2,"2+"],[4,"4+"],[6,"6+"]]).replace("'ksg'","'ksg4'")+"</div></section>"+weights()+
+  budget(g)+"<section class='kc' id='kweg'><h2>"+B("Reisezeit zu")+"</h2>"+destBox(Z)+slider("max",Z.max,"",B("Zeit"))+"<div id='kph'"+(Z.mode==="car"?" hidden":"")+"><h2>"+B("Verbindungen pro Stunde")+"<small id='kphz'>"+B(phZ())+"</small></h2>"+seg("Verbindungen pro Stunde","set:ph",Z.ph,[[0,B("Egal")],[2,"2+"],[4,"4+"],[6,"6+"]]).replace("'ksg'","'ksg4'")+"</div></section>"+weights()+
   info(...HILFE[g],"Steuerfuss: Faktor auf die einfache Staatssteuer, nicht dein persönlicher Steuersatz.",RANG,...(g==="rent"?[]:["Wachstum: Preisanstieg pro Jahr seit 2008, keine Prognose."]),"Zwei Orte: Die Höchstzeit gilt für beide, sortiert wird nach dem Mittel.",VERB,ZIEL,"Angaben bleiben in diesem Browser. Nur gesuchte Orte und Strassen gehen an den Bund (geo.admin.ch).")};
 const cta=()=>{if(KI)return Z.goal==="rent"?"<button type='button' class='kb' data-do='kt:0'>"+B("Kanton Zürich wählen")+"</button>":"<button type='button' class='kb' data-do='prices'>"+B("Preise ansehen")+": "+T(KTN[KT[KI]])+"</button>";const n=found().ok.length;return(view()==="rent"?"":"<p><span>"+B("Geschätzter Preisrahmen")+"</span><b>"+range()+"</b></p>")+"<button type='button' class='kb' id='show' data-do='show'>"+(n?T(n===1?"{0} Gemeinde anzeigen":"{0} Gemeinden anzeigen",n):B("Filter lockern"))+"</button>"};
 /* Nach einer Änderung nur Zahlen und Taste neu zeichnen, damit Regler und Tastatur im Fluss bleiben */
@@ -360,7 +360,9 @@ return{view(){loc="";sync();if(late())return dLoad([Z]).then(()=>{if(/^#\/?kaufe
   /* Einstieg: zwei gleich grosse Kacheln */
   /* zwei Tasten, die weiterführen; nie eine vorgewählt, auch nicht mit gespeicherter Suche (Luca 28.12.2026) */
   goals(){boot();return "<div class='kauf kgl' role='group' aria-label='"+esc(B("Was ist das Ziel?"))+"'>"+[["buy","tag","Kaufen"],["rent","key","Mieten"]].map(([g,i,l])=>"<button type='button' class='kin' data-do='tile:"+g+"'>"+ic(i)+"<b>"+B(l)+" <span aria-hidden='true'>›</span></b></button>").join("")+"</div>"},
-  filter(){sync();setTop("","Start");$("view").innerHTML="<div class='kauf'><div id='khd'>"+kHead()+"</div><div id='kst'>"+form()+"</div><div class='offbar' id='sbar' aria-live='polite'>"+cta()+"</div></div>";swSync();setTitle();
+  filter(to){sync();setTop("","Start");$("view").innerHTML="<div class='kauf'><div id='khd'>"+kHead()+"</div><div id='kst'>"+form()+"</div><div class='offbar' id='sbar' aria-live='polite'>"+cta()+"</div></div>";swSync();setTitle();
+     /* Taste «Pendeln» auf der Startseite (28.12.2026): gleich zur Reisezeit */
+     const w=to==="weg"&&$("kweg");if(w){w.style.scrollMarginTop="calc(var(--hh,56px) + 12px)";w.scrollIntoView({block:"start"});const h=w.querySelector("h2");h.tabIndex=-1;h.style.outline="0";h.focus({preventScroll:true})}
     /* gespeichertes Ziel nachladen */
     if(late())dLoad([Z]).then(()=>{if($("kst"))redraw()})},
   /* Neue Suche: Angaben zurück auf Anfang, Mieten oder Kaufen bleibt */
