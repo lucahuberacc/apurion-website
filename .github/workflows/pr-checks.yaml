@@ -45,11 +45,11 @@ jobs:
         run: |
           # drei Tests gleichzeitig (Luca 28.12.2026: schneller); jeder einzelne muss weiterhin grün sein
           mkdir -p "$RUNNER_TEMP/log"; export L="$RUNNER_TEMP/log"
-          ls uat/*_check.js | grep -vE '/(index_data_keys|index_home_escape|cost)_check\.js$' > "$L/liste"   # neue Tests laufen automatisch mit
+          ls uat/*_check.js | grep -vE '/cost_check\.js$' > "$L/liste"   # neue Tests laufen automatisch mit
           bad=0; xargs -P 3 -I{} bash -c 'timeout 180 node "$1" > "$L/$(basename "$1").log" 2>&1; r=$?; echo "$r" > "$L/$(basename "$1").rc"; [ $r = 0 ]' _ {} < "$L/liste" || bad=1
           while read -r t; do b=$(basename "$t"); echo "== $t (Ergebnis $(cat "$L/$b.rc" 2>/dev/null || echo fehlt))"; cat "$L/$b.log"; [ "$(cat "$L/$b.rc" 2>/dev/null)" = 0 ] || bad=1; done < "$L/liste"
           exit $bad
-      # Diese drei schlagen am 27.12.2026 schon auf main fehl. Sobald sie dort grün sind: oben aus der Ausnahme nehmen.
+      # demo_flow ist veraltet (ersetzt durch index_flow_check) und läuft nur als Meldung.
       # cost_check ist veraltet (app.html hat kein [data-h=start] mehr) und läuft deshalb nicht mit.
       - name: Browser-Tests (nur Meldung)
         if: always()
@@ -57,6 +57,6 @@ jobs:
           URL: http://localhost:8765/
           OUT: uat-out
         run: |
-          for t in index_data_keys_check index_home_escape_check demo_flow; do
+          for t in demo_flow; do
             echo "== $t"; timeout 180 node "uat/$t.js" || echo "::warning::$t meldet Fehler (siehe Log)"
           done
