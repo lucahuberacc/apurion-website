@@ -506,6 +506,7 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
 <div class="toast" id="toast" role="status"></div>
 <script src="/demo-i18n.js"></script>
 <script src="/kaufen.js"></script>
+<script src="/netz.js"></script>
 <script>
 "use strict";
 /* apurion demo: Startseite → wenige Eingaben → Gemeindeliste → Gemeindedetail.
@@ -2270,15 +2271,19 @@ function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",0);const q=Object.assi
      Farben: bestes / mittleres / schwächstes Drittel aller Gemeinden im Kanton (nur wo «besser» eindeutig ist). */
   const t=q.type;   /* Reihenfolge wie im Kantonsvergleich: cgroups() */
   const row=([k,l,f,dir,,md])=>{const cs=items.map(x=>pctl(k,x.b,t,md||"pt"));if(cs.every(c=>!c))return "";
-    return "<tr><th scope='row'>"+l+"</th>"+cs.map(c=>"<td class='"+(c?ptier(c.p,dir).trim():"")+"'>"+(c?f(c.v):"–")+"</td>").join("")+"</tr>"};
+    return "<tr><th scope='row'>"+l+"</th>"+cs.map((c,i)=>{const v=(k==="time"||k==="car")&&atDest(items[i].b,k==="car"?k:md||"pt");/* Zielgemeinde: 0 Minuten Weg */
+      return "<td class='"+(v?"t1":c?ptier(c.p,dir).trim():"")+"'>"+(v?T("vor Ort"):c?f(c.v):"–")+"</td>"}).join("")+"</tr>"};
   const fit=S.q&&q.focus!=="rent"?"<tr><th scope='row'>"+T("Im Budget")+"</th>"+items.map(x=>{const ok=x.pr&&x.pr.v<=qPm(q,x.b);return "<td class='"+(x.pr?ok?"t1":"t3":"")+"'>"+(x.pr?ok?"✓ "+T("ja"):T("nein"):"–")+"</td>"}).join("")+"</tr>":"";
-  $("view").innerHTML="<h2>"+T("Deine Favoriten")+"</h2><p class='lead' style='margin-bottom:.6rem'>"+T("Vergleiche deine Favoriten nebeneinander und öffne eine Gemeinde, um sie zu erkunden.")+"</p>"+
-    "<div class='card favmap'>"+mini(items.map(x=>x.b),"fmap")+"</div><p class='hint' style='margin:-6px 0 12px;text-align:center'>"+T("Tippe auf eine Gemeinde in der Karte, um sie zu öffnen.")+"</p>"+
+  /* Rangliste und Netz zuerst, Tabelle darunter, Erklärungen nur unter «Info» (netz.js, Luca 28.12.2026) */
+  const ids=items.map(x=>x.b),mr=Netz.modRow(ids,t),P_=x=>"<p>"+x+"</p>";
+  $("view").innerHTML="<h2>"+T("Deine Favoriten")+"</h2>"+Netz.view(ids,t)+
     "<div class='card cmp cmpx'><table><thead><tr><th scope='col'><span class='vh'>"+T("Kriterium")+"</span></th>"+items.map(x=>"<th scope='col' data-b='"+x.b+"'><button type='button' class='link fopen' data-b='"+x.b+"'>"+esc(x.m.n)+"</button><button class='heart' data-h='"+x.b+"' aria-label='"+esc(T("{0} von der Merkliste entfernen",x.m.n))+"'>♥</button></th>").join("")+"</tr></thead><tbody>"+
-    fit+cgroups(t).map(([g,rows])=>{const h=rows.map(row).join("");return h?"<tr class='cgh'><th scope='colgroup' colspan='"+(items.length+1)+"'>"+T(g)+"</th></tr>"+h:""}).join("")+"</tbody></table>"+
-    (items.length>2?"<p class='hint'>"+T("Seitlich wischen für weitere Favoriten.")+"</p>":"")+
-    "<p class='hint'>"+(isRent(S.q)?T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel)."):T("Grün = bestes Drittel, Orange = mittleres, Rot = schwächstes Drittel aller Gemeinden im Kanton. {0}, Preise in CHF.",TL[t])+(IXQ()?" "+T("Preise indexiert auf {0} (BFS-Immobilienpreisindex).",IXQ()):"")+" "+T("Preisanstieg: Rückblick seit 2008, keine Prognose."))+"</p></div>"+
-    "<div class='btns'><button class='sec' id='fmore'>"+T(S.q?"Weiter entdecken":"Passende Gemeinden finden")+"</button></div>";
+    fit+cgroups(t).map(([g,rows])=>{const h=rows.map(r=>row(r)+(r[0]==="price"?mr:"")).join("");return h?"<tr class='cgh'><th scope='colgroup' colspan='"+(items.length+1)+"'>"+T(g)+"</th></tr>"+h:""}).join("")+"</tbody></table>"+
+    (items.length>2?"<p class='hint'>"+T("Seitlich wischen für weitere Favoriten.")+"</p>":"")+"</div>"+
+    "<div class='card favmap'>"+mini(ids,"fmap")+"</div>"+
+    "<div class='btns'><button class='sec' id='fmore'>"+T(S.q?"Weiter entdecken":"Passende Gemeinden finden")+"</button></div>"+
+    "<details class='sinf'><summary>Info</summary>"+Netz.info().map(P_).join("")+(mr?P_(Netz.modInfo(t)):"")+
+    P_(isRent(S.q)?T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel)."):T("Grün = bestes Drittel, Orange = mittleres, Rot = schwächstes Drittel aller Gemeinden im Kanton. {0}, Preise in CHF.",TL[t])+(IXQ()?" "+T("Preise indexiert auf {0} (BFS-Immobilienpreisindex).",IXQ()):"")+" "+T("Preisanstieg: Rückblick seit 2008, keine Prognose."))+P_(T("Tippe auf eine Gemeinde in der Karte, um sie zu öffnen."))+"</details>";
   $("view").querySelectorAll(".cmpx .heart").forEach(h=>h.onclick=()=>{toggleSave(h.dataset.h);vFav()});
   $("view").querySelectorAll(".cmpx .fopen").forEach(h=>h.onclick=()=>go("gemeinde/"+h.dataset.b));
   /* Favoriten auf der Karte antippen öffnet die Gemeinde (Luca 22.12.2026: «kann die Favoriten auf der Karte nicht anklicken») */
@@ -2511,7 +2516,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
   $("view").innerHTML=(m.ph?"<div class='dimg' data-bg=\""+esc(m.ph.src)+"\"><span class='credit'>"+T("Foto:")+" "+(httpsUrl(m.ph.page)?"<a href='"+esc(httpsUrl(m.ph.page))+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>":esc(m.ph.by||"Wikimedia Commons"))+", "+esc(m.ph.lic||"")+"</span></div>":"")+
     "<div style='display:flex;align-items:center;gap:8px'><h2 style='flex:1'>"+esc(m.n)+"</h2><button class='heart' id='sv' aria-label='"+T(sv?"Von der Merkliste entfernen":"Merken")+"'>"+(sv?"♥":"♡")+"</button></div>"+
     (rent?(rn!=null?"<p class='rm' style='margin:0 0 6px'>"+(rn<=q.rmax?"✓ "+T("{0} unter deinem Budget","CHF "+num0(q.rmax-rn)):T("{0} über deinem Budget","CHF "+num0(rn-q.rmax)))+"</p>":""):P&&pr?"<p class='rm' style='margin:0 0 6px'>"+(pr.v<=P?"✓ "+T(pr.ix!==1?"Preis (indexiert) unter deinem geschätzten Maximalpreis von {0}":"Median unter deinem geschätzten Maximalpreis von {0}",kchf(P)):T(pr.ix!==1?"Preis (indexiert) über deinem geschätzten Maximalpreis von {0}":"Median über deinem geschätzten Maximalpreis von {0}",kchf(P)))+"</p>":"")+
-    glance(b,t)+
+    Netz.modLine(b,t)+glance(b,t)+
     locator(b)+
     (rent?"":"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+hist+"</div>"+
     (t==="etw"&&!isBuy(S.q)?yieldCard(b):""))+

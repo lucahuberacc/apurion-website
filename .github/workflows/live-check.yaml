@@ -3,7 +3,7 @@ name: live-check
 on:
   push:   # «workflow_run» startet bei der eingebauten Pages-Veröffentlichung nicht; der Test wartet selbst, bis die neue Fassung ausgeliefert ist
     branches: [main]
-    paths: ["index.html", "kaufen.js", "demo-i18n.js", "sw.js", "uat/live_site.js", ".github/workflows/live-check.yaml"]
+    paths: ["index.html", "kaufen.js", "netz.js", "demo-i18n.js", "sw.js", "uat/live_site.js", ".github/workflows/live-check.yaml"]
   schedule:
     - cron: "37 6 * * *"
   workflow_dispatch:
@@ -27,7 +27,7 @@ jobs:
           node-version: "22"
       - run: npm i -q --no-save playwright@1.56.1 && npx playwright install --with-deps chromium webkit
       - name: Stand von main zum Vergleich
-        run: mkdir -p "$RUNNER_TEMP/ref" && for f in index.html kaufen.js demo-i18n.js sw.js; do git show origin/main:$f > "$RUNNER_TEMP/ref/$f"; done
+        run: mkdir -p "$RUNNER_TEMP/ref" && for f in index.html kaufen.js netz.js demo-i18n.js sw.js; do git show origin/main:$f > "$RUNNER_TEMP/ref/$f"; done
       - name: Live-Seite prüfen
         run: node uat/live_site.js
         env:
