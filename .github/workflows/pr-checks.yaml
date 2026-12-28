@@ -41,11 +41,11 @@ jobs:
         env:
           URL: http://localhost:8765/
         run: |
-          bad=0
-          for t in uat/*_check.js; do   # neue Tests laufen automatisch mit
-            case "$t" in */index_data_keys_check.js|*/index_home_escape_check.js|*/cost_check.js) continue;; esac
-            echo "== $t"; timeout 180 node "$t" || bad=1
-          done
+          # drei Tests gleichzeitig (Luca 28.12.2026: schneller); jeder einzelne muss weiterhin grün sein
+          mkdir -p "$RUNNER_TEMP/log"; export L="$RUNNER_TEMP/log"
+          ls uat/*_check.js | grep -vE '/(index_data_keys|index_home_escape|cost)_check\.js$' > "$L/liste"   # neue Tests laufen automatisch mit
+          bad=0; xargs -P 3 -I{} bash -c 'timeout 180 node "$1" > "$L/$(basename "$1").log" 2>&1; r=$?; echo "$r" > "$L/$(basename "$1").rc"; [ $r = 0 ]' _ {} < "$L/liste" || bad=1
+          while read -r t; do b=$(basename "$t"); echo "== $t (Ergebnis $(cat "$L/$b.rc" 2>/dev/null || echo fehlt))"; cat "$L/$b.log"; [ "$(cat "$L/$b.rc" 2>/dev/null)" = 0 ] || bad=1; done < "$L/liste"
           exit $bad
       # Diese drei schlagen am 27.12.2026 schon auf main fehl. Sobald sie dort grün sind: oben aus der Ausnahme nehmen.
       # cost_check ist veraltet (app.html hat kein [data-h=start] mehr) und läuft deshalb nicht mit.
