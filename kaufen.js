@@ -153,8 +153,12 @@ let dSeq=0,dTm=0;
 new MutationObserver(l=>l.forEach(m=>{const b=m.target;if(!b.classList||!b.classList.contains("kds"))return;const i=b.parentElement&&b.parentElement.querySelector("[data-dq]");if(i)i.setAttribute("aria-expanded",!!b.children.length)})).observe(document.documentElement,{childList:true,subtree:true});
 function dType(inp){const el=inp.closest(".kdf"),box=el.querySelector(".kds"),Q=dq(el.closest(".kdz")),no=el.dataset.i==="1"?Q.dest:Q.d2&&Q.d2.dest,v=inp.value.trim(),id=++dSeq;clearTimeout(dTm);
   if(!v){box.innerHTML=dests().filter(x=>x!==no).map(x=>sBtn(T(DSTN[x]),"","data-dk='"+x+"'")).join("");return}
-  cIx().then(()=>{if(id!==dSeq)return;const L=/\d/.test(v)?[]:cFind(v).slice(0,4).map(pBtn);box.innerHTML=L.join("");if(v.length<3)return;
-    const zip=/^\d+$/.test(v);if(zip&&v.length<4)return;
+  /* PLZ und Ortschaften aus der lokalen amtlichen Liste (Luca 21.12.2026): PLZ ab der ersten Ziffer, Orte ohne eigene Gemeinde (z. B. Hirzel) */
+  Promise.all([cIx(),plzLoad()]).then(([,P])=>{if(id!==dSeq)return;const zip=/^\d+$/.test(v),G=/\d/.test(v)?[]:cFind(v).slice(0,4),names=new Set(G.map(b=>gsNorm(CIX.d[b].n))),
+      O=P?plzFind(v,12).filter(x=>{const k=gsNorm(x.o.replace(/\s+[A-Z]{2}$/,""));if(!zip&&(names.has(k)||names.has(x.s)))return false;names.add(x.s);return true}).slice(0,zip?6:Math.max(0,5-G.length)):[],
+      L=G.map(pBtn).concat(O.map(x=>sBtn(x.p+" "+x.o,x.g!==x.o?x.g:"","data-db='"+esc(x.b)+"' data-da=\""+esc(x.p+" "+x.o)+"\"")));
+    box.innerHTML=L.join("");if(v.length<3||zip&&P)return;
+    if(zip&&v.length<4)return;
     dTm=setTimeout(()=>gj(GEOAPI+"SearchServer?"+new URLSearchParams({searchText:v,type:"locations",origins:zip?"zipcode":"address",sr:"4326",limit:"5"})).then(d=>{if(id!==dSeq)return;
       const R=(d.results||[]).map(r=>r.attrs||{}).filter(a=>Number.isFinite(+a.lat)&&Number.isFinite(+a.lon)).map(a=>sBtn(String(a.label||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").replace(/^(\d{4}) - /,"$1 ").trim(),"","data-ll='"+(+a.lon)+","+(+a.lat)+"'"));
       box.innerHTML=L.concat(R).join("")||"<p>"+B("Kein Treffer")+"</p>"}).catch(()=>{if(id===dSeq&&!L.length)box.innerHTML="<p>"+B("Suche gerade nicht möglich")+"</p>"}),250)})}
@@ -164,7 +168,7 @@ function dPick(b){const el=b.closest(".kdz"),fl=b.closest(".kdf"),two=fl.dataset
   if(b.dataset.dk)return put({dest:b.dataset.dk,dn:"",da:""});
   const to=(g,da)=>{const fx=DFIX[g]&&dests().includes(DFIX[g])?DFIX[g]:null,k=fx||"g"+g;if(!fx&&!(CIX&&CIX.d[g]))return msg("Zu weit von Zürich entfernt");
     return cLoad(k).then(ok=>ok?put({dest:k,dn:fx?"":CIX.d[g].n,da}):msg("Suche gerade nicht möglich"))};
-  if(b.dataset.db)return to(b.dataset.db,"");
+  if(b.dataset.db)return to(b.dataset.db,b.dataset.da||"");
   const l=b.querySelector("b").textContent,[x,y]=b.dataset.ll.split(",");box.innerHTML="<div class='spin sm'></div>";Promise.all([gsMuni(x,y),cIx()]).then(([m])=>m?to(m.b,l):msg("Kein Treffer")).catch(()=>msg("Suche gerade nicht möglich"))}
 function dBlur(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return;const el=t.closest(".kdz");setTimeout(()=>{if(!document.contains(t)||el.contains(document.activeElement))return;dSeq++;const q=dq(el),f=t.closest(".kdf"),o=f.dataset.i==="1"?q.d2:q;t.value=o?dLab(o):"";f.querySelector(".kds").innerHTML=""},250)}
 function dFocus(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return;t.value="";dType(t)}
