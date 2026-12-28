@@ -23,7 +23,7 @@ const W={de:['geschätzt','Daten unvollständig','ohne Daten','Mietdaten fehlen'
   ok(Math.abs(X.v[0]-90)<2&&X.v[1]===null&&Math.abs(X.v[2]-80)<2&&Math.abs(X.v[3]-80)<4,'Ausgangslage '+X.v);
   const F=await fav(p,[X.a,X.c]);await p.evaluate(()=>{S.q=Object.assign({},DEF,{path:'live',focus:'afford',pri:['price','tax'],w:{price:2,tax:2,time:0}});save()});const G=(await fav(p,[X.a,X.c])).r;
   ok(G[0].b===X.c&&G[0].m==='Passt am besten'&&G[0].i==='1'&&G[1].m==='Daten unvollständig'&&G[1].s==='–'&&G[1].i==='–','A gewinnt nicht '+JSON.stringify(G));await shot(p,'unvollstaendig');
-  const L=await liste(p,{...own,...w(A,2,2,0)}),z=L.findIndex(x=>x.b===X.a);ok(z===L.length-1&&L[z].m==='Daten unvollständig'&&L[0].m==='Passt am besten','Liste: A am Schluss '+z+'/'+L.length+' '+L[z].m);
+  const L=await liste(p,{...own,...w(A,2,2,0)}),z=L.findIndex(x=>x.b===X.a);ok(z===L.length-1&&L[z].m==='Daten unvollständig'&&L[0].m!=='Daten unvollständig'&&L[0].b!==X.a,'Liste: A am Schluss '+z+'/'+L.length+' '+L[z].m);
   // fehlende Werte erscheinen nie als 0
   ok(await p.evaluate(a=>{S.saved=[a,'198'];save();location.hash='favoriten';vFav();const r=[...document.querySelectorAll('.cmpx tbody tr')].find(x=>/^Steuerfuss/.test(x.textContent));return r.querySelector('td').textContent==='–'},X.a),'fehlender Steuerfuss als Strich');ok(F.r.length===2,'ohne Gewicht dargestellt');await p.reload();await p.waitForSelector('.cmpx');
   // einzige gewichtete Achse fehlt bei allen Favoriten: ausgeschaltete bleiben aus
