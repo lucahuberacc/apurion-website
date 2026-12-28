@@ -11,7 +11,7 @@ const BUY={goal:'buy',use:'own'},LOCK={de:'Filter lockern',en:'Loosen filters',f
 try{
 for(const l of Object.keys(LOCK))for(const [t,z] of [['Miete 1000',{goal:'rent',rmax:1000}],['Miete 0',{goal:'rent',rmax:0}],['Haus',{...BUY,type:'efh',eq:150000,inc:180000}],['kein Erspartes',{...BUY,eq:0,inc:200000}],['kein Einkommen',{...BUY,eq:300000,inc:0}],['nichts',{...BUY,eq:0,inc:0}],['Vermieten',{goal:'buy',use:'inv',eq:50000,inc:60000}],['10 Min.',{...BUY,type:'efh',eq:150000,inc:180000,max:10,tax:80}]]){
   const p=await open(z,l,320),s=l+' '+t;ok((await p.innerText('#show')).trim()===LOCK[l],s+': Taste '+await p.innerText('#show'));await p.click('#show');await p.waitForSelector('#lres .empty');
-  const x=(await p.innerText('#lres .empty')).replace(/[’'\s]/g,'');ok(!/CHF0k|CHF0(?!\d)|undefined|NaN/.test(x),s+': '+x.slice(0,200));if(z.goal==='rent')ok(!/CHF1M|\dk/.test(x)&&(z.rmax?/CHF1000/.test(x):true),s+': Miete statt Kaufpreis '+x.slice(0,160));
+  const x=(await p.innerText('#lres .empty')).replace(/[’'\s]/g,'').replace(/(\d)\.(?=\d{3})/g,'$1');ok(!/CHF0k|CHF0(?!\d)|undefined|NaN/.test(x),s+': '+x.slice(0,200));if(z.goal==='rent')ok(!/CHF1M|\dk/.test(x)&&(z.rmax?/CHF1000/.test(x):true),s+': Miete statt Kaufpreis '+x.slice(0,160));
   const A=await p.$$eval('.alt',e=>e.map(x=>[+x.dataset.i,+(x.querySelector('b').textContent.match(/\d+/)||[0])[0]]));ok(A.length>0,s+': keine Sackgasse');if(t!=='nichts')ok(A.every(a=>a[0]>=0&&a[1]>0),s+': Vorschläge treffen '+A);
   if(t==='Haus')ok(await p.evaluate(()=>[...document.querySelectorAll('.alt')].some(x=>x.textContent.startsWith(T('Wohnung statt Haus')))),s+': Wohnung vorgeschlagen');
   ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),s+': ragt heraus');
