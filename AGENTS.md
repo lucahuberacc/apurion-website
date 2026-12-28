@@ -31,7 +31,7 @@ Danach main prüfen. Ist etwas kaputt: sofort zurücknehmen und im Drive melden.
 - Sicherheitsregeln: diese Datei, die Ampel, Lockern oder Entfernen von Tests
 - unbekannten Dateitypen
 
-**Ohne Rückfrage live** (Luca 28.12.2026): Aussehen, Texte und Reihenfolge, auch auf der Startseite, wenn alle Voraussetzungen oben erfüllt sind. Danach die echte Seite prüfen und Luca kurz melden, was neu ist. Was Luca selbst ausdrücklich verlangt hat, gilt für diesen Umfang als freigegeben.
+**Ohne Rückfrage live** (Luca 28.12.2026): Aussehen, Texte und Reihenfolge, auch auf der Startseite, wenn alle Voraussetzungen oben erfüllt sind. Danach die echte Seite prüfen und Luca kurz melden, was neu ist.
 
 Die Ampel (`tools/pr_zone.py`) hilft dabei: GRÜN = eindeutig unkritisch, direkt mergen. ROT = Diff mit der Liste oben vergleichen. Betrifft er nichts davon, selbst mergen. Im Zweifel Luca fragen.
 
