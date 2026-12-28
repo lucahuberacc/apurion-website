@@ -162,13 +162,13 @@ function dType(inp){const el=inp.closest(".kdf"),box=el.querySelector(".kds"),Q=
       a0=gsNorm(v),F=zip?[]:festFind(v),gFirst=G.some(b=>gsNorm(CIX.d[b].n).startsWith(a0))&&!F.some(x=>gsNorm(T(DSTN[x])).startsWith(a0)),
       fB=F.map(x=>sBtn(T(DSTN[x]),"","data-dk='"+x+"'")),gB=G.map(pBtn),
       L=(gFirst?gB.concat(fB):fB.concat(gB)).concat(O.map(x=>sBtn(x.p+" "+x.o,x.g!==x.o?x.g:"","data-db='"+esc(x.b)+"' data-da=\""+esc(x.p+" "+x.o)+"\"")));
-    if(zip&&P&&!L.length&&v.length>=4){box.innerHTML="<p data-keep>"+B("Zu weit von Zürich entfernt")+"</p>";return}
+    if(zip&&P&&!L.length&&v.length>=4){box.innerHTML="<p data-keep='far'>"+B("Zu weit von Zürich entfernt")+"</p>";return}
     box.innerHTML=L.join("");if(v.length<3||zip&&P||!zip&&gsNorm(v).length>6&&F.length)return;
     if(zip&&v.length<4)return;
     dTm=setTimeout(()=>gj(GEOAPI+"SearchServer?"+new URLSearchParams({searchText:v,type:"locations",origins:zip?"zipcode":"address",sr:"4326",limit:"5"})).then(d=>{if(id!==dSeq)return;
       const R=(d.results||[]).map(r=>r.attrs||{}).filter(a=>Number.isFinite(+a.lat)&&Number.isFinite(+a.lon)).map(a=>sBtn(String(a.label||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").replace(/^(\d{4}) - /,"$1 ").trim(),"","data-ll='"+(+a.lon)+","+(+a.lat)+"'"));
       box.innerHTML=L.concat(R).join("")||"<p>"+B("Kein Treffer")+"</p>"}).catch(()=>{if(id===dSeq&&!L.length)box.innerHTML="<p>"+B("Suche gerade nicht möglich")+"</p>"}),250)})}
-function dPick(b){const el=b.closest(".kdz"),fl=b.closest(".kdf"),two=fl.dataset.i==="1",rm=dRm,box=fl.querySelector(".kds"),msg=x=>{box.innerHTML="<p data-keep>"+B(x)+"</p>"};dSeq++;clearTimeout(dTm);
+function dPick(b){const el=b.closest(".kdz"),fl=b.closest(".kdf"),two=fl.dataset.i==="1",rm=dRm,box=fl.querySelector(".kds"),msg=x=>{box.innerHTML="<p data-keep='"+(x==="Zu weit von Zürich entfernt"?"far":"1")+"'>"+B(x)+"</p>"};dSeq++;clearTimeout(dTm);
   /* derselbe Ort zweimal bringt nichts: Auswahl bleibt, kurzer Hinweis */
   const put=o=>{if(two&&rm!==dRm)return;const Q=document.contains(el)||!Z?dq(el):Z;if(two?!cleanD2(o,Q.dest):Q.d2&&!cleanD2(Q.d2,o.dest))return msg("Ort schon gewählt");setD(el,two?{d2:o}:o)};
   if(b.dataset.dk)return put({dest:b.dataset.dk,dn:"",da:""});
@@ -177,8 +177,8 @@ function dPick(b){const el=b.closest(".kdz"),fl=b.closest(".kdf"),two=fl.dataset
   if(b.dataset.db)return to(b.dataset.db,b.dataset.da||"");
   const l=b.querySelector("b").textContent,[x,y]=b.dataset.ll.split(",");box.innerHTML="<div class='spin sm'></div>";Promise.all([gsMuni(x,y),cIx()]).then(([m])=>m?to(m.b,l):msg("Kein Treffer")).catch(()=>msg("Suche gerade nicht möglich"))}
 function dBlur(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return;const el=t.closest(".kdz");setTimeout(()=>{if(!document.contains(t)||el.contains(document.activeElement))return;dSeq++;const q=dq(el),f=t.closest(".kdf"),o=f.dataset.i==="1"?q.d2:q;const typed=t.value.trim();t.value=o?dLab(o):"";const bx=f.querySelector(".kds");
-    /* Hinweis «zu weit» nach dem Verlassen umformulieren: das alte Ziel steht wieder im Feld (Prüflauf 28.12.2026) */
-    bx.innerHTML=bx.querySelector("[data-keep]")&&o&&typed?"<p data-keep>"+B("Keine Reisezeiten für {0}. Es gilt weiter {1}.",esc(typed),esc(dLab(o)))+"</p>":""},250)}
+    /* nur «zu weit» nach dem Verlassen umformulieren: das alte Ziel steht wieder im Feld (Prüflauf 28.12.2026); andere Hinweise bleiben, wie sie sind */
+    if(bx.querySelector("[data-keep='far']")&&o&&typed)bx.innerHTML="<p data-keep='far'>"+B("Keine Reisezeiten für {0}. Es gilt weiter {1}.",esc(typed),esc(dLab(o)))+"</p>";else if(!bx.querySelector("[data-keep]"))bx.innerHTML=""},250)}
 function dFocus(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return;t.value="";dType(t);dShow(t)}
 /* Feld und Vorschläge frei halten: nicht hinter Kopfzeile, fester Taste oder Tastatur (28.12.2026) */
 function dShow(t){if(document.activeElement!==t)return;const f=t.closest(".kdf"),r=f.getBoundingClientRect(),b=$("sbar"),h=$("top"),v=window.visualViewport,top=(h?h.getBoundingClientRect().bottom:0)+8,
