@@ -357,4 +357,6 @@ return{view(){loc="";sync();if(late())return dLoad([Z]).then(()=>{if(/^#\/?kaufe
   /* Neue Suche: Angaben zurück auf Anfang, Mieten oder Kaufen bleibt */
   reset(){sync();const{goal,use}=Z;try{localStorage.removeItem(KEY);localStorage.removeItem("apurion.demo.last")}catch(e){}S.q=null;load();Object.assign(Z,{goal,use});OP.vo=OP.hy=OP.fi=0;store()},
   next(b){boot();return "<div class='kauf'>"+flows(b)+"</div>"},t:B,
+  /* Zuletzt gewählte Sicht aus dem Gespeicherten (load() prüft die Werte), null wenn nichts bekannt ist */
+  last(){try{const o=JSON.parse(localStorage.getItem(KEY));if(!o||!["rent","buy"].includes(o.goal))return null}catch(e){return null}sync();return query()},
   texts:()=>X}})();

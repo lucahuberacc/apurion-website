@@ -28,7 +28,7 @@ const near=(a,b,e=.06)=>Math.abs(a-b)<=e;
   ok(R.every((r,i)=>!i||parseInt(R[i-1].s)>=(parseInt(r.s)||0)||r.s==='–'),t+' Reihenfolge');ok(new Set(R.map(r=>r.h)).size===1,t+' Zeilen gleich hoch');
   ok(s.length===1?!R[0].best:R[0].best==='Passt am besten'&&R.every(r=>!!r.best===(r.s===R[0].s)),t+' beste markiert');
   ok(E.every(e=>{const r=R.find(z=>z.b===e.x);return e.no?r.no.startsWith('Keine Daten: ')&&r.no.split(',').length===e.no:!r.no}),t+' fehlende Werte genannt');
-  ok(E.every(e=>{const good=ks.map((k,i)=>w[k]&&e.v[i]>200/3?k:0).filter(Boolean),m=Math.min(2,new Set(good.map(k=>k==='car'?'pt':k)).size),y=R.find(z=>z.b===e.x).why;return m?y.split(' · ').length===m:/^Keine Achse|^$/.test(y)}),t+' Stärken');
+  ok(E.every(e=>{const good=ks.map((k,i)=>w[k]&&e.v[i]>200/3?k:0).filter(Boolean),m=Math.min(2,new Set(good.map(k=>k==='car'?'pt':k)).size),y=R.find(z=>z.b===e.x).why;return m?y.split(' · ').length===m:y===''||y===(ks.every(k=>w[k])?'Keine Achse im besten Drittel':'Keine gewichtete Achse im besten Drittel')}),t+' Stärken');
   const G=await p.$$eval('.nz .nzs',g=>g.map(x=>({b:x.dataset.b,d:(x.querySelector('.nzl')||{getAttribute(){return''}}).getAttribute('d'),m:[...x.querySelectorAll('.nzm')].length,tt:[...x.querySelectorAll('title')].map(z=>z.textContent)})));
   ok(G.length===Math.min(3,s.length)&&G.every((g,i)=>g.b===R[i].b),t+' die Besten im Netz');
   for(const g of G){const e=E.find(z=>z.x===g.b),N=ks.length,P=e.v.map((v,i)=>v==null?null:[180+100*v/100*Math.sin(2*Math.PI*i/N),154-100*v/100*Math.cos(2*Math.PI*i/N)]),seg=[];
