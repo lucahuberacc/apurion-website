@@ -591,6 +591,10 @@ const DEF={type:"etw",eq:200000,inc:150000,max:40,mode:"pt",dest:"hb",d2:null,rm
 const SKEY="apurion.demo",LKEY="apurion.demo.last";       // LKEY: letzte bestätigte Suche
 /* Gewichtbare Kriterien je Sicht: selbst wohnen, vermieten, mieten (Luca 28.12.2026) */
 const PRIS={own:["price","tax","time","growth","mat"],inv:["growth","ry","price"],rent:["price","tax","time","mat"]},qView=q=>q.path==="inv"?"inv":q.focus==="rent"?"rent":"own";
+/* Filter (Luca 29.12.2026): freiwillige Grenzen, die Gemeinden ausblenden; nichts ist vorgewählt. Eigener Schlüssel «lim», damit die bis 28.12. gespeicherten Grenzen (tax, gmin …) nicht wieder auftauchen.
+   Nur Stufen, die auf der Filterseite sichtbar sind, gelten, und nur in der passenden Sicht. */
+const LIMS={tax:[110,100,90],growth:[3,3.5,4],mat:[10,20,30],ry:[1.5,2,2.5]},LIMV={own:["tax","growth","mat"],inv:["growth","ry"],rent:["tax","mat"]},
+  limOf=(l,g)=>{const o={};if(l&&typeof l==="object")for(const k of LIMV[g])if(LIMS[k].includes(l[k]))o[k]=l[k];return Object.keys(o).length?o:null};
 let S=load();/* Arbeitsweg ist seit 21.12.2026 optional; ältere Suchen hatten ihn immer → eingeschaltet lassen */
 if(S.q&&!("com" in S.q))S.q.com=true;
 /* Gespeicherte Angaben nur mit erwarteten Typen übernehmen: sie landen später in HTML (Regel 5 in AGENTS.md) */
@@ -602,7 +606,7 @@ function cleanQ(q){if(!q||typeof q!=="object")return null;const n=(v,d)=>v==null
     near:null/* Ortsfilter entfernt (Luca 28.12.2026), «Reisezeit zu» genügt */};
   c.d2=cleanD2(q.d2,c.dest);
   const PK=PRIS[qView(c)],pr=Array.isArray(q.pri)?PK.filter(x=>q.pri.includes(x)):[];if(pr.length)c.pri=pr;if(pr.length&&q.w&&typeof q.w==="object"){c.w={};for(const x of PK)c.w[x]=pr.includes(x)?[1,2,3].includes(q.w[x])?q.w[x]:2:0}
-  for(const k of ["max","km"])c[k]=n(q[k],DEF[k]);for(const k of ["eq","inc","rmax","v3","pk","hyp"])c[k]=Math.min(1e8,Math.max(0,n(q[k],DEF[k]||0)));for(const k of ["tax","gmin","ymin","rymin","gk"])c[k]=null;/* feste Grenzen gibt es nicht mehr, die Gewichte genügen (Luca 28.12.2026); alte gespeicherte Werte dürfen nicht unsichtbar weiterfiltern */c.ph=[2,4,6].includes(+q.ph)?+q.ph:0;if("com" in q)c.com=!!q.com;return c}
+  for(const k of ["max","km"])c[k]=n(q[k],DEF[k]);for(const k of ["eq","inc","rmax","v3","pk","hyp"])c[k]=Math.min(1e8,Math.max(0,n(q[k],DEF[k]||0)));for(const k of ["tax","gmin","ymin","rymin","gk"])c[k]=null;/* alte Grenzen, ersetzt durch «lim»; alte gespeicherte Werte dürfen nicht unsichtbar weiterfiltern */c.lim=limOf(q.lim,qView(c));c.ph=[2,4,6].includes(+q.ph)?+q.ph:0;if("com" in q)c.com=!!q.com;return c}
 function isIds(a){return Array.isArray(a)?[...new Set(a.map(String).filter(b=>/^\d{1,5}$/.test(b)))]:null}
 /* Favoriten bleiben auch ohne abgeschlossene Suche und nach dem Schliessen des Browsers erhalten */
 function savedAll(){try{const v=isIds(JSON.parse(localStorage.getItem("apurion.saved")));if(v)return v;return isIds((JSON.parse(localStorage.getItem("apurion.demo.last"))||{}).saved)||[]}catch(e){return[]}}
@@ -2074,7 +2078,6 @@ const tlab=(b,t,mode,long)=>atDest(b,mode)?(mdest(mode)==="hb"?T(long?"in der St
 /* Zweiter Filter wahlweise Preisanstieg oder Ertrag (Wunsch Luca 20.12.2026). Ertrag = ersparte Miete + Preisanstieg wie in der Rangliste
    (yieldData, nur Wohnungen); bei Häusern bleibt es beim Preisanstieg. */
 /* Investieren (Luca 22.12.2026): dazu «Mietrendite»; «Ertrag» heisst dort Bruttorendite (= Mietrendite + Preisanstieg) */
-const gKind=q=>q.type!=="etw"||q.path!=="inv"?"growth":q.gk==="yield"?"yield":q.gk==="ry"&&q.path==="inv"?"ry":"growth";
 const gKey=k=>k==="yield"?"ymin":k==="ry"?"rymin":"gmin";
 const gLab=(k,inv)=>k==="yield"?(inv?"Bruttorendite mindestens":"Ertrag mindestens"):k==="ry"?"Mietrendite mindestens":"Wachstum mindestens";
 let YMAP=null;const yMap=()=>{if(!YMAP){YMAP={};yieldData().forEach(d=>YMAP[d.b]=d)}return YMAP};
@@ -2113,6 +2116,10 @@ const isMix=q=>!!q&&Array.isArray(q.pri)&&(q.pri.length>1||q.pri.length===1&&(q.
   qSort=q=>isMix(q)?"mix":{tax:"tax",time:"time"}[(q.pri||[])[0]]||(q.focus==="rent"?"rentc":q.focus==="tax"?"tax":"price"),
   /* Marke der ersten Gemeinde: sagt, was sie ist, statt «Beste Wahl» */
   topLab=(q,s)=>{const k=s==="mix"?q.pri.length===1?q.pri[0]:"mix":s;return{price:"Tiefster Preis",rentc:"Tiefste Miete",tax:"Tiefster Steuerfuss",time:"Kürzeste Reisezeit",ret:"Höchste Bruttorendite",growth:"Stärkstes Wachstum",ry:"Höchste Mietrendite",mat:"Meiste Maturaabschlüsse",mix:"Passt am besten"}[k]||""},mixLab=q=>q.pri.map(k=>Kaufen.t(k==="price"&&isRent(q)?"Miete":PLAB[k])+(q.w&&new Set(q.pri.map(x=>q.w[x])).size>1?" ×"+q.w[k]:"")).join(" + ");
+/* Verglichen wird die Zahl, die auf der Karte der Gemeinde steht (gleich gerundet). Ohne Angabe fällt die Gemeinde weg; fehlt die ganze Schuldatei, gilt die Grenze nicht. */
+function limVal(k,b,q){const m=DATA.m[b],d=q.path==="inv"?yMap()[b]:null,r1=v=>v==null?null:Math.round(v*10)/10;if(k==="tax")return m.tax??null;if(k==="mat")return m.sm?Math.round(m.sm):null;
+  if(k==="ry")return d?r1(d.y):null;const g=d||gShow(m,q.type);return g?r1(d?d.g:g.pa):null}
+function limOk(q,b){const l=limOf(q.lim,qView(q));return !l||Object.keys(l).every(k=>{if(k==="mat"&&!SCHOK)return true;const v=limVal(k,b,q);return v!=null&&(k==="tax"?v<=l[k]:v>=l[k])})}
 function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",P=qP(q),ok=[],noPrice=[],within=new Set(),blank=new Set();let tooFar=0,tooDear=0,filtered=0,noData=0,away=0;
   if(inv&&FETW.includes(q.focus))q.type="etw";
   /* t und t2 = Zeit zum ersten und zweiten Ort, tm = Mittel für Sortierung und Gewicht */
@@ -2121,10 +2128,7 @@ function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",
     /* Verbindungen pro Stunde nach Zürich HB (Luca 28.12.2026), nur mit ÖV; die Stadt Zürich ist das Ziel selbst */
     if(q.ph&&q.mode!=="car"&&!isCity(b)&&!(m.pt&&m.pt.ph>=q.ph)){tooFar++;continue}
     within.add(b);
-    if(q.tax!=null&&(m.tax==null||m.tax>q.tax)){filtered++;continue}
-    if(gKind(q)==="yield"){if(q.ymin!=null){const yd=yMap()[b];if(!yd||yd.t<q.ymin){filtered++;continue}}}
-    else if(gKind(q)==="ry"){if(q.rymin!=null){const yd=yMap()[b];if(!yd||yd.y<q.rymin){filtered++;continue}}}
-    else if(q.gmin!=null){const g=m.g&&m.g[q.type];if(!g||g.pa<q.gmin){filtered++;continue}}
+    if(!limOk(q,b)){filtered++;continue}
     if(q.focus==="rent"){const r=rentCHF(m);if(r==null){noData++;blank.add(b);continue}if(r>q.rmax){tooDear++;continue}ok.push({b,m,pr,t,t2,tm,r});continue}
     if(inv){const has=q.focus==="ret"?yMap()[b]:q.focus==="ryield"?yMap()[b]&&!yMap()[b].e:m.g&&m.g.etw;if(!has){noData++;blank.add(b);continue}}
     if(!pr){noPrice.push(b);blank.add(b);continue}
@@ -2139,7 +2143,7 @@ function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",
 /* Resultate (Luca 28.12.2026): Zusammenfassung, zwei gleiche Tasten «Filter» und «Karte», Sortierung, dann grosse Fotokarten; gleich für Mieten, Selbst wohnen und Vermieten */
 function vList(){if(KI){KI=0;kKeep()}setTop("filter","Zurück");$("bk").onclick=()=>go("filter");const q=S.q=noGrow(Object.assign({},DEF,S.q)),M=DATA.meta.map;if(q.path==="inv"&&FETW.includes(q.focus))q.type="etw";
   const map=S.lv==="map",pn=q.com&&q.mode!=="car"?[q.dest,q.d2&&q.d2.dest].filter(isG).map(cPart).filter(Boolean)[0]||"":"";
-  $("view").innerHTML="<div class='kauf klh'><h1 id='lcount' class='kn' aria-live='polite'></h1><p class='kzf'>"+Kaufen.chips().replace(/CHF (?=\d)/g,"CHF\u00a0")+"</p>"+(pn?"<p class='hint' id='lpart'>"+esc(pn)+"</p>":"")+"<p class='nod' id='lnod'></p>"+
+  $("view").innerHTML="<div class='kauf klh'><h1 id='lcount' class='kn' aria-live='polite'></h1><p class='kzf'>"+Kaufen.chips().replace(/CHF (?=\d)/g,"CHF\u00a0")+"</p>"+(pn?"<p class='hint' id='lpart'>"+esc(pn)+"</p>":"")+(Kaufen.limTxt(q)?"<p class='hint' id='lflt'>"+Kaufen.limTxt(q)+"</p>":"")+"<p class='nod' id='lnod'></p>"+
     "<div class='klc'><button type='button' id='chg'>"+Kaufen.icon("regler")+"<span>"+Kaufen.t("Filter")+"</span></button><button type='button' id='lvt' aria-pressed='"+map+"'></button><div id='lbar'></div></div></div>"+
     "<div class='lgrid' id='lgrid' data-v='"+(map?"map":"list")+"'><div class='lgl kauf'><div id='lres'></div></div>"+
     "<div class='card lmapd' id='lmapd'><div class='lmap'><svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte: passende Gemeinden")+"'>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+
@@ -2156,7 +2160,7 @@ function vList(){if(KI){KI=0;kKeep()}setTop("filter","Zurück");$("bk").onclick=
 /* Was hilft, wenn keine Gemeinde passt? (Luca 21.12.2026)
    qCount rechnet eine Variante der Suche durch, ohne die gespeicherte Suche zu ändern. */
 function qCount(q){const w=S.q;S.q=Object.assign({},q);try{return compute().ok.length}finally{S.q=w}}
-function qAlts(q){const out=[],seen=new Set(),rent=isRent(q),inv=q.path==="inv",off={tax:null,gmin:null,ymin:null,rymin:null};
+function qAlts(q){const out=[],seen=new Set(),rent=isRent(q),inv=q.path==="inv",off={lim:null};
   /* nur Lockerungen mit mindestens einem Treffer, auch ohne Höchstzeit; first = der kleinste Schritt, der reicht */
   const add=(l,ch)=>{const q2=Object.assign({},q,ch),k=JSON.stringify(q2);if(seen.has(k))return false;seen.add(k);const n=qCount(q2);if(n>0)out.push({l,q:q2,n});return n>0};
   const first=(k,l,S)=>S.some(d=>add(l(d),{[k]:(q[k]||0)+d}));
@@ -2165,7 +2169,7 @@ function qAlts(q){const out=[],seen=new Set(),rent=isRent(q),inv=q.path==="inv",
     if(!out.length){const w=S.q;let r=[];S.q=Object.assign({},q,{rmax:1e9});try{r=compute().ok.map(x=>x.r)}finally{S.q=w}
       if(r.length){const d=Math.ceil((Math.min(...r)-q.rmax)/100)*100;add(T("CHF {0} mehr Miete",num0(d)),{rmax:q.rmax+d})}}}
   else if(q.type==="efh"&&!inv)add(T("Wohnung statt Haus"),{type:"etw"});
-  if(q.tax!=null||q.gmin!=null||q.ymin!=null||q.rymin!=null)add(T("Filter zurücksetzen"),off);
+  if(limOf(q.lim,qView(q)))add(T("Filter zurücksetzen"),off);
   if(nearOk(q)){if(+q.km<20)add(T("Umkreis {0} km",20),{km:20});add(T("Ganzer Kanton"),{near:null})}
   if(q.com){if(qm2(q))add(Kaufen.t("Ohne zweiten Ort"),{d2:null});if(q.max<90)add(T("{0} Min. mehr Reisezeit",15),{max:Math.min(90,q.max+15)});
     if(q.max<75)add(T("{0} Min. mehr Reisezeit",30),{max:Math.min(90,q.max+30)});
@@ -2529,12 +2533,12 @@ const AIC={supermarket:"M3 4h2.500l2.200 11h10l2-8H6.500M9 19.500h.01M16.500 19.
    Der Wert ist keine Note für die Schulen. In der Suche gewichtbar wie Steuern: sortiert nur, ein höherer Anteil zählt als besser, ohne Angabe ans Ende der Liste. */
 let SCH=null;const schLoad=()=>SCH||(SCH=fetch("data/schools.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SCH=null;return null}));
 const schL=v=>{const n=typeof v==="number"?numIn(v,0,100):null;return n>0?n:null},schP=v=>Math.round(v)+" %";
-const schW=q=>q&&q.path!=="inv"&&Array.isArray(q.pri)?["mat"].filter(k=>q.pri.includes(k)):[];
+const schW=q=>q&&q.path!=="inv"&&((q.pri||[]).includes("mat")||q.lim&&q.lim.mat)?["mat"]:[];/* gewichtet oder gefiltert */
 const schTxt=b=>{const v=(DATA.m[b]||{}).sm;return v?schP(v):T(SCHOK?"keine Angabe":"Daten nicht geladen")};
 const SCHI="Maturaabschluss: Anteil der Jugendlichen mit gymnasialer Matura. Ein höherer Anteil zählt als besser. Das ist keine Note für die Schulen. Gemeinden ohne Angabe stehen am Ende. Wer in Schaffhausen oder Zug zur Schule ging, fehlt. Nahe diesen Kantonen ist der Anteil darum zu tief.";
 /* Kommt die Datei erst nach dem Start an, werden Liste und Favoriten neu gerechnet; ohne Datei heisst es «Daten nicht geladen», nicht «keine Angabe» */
 let SCHOK=false;
-function schLate(h){if(SCHOK||!DATA||!h)return;schPut(DATA,h);for(const k of Object.keys(RK))if(k.startsWith("mat"))delete RK[k];if(!SCHOK)return;if($("dp6")){$("dp6").innerHTML=dMat();dShow();dMore()}if(!schW(S.q).length&&S.sort!=="mat")return;if(location.hash==="#liste"&&$("lres"))listResults();else if(location.hash==="#favoriten")vFav()}
+function schLate(h){if(SCHOK||!DATA||!h)return;schPut(DATA,h);for(const k of Object.keys(RK))if(k.startsWith("mat"))delete RK[k];if(!SCHOK)return;if($("dp6")){$("dp6").innerHTML=dMat();dShow();dMore()}Kaufen.recount();if(!schW(S.q).length&&S.sort!=="mat")return;if(location.hash==="#liste"&&$("lres"))listResults();else if(location.hash==="#favoriten")vFav()}
 function schPut(d,h){const g=h&&h.byBfs;if(!g||!d||!d.m)return;SCHOK=true;for(const b of Object.keys(d.m))if(Object.hasOwn(g,b)&&g[b]){d.m[b].sm=schL(g[b].m);d.m[b].sr=g[b].r===1}}
 function schulen(b,inv){schLoad().then(d=>{const el=$("schulen"),e=d&&d.byBfs&&Object.hasOwn(d.byBfs,b)&&d.byBfs[b],y=d&&d.meta&&numIn(d.meta.year,2000,2100),n=e?schL(e.m):null,ct=d&&d.meta&&numIn(d.meta.canton,1,99);if(!el||!e||!y||location.hash!=="#gemeinde/"+b)return;
   /* Balken 0 bis 60 %: höchster Wert im Kanton 52 % */const pos=v=>Math.min(100,v/.6).toFixed(1)+"%";
