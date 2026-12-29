@@ -83,4 +83,6 @@ const CSS=`:root{--nz0:#0066CC;--nz1:#8D6B07;--nz2:#DA6CA3;--nz3:#6B0606;--nz4:#
 @media(max-width:360px){.nzc button{padding:6px 7px;gap:6px}.nzk{width:28px}}
 .nzr button:focus-visible,.nzc button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.nzml{margin:0 0 6px}.nzml b{color:var(--ink);font-weight:600}`;
 function boot(){if(boot.on)return;boot.on=1;const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);document.addEventListener("click",click)}
-return{view,info,modRow,modLine,modInfo,rank,fit,val}})();
+/* Achse → Kriterium in S.q.pri */
+const crit=k=>AX[k][2];
+return{view,info,modRow,modLine,modInfo,rank,fit,val,crit}})();
