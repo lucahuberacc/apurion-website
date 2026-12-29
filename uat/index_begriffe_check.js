@@ -1,16 +1,16 @@
-// Ein Wort je Sache (Luca 28.12.2026): alte Begriffe tauchen auf den Hauptseiten in keiner Sprache mehr auf. Lange Erklärungen unter «Info» und Rechenwege sind ausgenommen,
+// Ein Wort je Sache (Luca 28.12.2026; Steuerfuss EN «Tax multiplier», ES «Multiplicador fiscal» seit 29.12.2026): alte Begriffe tauchen auf den Hauptseiten in keiner Sprache mehr auf. Lange Erklärungen unter «Info» und Rechenwege sind ausgenommen,
 // ebenso die Quellenangabe der Autozeiten («OpenStreetMap-Routing (FOSSGIS), Fahrzeit …», steht so in data/demo.json).
 // Aufruf: PW=… CHROME=… URL=http://localhost:8765/ [OUT=/tmp/bilder] node uat/index_begriffe_check.js
 const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/',OUT=process.env.OUT;
 let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
 const ALT={de:/Wertentwicklung|Preisanstieg|Preisveränderung|Preisentwicklung|Wertzuwachs|Wertsteigerung|Arbeitsweg|(?<!FOSSGIS\), )Fahrzeit|kurzer Weg|Steuersatz|Eigenmittel|Merkliste|Mietangebote|gesparte Miete|Gesamtrendite/i,
- en:/price (rise|growth|increase|change)|price trend (\S+ )?since|change in value|value (growth|trend)|rise in value|\bcommut|short trip|tax multiplier|^municipal tax rate \d|\bequity\b|from saved|\brentals\b/i,
+ en:/price (rise|growth|increase|change)|price trend (\S+ )?since|change in value|value (growth|trend)|rise in value|\bcommut|short trip|^tax rate\b|\btax rate \d|^municipal tax rate \d|\bequity\b|from saved|\brentals\b/i,
  fr:/hausse|évolution d(es prix|e la valeur)|plus-value|variation des prix|(?<!temps de )\btrajet|coeff\.|coefficient d’impôt|voir les locations/i,
  it:/aumento de[il]|aumento prezzi|aumento di valore|(evoluzione|andamento) del valore|andamento dei prezzi|variazione dei prezzi|tragitto|capitale proprio|fondi propri|rendimento da affitto|vedi gli affitti/i,
- es:/\bsubida|evolución del (valor|precio)|aumento de valor|revalorización|variación del precio|trayecto|coef(\.|iciente)|^tipo impositivo municipal \d|capital propio|ver alquileres/i};
-const NEU={de:['Wachstum','Mietrendite','Bruttorendite','Reisezeit','Steuerfuss','Favoriten','Inserate ansehen'],en:['Growth','Rental yield','Gross return','Travel time','Tax rate','Favourites','View listings'],
+ es:/\bsubida|evolución del (valor|precio)|aumento de valor|revalorización|variación del precio|trayecto|coef(\.|iciente)|^tipo impositivo municipal \d|capital propio|ver alquileres|^tipo impositivo|tipo impositivo \d/i};
+const NEU={de:['Wachstum','Mietrendite','Bruttorendite','Reisezeit','Steuerfuss','Favoriten','Inserate ansehen'],en:['Growth','Rental yield','Gross return','Travel time','Tax multiplier','Favourites','View listings'],
  fr:['Croissance','Rendement locatif','Rendement brut','Temps de trajet','Coefficient fiscal','Favoris','Voir les annonces'],it:['Crescita','Rendimento locativo','Rendimento lordo','Tempo di viaggio','Moltiplicatore','Preferiti','Vedi gli annunci'],
- es:['Crecimiento','Rentabilidad del alquiler','Rentabilidad bruta','Tiempo de viaje','Tipo impositivo','Favoritos','Ver anuncios']};
+ es:['Crecimiento','Rentabilidad del alquiler','Rentabilidad bruta','Tiempo de viaje','Multiplicador fiscal','Favoritos','Ver anuncios']};
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  for(const l of Object.keys(ALT)){const c=await b.newContext({viewport:{width:320,height:844},locale:l+'-CH',reducedMotion:'reduce'}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());
   await c.addInitScript(x=>localStorage.setItem('apurion.lang',x),l);await p.goto(URL);await p.waitForSelector('#intro .kin');const all=[];
