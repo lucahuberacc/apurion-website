@@ -286,21 +286,20 @@ def check_plz(f, d):
 
 
 def check_schools(f, d):
-    """data/schools.json: nur Stufen 1 bis 5 je Zürcher Gemeinde (m = Maturitätsquote; fehlt m: keine Angabe)."""
+    """data/schools.json: m = gymnasiale Maturitätsquote in Prozent (fehlt: keine Angabe), r = 1 nahe Schaffhausen oder Zug."""
     g = d.get("byBfs") if isinstance(d, dict) else None
     if not isinstance(g, dict) or len(g) < 160:
         err(f, "$.byBfs", "fehlt oder weniger als 160 Gemeinden")
         return
-    if not is_int((d.get("meta") or {}).get("year")):
-        err(f, "$.meta.year", "keine Ganzzahl")
+    meta = d.get("meta") or {}
+    if not is_int(meta.get("year")) or not is_num(meta.get("canton")) or not 0 < meta["canton"] < 100:
+        err(f, "$.meta", "Jahr oder Kantonswert ungültig")
     for b, e in g.items():
         p = f"$.byBfs[{str(b)[:20]!r}]"
-        if not BFS.match(str(b)) or not isinstance(e, dict) or set(e) - {"m"}:
+        if not BFS.match(str(b)) or not isinstance(e, dict) or set(e) - {"m", "r"} or e.get("r", 1) != 1:
             err(f, p, "BFS-Nummer oder Felder ungültig")
-            continue
-        for k, v in e.items():
-            if not is_int(v) or not 1 <= v <= 5:
-                err(f, f"{p}.{k}", f"keine Stufe von 1 bis 5: {str(v)[:20]!r}")
+        elif "m" in e and not (is_num(e["m"]) and 0 < e["m"] <= 100):
+            err(f, f"{p}.m", f"kein Prozentwert: {str(e['m'])[:20]!r}")
 
 
 OWN = {

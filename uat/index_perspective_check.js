@@ -9,7 +9,7 @@ let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
   const look=async t=>{await p.evaluate(()=>document.querySelectorAll('#view details').forEach(d=>d.open=true));await p.waitForTimeout(250);const x=(await p.innerText('#view')).split('\n').filter(z=>BAD.test(z));ok(!x.length,`${l} ${w} ${t}: ${x.slice(0,3).join(' | ').slice(0,200)}`);
    ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${l} ${w} ${t}: ragt heraus`)};
   await p.click('[data-do="tile:rent"]');await p.waitForSelector('#show');await look('Angaben');ok(!(await p.$('#kst [data-f],[data-g=eq],[data-g=inc],[name=kw-growth],[name=kw-ry]')),`${l} ${w} keine Kaufangaben, keine festen Grenzen`);
-  await p.click('#show');await p.waitForSelector('#lres .kg');await look('Liste');ok(await p.$$eval('#sort option',o=>o.map(x=>x.value).join())==='rentc,time,tax',`${l} ${w} Sortierung`);
+  await p.click('#show');await p.waitForSelector('#lres .kg');await look('Liste');ok(await p.$$eval('#sort option',o=>o.map(x=>x.value).join())==='rentc,time,tax,mat',`${l} ${w} Sortierung`);
   const r=await p.$$eval('#lres .kgp b',e=>e.map(x=>+x.textContent.replace(/\D/g,'')));ok(r.length>5&&r.every((x,i)=>x>500&&(!i||x>=r[i-1])),`${l} ${w} tiefste Miete zuerst`);
   // alte gespeicherte Filter und Sortierungen aus der Kaufsuche wirken beim Mieten nicht
   const k=r.length;await p.evaluate(()=>{S.q.gmin=9;S.q.ymin=9;S.q.gk='yield';S.sort='ret';vList()});await p.waitForTimeout(200);ok((await p.$$('#lres .kg')).length===k&&await p.$eval('#sort',s=>s.value)==='rentc',`${l} ${w} alte Filter wirkungslos`);
