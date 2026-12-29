@@ -2216,9 +2216,12 @@ function listResults(){const q=S.q,rent=isRent(q),inv=q.path==="inv";if(rent&&!R
   $("lbar").innerHTML=rows.length?"<label for='sort' class='vh'>"+T("Sortieren nach")+"</label><select id='sort'>"+so.map(([k,l])=>"<option value='"+k+"'>"+esc(l)+"</option>").join("")+"</select>":"";
   const np=S.showNoPrice?R.noPrice.map(b=>({b,m:DATA.m[b],pr:null,t:tmin(b,DATA.m[b],M),t2:M2?tmin(b,DATA.m[b],M2):null})):[],
     /* gewichtetes Kriterium ohne Wert: kein Sieger, sondern «Daten unvollständig» (gleich wie in den Favoriten) */
-    lack=new Set(q.pri&&S.sort===qSort(q)?Netz.fit(rows.map(x=>x.b),q.type,1).R.filter(r=>r.miss.length).map(r=>r.b):[]),top=rows.length>1?topLab(q,S.sort):"";
+    FT=q.pri&&S.sort===qSort(q)?Netz.fit(rows.map(x=>x.b),q.type,1):null,lack=new Set(FT?FT.R.filter(r=>r.miss.length).map(r=>r.b):[]),
+    /* «Passt am besten»: Prozentzahl, Platz und Rechenweg je Karte; gleiche gerundete Zahl = gleicher Platz, wie in den Favoriten (Luca 29.12.2026) */
+    FM=new Map();if(FT&&S.sort==="mix"){const full=FT.R.filter(r=>r.s!=null);let pl=0,last=null;for(const r of FT.R){const s=r.s==null?null:Math.round(r.s);if(s!=null&&s!==last){pl=full.indexOf(r)+1;last=s}FM.set(r.b,Object.assign({w:FT.w,pl,n:full.length},r))}}
+  const top=rows.length>1?topLab(q,S.sort):"";
   $("lnod").textContent=R.noData?T("{0} ohne Daten",R.noData):"";
-  $("lres").innerHTML=(R.ok.length?"<ul class='list kgv'>"+rows.map((x,i)=>lack.has(x.b)?Kaufen.card(x,q,"Daten unvollständig").replace("class='kgm'","class='kgm nd'"):Kaufen.card(x,q,i?"":top)).join("")+"</ul>"
+  $("lres").innerHTML=(R.ok.length?"<ul class='list kgv'>"+rows.map((x,i)=>lack.has(x.b)?Kaufen.card(x,q,"Daten unvollständig",FM.get(x.b)).replace("class='kgm'","class='kgm nd'"):Kaufen.card(x,q,i?"":top,FM.get(x.b))).join("")+"</ul>"
      :"<div class='empty card'><b>"+T("Keine Gemeinde passt.")+"</b><p>"+(R.tooDear&&(rent?q.rmax:R.P)>0?T("{0} Gemeinden in Reichweite sind teurer als {1}.",R.tooDear,rent?chf(q.rmax):kchf(R.P))+" ":"")+"</p>"+(altBtns(qAlts(q))||"<button type='button' class='alt' data-i='-1'>"+Kaufen.t("Filter lockern")+"<b>›</b></button>")+"</div>")+
     (R.noPrice.length?"<div class='card'><p class='rm' style='margin:0'>"+T("{0} Gemeinden in Reichweite haben keinen aktuellen bestätigten Medianpreis (seit {1} zu wenige Verkäufe).",R.noPrice.length,RECENT)+"</p>"+
       "<button class='link' id='np'>"+T(S.showNoPrice?"Ausblenden":"Trotzdem anzeigen")+"</button>"+(S.showNoPrice?"<ul class='list kgv'>"+np.map(x=>Kaufen.card(x,q,"")).join("")+"</ul>":"")+"</div>":"")+
