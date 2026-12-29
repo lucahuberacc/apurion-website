@@ -499,6 +499,7 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 #mnews .ndb,#mnews .nlink,#mnews .hint a,#mnews .chip,#mnews .link,#mnews .ntm:not([hidden]){display:inline-flex;align-items:center;min-height:44px}#mnews .ndb{min-width:44px;padding:0 6px}#mnews .nt{display:block}#mnews .chip{max-width:100%;white-space:normal;text-align:left}#mnews .sinf{margin-bottom:0}
 .gnx ul{list-style:none;margin:0;padding:0}.gnx li+li{margin-top:16px}.gnx li>b{display:block;margin:0 0 6px;overflow-wrap:anywhere}.gnx h3{margin:0 0 12px;font-size:1.1rem}.gnx .g2>:only-child{grid-column:1/-1}.gnx li:has(.g2>:only-child){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:10px}.gnx li:has(.g2>:only-child)>b{margin:0}.gnx li:has(.g2>:only-child)+li{margin-top:8px}.gnx .ob{display:block;font-weight:400;font-size:.82rem;color:var(--muted)}.gsum{margin:6px 0 0}.gnx .g2>*{padding-left:8px;padding-right:8px;font-size:clamp(.8rem,3.8vw,1rem)}.gnx li:has(.g2>:only-child) .g2 span{white-space:nowrap}@media(max-width:380px){.gnx li:has(.g2>:only-child) svg,.gbar .g2 svg{display:none}}@media(max-width:430px){.gbar .g2:is(:lang(fr),:lang(it),:lang(es)) svg{display:none}}
 .wrt .g3 b{letter-spacing:-.03em;white-space:nowrap;font-size:clamp(.72rem,3.5vw,1rem)}.gbar button span,.gbar a span{white-space:nowrap}.gbar .g2>*{padding-left:8px;padding-right:8px;font-size:clamp(.82rem,3.9vw,1rem)}.wrt h2.t2{margin:0 0 10px;font-size:1.2rem}.wrt ul{margin:8px 0;padding:0;list-style:none}.wrt li{margin:4px 0}.wrt .sinf{margin-top:10px}.galt h3{margin:0;font-size:1.05rem}.galt>.rm{margin:4px 0 8px;font-size:.85rem}.galt .g3+.rm{margin-top:14px}.galt .g3{gap:6px}.galt .g3>div{min-height:92px;padding:8px 2px;background:var(--field)}.galt .gl1>div{flex-direction:row;gap:10px;min-height:52px}.galt .sinf{margin-bottom:0}.galt .sinf a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
+.schl .sr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0}.schl .sr+.sr{border-top:1px solid var(--line)}.schl .sr b{display:block;font-size:clamp(.88rem,4.2vw,1rem)}.schl .sr small{color:var(--muted);font-size:.85rem}.schl .sc{display:flex;gap:4px;flex:none}.schl .sr>div:first-child{min-width:0}.schl .sc i{width:clamp(22px,6.8vw,26px);height:26px;border-radius:7px;background:var(--field);color:var(--muted);font-weight:600;line-height:26px;font-size:.8rem;font-style:normal;text-align:center}.schl .sc .s1{background:#D3E5F7;color:#1D1D1F}.schl .sc .s2{background:#A6CBEE;color:#1D1D1F}.schl .sc .s3{background:#6BA6DD;color:#1D1D1F}.schl .sc .s4{background:#2B6CB0;color:#fff}.schl .sc .s5{background:#174A84;color:#fff}.schl .sinf{margin-top:4px}
 .gps{display:grid;gap:10px;margin:6px 0}.gps a{height:54px;padding:0 18px}
 @media(max-width:360px){.g3{gap:6px}.g3 b{font-size:.92rem}.g3 small{font-size:.72rem}.g2{gap:8px}.g2>*{font-size:.88rem;gap:5px;padding:0 6px}.g2 svg{width:19px;height:19px}.gd .ifx b{font-size:.92rem}.gd .ifx small{font-size:.68rem}}
 /* Startseite: Reihe «Entdecken» und gleich gebaute Blöcke (Luca 28.12.2026) */
@@ -2513,6 +2514,17 @@ function locWire(b){const M=DATA.meta.map,me=document.querySelector(".loc .me");
    Unter 0.5 % fällt die Kachel weg (OpenStreetMap kann Lücken haben). Bahnlärm fehlt bewusst: Nutzungsbedingungen nicht geklärt. */
 let ESG=null;const esgLoad=()=>ESG||(ESG=fetch("data/esg.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{ESG=null;return null}));
 const AIC={supermarket:"M3 4h2.500l2.200 11h10l2-8H6.500M9 19.500h.01M16.500 19.500h.01",school:"M12 4 2.500 9 12 14l9.500-5zM6.500 11.500V16c3 2.700 8 2.700 11 0v-4.500M21.500 9v5",kita:"M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M5 20a7 7 0 0 1 14 0M10.500 8.500c.8 1 2.200 1 3 0",doctor:"M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500z",road:"M8 4 5 20M16 4l3 16M12 5v2.500M12 11v2.500M12 17v2.500"};
+/* Schulen in Stufen 1 bis 5 mit Farbe (Luca 29.12.2026), nur Kanton Zürich. Bewusst eine einzige Farbe von hell nach dunkel wie auf der Karte des Kantons, nicht Grün/Rot:
+   Die Stufe zeigt nur hoch oder tief und ist keine Note für die Schulen. Darum auch nicht in Rangliste oder Treffern. data/schools.json enthält nur Stufen. */
+let SCH=null;const schLoad=()=>SCH||(SCH=fetch("data/schools.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SCH=null;return null}));
+const SCHM=["unter 10 %","10 bis 15 %","15 bis 20 %","20 bis 30 %","ab 30 %"],SCHK=["bis 17 Kinder","17 bis 19 Kinder","19 bis 21 Kinder","21 bis 23 Kinder","über 23 Kinder"];
+function schulen(b,inv){schLoad().then(d=>{const el=$("schulen"),e=d&&d.byBfs&&Object.hasOwn(d.byBfs,b)&&d.byBfs[b],y=d&&d.meta&&numIn(d.meta.year,2000,2100);if(!el||!e||!y||location.hash!=="#gemeinde/"+b)return;
+  const lv=v=>Number.isInteger(v)&&v>=1&&v<=5?v:0,row=(l,n,t)=>"<div class='sr'><div><b>"+T(l)+"</b><small>"+T(n?t[n-1]:l==="Klassengrösse"&&e.k===0?"17 bis 23 Kinder, je nach Schulkreis":"keine Angabe")+"</small></div>"+
+    (n?"<div class='sc' role='img' aria-label='"+T("Stufe {0} von 5",n)+"'>"+[1,2,3,4,5].map(i=>"<i"+(i===n?" class='s"+i+"'":"")+">"+i+"</i>").join("")+"</div>":"")+"</div>";
+  const h=row("Maturitätsquote",lv(e.m),SCHM)+row("Klassengrösse",lv(e.k),SCHK)+"<details class='sinf'><summary>Info</summary>"+
+    ["1 ist der tiefste Wert, 5 der höchste. Die Stufe ist keine Note für die Schulen.","Maturitätsquote: Anteil der 19-Jährigen mit gymnasialer Matura, Mittel aus vier Jahren bis {0}. Bei wenigen Jugendlichen gibt es keine Angabe. Wer in Schaffhausen oder Zug zur Schule ging, fehlt. Nahe diesen Kantonen ist die Quote darum zu tief.","Klassengrösse: Durchschnitt der öffentlichen Primarschulen {0}, aus der Karte des Kantons gelesen. Gemeinden mit gemeinsamer Schule haben denselben Wert."].map(x=>"<p>"+T(x,y)+"</p>").join("")+
+    "<p>"+T("Quelle:")+" "+T("Kanton Zürich, Bildungsdirektion sowie Amt für Statistik und Daten.")+"</p></details>",t=T("Schulen");
+  el.innerHTML=inv?"<details class='card more galt schl'><summary>"+t+"</summary>"+h+"</details>":"<section class='card galt schl'><h3>"+t+"</h3>"+h+"</section>";el.hidden=false})}
 function alltag(b,inv){esgLoad().then(d=>{const el=$("alltag"),e=d&&d.byBfs&&Object.hasOwn(d.byBfs,b)&&d.byBfs[b];if(!el||!e||location.hash!=="#gemeinde/"+b)return;
   const f=e.infra||{},pc=v=>numIn(v,0,100),c=(k,l,v)=>"<div><svg viewBox='0 0 24 24' aria-hidden='true'><path d='"+AIC[k]+"'/></svg><b>"+v+"</b><small>"+T(l)+"</small></div>";
   const A=[["supermarket","Laden"],["school","Schule"],["kita","Kita"],["doctor","Arzt"]].filter(([k])=>pc(f[k])>=.5).map(([k,l])=>c(k,l,Math.round(f[k])+" %")).join(""),r=pc(e.road);
@@ -2558,7 +2570,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
     (qm2(q)?"<p class='rm' id='dpair'>"+(q.mode==="car"?"🚗 ":"🚆 ")+tPair(b,tmin(b,m,qm(q)),qm(q),tmin(b,m,qm2(q)),qm2(q))+"</p>":"")+
     (rent?"":"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div><div id='wert' hidden></div>")+
     "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
-    "<div id='alltag' hidden></div>"+locator(b)+
+    "<div id='alltag' hidden></div><div id='schulen' hidden></div>"+locator(b)+
     /* nur bei Wohnungen: für Häuser gibt es keine Schätzung (homeValue), darum keine Taste (28.12.2026) */
     (rent||t==="efh"?"":"<a class='ghp' href='#wohnung/neu/"+b+"'>"+Kaufen.icon("tag")+"<span>"+Kaufen.t("Wohnungspreis prüfen")+"</span></a>")+
     "<details class='card more'><summary>"+T("Alle Zahlen und Quellen")+"</summary>"+
@@ -2589,7 +2601,8 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
   dropEmpty();
   const pc=document.querySelector(".pchart");if(pc)pc.onclick=e=>{const r=e.target.closest("[data-y]");if(!r)return;pc.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));r.classList.add("on");
     $("pv").textContent=r.dataset.p?T("{0}: ≈ {1} (indexiert)",r.dataset.y,kchf(+r.dataset.p)):r.dataset.v?T("{0}: Median {1}",r.dataset.y,kchf(+r.dataset.v)):T("{0}: keine bestätigten Daten (zu wenige Verkäufe)",r.dataset.y)};
-  if($("bl"))$("bl").onclick=()=>go("")}
+  if($("bl"))$("bl").onclick=()=>go("");
+  schulen(b,inv)}
 
 /* ---------------- Sprache wählen (wie der Länderhinweis auf apple.com) ---------------- */
 function browserLang(){const l=(navigator.languages||[navigator.language||"de"]).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return l||"de"}

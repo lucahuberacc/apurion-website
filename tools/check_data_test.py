@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECK = os.path.join(HERE, "check_data.py")
-FILES = ["demo.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "news.json", "fin_news.json"]
+FILES = ["demo.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "news.json", "fin_news.json"]
 
 
 def run(base):
@@ -65,6 +65,10 @@ def m_key(d):
 
 def m_url(d):
     d["c"]["bl"]["url"] = "javascript:alert(1)"
+
+
+def m_schools(d):
+    d["byBfs"]["151"]["m"] = 9
 
 
 def m_label(d):
@@ -131,6 +135,7 @@ def main():
         ("cantons c.tg.w als Text", lambda b: edit(b, "cantons.json", m_wh)),
         ("cantons Gemeinde-Schlüssel mit Tag", lambda b: edit(b, "cantons.json", m_key)),
         ("cantons url javascript:", lambda b: edit(b, "cantons.json", m_url)),
+        ("schools Stufe ausserhalb 1 bis 5", lambda b: edit(b, "schools.json", m_schools)),
         ("labels Name mit Tag", lambda b: edit(b, "labels.json", m_label)),
         ("rates fix10.rate als Text", lambda b: edit(b, "rates.json", m_rate)),
         ("news Gemeinde-Schlüssel mit Tag", lambda b: edit(b, "news.json", m_news)),
