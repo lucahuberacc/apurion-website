@@ -2540,7 +2540,8 @@ function wert(b,t){if(isRent(S.q))return;fcLoad().then(d=>{const el=$("wert"),w=
   const z=document.querySelector(".nzml");if(z)z.hidden=true})}
 /* Kaufen und Mieten pro Monat (Luca 29.12.2026, Freigabe im Projekt). Gleiche Regeln wie die Tragbarkeit (maxPrice): 20 % Eigenkapital, 1 % Unterhalt, Teil über ⅔ in 15 Jahren.
    Zins = Richtsatz 10 Jahre wie im Zins-Ticker, Belastungsprobe 5 %. Miete = neue Miete (rentCHF), darum nur Gemeinden mit BFS-Miete und nur Wohnungen; nicht für Mieter (kein Kaufpreis) und nicht beim Vermieten.
-   Beschreibend, ohne «lohnt sich»: unter 10 % Unterschied «etwa gleich viel», weil Preis und Miete Schätzungen sind. Summe aus gerundeten Teilen, damit die Aufstellung aufgeht. */
+   Beschreibend, ohne «lohnt sich»: unter 10 % Unterschied «etwa gleich viel», weil Preis und Miete Schätzungen sind. Summe aus gerundeten Teilen, damit die Aufstellung aufgeht.
+   Der Titel nennt die Abzahlung immer mit «inklusive», nie «davon»: Sie kann grösser sein als der Unterschied (Regensdorf). */
 const MKS=.05,mkOn=t=>t==="etw"&&!isRent(S.q)&&!(S.q&&S.q.path==="inv"),
   mkRate=R=>{const x=R&&(R.med&&R.med.fix10||R.fix10);return x&&typeof x.rate==="number"&&x.rate>0&&x.rate<15&&/^\d{4}-\d{2}$/.test(x.month)?x:null};
 function mkCalc(b,R){const m=DATA.m[b],pr=m&&latest(m,"etw"),rent=m&&rentCHF(m),x=mkRate(R);if(!pr||!rent||!x)return null;
@@ -2553,9 +2554,9 @@ const mkInfo=x=>[T("Hypothekarzins: {0}, Richtsatz für 10 Jahre (Median, SNB, {
   T("Nicht eingerechnet: Heiz- und Nebenkosten, Steuern, Kaufkosten, Zinsen auf dem Eigenkapital und Preisänderungen. Modellrechnung, keine Hypothekar- oder Finanzberatung.")];
 function monat(b,t){if(!mkOn(t))return;rateData().then(R=>{const el=$("monat"),x=mkCalc(b,R);if(!el||!x||location.hash!=="#gemeinde/"+b||!mkOn(t))return;
   const c=(v,l)=>"<div><b>≈\u00a0"+mkC(v)+"</b><small>"+l+"</small>"+EST(1)+"</div>",tr=(l,a,z,k)=>"<tr"+(k?" class='mks'":"")+"><th scope='row'>"+l+"</th><td>"+num0(a)+"</td><td>"+num0(z)+"</td></tr>";
-  el.innerHTML="<section class='card galt mkc'>"+T2(T("Kosten pro Monat"),x.same?T("Etwa gleich viel"):T(x.d>0?"Kaufen {0} mehr":"Kaufen {0} weniger",mkC(Math.abs(x.d))))+
+  el.innerHTML="<section class='card galt mkc'>"+T2(T("Kosten pro Monat"),x.same?T("Etwa gleich viel, inklusive {0} Abzahlung",mkC(x.am)):T(x.d>0?"Kaufen {0} mehr, inklusive {1} Abzahlung":"Kaufen {0} weniger, inklusive {1} Abzahlung",mkC(Math.abs(x.d)),mkC(x.am)))+
     "<div class='g3'>"+c(x.buy,T("Kaufen|Monat"))+c(x.rent,T("Mieten|Monat"))+c(x.stress,T("Kaufen bei 5 % Zins"))+"</div>"+
-    "<p class='rm'>"+T("Selbst bewohnt, 20 % Eigenkapital. {0} davon zahlen die Hypothek ab.",mkC(x.am))+"</p>"+
+    "<p class='rm'>"+T("Selbst bewohnt, 20 % Eigenkapital. Die Abzahlung senkt deine Hypothek.")+"</p>"+
     "<details class='sinf'><summary>Info</summary><table class='mkt'><thead><tr><th scope='col'>"+T("CHF pro Monat")+"</th><th scope='col'>"+mkP(x.rate)+"</th><th scope='col'>"+mkP(MKS*100)+"</th></tr></thead><tbody>"+
       tr(T("Zins"),x.z,x.zs)+tr(T("Unterhalt"),x.up,x.up)+tr(T("Amortisation"),x.am,x.am)+tr(T("Zusammen"),x.buy,x.stress,1)+"</tbody></table>"+
       "<p>"+T("Kaufpreis {0}, Hypothek {1}.","≈\u00a0"+kchf(x.P),kchf(x.M))+"</p>"+mkInfo(x).map(z=>"<p>"+z+"</p>").join("")+"</details></section>";el.hidden=false})}
