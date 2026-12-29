@@ -499,6 +499,7 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 #mnews .ndb,#mnews .nlink,#mnews .hint a,#mnews .chip,#mnews .link,#mnews .ntm:not([hidden]){display:inline-flex;align-items:center;min-height:44px}#mnews .ndb{min-width:44px;padding:0 6px}#mnews .nt{display:block}#mnews .chip{max-width:100%;white-space:normal;text-align:left}#mnews .sinf{margin-bottom:0}
 .gnx ul{list-style:none;margin:0;padding:0}.gnx li+li{margin-top:16px}.gnx li>b{display:block;margin:0 0 6px;overflow-wrap:anywhere}.gnx h3{margin:0 0 12px;font-size:1.1rem}.gnx .g2>:only-child{grid-column:1/-1}.gnx li:has(.g2>:only-child){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:center;gap:10px}.gnx li:has(.g2>:only-child)>b{margin:0}.gnx li:has(.g2>:only-child)+li{margin-top:8px}.gnx .ob{display:block;font-weight:400;font-size:.82rem;color:var(--muted)}.gsum{margin:6px 0 0}.gnx .g2>*{padding-left:8px;padding-right:8px;font-size:clamp(.8rem,3.8vw,1rem)}.gnx li:has(.g2>:only-child) .g2 span{white-space:nowrap}@media(max-width:380px){.gnx li:has(.g2>:only-child) svg,.gbar .g2 svg{display:none}}@media(max-width:430px){.gbar .g2:is(:lang(fr),:lang(it),:lang(es)) svg{display:none}}
 .wrt .g3 b{letter-spacing:-.03em;white-space:nowrap;font-size:clamp(.72rem,3.5vw,1rem)}.gbar button span,.gbar a span{white-space:nowrap}.gbar .g2>*{padding-left:8px;padding-right:8px;font-size:clamp(.82rem,3.9vw,1rem)}.mkc .g3 b{letter-spacing:-.03em;white-space:nowrap;font-size:clamp(.72rem,3.5vw,1rem)}.mkc h2.t2{margin:0 0 10px;font-size:1.2rem}.mkc .sinf{margin-top:10px}.mkc .g3+.rm{margin:10px 0 0}.mkt{width:100%;border-collapse:collapse;margin:0 0 10px;font-variant-numeric:tabular-nums}.mkt th{font-weight:400;text-align:left;padding:7px 0}.mkt td,.mkt thead th+th{text-align:right}.mkt tbody tr{border-top:1px solid var(--line)}.mkt .mks>*{font-weight:600;color:var(--ink)}.wrt h2.t2{margin:0 0 10px;font-size:1.2rem}.wrt ul{margin:8px 0;padding:0;list-style:none}.wrt li{margin:4px 0}.wrt .sinf{margin-top:10px}.galt h3{margin:0;font-size:1.05rem}.galt>.rm{margin:4px 0 8px;font-size:.85rem}.galt .g3+.rm{margin-top:14px}.galt .g3{gap:6px}.galt .g3>div{min-height:92px;padding:8px 2px;background:var(--field)}.galt .gl1>div{flex-direction:row;gap:10px;min-height:52px}.galt .sinf{margin-bottom:0}.galt .sinf a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
+.schl .sr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:10px 0 8px}.schl .sr b{font-size:1rem}.schl .sr small{color:var(--muted);font-size:.85rem}.schl .sr strong{font-size:1.25rem;white-space:nowrap}.schl .sl{position:relative;height:12px;margin:0 0 28px;border-radius:6px;background:var(--field)}.schl .sl>i{display:block;height:100%;border-radius:6px;background:var(--accent)}.schl .sl>u{position:absolute;top:-4px;width:2px;height:20px;margin-left:-1px;border-radius:1px;background:var(--ink)}.schl .sl>small{position:absolute;top:18px;transform:translateX(-50%);color:var(--muted);font-size:.8rem;white-space:nowrap}.schl .schs{margin:0 0 6px;line-height:1.4}.schl .sinf{margin-top:4px}
 .gps{display:grid;gap:10px;margin:6px 0}.gps a{height:54px;padding:0 18px}
 @media(max-width:360px){.g3{gap:6px}.g3 b{font-size:.92rem}.g3 small{font-size:.72rem}.g2{gap:8px}.g2>*{font-size:.88rem;gap:5px;padding:0 6px}.g2 svg{width:19px;height:19px}.gd .ifx b{font-size:.92rem}.gd .ifx small{font-size:.68rem}}
 /* Startseite: Reihe «Entdecken» und gleich gebaute Blöcke (Luca 28.12.2026) */
@@ -588,7 +589,7 @@ let DATA=null;
 const DEF={type:"etw",eq:200000,inc:150000,max:40,mode:"pt",dest:"hb",d2:null,rmax:2800,focus:null,path:null,com:false,near:null,km:10};
 const SKEY="apurion.demo",LKEY="apurion.demo.last";       // LKEY: letzte bestätigte Suche
 /* Gewichtbare Kriterien je Sicht: selbst wohnen, vermieten, mieten (Luca 28.12.2026) */
-const PRIS={own:["price","tax","time","growth"],inv:["growth","ry","price"],rent:["price","tax","time"]},qView=q=>q.path==="inv"?"inv":q.focus==="rent"?"rent":"own";
+const PRIS={own:["price","tax","time","growth","mat"],inv:["growth","ry","price"],rent:["price","tax","time","mat"]},qView=q=>q.path==="inv"?"inv":q.focus==="rent"?"rent":"own";
 let S=load();/* Arbeitsweg ist seit 21.12.2026 optional; ältere Suchen hatten ihn immer → eingeschaltet lassen */
 if(S.q&&!("com" in S.q))S.q.com=true;
 /* Gespeicherte Angaben nur mit erwarteten Typen übernehmen: sie landen später in HTML (Regel 5 in AGENTS.md) */
@@ -607,7 +608,7 @@ function savedAll(){try{const v=isIds(JSON.parse(localStorage.getItem("apurion.s
 function load(){let o=null;try{o=JSON.parse(sessionStorage.getItem(SKEY))}catch(e){}o=Object.assign({q:null,saved:[],sort:"price",onlySaved:false,showNoPrice:false},o&&typeof o==="object"?o:{});o.q=cleanQ(o.q);delete o.qd;o.saved=savedAll();
   if(!o.q){const l=lastSearch();if(l){o.q=l.q;o.sort=l.sort}}return o}
 function save(){try{sessionStorage.setItem(SKEY,JSON.stringify(S));localStorage.setItem("apurion.saved",JSON.stringify(S.saved));if(S.q)localStorage.setItem(LKEY,JSON.stringify({q:S.q,saved:S.saved,sort:S.sort}))}catch(e){}}
-function lastSearch(){try{const l=JSON.parse(localStorage.getItem(LKEY));return l&&cleanQ(l.q)?{q:cleanQ(l.q),saved:isIds(l.saved)||[],sort:["price","rentc","time","tax","ret","growth","value","ry","m2","mix"].includes(l.sort)?l.sort:"price"}:null}catch(e){return null}}
+function lastSearch(){try{const l=JSON.parse(localStorage.getItem(LKEY));return l&&cleanQ(l.q)?{q:cleanQ(l.q),saved:isIds(l.saved)||[],sort:["price","rentc","time","tax","ret","growth","value","ry","m2","mat","mix"].includes(l.sort)?l.sort:"price"}:null}catch(e){return null}}
 const fresh=()=>({q:null,saved:[],sort:"price",onlySaved:false,showNoPrice:false});
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
 
@@ -693,7 +694,7 @@ function tabBar(p){let t=$("tabbar");if(!t){t=document.createElement("nav");t.id
   const th=()=>document.documentElement.style.setProperty("--tbh",t.offsetHeight+"px");th();if(window.ResizeObserver&&!tabBar.ro){tabBar.ro=new ResizeObserver(th);tabBar.ro.observe(t,{box:"border-box"})/* auch wenn nur der untere Sicherheitsabstand ändert (Browserleiste ein/aus), sonst deckt die Leiste die Taste zu */}}
 /* Jede Seite denkt aus der Sicht der Person (Luca 28.12.2026):
    Mieten = Miete, Steuern, Arbeitsweg · Eigenheim = Preis, Steuern, Arbeitsweg, Wertentwicklung · Investieren = Rendite, Preise, Mieten, Steuern, Lage. */
-const isRent=q=>!!q&&q.path!=="inv"&&q.focus==="rent",RSORT=["rentc","time","tax"],noGrow=q=>{if(isRent(q))q.gmin=q.ymin=q.rymin=null;return q};
+const isRent=q=>!!q&&q.path!=="inv"&&q.focus==="rent",RSORT=["rentc","time","tax","mat"],noGrow=q=>{if(isRent(q))q.gmin=q.ymin=q.rymin=null;return q};
 const isBuy=q=>!!q&&q.path!=="inv"&&q.focus!=="rent",qGoal=q=>q.path==="inv"?"inv":q.focus==="rent"?"rent":"buy",goEdit=()=>go("filter");
 if("scrollRestoration" in history)history.scrollRestoration="manual";
 addEventListener("scroll",()=>{const t=$("top");if(t)t.classList.toggle("scr",scrollY>4)},{passive:true});
@@ -988,7 +989,7 @@ function yieldData(){return yieldAt(HY1)}
 const EST=on=>on?"<small class='est'>"+T("geschätzt")+"</small>":"";
 const isEst=(k,b)=>k==="ry"||k==="ret"?!!(yMap()[b]||{}).e:k==="m2"?!!DATA.m[b].m2&&DATA.m[b].m2.k!=="city":false;
 /* Zahl der Gemeinden, die in einer Rangliste fehlen */
-const cVal=(k,f,v,b,t)=>((k==="price"&&(latest(DATA.m[b],t)||{}).ix!==1||k==="rent"&&rIx(RYR())!==1||isEst(k,b))?"≈ ":"")+f(v)+EST(isEst(k,b));   // «≈» und «geschätzt» gleich wie in der Liste
+const cVal=(k,f,v,b,t)=>k==="mat"?schTxt(b):((k==="price"&&(latest(DATA.m[b],t)||{}).ix!==1||k==="rent"&&rIx(RYR())!==1||isEst(k,b))?"≈ ":"")+f(v)+EST(isEst(k,b));   // «≈» und «geschätzt» gleich wie in der Liste
 const noD=n=>n>0?"<p class='nod'>"+T("{0} ohne Daten",n)+"</p>":"",zhN=()=>Object.keys(DATA.m).length;
 const pct1=v=>(v>=0?"":"−")+Math.abs(v).toLocaleString(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1})+" %";
 /* Rangliste als gestapelte Balken: grün = Preisanstieg pro Jahr, grau = ersparte Miete (ohne Unterhalt, Entscheid Luca 12.12.2026).
@@ -1300,9 +1301,9 @@ function introCanton(){const box=$("imap");if(!box)return;const k=KT[KI],kt=$("i
   if(!draw())kLoad().then(()=>{if(KT[KI]===k)draw()})}
 function vStart(){setTop(null,null,null,true);const H=document.documentElement;H.dataset.path="all";H.dataset.foc="";   /* Startseite zeigt immer beide Kapitel */
   /* Ein Abschnitt «Entdecken», jeder Block gleich gebaut: Titel, drei Zeilen, «Alle ansehen» (Luca 28.12.2026) */
-  dCanton.i=0;dAv=Array(6).fill(KI?0:1);/* anderer Kanton: bis seine Daten da sind keine Zürcher Zahlen zeigen */
+  dCanton.i=0;dAv=Array(7).fill(KI?0:1);/* anderer Kanton: bis seine Daten da sind keine Zürcher Zahlen zeigen */
   $("view").innerHTML=introHero()+"<section class='pv pv2' id='dsec'>"+T2(T("Entdecken"),T(KTN[KT[KI]]))+"<div class='pvb'>"+
-    dBlk(0,dAffordable(),"<div class='hero' id='hsec' hidden><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div>")+dBlk(3,dRent())+dBlk(4,dTax())+
+    dBlk(0,dAffordable(),"<div class='hero' id='hsec' hidden><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div>")+dBlk(3,dRent())+dBlk(4,dTax())+dBlk(6,dMat())+
     dBlk(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+dBlk(2,dGrowth())+dBlk(5,dYieldRent())+eBlk("z",6,"Hypothekarzinsen","Richtsatz")+eBlk("n",7,"News","Markt und Neubau")+"</div></section>"+
 /* Markt (Zinsen, News) ist nach Lucas Ablauf Schritt 4 «Angebote» (21.12.2026) */
     /* «So funktioniert's» entfällt hier: wiederholte die Einstiege und zeigte den alten Ablauf (Luca 27.12.2026) */
@@ -1336,7 +1337,7 @@ function vStart(){setTop(null,null,null,true);const H=document.documentElement;H
 function lnavStart(){let n=$("lnav");if(!n){n=document.createElement("div");n.id="lnav";n.className="lnav";n.setAttribute("aria-hidden","true");document.body.appendChild(n);
     n.onclick=()=>{const o=$("dopt");if(o)o.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}}
   n.hidden=true;const W=Kaufen.t("Preise, Mieten, Steuern"),I=Kaufen.t("Rendite");
-  const S_=[["dsec",W,()=>T(DOPT[0])],["db0",W,()=>T(DOPT[0])],["db3",W,()=>T(DOPT[3])],["db4",W,()=>T(DOPT[4])],["dsec2",I,()=>T(DOPT[1])],["db1",I,()=>T(DOPT[1])],["db2",I,()=>T(DOPT[2])],["db5",I,()=>T(DOPT[5])],["msec",T("Markt"),()=>T("Zinsen und News")],["whysec","apurion",()=>T("Warum apurion?")]];
+  const S_=[["dsec",W,()=>T(DOPT[0])],["db0",W,()=>T(DOPT[0])],["db3",W,()=>T(DOPT[3])],["db4",W,()=>T(DOPT[4])],["db6",W,()=>T(DOPT[6])],["dsec2",I,()=>T(DOPT[1])],["db1",I,()=>T(DOPT[1])],["db2",I,()=>T(DOPT[2])],["db5",I,()=>T(DOPT[5])],["msec",T("Markt"),()=>T("Zinsen und News")],["whysec","apurion",()=>T("Warum apurion?")]];
   let raf=0;const upd=()=>{raf=0;if(!$("dopt")){n.hidden=true;return}const tp=$("top")||document.querySelector(".top"),hb=tp?tp.getBoundingClientRect().bottom:56;n.style.top=Math.max(0,hb)+"px";
     const o=$("dopt").getBoundingClientRect();if(o.bottom>hb){n.hidden=true;return}let cur=null;
     for(const s_ of S_){const el=$(s_[0]);if(!el||el.hidden||el.closest("[hidden]"))continue;if(el.getBoundingClientRect().top<=hb+90)cur=s_}
@@ -1399,8 +1400,8 @@ function heroYieldPaint(y){const c=$("hyc");if(!c)return;heroYieldNote(y);const 
    Struktur (Wunsch Luca 20.12.2026): 1 «Wo wohnen oder investieren?» mit sechs Optionen (Günstig, Ertrag, Wachstum, Miete, Steuern,
    Eigene Auswahl = genaue Suche), 2 Heatmap mit Kantonswahl, 3 Rangliste zur gewählten Sicht (Chart + Liste), 4 So funktioniert's, 5 News.
    Ertrag = Wachstum + Miete (ersparte Miete). Andere Kantone: nur was es dort gibt (Wachstum, Preisniveau); Ertrag und Miete nur Zürich. */
-let DTAB=0;const DTABS=["Günstig","Ertrag (Rückblick)","Wachstum","Miete","Steuern","Mietrendite"],DLIM=8;
-const DOPT=["Tiefster Preis pro m²","Wachstum + ersparte Miete, rückblickend","Stärkstes Wachstum","Tiefste Miete 4 Zimmer","Tiefster Steuerfuss","Jahresmiete ÷ Kaufpreis"];
+let DTAB=0;const DTABS=["Günstig","Ertrag (Rückblick)","Wachstum","Miete","Steuern","Mietrendite","Schulen"],DLIM=8;
+const DOPT=["Tiefster Preis pro m²","Wachstum + ersparte Miete, rückblickend","Stärkstes Wachstum","Tiefste Miete 4 Zimmer","Tiefster Steuerfuss","Jahresmiete ÷ Kaufpreis","Meiste Maturaabschlüsse"];
 /* Optionen oben: dieselbe Auswahl wie die Tabs über der Rangliste; «Eigene Auswahl» = genaue Suche (Budget, Arbeitsweg, ÖV), id «go» wie bisher */
 /* Symbole der Optionen (Wunsch Luca 20.12.2026): Linien-Icons 24×24, Farbe vom Text (currentColor) */
 const DICO=['<path d="M3 11.5V4h7.5l10 10-7.5 7.5z"/><circle cx="7.5" cy="8" r="1.4"/>',
@@ -1418,6 +1419,7 @@ DICO.push('<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-7h6v7"/>');/* 8: Meine 
 DICO.push('<path d="M4 20V10l8-6 8 6v10"/><path d="M9.5 17l5-5"/><circle cx="10" cy="12.5" r="1"/><circle cx="14" cy="16.5" r="1"/>');/* 9: Mietrendite */
 DICO.push('<path d="M6.5 16.2A6 5 0 0 1 9.5 7.6h4a6 5 0 0 1 4.3 2.4H20v4h-1.8a6 5 0 0 1-1.7 1.9V19h-2.6v-1.7h-3.4V19H7.9v-2.8"/><path d="M6.5 16.2a6 5 0 0 1-1.6-3.4c-1.3 0-2.2-.8-2.2-2"/><circle cx="15.8" cy="11.2" r=".5"/><path d="M10 10.2h3"/><circle cx="11.5" cy="4" r="1.8"/>');/* 10: Ertrag (Sparschwein) */
 DICO.push('<path d="M8 3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3M5 11h14M12 3v8M8.5 14h.01M15.5 14h.01M8 17l-2 4M16 17l2 4"/>');/* 11: Pendeln (Zug wie im Filter) */
+DICO.push('<path d="M12 4 2.5 9 12 14l9.5-5zM6.5 11.500V16c3 2.700 8 2.700 11 0v-4.500M21.500 9v5"/>');/* 12: Schulen */
 const dIco=i=>"<svg class='dico' viewBox='0 0 24 24' aria-hidden='true' focusable='false'>"+DICO[i]+"</svg>";
 /* Kantonswahl direkt bei den Optionen und über der Rangliste (Wunsch Luca 20.12.2026), damit sie nicht übersprungen wird; synchron mit den Karten-Tabs über kSet */
 function kPick(){return "<div class='kpick' role='group' aria-label='"+T("Kanton wählen")+"'><span>"+T("Kanton")+"</span>"+KT.map((k,i)=>"<button type='button' data-ki='"+i+"' aria-pressed='"+(i===KI)+"' title='"+esc(T(KTN[k]))+"'>"+KF(k)+k.toUpperCase()+"</button>").join("")+"</div>"}
@@ -1447,7 +1449,7 @@ function setPath(p){PATH=p==="inv"?"inv":"live";try{sessionStorage.setItem("apur
 const pTog=id=>"<div class='seg ptog'"+(id?" id='"+id+"'":"")+" role='group' aria-label='"+T("Dein Ziel")+"'><button type='button' data-path='live' aria-pressed='"+(pathNow()==="live")+"'>"+T("Wohnen")+"</button><button type='button' data-path='inv' aria-pressed='"+(pathNow()==="inv")+"'>"+T("Investieren")+"</button></div>";
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".ptog button");if(!b)return;setPath(b.dataset.path);if(pTog.cb)pTog.cb()});
 /* Ertrag bekommt ein eigenes Symbol, nicht mehr das von Investieren (Luca 21.12.2026) */
-const TICO=i=>i===5?9:i===1?10:i;
+const TICO=i=>i===5?9:i===1?10:i===6?12:i;
 function dOpts(){const ob=i=>"<button type='button' class='dob' data-p='"+(PLIVE.includes(i)?"live":"inv")+"' data-i='"+i+"' aria-controls='db"+i+"'><b>"+dIco(TICO(i))+T(DTABS[i])+"</b><span>"+T(DOPT[i])+"</span></button>";
   const mk="<button type='button' class='dob' data-to='msec'><b>"+dIco(6)+T("Markt")+"</b><span>"+T("Zinsen und News")+"</span></button>";
   /* je Spalte eine Gruppe mit Überschrift, damit Tastatur und Vorleser Spalte für Spalte gehen (Hinweis Claude Luca 20.12.2026); Zeilen über subgrid bündig */
@@ -1521,8 +1523,8 @@ function dGrowthK(k,c){if(!c.years)return "";const R=kRankData(k),t=T({ag:"Wo Wo
   return ch+dCard(t,T(DLAB[k])+" · "+T("Veränderung pro Jahr")+", "+c.years[0]+"–"+Y,dRank("dr1",R,Math.max(.1,...R.map(d=>d.v)),"",R.miss))}
 /* Auswahl folgt dem Kanton: Zürich alle vier Sichten, sonst nur, was es dort gibt (übrige Knöpfe deaktiviert) */
 function dCanton(i,force){if(!$("dsec"))return;if(dCanton.i===i&&!force)return;const from=dCanton.i;dCanton.i=i;const zh=!i,k=KT[i];let av;
-  if(zh){if(from!=null&&from!==0){$("dp2").innerHTML=dGrowth();$("dp0").innerHTML=dAffordable()}av=[1,1,1,1,1,1];}
-  else{const c=KC&&KC.c[k],g=c?dGrowthK(k,c):"",a=c?dAffK(k,c):"";$("dp2").innerHTML=g;$("dp0").innerHTML=a;av=[a?1:0,0,g?1:0,0,0,0]}
+  if(zh){if(from!=null&&from!==0){$("dp2").innerHTML=dGrowth();$("dp0").innerHTML=dAffordable()}av=[1,1,1,1,1,1,1];}
+  else{const c=KC&&KC.c[k],g=c?dGrowthK(k,c):"",a=c?dAffK(k,c):"";$("dp2").innerHTML=g;$("dp0").innerHTML=a;av=[a?1:0,0,g?1:0,0,0,0,0]}
   const tip=j=>av[j]?"":T("Für diesen Kanton noch keine Daten");
   dAv=av;$("dsec").querySelector("h2.t2 span").textContent=T(KTN[k])+".";
   document.querySelectorAll("#dopt button[data-i]").forEach(b=>{const j=+b.dataset.i;b.disabled=!av[j];b.title=tip(j)});const gb=$("go");if(gb)gb.disabled=!zh;
@@ -1538,6 +1540,10 @@ function dTax(){const D=Object.entries(DATA.m).filter(([b,m])=>m.tax!=null).map(
   D.forEach(d=>d.t=d.v.toLocaleString(LOC())+" %");const ty=DATA.meta.taxYear;
   return dCard(T("Steuerfuss {0}",ty),T("Gemeindesteuerfuss natürliche Personen, ohne Kirchensteuer. Verteilung über alle Gemeinden."),dHist(D.map(d=>d.v),5,v=>String(v),T("Steuerfuss {0}",ty),v=>Math.round(v)+" %"))+
     dCard(T("Tiefster Steuerfuss"),T("Steuerfuss {0}",ty),dRank("dr4",D,D[D.length-1].v))}
+/* Maturaabschluss (Luca 29.12.2026): gleich gebaut wie Steuern und Miete, höchster Anteil zuerst. Nur eine Reihenfolge nach Anteil, keine Note für die Schulen. */
+function dMat(){const D=Object.entries(DATA.m).filter(([b,m])=>m.sm).map(([b,m])=>({b,n:m.n,v:m.sm,o:m.sr,t:schP(m.sm)})).sort((p,q)=>q.v-p.v||p.n.localeCompare(q.n,"de"));if(D.length<6)return "";
+  return dCard(T("Jugendliche mit Matura"),T("Von 100 Jugendlichen im Ort so viele mit gymnasialer Matura. Verteilung über alle Gemeinden."),dHist(D.map(d=>d.v),5,v=>String(v),T("Jugendliche mit Matura"),schP))+
+    dCard(T("Meiste Maturaabschlüsse"),T("Keine Note für die Schulen. * Nahe Schaffhausen oder Zug: eher zu tief."),dRank("dr6",D,D[0].v))}
 function dWire(){if(!dWire.kp){dWire.kp=1;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".kpick button");if(b)kSet(+b.dataset.ki,true)})}
   if(!$("dsec"))return;dMore();dTease();
   if(!dWire.lm){dWire.lm=1;document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".dlmb");if(!b)return;const bk=b.closest(".dblk"),op=bk.classList.contains("col");
@@ -1554,20 +1560,20 @@ function dWire(){if(!dWire.kp){dWire.kp=1;document.addEventListener("click",e=>{
 function dBlk(i,html,pre){return "<div class='dblk col' id='db"+i+"'>"+eHead(TICO(i),DTOP[i][0],DTOP[i][1])+"<ul class='dtop'></ul>"+
   (pre||"")+"<div class='dpn' id='dp"+i+"'>"+html+"</div><button type='button' class='dlmb' data-i='"+i+"' aria-expanded='false' aria-controls='dp"+i+"'>"+T("Alle ansehen")+"</button></div>"}
 const eHead=(ic,a,b)=>"<h2 class='t2'>"+dIco(ic)+"<b>"+Kaufen.t(a)+". <span>"+T(b)+".</span></b></h2>";
-const DTOP=[["Tiefster Preis","Pro m²"],["Höchste Bruttorendite","Im Rückblick"],["Stärkstes Wachstum","Pro Jahr seit 2008"],["Tiefste Miete","4 Zimmer, pro Monat"],["Tiefster Steuerfuss","Pro Gemeinde"],["Höchste Mietrendite","Brutto, bestehende Mieten"]];
+const DTOP=[["Tiefster Preis","Pro m²"],["Höchste Bruttorendite","Im Rückblick"],["Stärkstes Wachstum","Pro Jahr seit 2008"],["Tiefste Miete","4 Zimmer, pro Monat"],["Tiefster Steuerfuss","Pro Gemeinde"],["Höchste Mietrendite","Brutto, bestehende Mieten"],["Meiste Maturaabschlüsse","Anteil der Jugendlichen"]];
 /* Zinsen und News: gleicher Block, «Alle ansehen» führt zur Seite Markt */
 const eBlk=(id,ic,a,b)=>"<div class='dblk' id='db"+id+"'>"+eHead(ic,a,b)+"<ul class='dtop'><li class='spin sm'></li></ul><button type='button' class='dlmb' data-go='markt'>"+T("Alle ansehen")+"</button></div>";
 /* dAv: was es im gewählten Kanton gibt. Auf der Startseite ist noch nichts gewählt, darum sehen alle alles, auch nach einer Mietsuche (Luca 28.12.2026). */
-let dAv=[1,1,1,1,1,1];
+let dAv=[1,1,1,1,1,1,1];
 /* Die ersten drei Zeilen aus der fertigen Rangliste; ohne Zeilen kein Block */
-function dTease(){for(let i=0;i<6;i++){const b=$("db"+i);if(!b)continue;
+function dTease(){for(let i=0;i<7;i++){const b=$("db"+i);if(!b)continue;
     const R=!dAv[i]?[]:i===1?yieldAt(HY1).slice(0,3).map(d=>[d.b,esc(d.n),yPct(d)+EST(d.e)]):[...b.querySelectorAll("#dp"+i+" .ybr")].slice(0,3).map(r=>{const n=r.querySelector(".ybn").cloneNode(true);n.querySelectorAll("small,sup").forEach(x=>x.remove());return[r.dataset.b,esc(n.textContent),r.querySelector("b").innerHTML]});
     b.querySelector(".dtop").innerHTML=R.map(([g,n,v],k)=>"<li><button type='button' data-b='"+esc(g)+"'><i>"+(k+1)+"</i><span>"+n+"</span><b>"+v+"</b></button></li>").join("");
     b.hidden=!R.length;
     const g=b.querySelector("h2.t2 span");if(!i||i===2)g.textContent=(dCanton.i?T(DLAB[KT[dCanton.i]])+(i?", "+T("pro Jahr"):""):T(DTOP[i][1]))+"."}
   entSync()}
 /* «Entdecken» direkt unter Kaufen/Mieten: gleich grosse Tasten zu den Blöcken weiter unten (Luca 28.12.2026) */
-const ENT=[["0",0,"Preise"],["3",3,"Mietpreise"],["w",11,"Pendeln"],["4",4,"Steuern"],["1",10,"Rendite|Taste"],["z",6,"Zinsen"],["n",7,"News"]];
+const ENT=[["0",0,"Preise"],["3",3,"Mietpreise"],["w",11,"Pendeln"],["4",4,"Steuern"],["6",12,"Schulen"],["1",10,"Rendite|Taste"],["z",6,"Zinsen"],["n",7,"News"]];
 function entRow(){return "<div class='ent' id='ent' role='group' aria-label='"+T("Entdecken")+"'>"+ENT.map(([i,ic,l])=>"<button type='button' data-e='"+i+"'>"+dIco(ic)+"<span>"+T(l)+"</span></button>").join("")+"</div>"}
 /* ohne Daten im Kanton: Taste grau; Zinsen und News führen sonst zur Seite Markt */
 function entSync(){const r=$("ent");if(!r)return;r.querySelectorAll("button").forEach(b=>{const w=b.dataset.e==="w",d=/\d/.test(b.dataset.e),x=$("db"+b.dataset.e);b.disabled=w?!!KI:d&&(!x||x.hidden);b.title=b.disabled?T("Für diesen Kanton noch keine Daten"):""})}
@@ -1903,6 +1909,7 @@ function vals(kind,type,mode){const k=kind+type+mode;if(RK[k])return RK[k];const
 function mval(kind,b,m,type,mode){if(kind==="price"){const p=latest(m,type);return p?p.v:null}
   if(kind==="time"){if(mode.includes("+")){const[a,c]=mode.split("+");return tMean(tval(b,m,a),tval(b,m,c))}/* zwei Orte */if(atDest(b,mode))return null;return tval(b,m,mode)}
   if(kind==="tax")return m.tax??null;
+  if(kind==="mat")return m.sm??null;/* Anteil mit Matura in % */
   if(kind==="growth")return m.g&&m.g[type]?m.g[type].pa:null;
   if(kind==="m2"){const z=type==="etw"&&typeof m2Now==="function"?m2Now(m):null;return z?z.v:null}
   /* weitere Kriterien aus Wohnen und Investieren (Luca 22.12.2026) */
@@ -2100,10 +2107,10 @@ const nearOk=q=>!!(q.near&&q.near.b&&DATA.m[q.near.b]);
 function nearIn(q,b){if(!nearOk(q)||b===q.near.b)return true;const d=mDist(b,q.near.b);return d!=null&&d<=(KMS.includes(+q.km)?+q.km:10)}
 const nearTxt=q=>nearOk(q)?T("bis {0} km um {1}",KMS.includes(+q.km)?+q.km:10,esc(q.near.l||DATA.m[q.near.b].n)):"";
 /* Mehrere Kriterien, gewichtet 1 bis 3 (Luca 28.12.2026): Rangfolge aus Netz.fit (netz.js), gleich wie in den Favoriten: Lage im ganzen Kanton, fehlende Werte ans Ende. */
-const isMix=q=>!!q&&Array.isArray(q.pri)&&(q.pri.length>1||q.pri.length===1&&(q.path==="inv"&&q.pri[0]!=="price"||q.pri[0]==="growth")),PLAB={price:"Preis",tax:"Steuern",time:"Reisezeit",growth:"Wachstum",ry:"Mietrendite"},
+const isMix=q=>!!q&&Array.isArray(q.pri)&&(q.pri.length>1||q.pri.length===1&&(q.path==="inv"&&q.pri[0]!=="price"||["growth","mat"].includes(q.pri[0]))),PLAB={price:"Preis",tax:"Steuern",time:"Reisezeit",growth:"Wachstum",ry:"Mietrendite",mat:"Matura­abschluss|Schule"},
   qSort=q=>isMix(q)?"mix":{tax:"tax",time:"time"}[(q.pri||[])[0]]||(q.focus==="rent"?"rentc":q.focus==="tax"?"tax":"price"),
   /* Marke der ersten Gemeinde: sagt, was sie ist, statt «Beste Wahl» */
-  topLab=(q,s)=>{const k=s==="mix"?q.pri.length===1?q.pri[0]:"mix":s;return{price:"Tiefster Preis",rentc:"Tiefste Miete",tax:"Tiefster Steuerfuss",time:"Kürzeste Reisezeit",ret:"Höchste Bruttorendite",growth:"Stärkstes Wachstum",ry:"Höchste Mietrendite",mix:"Passt am besten"}[k]||""},mixLab=q=>q.pri.map(k=>Kaufen.t(k==="price"&&isRent(q)?"Miete":PLAB[k])+(q.w&&new Set(q.pri.map(x=>q.w[x])).size>1?" ×"+q.w[k]:"")).join(" + ");
+  topLab=(q,s)=>{const k=s==="mix"?q.pri.length===1?q.pri[0]:"mix":s;return{price:"Tiefster Preis",rentc:"Tiefste Miete",tax:"Tiefster Steuerfuss",time:"Kürzeste Reisezeit",ret:"Höchste Bruttorendite",growth:"Stärkstes Wachstum",ry:"Höchste Mietrendite",mat:"Meiste Maturaabschlüsse",mix:"Passt am besten"}[k]||""},mixLab=q=>q.pri.map(k=>Kaufen.t(k==="price"&&isRent(q)?"Miete":PLAB[k])+(q.w&&new Set(q.pri.map(x=>q.w[x])).size>1?" ×"+q.w[k]:"")).join(" + ");
 function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",P=qP(q),ok=[],noPrice=[],within=new Set(),blank=new Set();let tooFar=0,tooDear=0,filtered=0,noData=0,away=0;
   if(inv&&FETW.includes(q.focus))q.type="etw";
   /* t und t2 = Zeit zum ersten und zweiten Ort, tm = Mittel für Sortierung und Gewicht */
@@ -2123,7 +2130,7 @@ function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",
     ok.push({b,m,pr,t,t2,tm})}
   const gr=x=>x.m.g&&x.m.g[q.type]?x.m.g[q.type].pa:null;
   const vg=x=>x.m.v&&x.m.v[q.type]&&x.m.v[q.type].i?-x.m.v[q.type].i:null;
-  const key={rentc:x=>x.r??1e9,ret:x=>yMap()[x.b]?-yMap()[x.b].t:999,price:x=>x.pr?x.pr.v:1e9,time:x=>x.tm??999,tax:x=>x.m.tax??999,growth:x=>gr(x)!=null?-gr(x):999,value:x=>vg(x)??999,ry:x=>yMap()[x.b]?-yMap()[x.b].y:999,m2:x=>(m2Now(x.m)||{}).v??1e9,name:x=>0}[S.sort]||(x=>x.pr?x.pr.v:1e9);
+  const key={rentc:x=>x.r??1e9,ret:x=>yMap()[x.b]?-yMap()[x.b].t:999,price:x=>x.pr?x.pr.v:1e9,time:x=>x.tm??999,tax:x=>x.m.tax??999,mat:x=>-(x.m.sm||0),growth:x=>gr(x)!=null?-gr(x):999,value:x=>vg(x)??999,ry:x=>yMap()[x.b]?-yMap()[x.b].y:999,m2:x=>(m2Now(x.m)||{}).v??1e9,name:x=>0}[S.sort]||(x=>x.pr?x.pr.v:1e9);
   if(S.sort==="mix"&&isMix(q)){const z=new Map(Netz.fit(ok.map(x=>x.b),q.type,1).R.map((r,i)=>[r.b,i]));ok.sort((a,c)=>z.get(a.b)-z.get(c.b))}else
   ok.sort((a,c)=>key(a)-key(c)||a.m.n.localeCompare(c.m.n,"de"));
   return{P,ok,noPrice,tooFar,tooDear,filtered,within,blank/* erreichbar, aber ohne Preis oder Miete */,noData,away}}
@@ -2190,7 +2197,7 @@ function focTier(c,b,t){if(!c)return"";const r=pctl(c[0],b,t,c[2]);return r?ptie
 const LFAR="color-mix(in srgb,var(--muted) 55%,var(--card))";/* weiter weg: dunkler als «Keine Daten» */
 function listResults(){const q=S.q,rent=isRent(q),inv=q.path==="inv";if(rent&&!RSORT.includes(S.sort)&&!(S.sort==="mix"&&isMix(q)))S.sort="rentc";if(!rent&&S.sort==="rentc"||isBuy(q)&&["ret","ry"].includes(S.sort))S.sort="price";
   /* «Preis pro m²» gibt es nur für Wohnungen: nach Wechsel zu Haus (auch mit Zurück) sonst leeres Auswahlfeld und keine Ordnung (Befund Apurion 28.12.2026) */
-  if(S.sort==="m2"&&q.type!=="etw")S.sort=qSort(q);
+  if(S.sort==="m2"&&q.type!=="etw"||S.sort==="mat"&&inv)S.sort=qSort(q);
   const R=compute(),okS=new Set(R.ok.map(x=>x.b));
   const M=qm(q),M2=qm2(q),SC=sortCrit(q),TC={t1:"var(--t1i)",t2:"var(--t2i)",t3:"var(--t3i)"};
   document.querySelectorAll(".lmap path").forEach(p=>{const b=p.dataset.b;p.style.fill=okS.has(b)?TC[focTier(SC,b,q.type)]||"var(--accent)":R.blank.has(b)?"var(--na)":R.within.has(b)?"var(--sky)":LFAR});
@@ -2201,7 +2208,7 @@ function listResults(){const q=S.q,rent=isRent(q),inv=q.path==="inv";if(rent&&!R
   $("lcount").textContent=R.ok.length===1?Kaufen.t("1 Gemeinde"):Kaufen.t("{0} Gemeinden",R.ok.length);
   const rows=R.ok;if(S.sort==="mix"&&!isMix(q)||S.sort==="rent")S.sort=qSort(q);
   /* Sortierung: gleiche Worte wie die Marke der ersten Karte */
-  const so=[isMix(q)&&"mix",...(rent?["rentc"]:["price",...(inv?["ret","ry"]:[]),"growth"]),"time","tax"].filter(Boolean).map(k=>[k,Kaufen.t(topLab(k==="mix"?{pri:[1,2]}:q,k))]).concat(rent?[]:[["value",Kaufen.t("Beste Preis-Leistung")]].concat(q.type==="etw"?[["m2",Kaufen.t("Tiefster Preis pro m²")]]:[]));
+  const so=[isMix(q)&&"mix",...(rent?["rentc"]:["price",...(inv?["ret","ry"]:[]),"growth"]),"time","tax",!inv&&"mat"].filter(Boolean).map(k=>[k,Kaufen.t(topLab(k==="mix"?{pri:[1,2]}:q,k))]).concat(rent?[]:[["value",Kaufen.t("Beste Preis-Leistung")]].concat(q.type==="etw"?[["m2",Kaufen.t("Tiefster Preis pro m²")]]:[]));
   $("lbar").innerHTML=rows.length?"<label for='sort' class='vh'>"+T("Sortieren nach")+"</label><select id='sort'>"+so.map(([k,l])=>"<option value='"+k+"'>"+esc(l)+"</option>").join("")+"</select>":"";
   const np=S.showNoPrice?R.noPrice.map(b=>({b,m:DATA.m[b],pr:null,t:tmin(b,DATA.m[b],M),t2:M2?tmin(b,DATA.m[b],M2):null})):[],
     /* gewichtetes Kriterium ohne Wert: kein Sieger, sondern «Daten unvollständig» (gleich wie in den Favoriten) */
@@ -2257,11 +2264,11 @@ function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",0);const q=Object.assi
   $("view").innerHTML=T2(T("Deine Favoriten"),ids.length>1?T("Im Vergleich"):"")+Netz.view(ids,t)+
     "<section class='card gnx'><h3>"+T("Nächster Schritt")+"</h3><ul>"+items.map(x=>"<li><b>"+esc(x.m.n)+(overB(x.b)?" <small class='ob'>"+T("Über deinem Budget")+"</small>":"")+"</b><div class='g2'>"+insBtn(x.b)+buyBtn(x.b)+"</div></li>").join("")+"</ul></section>"+
     "<div class='card cmp cmpx'><table><thead><tr><th scope='col'><span class='vh'>"+T("Kriterium")+"</span></th>"+items.map(x=>"<th scope='col' data-b='"+x.b+"'><button type='button' class='link fopen' data-b='"+x.b+"'>"+esc(x.m.n)+"</button><button class='heart' data-h='"+x.b+"' aria-label='"+esc(T("{0} aus den Favoriten entfernen",x.m.n))+"'>♥</button></th>").join("")+"</tr></thead><tbody>"+
-    fit+cgroups(t).map(([g,rows])=>{const h=rows.map(r=>row(r)+(r[0]==="price"?mr:"")).join("");return h?"<tr class='cgh'><th scope='colgroup' colspan='"+(items.length+1)+"'>"+T(g)+"</th></tr>"+h:""}).join("")+"</tbody></table>"+
+    fit+cgroups(t).concat(schW(S.q).length?[["Schulen",[["mat",T("Jugendliche mit Matura"),0,"hi"]]]]:[]).map(([g,rows])=>{const h=rows.map(r=>row(r)+(r[0]==="price"?mr:"")).join("");return h?"<tr class='cgh'><th scope='colgroup' colspan='"+(items.length+1)+"'>"+T(g)+"</th></tr>"+h:""}).join("")+"</tbody></table>"+
     (items.length>2?"<p class='hint'>"+T("Seitlich wischen für weitere Favoriten.")+"</p>":"")+"</div>"+
     "<div class='card favmap'>"+mini(ids,"fmap")+"</div>"+
     "<div class='btns'><button class='sec' id='fmore'>"+T(S.q?"Weiter entdecken":"Passende Gemeinden finden")+"</button></div>"+
-    "<details class='sinf'><summary>Info</summary>"+Netz.info().map(P_).join("")+(mr?P_(Netz.modInfo(t)):"")+
+    "<details class='sinf'><summary>Info</summary>"+Netz.info().concat(schW(S.q).length?T(SCHI):[]).map(P_).join("")+(mr?P_(Netz.modInfo(t)):"")+
     P_(isRent(S.q)?T("Farben: Vergleich mit allen Gemeinden im Kanton (Drittel)."):T("Grün = bestes Drittel, Orange = mittleres, Rot = schwächstes Drittel aller Gemeinden im Kanton. {0}, Preise in CHF.",TL[t])+(IXQ()?" "+T("Preise indexiert auf {0} (BFS-Immobilienpreisindex).",IXQ()):"")+" "+T("Wachstum: Rückblick seit 2008, keine Prognose."))+"<div id='mkfi'></div>"+P_(T("Tippe auf eine Gemeinde in der Karte, um sie zu öffnen."))+"</details>";
   $("view").querySelectorAll(".cmpx .heart").forEach(h=>h.onclick=()=>{toggleSave(h.dataset.h);vFav()});
   $("view").querySelectorAll(".cmpx .fopen").forEach(h=>h.onclick=()=>go("gemeinde/"+h.dataset.b));
@@ -2513,6 +2520,24 @@ function locWire(b){const M=DATA.meta.map,me=document.querySelector(".loc .me");
    Unter 0.5 % fällt die Kachel weg (OpenStreetMap kann Lücken haben). Bahnlärm fehlt bewusst: Nutzungsbedingungen nicht geklärt. */
 let ESG=null;const esgLoad=()=>ESG||(ESG=fetch("data/esg.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{ESG=null;return null}));
 const AIC={supermarket:"M3 4h2.500l2.200 11h10l2-8H6.500M9 19.500h.01M16.500 19.500h.01",school:"M12 4 2.500 9 12 14l9.500-5zM6.500 11.500V16c3 2.700 8 2.700 11 0v-4.500M21.500 9v5",kita:"M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M5 20a7 7 0 0 1 14 0M10.500 8.500c.8 1 2.200 1 3 0",doctor:"M9.500 4h5v5.500H20v5h-5.500V20h-5v-5.500H4v-5h5.500z",road:"M8 4 5 20M16 4l3 16M12 5v2.500M12 11v2.500M12 17v2.500"};
+/* Schulen (Luca 29.12.2026), nur Kanton Zürich: Anteil der Jugendlichen mit gymnasialer Matura als ganze Prozentzahl, daneben der Kanton. Keine Stufen, keine Farbe für gut oder schlecht:
+   Der Wert ist keine Note für die Schulen. In der Suche gewichtbar wie Steuern: sortiert nur, ein höherer Anteil zählt als besser, ohne Angabe ans Ende der Liste. */
+let SCH=null;const schLoad=()=>SCH||(SCH=fetch("data/schools.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SCH=null;return null}));
+const schL=v=>{const n=typeof v==="number"?numIn(v,0,100):null;return n>0?n:null},schP=v=>Math.round(v)+" %";
+const schW=q=>q&&q.path!=="inv"&&Array.isArray(q.pri)?["mat"].filter(k=>q.pri.includes(k)):[];
+const schTxt=b=>{const v=(DATA.m[b]||{}).sm;return v?schP(v):T(SCHOK?"keine Angabe":"Daten nicht geladen")};
+const SCHI="Maturaabschluss: Anteil der Jugendlichen mit gymnasialer Matura. Ein höherer Anteil zählt als besser. Das ist keine Note für die Schulen. Gemeinden ohne Angabe stehen am Ende. Wer in Schaffhausen oder Zug zur Schule ging, fehlt. Nahe diesen Kantonen ist der Anteil darum zu tief.";
+/* Kommt die Datei erst nach dem Start an, werden Liste und Favoriten neu gerechnet; ohne Datei heisst es «Daten nicht geladen», nicht «keine Angabe» */
+let SCHOK=false;
+function schLate(h){if(SCHOK||!DATA||!h)return;schPut(DATA,h);for(const k of Object.keys(RK))if(k.startsWith("mat"))delete RK[k];if(!SCHOK)return;if($("dp6")){$("dp6").innerHTML=dMat();dShow();dMore()}if(!schW(S.q).length&&S.sort!=="mat")return;if(location.hash==="#liste"&&$("lres"))listResults();else if(location.hash==="#favoriten")vFav()}
+function schPut(d,h){const g=h&&h.byBfs;if(!g||!d||!d.m)return;SCHOK=true;for(const b of Object.keys(d.m))if(Object.hasOwn(g,b)&&g[b]){d.m[b].sm=schL(g[b].m);d.m[b].sr=g[b].r===1}}
+function schulen(b,inv){schLoad().then(d=>{const el=$("schulen"),e=d&&d.byBfs&&Object.hasOwn(d.byBfs,b)&&d.byBfs[b],y=d&&d.meta&&numIn(d.meta.year,2000,2100),n=e?schL(e.m):null,ct=d&&d.meta&&numIn(d.meta.canton,1,99);if(!el||!e||!y||location.hash!=="#gemeinde/"+b)return;
+  /* Balken 0 bis 60 %: höchster Wert im Kanton 52 % */const pos=v=>Math.min(100,v/.6).toFixed(1)+"%";
+  const h="<div class='sr'><b>"+T("Matura­abschluss|Schule")+"</b>"+(n?"<strong>"+schP(n)+"</strong>":"<small>"+T("keine Angabe")+"</small>")+"</div>"+
+    (n?"<div class='sl' aria-hidden='true'><i style='width:"+pos(n)+"'></i>"+(ct?"<u style='left:"+pos(ct)+"'></u><small style='left:"+pos(ct)+"'>"+T("Kanton {0}|Wert",schP(ct))+"</small>":"")+"</div><p class='schs'>"+T("Von 100 Jugendlichen im Ort machen {0} die Matura am Gymnasium.",Math.round(n))+(ct?" "+T("Im ganzen Kanton sind es {0}.",Math.round(ct)):"")+"</p>"+(e.r===1?"<p class='schs rm'>"+T("Nahe Schaffhausen oder Zug: Wer dort zur Schule ging, fehlt. Der Anteil kann darum zu tief sein.")+"</p>":""):"")+"<details class='sinf'><summary>Info</summary>"+
+    ["Anteil der 19-Jährigen mit gymnasialer Matura, dem Abschluss für die Universität. Mittel aus vier Jahren bis {0}.","Der Anteil ist keine Note für die Schulen.","Bei wenigen Jugendlichen gibt es keine Angabe. Wer in Schaffhausen oder Zug zur Schule ging, fehlt. Nahe diesen Kantonen ist der Anteil darum zu tief."].map(x=>"<p>"+T(x,y)+"</p>").join("")+
+    "<p>"+T("Quelle:")+" "+T("Kanton Zürich, Bildungsdirektion sowie Amt für Statistik und Daten.")+"</p></details>",t=T("Schulen");
+  el.innerHTML=inv?"<details class='card more galt schl'><summary>"+t+"</summary>"+h+"</details>":"<section class='card galt schl'><h3>"+t+"</h3>"+h+"</section>";el.hidden=false})}
 function alltag(b,inv){esgLoad().then(d=>{const el=$("alltag"),e=d&&d.byBfs&&Object.hasOwn(d.byBfs,b)&&d.byBfs[b];if(!el||!e||location.hash!=="#gemeinde/"+b)return;
   const f=e.infra||{},pc=v=>numIn(v,0,100),c=(k,l,v)=>"<div><svg viewBox='0 0 24 24' aria-hidden='true'><path d='"+AIC[k]+"'/></svg><b>"+v+"</b><small>"+T(l)+"</small></div>";
   const A=[["supermarket","Laden"],["school","Schule"],["kita","Kita"],["doctor","Arzt"]].filter(([k])=>pc(f[k])>=.5).map(([k,l])=>c(k,l,Math.round(f[k])+" %")).join(""),r=pc(e.road);
@@ -2585,7 +2610,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
     (qm2(q)?"<p class='rm' id='dpair'>"+(q.mode==="car"?"🚗 ":"🚆 ")+tPair(b,tmin(b,m,qm(q)),qm(q),tmin(b,m,qm2(q)),qm2(q))+"</p>":"")+
     (rent?"":"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div><div id='wert' hidden></div><div id='monat' hidden></div>")+
     "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
-    "<div id='alltag' hidden></div>"+locator(b)+
+    "<div id='alltag' hidden></div><div id='schulen' hidden></div>"+locator(b)+
     /* nur bei Wohnungen: für Häuser gibt es keine Schätzung (homeValue), darum keine Taste (28.12.2026) */
     (rent||t==="efh"?"":"<a class='ghp' href='#wohnung/neu/"+b+"'>"+Kaufen.icon("tag")+"<span>"+Kaufen.t("Wohnungspreis prüfen")+"</span></a>")+
     "<details class='card more'><summary>"+T("Alle Zahlen und Quellen")+"</summary>"+
@@ -2616,7 +2641,8 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
   dropEmpty();
   const pc=document.querySelector(".pchart");if(pc)pc.onclick=e=>{const r=e.target.closest("[data-y]");if(!r)return;pc.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));r.classList.add("on");
     $("pv").textContent=r.dataset.p?T("{0}: ≈ {1} (indexiert)",r.dataset.y,kchf(+r.dataset.p)):r.dataset.v?T("{0}: Median {1}",r.dataset.y,kchf(+r.dataset.v)):T("{0}: keine bestätigten Daten (zu wenige Verkäufe)",r.dataset.y)};
-  if($("bl"))$("bl").onclick=()=>go("")}
+  if($("bl"))$("bl").onclick=()=>go("");
+  schulen(b,inv)}
 
 /* ---------------- Sprache wählen (wie der Länderhinweis auf apple.com) ---------------- */
 function browserLang(){const l=(navigator.languages||[navigator.language||"de"]).map(x=>String(x).slice(0,2).toLowerCase()).find(x=>LANGS[x]);return l||"de"}
@@ -2706,7 +2732,8 @@ const GFEW=8;
 function gShow(m,t){if(m.g&&m.g[t])return m.g[t];const r=gRate(m[t],HY1,GFEW);return r&&Object.assign(r,{few:1})}
 const gFrom=g=>g&&g.few?T("aus {0} Jahren",g.n):"",gSay=(g,f)=>(g.few?"≈ ":"")+(g.pa>=0?"+":"")+f(g.pa),gNone=()=>T("zu wenige Verkäufe");
 function loadData(){$("view").innerHTML="<div class='spin'></div><p style='text-align:center;color:var(--muted)'>"+T("Daten werden geladen…")+"</p>";
-  fetch("data/demo.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{if(d){d.shapes=cleanShapes(d.shapes);d.m=bfsKeys(d.m)}DATA=d;gGrowth(d);if(![S.q,S.qd].some(x=>x&&(isG(x.dest)||x.d2&&isG(x.d2.dest)))){route();return}
+  /* Schuldaten dürfen fehlen oder langsam sein: nach 3 Sekunden geht es ohne sie weiter */
+  Promise.all([fetch("data/demo.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),Promise.race([schLoad(),new Promise(r=>setTimeout(r,3000))])]).then(([d,h])=>{if(d){d.shapes=cleanShapes(d.shapes);d.m=bfsKeys(d.m);schPut(d,h)}DATA=d;if(!SCHOK)schLoad().then(schLate);gGrowth(d);if(![S.q,S.qd].some(x=>x&&(isG(x.dest)||x.d2&&isG(x.d2.dest)))){route();return}
     /* gespeichertes eingetipptes Ziel: Zeiten zuerst laden, sonst rechnet die Liste kurz mit Zürich HB. Fehlt die Datei gerade, gilt vorübergehend Zürich HB. */
     return dLoad([S.q,S.qd]).then(()=>{route()})}).catch(()=>{
     $("view").innerHTML="<div class='empty card'><b>"+T("Die Daten konnten nicht geladen werden.")+"</b><p>"+T("Bitte prüfe die Internetverbindung.")+"</p><div class='btns'><button class='cta' id='retry'>"+T("Erneut versuchen")+"</button></div></div>";$("retry").onclick=loadData})}

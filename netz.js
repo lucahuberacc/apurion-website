@@ -6,13 +6,13 @@
 window.Netz=(()=>{
 /* Achsen: [Schlüssel, Beschriftung, Art für pctl, Gewicht aus S.q.w, Stärke im besten Drittel]. Lange Wörter oben oder unten, dort ist Platz. */
 const AX={rent:["Miete","rent","price","tiefe Miete"],price:["Preis","price","price","tiefer Preis"],tax:["Steuern","tax","tax","tiefe Steuern"],pt:["ÖV|Netz","time","time","kurze Reisezeit"],car:["Auto","time","time","kurze Reisezeit"],
-  ph:["Verbindungen","ph","ph","viele Verbindungen"],value:["Wachstum","growth","growth","starkes Wachstum"],growth:["Wachstum","growth","growth","starkes Wachstum"],ry:["Mietrendite","ry","ry","hohe Mietrendite"]};
+  ph:["Verbindungen","ph","ph","viele Verbindungen"],value:["Wachstum","growth","growth","starkes Wachstum"],growth:["Wachstum","growth","growth","starkes Wachstum"],ry:["Mietrendite","ry","ry","hohe Mietrendite"],mat:["Matura|Netz","mat","mat","viele Maturaabschlüsse"]};
 const SETS={rent:["rent","tax","pt","ph","car"],buy:["value","price","tax","ph","pt","car"],inv:["ry","growth","price","pt","car","tax"]};
 const who=()=>S.q&&S.q.path==="inv"?"inv":isRent(S.q)?"rent":"buy",MAX=5,START=3;
 /* Ziel der Reisezeit wie in der Suche: ein Ort, oder zwei Orte mit dem Mittel beider Zeiten; solange Zeiten fehlen, Zürich HB */
 const mode=k=>{if(k!=="pt"&&k!=="car")return"pt";const q=Object.assign({},DEF,S.q,{mode:k}),b=qm2(q);return qm(q)+(b?"+"+b:"")},goals=()=>mode("pt").split("+").map(m=>dName(mdest(m))).join(" + ");
 /* besser wenn tief oder hoch, wie in crits */
-const DIR={rent:"lo",price:"lo",tax:"lo",time:"lo",ph:"hi",growth:"hi",ry:"hi"};
+const DIR={rent:"lo",price:"lo",tax:"lo",time:"lo",ph:"hi",growth:"hi",ry:"hi",mat:"hi"};
 /* Wert 0..100 oder null. Die Zielgemeinde selbst hat 0 Minuten Weg, also den besten Wert (wie in der Liste). */
 function val(b,k,t){const kind=AX[k][1],m=mode(k);if(kind==="time"&&!m.includes("+")&&atDest(b,m))return 100;const r=pctl(kind,b,t,m);if(!r||r.p==null)return null;
   return 100*(DIR[kind]==="lo"?1-r.p:r.p)}
@@ -23,7 +23,7 @@ function weights(ks){const q=S.q||{},w=q.w&&typeof q.w==="object"?q.w:Array.isAr
 function strong(v,w,ks){const o=[];let way=0;for(const k of ks.filter(k=>w[k]&&v[k]>200/3).sort((a,b)=>w[b]*v[b]-w[a]*v[a])){if(AX[k][1]==="time"&&way++)continue;o.push(k);if(o.length===2)break}return o}
 /* Gemeinsame Rangfolge für Liste und Favoriten: gewichteter Durchschnitt der Lage im Kanton, vollständige Gemeinden zuerst, bei Gleichstand nach Name.
    p = Durchschnitt der vorhandenen Werte (nur Reihenfolge), s = Prozentzahl oder null, miss = gewichtete Achsen ohne Wert. wo = nur gewichtete Achsen rechnen. */
-function fit(bs,t,wo){const all=SETS[who()],u=weights(all),w=u||Object.fromEntries(all.map(k=>[k,1])),ks=wo?all.filter(k=>w[k]):all;
+function fit(bs,t,wo){/* Schulen nur als Achse, wenn gewichtet */const all=SETS[who()].concat(schW(S.q)),u=weights(all),w=u||Object.fromEntries(all.map(k=>[k,1])),ks=wo?all.filter(k=>w[k]):all;
   const R=bs.map(b=>{const v=Object.fromEntries(ks.map(k=>[k,val(b,k,t)])),miss=u?ks.filter(k=>w[k]&&v[k]==null):[];let s=0,g=0;for(const k of ks)if(v[k]!=null){s+=w[k]*v[k];g+=w[k]}
     const p=g?Math.round(s/g*1e9)/1e9:null;return{b,v,p,s:miss.length?null:p,miss}});
   return{ks,w,u:!!u,R:R.sort((a,b)=>(b.s!=null)-(a.s!=null)||(b.p??-1)-(a.p??-1)||DATA.m[a.b].n.localeCompare(DATA.m[b.b].n,"de"))}}
@@ -32,7 +32,7 @@ function fit(bs,t,wo){const all=SETS[who()],u=weights(all),w=u||Object.fromEntri
 function rank(bs,t){const o=fit(bs,t),ks=o.ks.filter(k=>o.R.some(r=>r.v[k]!=null)),lost=o.ks.filter(k=>!ks.includes(k)&&o.R.length&&o.R.every(r=>r.miss.includes(k)));
   for(const r of o.R){r.why=strong(r.v,o.w,ks);r.no=ks.filter(k=>r.v[k]==null);if(!o.u&&r.no.length){r.miss=r.no;r.s=null}}
   return{ks,w:o.w,R:o.R.filter(r=>r.s!=null).concat(o.R.filter(r=>r.s==null)),lost}}
-const LOST={rent:"Mietdaten fehlen",price:"Preisdaten fehlen",tax:"Steuerdaten fehlen",pt:"Reisezeiten fehlen",car:"Reisezeiten fehlen",value:"Wachstum fehlt",growth:"Wachstum fehlt",ry:"Mietrendite fehlt"};
+const LOST={rent:"Mietdaten fehlen",price:"Preisdaten fehlen",tax:"Steuerdaten fehlen",pt:"Reisezeiten fehlen",car:"Reisezeiten fehlen",value:"Wachstum fehlt",growth:"Wachstum fehlt",ry:"Mietrendite fehlt",mat:"Maturaabschluss: Angabe fehlt"};
 /* Zeichnung */
 const W=360,H=308,CX=180,CY=154,RD=100,DASH=["","7 4","2 4","11 3 2 3","16 5"];
 const pt=(i,n,v)=>{const a=2*Math.PI*i/n;return[CX+Math.sin(a)*RD*v/100,CY-Math.cos(a)*RD*v/100]},xy=p=>p.map(z=>z.toFixed(1)).join(",");
