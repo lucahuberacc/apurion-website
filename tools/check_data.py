@@ -286,7 +286,7 @@ def check_plz(f, d):
 
 
 def check_schools(f, d):
-    """data/schools.json: nur Stufen 1 bis 5 je Zürcher Gemeinde (m = Maturitätsquote, k = Klassengrösse; k = 0: Stadt Zürich, je Schulkreis)."""
+    """data/schools.json: nur Stufen 1 bis 5 je Zürcher Gemeinde (m = Maturitätsquote; fehlt m: keine Angabe)."""
     g = d.get("byBfs") if isinstance(d, dict) else None
     if not isinstance(g, dict) or len(g) < 160:
         err(f, "$.byBfs", "fehlt oder weniger als 160 Gemeinden")
@@ -295,11 +295,11 @@ def check_schools(f, d):
         err(f, "$.meta.year", "keine Ganzzahl")
     for b, e in g.items():
         p = f"$.byBfs[{str(b)[:20]!r}]"
-        if not BFS.match(str(b)) or not isinstance(e, dict) or set(e) - {"m", "k"} or "k" not in e:
+        if not BFS.match(str(b)) or not isinstance(e, dict) or set(e) - {"m"}:
             err(f, p, "BFS-Nummer oder Felder ungültig")
             continue
         for k, v in e.items():
-            if not is_int(v) or not (0 if k == "k" and b == "261" else 1) <= v <= 5:
+            if not is_int(v) or not 1 <= v <= 5:
                 err(f, f"{p}.{k}", f"keine Stufe von 1 bis 5: {str(v)[:20]!r}")
 
 
