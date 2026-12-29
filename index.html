@@ -2521,9 +2521,12 @@ const AIC={supermarket:"M3 4h2.500l2.200 11h10l2-8H6.500M9 19.500h.01M16.500 19.
 let SCH=null;const schLoad=()=>SCH||(SCH=fetch("data/schools.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{SCH=null;return null}));
 const SCHM=["unter 10 %","10 bis 15 %","15 bis 20 %","20 bis 30 %","ab 30 %"],schL=v=>Number.isInteger(v)&&v>=1&&v<=5?v:null;
 const schW=q=>q&&q.path!=="inv"&&Array.isArray(q.pri)?["mat"].filter(k=>q.pri.includes(k)):[];
-const schTxt=b=>{const v=(DATA.m[b]||{}).sm;return T(v?SCHM[v-1]:"keine Angabe")};
-const SCHI="Maturaabschluss: Anteil der Jugendlichen mit gymnasialer Matura. Eine höhere Stufe zählt als besser. Das ist keine Note für die Schulen. Gemeinden ohne Angabe stehen am Ende.";
-function schPut(d,h){const g=h&&h.byBfs;if(!g||!d||!d.m)return;for(const b of Object.keys(d.m))if(Object.hasOwn(g,b)&&g[b])d.m[b].sm=schL(g[b].m)}
+const schTxt=b=>{const v=(DATA.m[b]||{}).sm;return T(v?SCHM[v-1]:SCHOK?"keine Angabe":"Daten nicht geladen")};
+const SCHI="Maturaabschluss: Anteil der Jugendlichen mit gymnasialer Matura. Eine höhere Stufe zählt als besser. Das ist keine Note für die Schulen. Gemeinden ohne Angabe stehen am Ende. Wer in Schaffhausen oder Zug zur Schule ging, fehlt. Nahe diesen Kantonen ist der Anteil darum zu tief.";
+/* Kommt die Datei erst nach dem Start an, werden Liste und Favoriten neu gerechnet; ohne Datei heisst es «Daten nicht geladen», nicht «keine Angabe» */
+let SCHOK=false;
+function schLate(h){if(SCHOK||!DATA||!h)return;schPut(DATA,h);for(const k of Object.keys(RK))if(k.startsWith("mat"))delete RK[k];if(!SCHOK||!schW(S.q).length)return;if(location.hash==="#liste"&&$("lres"))listResults();else if(location.hash==="#favoriten")vFav()}
+function schPut(d,h){const g=h&&h.byBfs;if(!g||!d||!d.m)return;SCHOK=true;for(const b of Object.keys(d.m))if(Object.hasOwn(g,b)&&g[b])d.m[b].sm=schL(g[b].m)}
 function schulen(b,inv){schLoad().then(d=>{const el=$("schulen"),e=d&&d.byBfs&&Object.hasOwn(d.byBfs,b)&&d.byBfs[b],y=d&&d.meta&&numIn(d.meta.year,2000,2100),n=e?schL(e.m):null;if(!el||!e||!y||location.hash!=="#gemeinde/"+b)return;
   const h="<div class='sr'><div><b>"+T("Matura­abschluss|Schule")+"</b><small>"+(n?T("{0} der Jugendlichen",T(SCHM[n-1])):T("keine Angabe"))+"</small></div>"+
     (n?"<div class='sc' role='img' aria-label='"+T("Stufe {0} von 5",n)+"'>"+[1,2,3,4,5].map(i=>"<i"+(i===n?" class='s"+i+"'":"")+">"+i+"</i>").join("")+"</div>":"")+"</div><details class='sinf'><summary>Info</summary>"+
@@ -2698,7 +2701,7 @@ function gShow(m,t){if(m.g&&m.g[t])return m.g[t];const r=gRate(m[t],HY1,GFEW);re
 const gFrom=g=>g&&g.few?T("aus {0} Jahren",g.n):"",gSay=(g,f)=>(g.few?"≈ ":"")+(g.pa>=0?"+":"")+f(g.pa),gNone=()=>T("zu wenige Verkäufe");
 function loadData(){$("view").innerHTML="<div class='spin'></div><p style='text-align:center;color:var(--muted)'>"+T("Daten werden geladen…")+"</p>";
   /* Schulstufen dürfen fehlen oder langsam sein: nach 3 Sekunden geht es ohne sie weiter */
-  Promise.all([fetch("data/demo.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),Promise.race([schLoad(),new Promise(r=>setTimeout(r,3000))])]).then(([d,h])=>{if(d){d.shapes=cleanShapes(d.shapes);d.m=bfsKeys(d.m);schPut(d,h)}DATA=d;gGrowth(d);if(![S.q,S.qd].some(x=>x&&(isG(x.dest)||x.d2&&isG(x.d2.dest)))){route();return}
+  Promise.all([fetch("data/demo.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}),Promise.race([schLoad(),new Promise(r=>setTimeout(r,3000))])]).then(([d,h])=>{if(d){d.shapes=cleanShapes(d.shapes);d.m=bfsKeys(d.m);schPut(d,h)}DATA=d;if(!SCHOK)schLoad().then(schLate);gGrowth(d);if(![S.q,S.qd].some(x=>x&&(isG(x.dest)||x.d2&&isG(x.d2.dest)))){route();return}
     /* gespeichertes eingetipptes Ziel: Zeiten zuerst laden, sonst rechnet die Liste kurz mit Zürich HB. Fehlt die Datei gerade, gilt vorübergehend Zürich HB. */
     return dLoad([S.q,S.qd]).then(()=>{route()})}).catch(()=>{
     $("view").innerHTML="<div class='empty card'><b>"+T("Die Daten konnten nicht geladen werden.")+"</b><p>"+T("Bitte prüfe die Internetverbindung.")+"</p><div class='btns'><button class='cta' id='retry'>"+T("Erneut versuchen")+"</button></div></div>";$("retry").onclick=loadData})}
