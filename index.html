@@ -2555,7 +2555,7 @@ function monat(b,t){if(!mkOn(t))return;rateData().then(R=>{const el=$("monat"),x
   const c=(v,l)=>"<div><b>≈\u00a0"+mkC(v)+"</b><small>"+l+"</small>"+EST(1)+"</div>",tr=(l,a,z,k)=>"<tr"+(k?" class='mks'":"")+"><th scope='row'>"+l+"</th><td>"+num0(a)+"</td><td>"+num0(z)+"</td></tr>";
   el.innerHTML="<section class='card galt mkc'>"+T2(T("Kosten pro Monat"),x.same?T("Etwa gleich viel"):T(x.d>0?"Kaufen {0} mehr":"Kaufen {0} weniger",mkC(Math.abs(x.d))))+
     "<div class='g3'>"+c(x.buy,T("Kaufen|Monat"))+c(x.rent,T("Mieten|Monat"))+c(x.stress,T("Kaufen bei 5 % Zins"))+"</div>"+
-    "<p class='rm'>"+T("Kaufen mit 20 % Eigenkapital. {0} davon zahlen die Hypothek ab.",mkC(x.am))+"</p>"+
+    "<p class='rm'>"+T("Selbst bewohnt, 20 % Eigenkapital. {0} davon zahlen die Hypothek ab.",mkC(x.am))+"</p>"+
     "<details class='sinf'><summary>Info</summary><table class='mkt'><thead><tr><th scope='col'>"+T("CHF pro Monat")+"</th><th scope='col'>"+mkP(x.rate)+"</th><th scope='col'>"+mkP(MKS*100)+"</th></tr></thead><tbody>"+
       tr(T("Zins"),x.z,x.zs)+tr(T("Unterhalt"),x.up,x.up)+tr(T("Amortisation"),x.am,x.am)+tr(T("Zusammen"),x.buy,x.stress,1)+"</tbody></table>"+
       "<p>"+T("Kaufpreis {0}, Hypothek {1}.","≈\u00a0"+kchf(x.P),kchf(x.M))+"</p>"+mkInfo(x).map(z=>"<p>"+z+"</p>").join("")+"</details></section>";el.hidden=false})}
