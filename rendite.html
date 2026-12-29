@@ -155,7 +155,7 @@ de:{title:"Kaufen oder mieten",beta:"Beta",lead:"Was ein Eigenheim in deiner Gem
  s2buy:"Unter diesen Annahmen ist Kaufen im Basisszenario ab Jahr {0} günstiger als Mieten (Barwert).",s2rent:"Unter diesen Annahmen ist Mieten im Basisszenario über {0} Jahre günstiger als Kaufen (Barwert).",
  s2mix:" In der Abkühlung: {0}. Wie bisher: {1}.",yAxis2:"Vorteil Kaufen (Barwert, CHF)",
  n2:"Barwert aller Zahlungen bis zum Ende des Zeitraums, inklusive Verkaufswert abzüglich Hypothek. Steuern und Verkaufskosten nicht berücksichtigt. Modell, keine Beratung. ²",
- c3:"Für Anlegerinnen und Anleger",c3s:"Szenariowerte bei Vermietung, Schwankung im Vergleich",
+ c3:"Für Anlegerinnen und Anleger",c3s:"Szenariowerte bei Vermietung mit mindestens 25 % Eigenmitteln, Schwankung im Vergleich",
  thS:"Szenario",thU:"Objekt ohne Hypothek",thL:"Eigenkapital mit Hypothek",perYearS:"pro Jahr",
  s3:"Die Hypothek verstärkt beide Richtungen: Im Szenario Abkühlung ergibt sich auf dem Eigenkapital {0} pro Jahr, im Szenario Wie bisher {1}.",
  riskT:"Bisher: Entwicklung und Schwankung pro Jahr",rTown:"Gemeinde, {0} (2010–2025)",rCant:"Kanton Zürich, {0} (2010–2025)",rSmi:"Aktien Schweiz, {0}",rBond:"Bundesobligationen, {0}",
@@ -180,7 +180,7 @@ fr:{title:"Acheter ou louer",beta:"Bêta",lead:"Ce que coûte un logement dans t
  s2buy:"Avec ces hypothèses, acheter devient moins cher que louer dès l'année {0} dans le scénario de base (valeur actuelle).",s2rent:"Avec ces hypothèses, louer reste moins cher qu'acheter sur {0} ans dans le scénario de base (valeur actuelle).",
  s2mix:" Refroidissement : {0}. Comme avant : {1}.",yAxis2:"Avantage achat (valeur actuelle, CHF)",
  n2:"Valeur actuelle de tous les paiements jusqu'à la fin de la période, y compris la valeur de revente moins l'hypothèque. Impôts et frais de vente non pris en compte. Modèle, pas un conseil. ²",
- c3:"Pour les investisseurs",c3s:"Valeurs de scénario en location, fluctuation en comparaison",
+ c3:"Pour les investisseurs",c3s:"Valeurs de scénario en location avec au moins 25 % de fonds propres, fluctuation en comparaison",
  thS:"Scénario",thU:"Bien sans hypothèque",thL:"Fonds propres avec hypothèque",perYearS:"par an",
  s3:"L'hypothèque amplifie les deux directions : en refroidissement, les fonds propres donnent {0} par an ; comme avant, {1}.",
  riskT:"Passé : évolution et fluctuation par an",rTown:"Commune, {0} (2010–2025)",rCant:"Canton de Zurich, {0} (2010–2025)",rSmi:"Actions suisses, {0}",rBond:"Obligations de la Confédération, {0}",
@@ -205,7 +205,7 @@ it:{title:"Comprare o affittare",beta:"Beta",lead:"Quanto costa un'abitazione ne
  s2buy:"Con queste ipotesi, nello scenario base comprare diventa più conveniente dell'affitto dall'anno {0} (valore attuale).",s2rent:"Con queste ipotesi, nello scenario base affittare resta più conveniente per {0} anni (valore attuale).",
  s2mix:" Raffreddamento: {0}. Come finora: {1}.",yAxis2:"Vantaggio acquisto (valore attuale, CHF)",
  n2:"Valore attuale di tutti i pagamenti fino alla fine del periodo, incluso il valore di vendita meno l'ipoteca. Imposte e costi di vendita non considerati. Modello, non consulenza. ²",
- c3:"Per investitori",c3s:"Valori di scenario in locazione, oscillazione a confronto",
+ c3:"Per investitori",c3s:"Valori di scenario in locazione con almeno il 25 % di fondi propri, oscillazione a confronto",
  thS:"Scenario",thU:"Immobile senza ipoteca",thL:"Fondi propri con ipoteca",perYearS:"all'anno",
  s3:"L'ipoteca amplifica entrambe le direzioni: nel raffreddamento i fondi propri danno {0} all'anno, come finora {1}.",
  riskT:"Finora: andamento e oscillazione all'anno",rTown:"Comune, {0} (2010–2025)",rCant:"Canton Zurigo, {0} (2010–2025)",rSmi:"Azioni svizzere, {0}",rBond:"Obbligazioni della Confederazione, {0}",
@@ -230,7 +230,7 @@ en:{title:"Buy or rent",beta:"Beta",lead:"What a home in your municipality costs
  s2buy:"With these assumptions, buying becomes cheaper than renting from year {0} in the base scenario (present value).",s2rent:"With these assumptions, renting stays cheaper than buying over {0} years in the base scenario (present value).",
  s2mix:" Cooling: {0}. As before: {1}.",yAxis2:"Buying advantage (present value, CHF)",
  n2:"Present value of all payments to the end of the period, including sale value minus mortgage. Taxes and selling costs not included. Model, not advice. ²",
- c3:"For investors",c3s:"Scenario values when letting, fluctuation compared",
+ c3:"For investors",c3s:"Scenario values when letting with at least 25 % equity, fluctuation compared",
  thS:"Scenario",thU:"Property without mortgage",thL:"Equity with mortgage",perYearS:"a year",
  s3:"The mortgage amplifies both directions: in the cooling scenario equity returns {0} a year, as before {1}.",
  riskT:"So far: change and fluctuation per year",rTown:"Municipality, {0} (2010–2025)",rCant:"Canton of Zurich, {0} (2010–2025)",rSmi:"Swiss equities, {0}",rBond:"Confederation bonds, {0}",
@@ -260,7 +260,8 @@ function defaults(){const m=F.m[cur],s=m&&m[ty];if(!s)return;$("iPrice").value=M
  $("iRent").value=m.rent?Math.round(m.rent.now/10)*10:"";$("iEq").value=20;$("iHard").value=10;
  if(!$("iRate").value)$("iRate").value=(I.rate.fix10.rate).toFixed(2);["iMaint","iBuy"].forEach(k=>{if(!$(k).value)$(k).value=1});if(!$("iAlt").value)$("iAlt").value=2;if(!$("iH").value)$("iH").value=10}
 function grow(a,P,H){const o=[P];for(let i=1;i<=H;i++){const g=i<a.length?a[i]/a[i-1]:a[a.length-1]/a[a.length-2];o.push(o[i-1]*g)}return o}
-function sim(sc){const m=F.m[cur],s=m[ty],P=v("iPrice"),H=Math.max(3,Math.min(25,Math.round(v("iH")))),E=P*v("iEq")/100,D0=Math.max(0,P-E),D2=Math.max(0,D0-0.65*P),am=D2/15,r=v("iRate")/100,mt=v("iMaint")/100,kn=P*v("iBuy")/100,d=v("iAlt")/100,R0=v("iRent");
+/* mind = Mindestanteil Eigenmittel in %: beim Vermieten 25, wie in der Suche (invOk auf der Startseite), auch wenn oben fürs Selbstwohnen weniger steht */
+function sim(sc,mind=0){const m=F.m[cur],s=m[ty],P=v("iPrice"),H=Math.max(3,Math.min(25,Math.round(v("iH")))),E=P*Math.max(mind,v("iEq"))/100,D0=Math.max(0,P-E),D2=Math.max(0,D0-0.65*P),am=D2/15,r=v("iRate")/100,mt=v("iMaint")/100,kn=P*v("iBuy")/100,d=v("iAlt")/100,R0=v("iRent");
  const V=grow(s[sc],P,H),R=m.rent&&m.rent[sc]?grow(m.rent[sc],R0,H):Array.from({length:H+1},(_,i)=>R0*Math.pow(1+RENTG[sc],i));
  const debt=[D0],cash=[0],intr=[0],amo=[0],mnt=[0];for(let y=1;y<=H;y++){intr.push(debt[y-1]*r);amo.push(y<=15?Math.min(am,debt[y-1]-(D0-D2)):0);mnt.push(mt*V[y-1]);cash.push(intr[y]+amo[y]+mnt[y]);debt.push(debt[y-1]-amo[y])}
  const diff=[];let pvC=0,pvR=0;for(let h=1;h<=H;h++){const df=Math.pow(1+d,h);pvC+=cash[h]/df;pvR+=12*R[h-1]/df;diff.push((-E-kn-pvC+(V[h]-debt[h])/df)+pvR)}
@@ -290,7 +291,7 @@ function chart2(S){const {W,H,P}=frame("ch2"),n=S.base.H;const all=SC.flatMap(k=
  g+="<text x='"+P.l+"' y='"+(P.t-12)+"' class='ax'>"+esc(t("yAxis2"))+"</text>";$("ch2").innerHTML="<svg viewBox='0 0 "+W+" "+H+"' width='100%'>"+g+"</svg>"}
 function be(d){const i=d.findIndex((x,j)=>x>0&&d.slice(j).every(y=>y>0));return i<0?null:i+1}
 function render(){const m=F.m[cur];if(!m||!m[ty]){$("k1").innerHTML="<p>"+esc(t("nodata"))+"</p>";return}
- const S={};SC.forEach(k=>S[k]=sim(k));const b=S.base,P=b.P,inc=v("iInc");
+ const S={},SV={};SC.forEach(k=>{S[k]=sim(k);SV[k]=sim(k,25)});const b=S.base,P=b.P,inc=v("iInc");
  const calc=0.05*b.D0+0.01*P+b.am,aff=inc>0?calc/inc:null,m1=b.cash[1]/12;
  $("k1").innerHTML=tile(t("kMort"),num(b.D0),esc(t("chf")))+tile(t("kCost"),num(m1),esc(t("perMonth")))+(aff!=null?tile(t("kAff"),pc0(aff,0),esc(t("affNote"))):tile(t("kInc"),num(calc/0.33),esc(t("chf")+" "+t("perYear"))));
  const w=[];if(v("iEq")<20)w.push(t("wEq"));if(v("iHard")<10)w.push(t("wHard"));if(aff!=null&&aff>0.33)w.push(t("wAff"));$("w1").innerHTML=w.map(x=>"<p class='wn'>"+esc(x)+"</p>").join("");
@@ -301,8 +302,8 @@ function render(){const m=F.m[cur];if(!m||!m[ty]){$("k1").innerHTML="<p>"+esc(t(
  const yb=be(b.diff);const sumTxt=k=>{const y=be(S[k].diff);return y?(L==="de"?"Kaufen ab Jahr "+y:L==="fr"?"acheter dès l'année "+y:L==="it"?"comprare dall'anno "+y:"buying from year "+y):(L==="de"?"Mieten über "+n+" Jahre":L==="fr"?"louer sur "+n+" ans":L==="it"?"affittare per "+n+" anni":"renting over "+n+" years")};
  $("s2").textContent=(yb?t("s2buy",yb):t("s2rent",n))+t("s2mix",sumTxt("low"),sumTxt("high"));
  const ir=x=>x==null?"–":pct(x);
- $("t3").innerHTML="<tr><th>"+esc(t("thS"))+"</th><th>"+esc(t("thU"))+"</th><th>"+esc(t("thL"))+"</th></tr>"+SC.map(k=>"<tr><td>"+esc(t(SCN[k]))+"</td><td>"+ir(S[k].irrU)+"</td><td>"+ir(S[k].irrL)+"</td></tr>").join("");
- $("s3").textContent=t("s3",ir(S.low.irrL),ir(S.high.irrL));
+ $("t3").innerHTML="<tr><th>"+esc(t("thS"))+"</th><th>"+esc(t("thU"))+"</th><th>"+esc(t("thL"))+"</th></tr>"+SC.map(k=>"<tr><td>"+esc(t(SCN[k]))+"</td><td>"+ir(S[k].irrU)+"</td><td>"+ir(SV[k].irrL)+"</td></tr>").join("");
+ $("s3").textContent=t("s3",ir(SV.low.irrL),ir(SV.high.irrL));
  const tn=ty==="etw"?t("flat"):t("house"),iv=(I.m[cur]||{})[ty],cv=I.canton[ty],B=I.bench||{};
  const rows=[[t("rTown",esc(m.n)+", "+tn),iv]];rows.push([t("rCant",tn),cv]);if(B.smi)rows.push([t("rSmi",B.smi.period),B.smi]);if(B.bond)rows.push([t("rBond",B.bond.period),B.bond]);
  const mx=Math.max(...rows.filter(r=>r[1]).map(r=>Math.max(Math.abs(r[1].mean),r[1].sd)),0.01);
