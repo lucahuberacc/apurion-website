@@ -2186,7 +2186,7 @@ function dataKey(q){const rent=q.focus==="rent",inv=q.path==="inv",ix=IXQ(),row=
   return "<details class='card dkey'><summary>"+T("So liest du die Zahlen")+"</summary><ul>"+
     row("Beobachtet",rent?T("Neue Miete: bestehende Mieten einer 4-Zimmer-Wohnung (BFS, {0}) plus 20 %, geschätzt.",yRentP()):T("Median der tatsächlichen Verkaufspreise, neuste Werte {0}. Quelle: Statistisches Amt Kanton Zürich.",HY1)+(inv?" "+T("Wachstum: Trend {0}–{1}, keine Prognose.",2008,HY1):""))+
     (ix?row("Schätzung|Titel",T(rent?"Miete auf {0} hochgerechnet mit dem BFS-Mietpreisindex.":"≈ Preis auf {0} hochgerechnet mit dem BFS-Immobilienpreisindex.",ix)+(inv?" "+T("Mietrendite aus Miete und Preisniveau; ≈ steht, wo das BFS keine Miete ausweist.")+" "+T("Ohne Unterhalt, Leerstand und Steuern."):"")):"")+
-    (rent?"":row("Annahme",T(inv?"Höchstpreis nach üblicher Bankregel: 25 % Eigenkapital, 5 % kalkulatorischer Zins.":"Budget nach üblicher Bankregel: 20 % Eigenkapital, 5 % kalkulatorischer Zins.")))+"</ul></details>"}
+    (rent?"":row("Annahme",T(inv?"Höchstpreis nach üblicher Bankregel: 25 % Eigenkapital, 5 % kalkulatorischer Zins.":"Budget nach üblicher Bankregel: 20 % Eigenkapital, 5 % kalkulatorischer Zins.")+(inv?" "+T("Viele Banken verlangen 30 % Eigenkapital."):"")))+"</ul></details>"}
 /* Karte und Liste nach dem gewählten Schwerpunkt bzw. der Sortierung einfärben (Luca 22.12.2026: «best middle weakest verstehe ich nicht,
    ich sehe keine Farbe»). Gibt [Art, Bezeichnung, Modus, besser wenn] oder null (Sortierung ohne eindeutiges «besser»). */
 function sortCrit(q){const k={price:"price",tax:"tax",growth:"growth",time:"time",rentc:"rent",ret:"ret",ry:"ry",m2:"m2"}[S.sort];if(!k)return null;
