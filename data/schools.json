@@ -1,4 +1,4 @@
-{"meta":{"year": 2025, "checked": "2026-12-29", "note": "Nur Stufen 1 bis 5 (1 = tiefster Wert), keine Einzelwerte. m = gymnasiale Maturitätsquote (unter 10, 10-15, 15-20, 20-30, ab 30 %). Fehlt m: keine Angabe.", "src": "Kanton Zürich, Bildungsplanung: Statistik der Bildungsabschlüsse; Amt für Statistik und Daten: Bevölkerungsstatistik"},
+{"meta":{"year": 2025, "canton": 20.3, "checked": "2026-12-29", "note": "Nur Stufen 1 bis 5 (1 = tiefster Wert), keine Einzelwerte. m = gymnasiale Maturitätsquote (unter 10, 10-15, 15-20, 20-30, ab 30 %). Fehlt m: keine Angabe.", "src": "Kanton Zürich, Bildungsplanung: Statistik der Bildungsabschlüsse; Amt für Statistik und Daten: Bevölkerungsstatistik"},
 "byBfs":{
 "1":{"m": 5},
 "2":{"m": 2},
