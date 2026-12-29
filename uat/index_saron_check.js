@@ -1,4 +1,4 @@
-// SARON-Hypothek: «ab 0.80 %», als Schätzung erkennbar, verschwindet nach Ablauf (Luca 28.12.2026).
+// SARON-Hypothek: eigene Schätzung «ab 0.80 %», gilt erst, wenn die Topkonditionen abgelaufen sind (Luca 28./29.12.2026); siehe index_topzins_check.js.
 // Aufruf: PW=… CHROME=… URL=http://localhost:8765/ [OUT=/tmp/bilder] node uat/index_saron_check.js
 const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/',OUT=process.env.OUT;
 let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
@@ -6,7 +6,7 @@ const W={de:['SARON-Hypothek','ab','geschätzt'],en:['SARON mortgage','from','es
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  const open=async(l,w,tag)=>{const c=await b.newContext({viewport:{width:w,height:844},locale:l+'-CH',reducedMotion:'reduce'}),p=await c.newPage();p.err=[];p.on('pageerror',e=>p.err.push(e.message));await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());await p.clock.setFixedTime(new Date(tag+'T12:00:00Z'));
   await c.addInitScript(x=>localStorage.setItem('apurion.lang',x),l);await p.goto(URL);await p.waitForSelector('#dbz .dtop li b',{state:'attached'})/* erst mit Wert: vorher steht dort der Ladekreis, auch ein li (29.12.2026) */;return p};
- for(const l of Object.keys(W))for(const w of [320,390]){const p=await open(l,w,'2026-12-28'),t=l+' '+w+' ',[a,ab,e]=W[l];
+ for(const l of Object.keys(W))for(const w of [320,390]){const p=await open(l,w,'2027-03-15'),t=l+' '+w+' ',[a,ab,e]=W[l];
   const r=await p.evaluate(()=>{document.querySelectorAll('.pv').forEach(x=>x.classList.add('in'));const z=document.querySelector('#dbz'),L=[...z.querySelectorAll('.dtop li')];return{L:L.map(x=>x.textContent.replace(/\s+/g,' ')),cut:L.some(x=>[...x.querySelectorAll('div,span,b')].some(y=>y.scrollWidth>y.clientWidth+1&&y.clientWidth)),wide:document.documentElement.scrollWidth>innerWidth+1}});
   ok(r.L.length===3&&r.L[2].startsWith(a)&&r.L[2].includes(e)&&new RegExp(ab+' 0[.,]80 ?%$').test(r.L[2]),t+'Zeile '+r.L);ok(!r.cut&&!r.wide,t+'Darstellung '+JSON.stringify(r));if(OUT){const z=await p.$('#dbz');await z.scrollIntoViewIfNeeded();await p.waitForTimeout(200);await z.screenshot({path:`${OUT}/saron-${l}-${w}.png`})}
   await p.evaluate(()=>{location.hash='markt'});await p.waitForSelector('.rtr');const m=await p.evaluate(()=>({t:document.querySelector('.rtk').textContent.replace(/\s+/g,' '),wide:document.documentElement.scrollWidth>innerWidth+1,cut:[...document.querySelectorAll('.rch,.rch *')].some(x=>x.scrollWidth>x.clientWidth+1&&x.clientWidth)}));

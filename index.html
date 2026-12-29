@@ -484,7 +484,7 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
 .row .why span{white-space:normal}p.nextp{margin:6px 2px 0;padding:0;background:none;font-size:.8rem;color:var(--muted)}.card>p.q:first-child{margin-top:0}.lgl .row:not(.fcard){align-items:flex-start}.lgl .row .rp .rm{font-size:.78rem;font-weight:500}@media (min-width:900px){.offbar{max-width:1040px}}.favbar[hidden]{display:none}
 .ifx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.ifx>div{background:var(--field);border-radius:10px;padding:7px 9px}.ifx small,.ifx em{display:block;font-style:normal;font-size:.72rem;line-height:1.25;color:var(--muted)}.ifx b{display:block;font-size:.98rem}.ifx b.na{font-size:.82rem;font-weight:500}
 .dkey summary{font-weight:600;cursor:pointer}.dkey ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.dkey li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;font-size:.84rem;line-height:1.4}.dkey li span{color:var(--muted)}
-.rsrc{margin:6px 0 0;font-size:.74rem;color:var(--muted)}.tabbar button{padding:1px 2px}
+.rref .nw{white-space:nowrap}.dtop+.tzs{margin:4px 0 10px}.tzs{margin:8px 0 0;font-size:.76rem;line-height:1.35;color:var(--muted)}.tzl{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);font-weight:600;font-size:.92rem;text-decoration:none}.tzr{display:block;font-size:.76rem;color:var(--muted)}.rch .rref b{font-size:inherit;letter-spacing:0;color:var(--ink)}.ent .erate.ab{font-size:.78rem;letter-spacing:-.045em}.ent .erate.ab:lang(en){font-size:.72rem}.ent .erate.ab:lang(es){font-size:.64rem}.rsrc{margin:6px 0 0;font-size:.74rem;color:var(--muted)}.tabbar button{padding:1px 2px}
 /* Gemeindeseite und nächster Schritt in den Favoriten: Tippziele mindestens 44 px (28.12.2026) */
 body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tbh,64px) + 96px)}.gd .dimg{height:clamp(220px,62vw,340px);margin-bottom:6px}.gd .credit{bottom:0;right:10px}.gd .credit a{display:inline-block;padding:15px 0}
 .gnm{display:flex;align-items:center;gap:8px}.gnm h2{flex:1;min-width:0;margin:6px 0;overflow-wrap:anywhere;hyphens:auto}.gnm .heart{width:48px;height:48px;padding:0;font-size:1.7rem;line-height:1}
@@ -1308,7 +1308,7 @@ function vStart(){setTop(null,null,null,true);const H=document.documentElement;H
   dCanton.i=0;dAv=Array(7).fill(KI?0:1);/* anderer Kanton: bis seine Daten da sind keine Zürcher Zahlen zeigen */
   $("view").innerHTML=introHero()+"<section class='pv pv2' id='dsec'>"+T2(T("Entdecken"),T(KTN[KT[KI]]))+"<div class='pvb'>"+
     dBlk(0,dAffordable(),"<div class='hero' id='hsec' hidden><h2 class='kmt' id='htitle' aria-live='polite'>"+kTitle(KI)+"</h2>"+heroMap()+"</div>")+dBlk(3,dRent())+dBlk(4,dTax())+dBlk(6,dMat())+
-    dBlk(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+dBlk(2,dGrowth())+dBlk(5,dYieldRent())+eBlk("z",6,"Hypothekarzinsen","Richtsatz")+eBlk("n",7,"News","Markt und Neubau")+"</div></section>"+
+    dBlk(1,tlCard()+"<section class='card ysec' id='ysec'"+(yieldAt(HY1).length>=6?"":" hidden")+">"+heroYield()+"</section>")+dBlk(2,dGrowth())+dBlk(5,dYieldRent())+eBlk("z",6,"Hypothekarzinsen",topz()?"Topkonditionen":"Richtsatz")+eBlk("n",7,"News","Markt und Neubau")+"</div></section>"+
 /* Markt (Zinsen, News) ist nach Lucas Ablauf Schritt 4 «Angebote» (21.12.2026) */
     /* «So funktioniert's» entfällt hier: wiederholte die Einstiege und zeigte den alten Ablauf (Luca 27.12.2026) */
     /* «Warum apurion?» als eigene ruhige Kachel vor den Anmerkungen (Wunsch Luca 20.12.2026) */
@@ -1590,10 +1590,12 @@ function entStart(){$("ent").onclick=e=>{const b=e.target.closest("button[data-e
   $("dsec").querySelectorAll(".dlmb[data-go]").forEach(b=>b.onclick=e=>{e.stopPropagation();go("markt")});swSync();entNews()}
 function entNews(){Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const z=$("dbz"),n=$("dbn");if(!z||!n)return;
   const M=R&&R.med||{},p=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",Q=R&&R.q&&R.q.fix10&&R.q.fix10.med&&Object.keys(R.q.fix10.med).length;/* gleiche Wahl wie rateTicker */
-  const L=R&&R.fix10?[["Fest 10 Jahre",Q&&M.fix10||R.fix10],["Fest 5 Jahre",Q&&M.fix5||R.fix5],["SARON-Hypothek",saron()],["Variabel",Q&&M.variable||R.variable]].filter(x=>x[1]&&typeof x[1].rate==="number").slice(0,3)/* drei Zeilen wie jeder Block; «Variabel» steht auf der Seite Markt */:[];
-  z.querySelector(".dtop").innerHTML=L.map(([l,o])=>"<li><div><span>"+T(l)+(o===SARON?" "+EST(1):"")+"</span><b>"+(o===SARON?T("ab {0}",p(o.rate)):p(o.rate))+"</b></div></li>").join("");z.hidden=!L.length;
+  const L=R&&R.fix10?[["Fest 10 Jahre",Q&&M.fix10||R.fix10],["Fest 5 Jahre",Q&&M.fix5||R.fix5],["SARON-Hypothek",topz()?{rate:TOPZ.saron}:saron()],["Variabel",Q&&M.variable||R.variable]].filter(x=>x[1]&&typeof x[1].rate==="number").slice(0,3)/* drei Zeilen wie jeder Block; «Variabel» steht auf der Seite Markt */:[];
+  const Z=L.length&&topz(),zk={"Fest 10 Jahre":"fix10","Fest 5 Jahre":"fix5"},zt=z.querySelector(".dtop");z.querySelectorAll(".tzs").forEach(x=>x.remove());
+  if(Z){zt.innerHTML=L.map(([l,o])=>"<li><div><span>"+T(l)+(zk[l]?"<small class='tzr'>"+T("Richtsatz {0}",p(o.rate))+"</small>":"")+"</span><b>"+T("ab {0}",p(zk[l]?Z[zk[l]]:Z.saron))+"</b></div></li>").join("");zt.insertAdjacentHTML("afterend","<p class='tzs'>"+T("«ab»: Topkondition laut MoneyPark, {0}. Gilt nicht für alle.",new Date(TOPZ.d+"T12:00").toLocaleDateString(LOC()))+"</p>")}
+  else zt.innerHTML=L.map(([l,o])=>"<li><div><span>"+T(l)+(o===SARON?" "+EST(1):"")+"</span><b>"+(o===SARON?T("ab {0}",p(o.rate)):p(o.rate))+"</b></div></li>").join("");z.hidden=!L.length;
   /* aktueller Richtsatz für 10 Jahre gleich in der Taste oben (Luca 28.12.2026) */
-  const zb=document.querySelector("#ent [data-e=z]");if(zb&&L.length&&L[0][0]==="Fest 10 Jahre"){const v=p(L[0][1].rate);zb.innerHTML="<b class='erate'>"+v+"</b><span>"+T("Zinsen")+"</span>";zb.setAttribute("aria-label",T("Zinsen")+", "+T("Fest 10 Jahre")+": "+v)}
+  const zb=document.querySelector("#ent [data-e=z]");if(zb&&L.length&&L[0][0]==="Fest 10 Jahre"){const v=Z?T("ab {0}",p(Z.fix10)):p(L[0][1].rate);zb.innerHTML="<b class='erate"+(Z?" ab":"")+"'>"+v+"</b><span>"+T("Zinsen")+"</span>";zb.setAttribute("aria-label",T("Zinsen")+", "+T("Fest 10 Jahre")+": "+v)}
   const cs=nCut(),I=finList(F,cs).slice(0,3).map(i=>{const u=httpsUrl(i.u),t="<span>"+esc(i.t)+"</span><b>"+fdate(i.d)+"</b>";return u?"<a href='"+esc(u)+"' target='_blank' rel='noopener'>"+t+"</a>":"<div>"+t+"</div>"});
   if(!KI&&N&&N.canton)N.canton.filter(i=>(i.d||"")>=cs).slice(0,3-I.length).forEach(i=>{const g=/^\d{1,5}$/.test(String(i.b))&&DATA.m[i.b],t="<span>"+(headline(i)||"<span lang='de'>"+esc(i.t)+"</span>")+(g?" · "+esc(g.n):"")+"</span><b>"+fdate(i.d)+"</b>";
     I.push(g?"<button type='button' data-b='"+esc(i.b)+"'>"+t+"</button>":"<div>"+t+"</div>")});
@@ -2394,6 +2396,12 @@ let RTS=null;function rateData(){const j=u=>fetch(u,{cache:"no-cache"}).then(r=>
 /* SARON-Hypothek (Luca 28.12.2026: tiefster üblicher Wert): SARON, mindestens 0 %, plus Marge ab 0.8 % gemäss Marktübersichten vom Dezember 2026. Keine amtliche Zahl, darum «ab» und «geschätzt».
    Von Hand gepflegt: nach «bis» verschwindet die Zeile, damit kein veralteter Zins stehen bleibt. */
 const SARON={rate:.8,m:"2026-12",bis:"2027-04-30"},saron=()=>new Date().toISOString().slice(0,10)<=SARON.bis?SARON:null;
+/* Topkonditionen (Luca 29.12.2026: Tiefstwert von MoneyPark zuerst, Median der SNB daneben). Von Hand abgelesen auf moneypark.ch am Datum d, kein automatischer Abruf.
+   Nach «bis» verschwinden sie, dann stehen wieder Richtsatz und eigene SARON-Schätzung allein. Link ohne Provision. */
+const TOPZ={fix10:1.41,fix5:1.24,saron:.75,d:"2026-12-29",bis:"2027-02-28"},topz=()=>new Date().toISOString().slice(0,10)<=TOPZ.bis?TOPZ:null;
+const topUrl=()=>"https://www.moneypark.ch/ch/mp/"+(LANG==="de"?"de/home/hypotheken/hypothekarzinsen":(LANG==="fr"||LANG==="it"?LANG:"en")+"/home")+".html";
+const topSrc=()=>"<p class='tzs'>"+T("«ab»: Topkonditionen laut MoneyPark, abgelesen am {0}. Dein Zins hängt von Belehnung, Einkommen und Objekt ab.",new Date(TOPZ.d+"T12:00").toLocaleDateString(LOC()))+"</p>";
+const topLink=()=>"<a class='tzl' href='"+esc(topUrl())+"' target='_blank' rel='noopener'>"+T("Aktuelle Angebote bei MoneyPark")+" ↗</a>";
 function rateTicker(R){if(!R||!R.fix10)return "";
   /* Richtsätze (publizierte Zinssätze am Monatsende, SNB-Erhebung ZISA_B): Median und Quartile über die Bankstellen, ungewichtet; Fallback Mittelwert, solange rates.json noch keine Quantile hat */
   const pc=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",mon=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
@@ -2403,6 +2411,13 @@ function rateTicker(R){if(!R||!R.fix10)return "";
   const chip=(l,o)=>o?"<span class='rch'><small>"+T(l)+"</small><b>"+pc(o.rate)+"</b></span>":"";
   const q25=Q&&Q.q25&&Q.q25[cur.month]!=null?{rate:Q.q25[cur.month]}:null;
   const B=R.bund,bn=B&&B.now&&typeof B.now.y==="number"?"<p class='rbn'>"+T("Bundesobligation 10 Jahre, {0}: {1}",new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric",year:"numeric"}),"<b>"+pc(B.now.y)+"</b>")+"</p>":"";
+  const Z=topz(),ref=o=>o?"<small>"+T("Richtsatz {0}",pc(o.rate))+"</small>":"",tc=(l,v,o)=>"<span class='rch'><small>"+T(l)+"</small><b>"+T("ab {0}",pc(v))+"</b>"+ref(o)+"</span>";
+  const info="<p class='hint' style='margin:6px 0 0'>"+(Q?T("Publizierte Richtsätze der Banken am Monatsende ({0}), keine ausgehandelten Zinsen – diese liegen meist tiefer. Median und Quartile über alle meldenden Bankstellen, ungewichtet. Quelle: SNB-Datenportal.",mon(cur.month))
+      :T("Publizierte Richtsätze der Banken am Monatsende ({0}), Durchschnitt aller meldenden Bankstellen, keine ausgehandelten Zinsen – diese liegen meist tiefer. Quelle: SNB-Datenportal.",mon(cur.month)))+"</p>";
+  if(Z)return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T("Festhypothek 10 Jahre, Topkondition")+"</small><b>"+T("ab {0}",pc(Z.fix10))+"</b><small class='rref'>"+T(Q?"Richtsatz (Median), {0}":"Richtsatz (Durchschnitt), {0}",mon(cur.month))+": <span class='nw'><b>"+pc(cur.rate)+"</b>"+arr+"</span></small></span></div>"+
+    "<div class='rtr'>"+tc("Fest 5 Jahre",Z.fix5,Q&&M.fix5||R.fix5)+tc("SARON-Hypothek",Z.saron)+chip("Variabel",Q&&M.variable||R.variable)+"</div>"+topSrc()+topLink()+
+    rChart(R,Q,sm)+bn+"<p class='rsrc'>"+T("Quelle: {0}. Stand {1}.",T("Schweizerische Nationalbank"),mon(cur.month))+"</p>"+info+
+    "<p class='hint' style='margin:6px 0 0'>"+T("SARON-Hypothek: SARON plus Marge der Bank, ändert sich laufend. Variabel: Die Bank legt den Zins selbst fest. apurion erhält von MoneyPark kein Geld.")+"</p></div>";
   return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T(Q?"Festhypothek 10 Jahre, Richtsatz (Median)":"Festhypothek 10 Jahre, Richtsatz (Durchschnitt)")+"</small><b>"+pc(cur.rate)+arr+"</b></span></div>"+
     "<div class='rtr'>"+chip("Günstigere Banken (25 %)",q25)+chip("Fest 5 Jahre",Q&&M.fix5||R.fix5)+(saron()?"<span class='rch'><small>"+T("SARON-Hypothek")+"</small><b>"+T("ab {0}",pc(SARON.rate))+"</b>"+EST(1)+"</span>":"")+chip("Variabel",Q&&M.variable||R.variable)+"</div>"+
     rChart(R,Q,sm)+bn+"<p class='rsrc'>"+T("Quelle: {0}. Stand {1}.",T("Schweizerische Nationalbank"),mon(cur.month))+"</p>"+
