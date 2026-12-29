@@ -2123,8 +2123,8 @@ function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",
   /* t und t2 = Zeit zum ersten und zweiten Ort, tm = Mittel für Sortierung und Gewicht */
   const M=qm(q),M2=qm2(q);for(const[b,m]of Object.entries(DATA.m)){if(!nearIn(q,b)){away++;continue}const pr=latest(m,q.type),t=tmin(b,m,M),t2=M2?tmin(b,m,M2):null,tm=M2?tMean(t,t2):t;
     if(q.com&&(t==null||t>q.max||M2&&(t2==null||t2>q.max))){tooFar++;continue}
-    /* Verbindungen pro Stunde nach Zürich HB (Luca 28.12.2026), nur mit ÖV; die Stadt Zürich ist das Ziel selbst */
-    if(q.ph&&q.mode!=="car"&&!isCity(b)&&!(m.pt&&m.pt.ph>=q.ph)){tooFar++;continue}
+    /* Verbindungen pro Stunde in die nächste Stadt (Luca 29.12.2026, Feld nc aus build_demo.py), nur mit ÖV; die Stadt Zürich ist selbst eine */
+    if(q.ph&&q.mode!=="car"&&!isCity(b)&&!(m.nc&&m.nc[2]>=q.ph)){tooFar++;continue}
     within.add(b);
     if(!limOk(q,b)){filtered++;continue}
     if(q.focus==="rent"){const r=rentCHF(m);if(r==null){noData++;blank.add(b);continue}if(r>q.rmax){tooDear++;continue}ok.push({b,m,pr,t,t2,tm,r});continue}
