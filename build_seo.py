@@ -244,7 +244,7 @@ def main():
 <ul>
 <li>Verkaufspreise: Statistisches Amt des Kantons Zürich, Handänderungsstatistik (<a href="{SRC_PRICES}">opendata.swiss</a>), Median pro Jahr, {years[0] if years else ''}–{years[-1] if years else ''}.</li>
 <li>Steuerfuss {tax_y}: Statistisches Amt des Kantons Zürich, natürliche Personen ohne Kirchensteuer.</li>
-<li>ÖV: Schweizer Fahrplan (transport.opendata.ch), schnellste Verbindung mit Abfahrt 7–8 Uhr an einem Dienstag{f', Stand {tt_date}' if tt_date else ''}{f', ab Haltestelle {E(pt.get("stop"))}' if pt.get('stop') else ''}.</li>
+<li>ÖV: Schweizer Fahrplan (transport.opendata.ch), schnellste Verbindung mit Abfahrt 7–8 Uhr an einem Dienstag{f', abgefragt für {tt_date}' if tt_date else ''}{f', ab Haltestelle {E(pt.get("stop"))}' if pt.get('stop') else ''}.</li>
 <li>Auto: OpenStreetMap-Routing (FOSSGIS), ohne Verkehr, ab dem Zentrum der Gemeinde.</li>
 </ul>"""
         ld = {"@context": "https://schema.org", "@graph": [

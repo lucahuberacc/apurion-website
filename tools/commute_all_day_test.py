@@ -20,6 +20,11 @@ cases = [
   ("queue: due and incomplete first", ca.make_queue(["a", "b", "c", "d"], ["d", "b"], lambda x: {"a": [1], "b": [1], "c": [], "d": []}[x]), ["b", "a", "d"]),
   ("queue: no due -> incomplete by order", ca.make_queue(["a", "b", "c"], [], lambda x: [1] if x != "b" else []), ["a", "c"]),
   ("queue: each destination once", sorted(ca.make_queue(list("abcdef"), list("fd"), lambda x: [1] if x in "adf" else [])), list("adf")),
+  ("two days: 30.12.2026 -> 12.01. and 26.01.2027", ca.transit_days(date(2026, 12, 30)), [date(2027, 1, 12), date(2027, 1, 26)]),
+  ("two days: 03.12.2026 -> both after the change of 13.12.", ca.transit_days(date(2026, 12, 3)), [date(2026, 12, 15), date(2027, 1, 12)]),
+  ("two days: 03.02.2027 -> 09.02. and 23.02.", ca.transit_days(date(2027, 2, 3)), [date(2027, 2, 9), date(2027, 2, 23)]),
+  ("two days: Tuesdays, never festive, one timetable year", all(a < b and not ca.festive(a) and not ca.festive(b) and a.weekday() == b.weekday() == 1 and ca.timetable_change(a) == ca.timetable_change(b)
+      for a, b in (ca.transit_days(date.fromordinal(date(2026, 1, 1).toordinal() + i)) for i in range(800))), True),
   ("query day always a Tuesday", all(ca.query_day(date.fromordinal(date(2026, 1, 1).toordinal() + i)).weekday() == 1 for i in range(800)), True),
 ]
 ok = 0
