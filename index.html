@@ -616,7 +616,7 @@ function load(){let o=null;try{o=JSON.parse(sessionStorage.getItem(SKEY))}catch(
 function save(){try{sessionStorage.setItem(SKEY,JSON.stringify(S));localStorage.setItem("apurion.saved",JSON.stringify(S.saved));if(S.q)localStorage.setItem(LKEY,JSON.stringify({q:S.q,saved:S.saved,sort:S.sort}))}catch(e){}}
 function lastSearch(){try{const l=JSON.parse(localStorage.getItem(LKEY));return l&&cleanQ(l.q)?{q:cleanQ(l.q),saved:isIds(l.saved)||[],sort:["price","rentc","time","tax","ret","growth","value","ry","m2","mat","mix"].includes(l.sort)?l.sort:"price"}:null}catch(e){return null}}
 const fresh=()=>({q:null,saved:[],sort:"price",onlySaved:false,showNoPrice:false});
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>{e.classList.remove("on");toast.t=setTimeout(()=>{e.textContent=""},300)},2600)}/* nach dem Ausblenden leeren, sonst lesen Screenreader den alten Text */
 
 /* Tragbarkeit nach üblicher Bankregel (Schätzung, keine Bankzusage):
    mind. 20 % Eigenmittel, davon mind. 10 % des Preises ohne Pensionskasse; 5 % kalkulatorischer Zins auf die Hypothek, 1 % Nebenkosten,
