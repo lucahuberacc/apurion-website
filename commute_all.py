@@ -186,6 +186,21 @@ def query_day(today):
     return day
 
 
+def transit_days(today):
+    """The two Tuesdays on which update-data.py and work_pt.py ask the timetable: never 20.12.-06.01., two weeks apart (or the first
+    Tuesday after the holidays), and both in the same timetable year, so an old trip cannot win over the current one (30.12.2026:
+    times for 08.12.2026, before the change of 13.12., were still shown)."""
+    def pair(t):
+        a = query_day(t)
+        b = a + timedelta(days=14)
+        while festive(b):
+            b += timedelta(days=7)
+        return [a, b]
+    days = pair(today)
+    change = timetable_change(days[1])
+    return pair(change) if days[0] < change else days
+
+
 def station_in(name, geom, query=None, centre=None, exact=None):
     """A station inside the municipality, preferring train stations (as update-data.py origin_stop). If the name finds
     nothing inside, the stations nearest to the centre (lat, lon) are tried (stops named after a village, e.g. Nussbaumen
