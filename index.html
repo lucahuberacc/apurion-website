@@ -125,7 +125,7 @@ label.q{display:block;font-weight:650;margin:0 0 8px}
 .seg button[aria-pressed=true]{border-color:var(--accent);background:var(--accent2);color:var(--accent)}
 .field{display:flex;align-items:center;gap:8px;background:var(--field);border-radius:12px;padding:4px 12px}
 .field span{color:var(--muted);font-weight:600}.field input{flex:1;border:0;background:none;padding:10px 0;font-size:1.15rem;font-weight:650;min-width:0;outline:none}
-.nod{font-size:.76rem;color:var(--muted);margin:6px 0 0}.nod:empty{display:none}.gl .glt b{text-align:right}#lnod{margin:6px 2px 12px}small.est{display:block;font-size:.68rem;font-weight:500;line-height:1.15;letter-spacing:0;color:var(--muted)}.kgm.nd{color:#6e6e73;font-weight:500}
+.nod{font-size:.76rem;color:var(--muted);margin:6px 0 0}.nod:empty{display:none}.gl .glt b{text-align:right}#lnod{margin:6px 2px 12px}small.est,small.rlow{display:block;font-size:.68rem;font-weight:500;line-height:1.15;letter-spacing:0;color:var(--muted)}.kgm.nd{color:#6e6e73;font-weight:500}
 .hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
 .res{background:var(--accent2);border-radius:14px;padding:14px;margin:4px 0 16px}
 .res b{font-size:1.35rem;display:block}.res small{color:var(--muted)}
@@ -996,7 +996,7 @@ function yieldData(){return yieldAt(HY1)}
 /* Schätzung direkt am Wert (Regel 6): Mietrendite und Bruttorendite ohne BFS-Miete, Preis pro m² ausser Stadt Zürich, Aargau (Modell), Thurgau (amtliche Schätzwerte) */
 const EST=on=>on?"<small class='est'>"+T("geschätzt")+"</small>":"";
 /* BFS-Miete mit Beobachtungsstatus U = geringe Zuverlässigkeit (Luca 30.12.2026): Hinweis neben jeder Zahl aus dieser Miete, Zahl unverändert (m.rent.r4u, tools/fetch_rents.py) */
-const rLow=m=>!!(m&&m.rent&&m.rent.r4&&m.rent.r4u===1),LOWR=m=>rLow(m)?"<small class='est rlow'>"+T("BFS: wenig zuverlässig")+"</small>":"",lowNote=D=>D.some(d=>d.u)?" "+T("* BFS: Miete wenig zuverlässig."):"";
+const rLow=m=>!!(m&&m.rent&&m.rent.r4&&m.rent.r4u===1),LOWR=m=>rLow(m)?"<small class='rlow'>"+T("BFS: wenig zuverlässig")+"</small>":"",lowNote=D=>D.some(d=>d.u)?" "+T("* BFS: Miete wenig zuverlässig."):"";
 const isEst=(k,b)=>k==="ry"||k==="ret"?!!(yMap()[b]||{}).e:k==="m2"?!!DATA.m[b].m2&&DATA.m[b].m2.k!=="city":false;
 /* Zahl der Gemeinden, die in einer Rangliste fehlen */
 const cVal=(k,f,v,b,t)=>k==="mat"?schTxt(b):((k==="price"&&(latest(DATA.m[b],t)||{}).ix!==1||k==="rent"&&rIx(RYR())!==1||isEst(k,b))?"≈ ":"")+f(v)+EST(isEst(k,b))+(k==="rent"||k==="ry"||k==="ret"?LOWR(DATA.m[b]):"");   // «≈» und «geschätzt» gleich wie in der Liste
