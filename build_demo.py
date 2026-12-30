@@ -39,6 +39,17 @@ for b, n in names.items():
             w[k] = [p, c]
     if w:
         m["w"] = w
+    # Verbindungen pro Stunde in die nächste Stadt (Luca 29.12.2026): Zürich HB, Winterthur, Zug oder Baden, die mit dem ÖV am schnellsten
+    # erreichbare; die eigene Stadt zählt nicht. [Ziel, Minuten, Abfahrten 7–8 Uhr]
+    if b != "261":
+        near = [(m["pt"]["min"], 0, "hb", m["pt"]["ph"])] if m.get("pt") and m["pt"].get("ph") is not None else []
+        for i, k in enumerate(("win", "zug", "bad"), 1):
+            p = (wpt["t"].get(k) or {}).get(b) or {}
+            if p.get("min") and p.get("ph") is not None:
+                near.append((p["min"], i, k, p["ph"]))
+        if near:
+            x = min(near)
+            m["nc"] = [x[2], x[0], x[3]]
     # Preisentwicklung wie index.html (gTrend, Entscheid Luca 12.12.2026): Trendlinie ln(Median) ~ Jahr über alle veröffentlichten
     # Jahresmediane 2008…letztes Jahr; mindestens zwei Drittel der Jahre, je eines in 2008–2010 und in den letzten drei Jahren.
     g = {}
