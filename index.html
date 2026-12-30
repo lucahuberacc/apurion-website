@@ -543,6 +543,7 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 <script src="/kaufen.js"></script>
 <script src="/netz.js"></script>
 <script src="/hypothek.js"></script>
+<script src="/kosten.js"></script>
 <script>
 "use strict";
 /* apurion demo: Startseite → wenige Eingaben → Gemeindeliste → Gemeindedetail.
@@ -675,6 +676,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="ziel")return go("",true);
   if(p==="markt")return vMarket();
   if(p==="hypothek")return Hypo.view();/* SARON oder fest: hypothek.js (Luca 29.12.2026) */
+  if(p==="kosten")return Kosten.view();/* Kosten pro Wohnort für Mieter: kosten.js (Luca 30.12.2026) */
   if(p==="kaufen")return Kaufen.view();/* Kaufhilfe: kaufen.js (Luca 27.12.2026) */
   if(p==="filter")return Kaufen.filter(id);/* Start, Filter, Resultate: drei Seiten (Luca 28.12.2026); frühere Adressen führen mit der passenden Wahl zum Filter */
   if(p==="suche")return Kaufen.open(id==="2"?!S.q||isRent(S.q)?"rent":"":id==="1"||id==="3"?"inv":"");
@@ -691,7 +693,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
 /* Seitentitel je Ansicht und Sprache, allein aus der Adresse und der Suche abgeleitet (stimmt darum auch bei Zurück/Vorwärts und Sprachwechsel) */
 function setTitle(){const [p,id]=location.hash.replace(/^#\/?/,"").split("/"),K=Kaufen.t,q=S.q;
   const gm=b=>{if(!/^\d+$/.test(b||""))return "";if(DATA&&DATA.m[b])return DATA.m[b].n;const k=KC&&KT.slice(1).find(k=>KC.c[k]&&KC.c[k].shapes[b]);return k?KC.c[k].names[b]||"":""};
-  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion")}[p]||(()=>""))();
+  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),kosten:()=>Kosten.t("Kosten pro Wohnort"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion")}[p]||(()=>""))();
   document.title=t?t+" – apurion":T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?")}
 /* Tab-Leiste unten: Entdecken · Karte · Markt · Favoriten · Meine Wohnung */
 function tabBar(p){let t=$("tabbar");if(!t){t=document.createElement("nav");t.id="tabbar";t.className="tabbar";document.body.appendChild(t);
@@ -2146,7 +2148,7 @@ function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",
 function vList(){if(KI){KI=0;kKeep()}setTop("filter","Zurück");$("bk").onclick=()=>go("filter");const q=S.q=noGrow(Object.assign({},DEF,S.q)),M=DATA.meta.map;if(q.path==="inv"&&FETW.includes(q.focus))q.type="etw";
   const map=S.lv==="map",pn=q.com&&q.mode!=="car"?[q.dest,q.d2&&q.d2.dest].filter(isG).map(cPart).filter(Boolean)[0]||"":"";
   $("view").innerHTML="<div class='kauf klh'><h1 id='lcount' class='kn' aria-live='polite'></h1><p class='kzf'>"+Kaufen.chips().replace(/CHF (?=\d)/g,"CHF\u00a0")+"</p>"+(pn?"<p class='hint' id='lpart'>"+esc(pn)+"</p>":"")+(Kaufen.limTxt(q)?"<p class='hint' id='lflt'>"+Kaufen.limTxt(q)+"</p>":"")+"<p class='nod' id='lnod'></p>"+
-    "<div class='klc'><button type='button' id='chg'>"+Kaufen.icon("regler")+"<span>"+Kaufen.t("Filter")+"</span></button><button type='button' id='lvt' aria-pressed='"+map+"'></button><div id='lbar'></div></div></div>"+
+    "<div class='klc'><button type='button' id='chg'>"+Kaufen.icon("regler")+"<span>"+Kaufen.t("Filter")+"</span></button><button type='button' id='lvt' aria-pressed='"+map+"'></button><div id='lbar'></div></div>"+(isRent(q)?"<a class='hyln' href='#kosten'>"+Kosten.t("Kosten pro Wohnort vergleichen")+" ›</a>":"")+"</div>"+
     "<div class='lgrid' id='lgrid' data-v='"+(map?"map":"list")+"'><div class='lgl kauf'><div id='lres'></div></div>"+
     "<div class='card lmapd' id='lmapd'><div class='lmap'><svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte: passende Gemeinden")+"'>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+
       "<circle id='hb' r='14'></circle></svg></div>"+
