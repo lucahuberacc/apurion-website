@@ -11,7 +11,8 @@ Runs with the Python standard library only. Prints the detected CSV structure so
 run can be diagnosed from the GitHub Actions log.
 """
 import csv, hashlib, io, json, math, os, re, ssl, sys, time, urllib.parse, urllib.request
-from datetime import date, timedelta
+from datetime import date
+from commute_all import transit_days
 
 sys.setrecursionlimit(20000)
 
@@ -303,11 +304,6 @@ TRANSPORT = "https://transport.opendata.ch/v1/connections"
 HB, HB_BFS = "Zürich HB", "261"
 
 
-def next_tuesday():
-    d = date.today()
-    return d + timedelta(days=(1 - d.weekday()) % 7 or 7)
-
-
 def minutes(dur):                         # "00d00:31:00" -> 31
     d, hms = dur.split("d")
     h, m, _ = hms.split(":")
@@ -385,14 +381,22 @@ def parse_connection(c):
             "legs": len(legs), "cats": {l[0] for l in legs}}
 
 
-def load_transit(feats, names):
+def load_transit(feats, names, previous=None, previous_date=None):
     """Fastest trip and number of departures to Zurich HB, weekday 07:00-07:59, from each municipality."""
     # Two Tuesdays two weeks apart; per municipality the faster one counts. This keeps temporary
     # closures out of the data (e.g. Zürich HB SZU, closed until the Dec 2026 timetable change: S4/S10
     # ended at Selnau, which made Adliswil and Langnau look ~13 min further from HB than normal).
-    days = [next_tuesday().isoformat(), (next_tuesday() + timedelta(days=14)).isoformat()]
+    # Same days as work_pt.py (transit_days: no holiday timetable, one timetable year). Each value keeps its day ("day");
+    # without an answer the previous value stays with its old day.
+    days = [d.isoformat() for d in transit_days(date.today())]
     day = days[0]
-    out, failed, cats = {}, [], set()
+    out, failed, kept, cats = {}, [], [], set()
+
+    def keep(bfs, name):
+        failed.append(name)
+        if (previous or {}).get(bfs):
+            out[bfs] = {"day": previous_date, **previous[bfs]}
+            kept.append(f"{name} ({out[bfs]['day']})")
     for bfs in sorted(feats, key=int):
         if bfs == HB_BFS:
             continue
@@ -402,7 +406,7 @@ def load_transit(feats, names):
         queries += [re.split(r"[\s(.,-]", q)[0] for q in queries]     # "Langnau" finds Langnau-Gattikon
         st = origin_stop(list(dict.fromkeys(queries)), feats[bfs]["geometry"])
         if not st:
-            failed.append(base[0] if base else bfs)
+            keep(bfs, base[0] if base else bfs)
             continue
         runs = []
         for dd in days:
@@ -413,7 +417,7 @@ def load_transit(feats, names):
                 runs.append((min(peak or cons, key=lambda c: (c["min"], c["transfers"])), cons, peak, dd))
             time.sleep(0.2)
         if not runs:
-            failed.append(st["name"])
+            keep(bfs, st["name"])
             continue
         best, cons, peak, day_used = min(runs, key=lambda r: (r[0]["min"], r[0]["transfers"]))
         rail = [c for c in peak if c["rail"]]
@@ -424,14 +428,15 @@ def load_transit(feats, names):
                     "lat": round(lat, 5) if lat is not None else None, "lon": round(lon, 5) if lon is not None else None,
                     "perHour": len({c["dep"] for c in peak}),                       # all modes
                     "trainsPerHour": len({c["dep"] for c in rail}),                 # first ride by train
-                    "directTrains": len({c["dep"] for c in rail if c["legs"] == 1})}
+                    "directTrains": len({c["dep"] for c in rail if c["legs"] == 1}),
+                    "day": day_used}
         for c in cons:
             cats.update(c["cats"])
         time.sleep(0.3)
     print(f"transit: {len(out)} municipalities, date {day}; Adliswil {out.get('131')}")
-    print(f"  no stop found inside boundary: {failed or 'none'}")
+    print(f"  no stop or no answer: {failed or 'none'}; previous value kept: {kept or 'none'}")
     print(f"  vehicle categories seen: {sorted(cats)}; not classified as rail: {sorted(cats - RAIL)}")
-    if len(out) < 140:
+    if len(out) - len(kept) < 140:
         raise RuntimeError("too few municipalities with transit data")
     return out, {"date": day, "dates": days, "window": "07:00-08:00", "to": HB}
 
@@ -503,7 +508,7 @@ def main():
             print(f"WARNING {key} failed, keeping previous values:", e)
             extra[key] = previous.get(key, {})
     try:
-        transit, transit_meta = load_transit(feats, names)
+        transit, transit_meta = load_transit(feats, names, previous.get("transit"), (previous.get("transitMeta") or {}).get("date"))
     except Exception as e:
         print("WARNING transit failed, keeping previous values:", e)
         transit, transit_meta = previous.get("transit", {}), previous.get("transitMeta", {})

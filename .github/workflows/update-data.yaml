@@ -23,7 +23,11 @@ jobs:
       - name: Install numpy (value model)
         run: pip install numpy==2.1.3
       - name: Download and prepare open data
-        run: python update-data.py && python build_demo.py && python build_seo.py
+        run: python update-data.py
+      - name: Travel times to Winterthur, airport, Zug and Baden (same days as Zürich HB; keeps the old file on failure)
+        run: python -u work_pt.py || echo "::warning::work_pt failed, previous values kept"
+      - name: Build page data
+        run: python build_demo.py && python build_seo.py
       - name: Data check (report only, see tools/check_data.py)
         continue-on-error: true
         run: python tools/check_data.py || { echo "::warning::check_data failed – data/*.json for index.html (see log above)"; exit 1; }
@@ -34,7 +38,7 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add data de sitemap.xml
             git commit -m "Update open data"
-            git push
+            git pull --rebase -q && git push
           else
             echo "No data changes"
           fi
