@@ -2401,7 +2401,7 @@ const SARON={rate:.8,m:"2026-12",bis:"2027-04-30"},saron=()=>new Date().toISOStr
 /* Gute Offerte (Luca 30.12.2026: Methode, die über die Zeit robust ist). Eigene Schätzung für feste Zinsen, nicht für SARON:
    Richtsatz der SNB (Median der Laufzeit, rund zwei Monate alt)
    + Änderung der 10-jährigen Bundesobligation seit dem Monatsende des Richtsatzes (Schnitt von je 5 Handelstagen; unter 0 % zählt sie als 0 %, weil die Banken negative Renditen nicht weitergeben)
-   − OFF.d, auf 0.05 gerundet, nie tiefer als Bundesobligation + 0.5.
+   − OFF.d, auf 0.05 gerundet, nie tiefer als Bundesobligation + 0.5 (diese Grenze wird auf 0.05 aufgerundet, damit sie auch nach dem Runden gilt; Hinweis Katelyn 30.12.2026).
    Rückblick mit SNB-Daten 2008–2026: Die Nachführung trifft den heutigen Richtsatz genauer (nicht die Offerte selbst): Sie senkt den mittleren Fehler von 0.14 auf 0.08 Punkte und den grössten von 0.85 auf 0.42 (10 Jahre).
    OFF.d = 0.6, von Luca am 30.12.2026 gewählt; Ziel sind die tiefsten Zinsen am Markt. Kontrolle mit veröffentlichten tiefsten Zinsen (Comparis, MoneyPark, 2019–2026, keine amtlichen Quellen, Werte bewusst nicht im Repo): mittlerer Fehler rund 0.1 Punkte, grösster rund 0.35, bei 10 und 5 Jahren.
    Neu prüfen, wenn der Abstand zwei Quartale nacheinander unter 0.4 oder über 0.85 liegt.
@@ -2412,7 +2412,7 @@ function offer(o,R){const D=R&&R.bund&&R.bund.daily,t=new Date().toISOString().s
   const K=Object.keys(D).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=t&&num(D[k])).sort(),a=K.filter(k=>k.slice(0,7)===o.month).slice(-5),b=K.slice(-5),tage=k=>(Date.parse(t)-Date.parse(k))/864e5;
   if(a.length<5||+a[4].slice(8)<24||tage(b[4])>14||tage(b[0])>30||(+t.slice(0,4)-+o.month.slice(0,4))*12+ +t.slice(5,7)-+o.month.slice(5)>4)return null;
   const m=k=>Math.max(0,k.reduce((s,x)=>s+D[x],0)/5),d=m(b)-m(a);
-  const g=Math.round(Math.max(o.rate+d-OFF.d,m(b)+.5)*20)/20;return Math.abs(d)>1||g>=o.rate+d-1e-9?null:g} /* nicht unter dem nachgeführten Richtsatz: keine gute Offerte, also keine Schätzung */
+  const g=Math.max(Math.round((o.rate+d-OFF.d)*20)/20,Math.ceil((m(b)+.5)*20-1e-6)/20);return Math.abs(d)>1||g>=o.rate+d-1e-9?null:g} /* nicht unter dem nachgeführten Richtsatz: keine gute Offerte, also keine Schätzung */
 /* Zinsen direkt beim Anbieter (Luca 30.12.2026): nur Links, keine Zahlen. ZKB, Migros Bank, Swiss Life und LLB erlauben die Übernahme ihrer Zahlen nur mit schriftlicher Zustimmung (Nutzungsbedingungen am 30.12.2026 in Auszügen gelesen).
    Alphabetisch, ohne Provision, ohne Logos. Neue Anbieter erst, wenn ihre Bedingungen gelesen sind. */
 const ANB=[["LLB Schweiz","https://llb.ch/de/private/finanzieren/wohnbau-und-hypotheken/zinssaetze"],["Migros Bank","https://www.migrosbank.ch/de/privatpersonen/hypotheken/aktuelle-hypothekarzinsen.html"],["Swiss Life","https://www.swisslife.ch/de/private/immobilien-hypotheken/hypotheken/aktuelle-zinssaetze.html"],["ZKB","https://www.zkb.ch/de/private/hypotheken-immobilien/hypotheken-zinsen/aktuelle-hypothekarzinsen.html"]];
