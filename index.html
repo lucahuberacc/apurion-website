@@ -592,7 +592,9 @@ const SKEY="apurion.demo",LKEY="apurion.demo.last";       // LKEY: letzte bestä
 const PRIS={own:["price","tax","time","growth","mat"],inv:["growth","ry","price"],rent:["price","tax","time","mat"]},qView=q=>q.path==="inv"?"inv":q.focus==="rent"?"rent":"own";
 /* Filter (Luca 29.12.2026): freiwillige Grenzen, die Gemeinden ausblenden; nichts ist vorgewählt. Eigener Schlüssel «lim», damit die bis 28.12. gespeicherten Grenzen (tax, gmin …) nicht wieder auftauchen.
    Nur Stufen, die auf der Filterseite sichtbar sind, gelten, und nur in der passenden Sicht. */
-const LIMS={tax:[110,100,90],growth:[3,3.5,4],mat:[10,20,30],ry:[1.5,2,2.5]},LIMV={own:["tax","growth","mat"],inv:["growth","ry"],rent:["tax","mat"]},
+/* Regler (Luca 29.12.2026): Stufen von locker bis streng, 0 = aus. Frühere Stufen (110/100/90 usw.) kommen alle vor, gespeicherte Angaben gelten weiter */
+const LIMR=(a,z,d)=>Array.from({length:Math.round(Math.abs(z-a)/d)+1},(_,i)=>Math.round((a+Math.sign(z-a)*i*d)*10)/10),
+  LIMS={tax:LIMR(125,75,1),growth:LIMR(2,5,.1),mat:LIMR(5,45,1),ry:LIMR(1,3,.1)},LIMV={own:["tax","growth","mat"],inv:["growth","ry"],rent:["tax","mat"]},
   limOf=(l,g)=>{const o={};if(l&&typeof l==="object")for(const k of LIMV[g])if(LIMS[k].includes(l[k]))o[k]=l[k];return Object.keys(o).length?o:null};
 let S=load();/* Arbeitsweg ist seit 21.12.2026 optional; ältere Suchen hatten ihn immer → eingeschaltet lassen */
 if(S.q&&!("com" in S.q))S.q.com=true;
@@ -614,7 +616,7 @@ function load(){let o=null;try{o=JSON.parse(sessionStorage.getItem(SKEY))}catch(
 function save(){try{sessionStorage.setItem(SKEY,JSON.stringify(S));localStorage.setItem("apurion.saved",JSON.stringify(S.saved));if(S.q)localStorage.setItem(LKEY,JSON.stringify({q:S.q,saved:S.saved,sort:S.sort}))}catch(e){}}
 function lastSearch(){try{const l=JSON.parse(localStorage.getItem(LKEY));return l&&cleanQ(l.q)?{q:cleanQ(l.q),saved:isIds(l.saved)||[],sort:["price","rentc","time","tax","ret","growth","value","ry","m2","mat","mix"].includes(l.sort)?l.sort:"price"}:null}catch(e){return null}}
 const fresh=()=>({q:null,saved:[],sort:"price",onlySaved:false,showNoPrice:false});
-function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),2600)}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>{e.classList.remove("on");toast.t=setTimeout(()=>{e.textContent=""},300)},2600)}/* nach dem Ausblenden leeren, sonst lesen Screenreader den alten Text */
 
 /* Tragbarkeit nach üblicher Bankregel (Schätzung, keine Bankzusage):
    mind. 20 % Eigenmittel, davon mind. 10 % des Preises ohne Pensionskasse; 5 % kalkulatorischer Zins auf die Hypothek, 1 % Nebenkosten,
