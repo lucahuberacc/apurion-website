@@ -18,7 +18,9 @@ for r in csv.DictReader(io.StringIO(t)):
         continue
     k = "r3" if code.endswith("3z") else "r4"
     o = out.setdefault(b, {})
-    if r["STATISTICAL_OPERATION"] == "OBS": o[k] = round(float(r["OBS_VALUE"])); period.add(r["PERIOD"])
+    if r["STATISTICAL_OPERATION"] == "OBS": 
+        o[k] = round(float(r["OBS_VALUE"])); period.add(r["PERIOD"])
+        if r["OBS_STATUS"] and r["OBS_STATUS"] != "A": o[k + "s"] = r["OBS_STATUS"]   # A = normal, U = geringe Zuverlässigkeit
     elif r["STATISTICAL_OPERATION"] == "CI": o[k + "ci"] = round(float(r["OBS_VALUE"]))
 out = {b: o for b, o in out.items() if "r4" in o or "r3" in o}
 res = {"source": "Bundesamt für Statistik, Statistik der Schweizer Städte: durchschnittlicher monatlicher Nettomietpreis (Strukturerhebung)",
