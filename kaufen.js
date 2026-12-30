@@ -273,9 +273,11 @@ const weights=()=>{const w=curW();return "<section class='kc kgw'><h2>"+B("Was i
 /* Filter (Luca 29.12.2026): gleiche Zeilen wie die Gewichte, aber als feste Grenze; «Aus» ist die Vorgabe */
 const LLAB=k=>B(k==="tax"?"Steuerfuss":PLAB[k]),LSAY=k=>B(k==="tax"?"höchstens":"mindestens"),lv_=v=>v.toLocaleString(LOC())+" %";
 const limOut=k=>Z.lim[k]?LSAY(k)+" "+lv_(Z.lim[k]):B("Aus");
-const limits=()=>"<section class='kc klm' id='klim'><h2>"+B("Was muss erfüllt sein?")+"</h2><p class='kwsub'>"+B("Blendet den Rest aus.")+"</p>"+LIMV[view()].map(k=>{const i=LIMS[k].indexOf(Z.lim[k])+1,n=LIMS[k].length;return "<div class='krg klr'><div class='klh2'><b>"+LLAB(k)+"</b><output id='kfo-"+k+"'"+(i?" class='on'":"")+">"+limOut(k)+"</output></div>"+
-  "<input type='range' name='kf-"+k+"' min='0' max='"+n+"' step='1' value='"+i+"' style='--p:"+i/n*100+"%' aria-label='"+esc(LLAB(k)+", "+LSAY(k))+"' aria-valuetext='"+esc(limOut(k))+"'><div class='ksx' aria-hidden='true'><span>"+B("Aus")+"</span><span>"+lv_(LIMS[k][n-1])+"</span></div></div>"}).join("")+"</section>";
-function limit(t){const k=t.name.slice(3);if(!LIMV[view()].includes(k))return;const v=LIMS[k][+t.value-1];Z.lim=Object.assign({},Z.lim);if(v!=null)Z.lim[k]=v;else delete Z.lim[k];
+/* Reglerstellung: die grössere Zahl steht rechts (Luca 30.12.2026). «höchstens» läuft darum umgekehrt, «Aus» (keine Obergrenze) steht dort ganz rechts. Gleiche Formel hin und zurück */
+const limPos=(k,i)=>k==="tax"?LIMS[k].length-i:i;
+const limits=()=>"<section class='kc klm' id='klim'><h2>"+B("Was muss erfüllt sein?")+"</h2><p class='kwsub'>"+B("Blendet den Rest aus.")+"</p>"+LIMV[view()].map(k=>{const i=LIMS[k].indexOf(Z.lim[k])+1,n=LIMS[k].length,p=limPos(k,i),ax=[B("Aus"),lv_(LIMS[k][n-1])];if(limPos(k,0))ax.reverse();return "<div class='krg klr'><div class='klh2'><b>"+LLAB(k)+"</b><output id='kfo-"+k+"'"+(i?" class='on'":"")+">"+limOut(k)+"</output></div>"+
+  "<input type='range' name='kf-"+k+"' min='0' max='"+n+"' step='1' value='"+p+"' style='--p:"+p/n*100+"%' aria-label='"+esc(LLAB(k)+", "+LSAY(k))+"' aria-valuetext='"+esc(limOut(k))+"'><div class='ksx' aria-hidden='true'><span>"+ax[0]+"</span><span>"+ax[1]+"</span></div></div>"}).join("")+"</section>";
+function limit(t){const k=t.name.slice(3);if(!LIMV[view()].includes(k))return;const v=LIMS[k][limPos(k,+t.value)-1];Z.lim=Object.assign({},Z.lim);if(v!=null)Z.lim[k]=v;else delete Z.lim[k];
   t.style.setProperty("--p",+t.value/LIMS[k].length*100+"%");t.setAttribute("aria-valuetext",limOut(k));const o=$("kfo-"+k);if(o){o.textContent=limOut(k);o.classList.toggle("on",v!=null)}live()}
 const limTxt=q=>{const g=qView(q),l=limOf(q.lim,g);return l?B("Nur mit: {0}",LIMV[g].filter(k=>l[k]).map(k=>LLAB(k)+" "+LSAY(k)+" "+lv_(l[k])).join(" · ")):""};
 /* mindestens ein Kriterium bleibt gewählt: das letzte fällt auf «Wenig» zurück */
