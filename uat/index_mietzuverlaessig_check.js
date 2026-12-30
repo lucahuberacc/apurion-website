@@ -1,0 +1,26 @@
+// BFS-Mieten mit Status U (geringe Zuverlässigkeit) tragen überall den Hinweis, alle anderen nicht; Zahlen bleiben gleich (Luca 30.12.2026).
+// Der Status wird hier in die Daten gesetzt, damit der Test nicht davon abhängt, welche Gemeinden das BFS gerade markiert.
+// Aufruf: PW=… CHROME=… URL=http://localhost:8765/ [OUT=/tmp/bilder] node uat/index_mietzuverlaessig_check.js
+const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/',OUT=process.env.OUT;
+let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
+const W={de:'BFS: wenig zuverlässig',en:'FSO: low reliability',fr:'OFS : peu fiable',it:'UST: poco affidabile',es:'OFS: poco fiable'},U=['117','97'],OK='230';
+(async()=>{const D=await (await fetch(URL+'data/demo.json')).json();for(const m of Object.values(D.m))if(m.rent)delete m.rent.r4u;const plain=JSON.stringify(D);U.forEach(b=>D.m[b].rent.r4u=1);const flag=JSON.stringify(D);
+ const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
+ const open=async(l,w,body)=>{const c=await b.newContext({viewport:{width:w,height:844},locale:l+'-CH',reducedMotion:'reduce',serviceWorkers:'block',deviceScaleFactor:OUT?2:1}),p=await c.newPage();p.err=[];p.on('pageerror',e=>p.err.push(e.message));
+  await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());await c.route('**/data/demo.json*',r=>r.fulfill({contentType:'application/json',body}));await c.addInitScript(x=>localStorage.setItem('apurion.lang',x),l);await p.goto(URL);await p.waitForSelector('#dr5 .ybr',{state:'attached'});return p};
+ const to=async(p,q,h,s)=>{await p.evaluate(([q,h])=>{S.q=Object.assign({},DEF,q);S.saved=['117','230'];location.hash='x';location.hash=h},[q,h]);await p.waitForSelector(s);await p.waitForTimeout(300)};
+ const rent={path:'live',focus:'rent',rmax:9000},own={path:'live',focus:'afford'},inv={path:'inv',focus:'ryield',type:'etw',eq:5e6,inc:3e6};
+ const wide=p=>p.evaluate(()=>document.documentElement.scrollWidth>innerWidth||[...document.querySelectorAll('.rlow')].some(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1));
+ const nums=p=>p.evaluate(()=>JSON.stringify([Object.values(DATA.m).map(rentCHF),Object.values(yMap()).map(d=>[d.b,d.y,d.t]),Object.values(DATA.m).map(m=>rentYears(m,'etw'))]));
+ {const a=await open('de',390,plain),c=await open('de',390,flag);ok(await nums(a)===await nums(c),'Zahlen gleich mit und ohne Status');ok(!(await a.$('.rlow'))&&!(await a.evaluate(()=>document.querySelector('#dp3,#dr2').closest('.dcard,.dpn').textContent.includes('*'))),'ohne Status kein Hinweis');await to(a,rent,'gemeinde/117','.g3');ok(!(await a.$('.rlow')),'ohne Status kein Hinweis auf der Gemeindeseite');await a.context().close();await c.context().close()}
+ await Promise.all(Object.keys(W).map(async l=>{for(const w of [320,390]){const p=await open(l,w,flag),t=l+' '+w+' ',shot=async x=>{if(OUT)await p.screenshot({path:`${OUT}/${x}-${l}-${w}.png`})};
+  for(const [id,soll] of [['dr2',U],['dr5',['117']]]){const r=await p.evaluate(id=>({m:[...document.querySelectorAll('#'+id+' .ybr')].filter(x=>x.querySelector('.ydq')).map(x=>x.dataset.b),s:document.getElementById(id).closest('.dcard').querySelector('.hint').textContent}),id);
+   ok(JSON.stringify(r.m.sort())===JSON.stringify(soll.slice().sort())&&r.s.includes('*'),t+id+' '+JSON.stringify(r));if(l!=='de')ok(!/wenig|Miete/.test(r.s),t+id+' übersetzt '+r.s)}
+  await to(p,rent,'liste','.kgp');const L=await p.$$eval('.kgp',e=>e.map(x=>x.innerText));ok(L.filter(x=>x.includes(W[l])).length===2,t+'Liste Mieten');ok(!(await wide(p)),t+'Liste Breite');if(OUT){await p.evaluate(()=>document.querySelector('.rlow').scrollIntoView({block:'center'}));await shot('liste')}
+  for(const g of [...U,OK]){await to(p,rent,'gemeinde/'+g,'.g3');const r=await p.evaluate(()=>({g:document.querySelector('.g3').innerText,k:document.querySelectorAll('.kv .rlow').length}));const u=U.includes(g);ok(r.g.includes(W[l])===u&&(r.k>0)===u,t+g+' Miete '+JSON.stringify(r));ok(!(await wide(p)),t+g+' Breite');if(g==='117')await shot('miete')}
+  await to(p,own,'gemeinde/117','.mkc');let k=await p.$$eval('.mkc .g3>div',d=>d.map(x=>x.innerText));ok(!k[0].includes(W[l])&&k[1].includes(W[l])&&!k[2].includes(W[l]),t+'Kosten pro Monat '+k);ok(!(await wide(p)),t+'Kosten Breite');if(OUT)await(await p.$('.mkc')).screenshot({path:`${OUT}/kosten-${l}-${w}.png`});
+  await to(p,own,'gemeinde/'+OK,'.mkc');ok(!(await p.$('.rlow')),t+OK+' ohne Hinweis');
+  await to(p,own,'favoriten','.mkr');ok(await p.evaluate(()=>[...document.querySelectorAll('.mkr')].map(r=>r.querySelectorAll('.rlow').length).join())==='0,1,0',t+'Favoriten Kosten');ok(!(await wide(p)),t+'Favoriten Breite');
+  await to(p,inv,'gemeinde/117','.g3');const i=await p.evaluate(()=>({g:[...document.querySelectorAll('.rlow')].filter(e=>!e.closest('.kv')&&e.innerText).map(e=>e.innerText+' < '+e.parentNode.innerText),k:document.querySelectorAll('.kv .rlow').length}));ok(i.g.length===1&&i.g[0].includes(W[l])&&i.k===2,t+'Mietrendite und Jahresmieten '+JSON.stringify(i));ok(!(await wide(p)),t+'Mietrendite Breite');await shot('rendite');
+  ok(!p.err.length,t+p.err);await p.context().close()}}));
+ await b.close();console.log((n-f)+'/'+n);process.exit(f?1:0)})().catch(e=>{console.log('FAIL '+e.stack);process.exit(1)});

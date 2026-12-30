@@ -23,6 +23,9 @@ let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
    const V=await p.$$eval('#koo details[data-b]',d=>d.map(e=>({n:e.querySelector('summary b').firstChild.textContent.replace(/^\d+\. /,''),s:e.querySelector('summary span').firstChild.textContent,r:[...e.querySelectorAll('td')].map(x=>x.textContent)})));
    ok(V.length===Object.keys(R.m).length&&V.slice(0,S.G.length).every((x,i)=>x.n===S.G[i].n&&Math.abs(num(x.s)-S.G[i].s)<=50.01),t+' Anzeige');ok(V.every(x=>x.r.slice(0,4).reduce((a,y)=>a+num(y),0)===num(x.r[4])),t+' Aufstellung geht auf');
    const h=await p.innerText('#koo h2'),flat=S.top*2>=S.G.length;ok(flat?/Kein klarer/.test(h):S.top>1?h.includes(S.top+' Gemeinden'):h.includes(S.G[0].n),t+' '+h)}
+  // Unterschiede gelten je Kostenart über alle Gemeinden mit Rang, nicht zwischen zwei bestimmten Gemeinden
+  {await p.evaluate(()=>{localStorage.removeItem('apurion.kosten');route()});await p.waitForSelector('#kosp');const d=await p.evaluate(r=>{const c=Kosten.calc({h:'s',a:90000,b:0,w:50000,d:'hb',z:4,t:5,v:50},r,DATA.m).ok,a=c[0],z=c[c.length-1],n=k=>Math.round((Math.max(...c.map(x=>x[k]))-Math.min(...c.map(x=>x[k])))/100)*100;return{w:['rent','tax','time','kk'].map(n).sort((x,y)=>y-x),neg:z.tax<a.tax}},R.m),v=(await p.$$eval('#kosp td',t=>t.map(x=>x.textContent))).map(num);ok(d.neg&&JSON.stringify(v)===JSON.stringify(d.w)&&/je Kostenart/.test(await p.innerText('#kosp')),'je Kostenart '+v+' / '+d.w)}
+  ok(/80 %/.test(await p.innerText('[data-k=a] small')),'80 % sichtbar');
   // Beispiel der SVA Zürich: Ehepaar mit 200'000 Vermögen = 5'000 mehr massgebendes Einkommen, also 590 Franken weniger Verbilligung
   {const d=await p.evaluate(r=>{const g=w=>Kosten.calc({h:'m',a:60000,b:0,w,d:'hb',z:4,t:5,v:50},r,DATA.m).ok[0].ipv;return[g(150000)-g(200000),g(0)-g(150000)]},R.m);ok(Math.abs(d[0]-590)<.01&&d[1]===0,'SVA-Beispiel '+d)}
   ok(!p.err.length,'Fehler '+p.err);await p.context().close()}
