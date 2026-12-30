@@ -129,6 +129,8 @@ try:
     for b, r in rj["m"].items():
         if b in out:
             out[b]["rent"] = {k: v for k, v in r.items() if k in ("r3", "r4")}
+            if r.get("r4s") == "U":   # BFS: geringe Zuverlässigkeit, Hinweis auf der Seite (rLow in index.html)
+                out[b]["rent"]["r4u"] = 1
     meta["rent"] = {"src": rj["source"], "url": rj["url"], "period": rj["period"]}
 except FileNotFoundError:
     print("no rents.json yet")
