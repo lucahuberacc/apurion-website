@@ -484,7 +484,7 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
 .row .why span{white-space:normal}p.nextp{margin:6px 2px 0;padding:0;background:none;font-size:.8rem;color:var(--muted)}.card>p.q:first-child{margin-top:0}.lgl .row:not(.fcard){align-items:flex-start}.lgl .row .rp .rm{font-size:.78rem;font-weight:500}@media (min-width:900px){.offbar{max-width:1040px}}.favbar[hidden]{display:none}
 .ifx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.ifx>div{background:var(--field);border-radius:10px;padding:7px 9px}.ifx small,.ifx em{display:block;font-style:normal;font-size:.72rem;line-height:1.25;color:var(--muted)}.ifx b{display:block;font-size:.98rem}.ifx b.na{font-size:.82rem;font-weight:500}
 .dkey summary{font-weight:600;cursor:pointer}.dkey ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.dkey li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;font-size:.84rem;line-height:1.4}.dkey li span{color:var(--muted)}
-.rsrc{margin:6px 0 0;font-size:.74rem;color:var(--muted)}.tabbar button{padding:1px 2px}
+.rch .rgo{color:var(--ink)}.rgo span{white-space:nowrap;font-weight:600}.anb{margin:14px 0 2px}.anb h3{margin:0 0 8px;font-size:.92rem}.anb div{display:grid;grid-template-columns:1fr 1fr;gap:8px}.anb a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--card);color:var(--accent);font-weight:600;font-size:.88rem;text-decoration:none}.rsrc{margin:6px 0 0;font-size:.74rem;color:var(--muted)}.tabbar button{padding:1px 2px}
 /* Gemeindeseite und nächster Schritt in den Favoriten: Tippziele mindestens 44 px (28.12.2026) */
 body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tbh,64px) + 96px)}.gd .dimg{height:clamp(220px,62vw,340px);margin-bottom:6px}.gd .credit{bottom:0;right:10px}.gd .credit a{display:inline-block;padding:15px 0}
 .gnm{display:flex;align-items:center;gap:8px}.gnm h2{flex:1;min-width:0;margin:6px 0;overflow-wrap:anywhere;hyphens:auto}.gnm .heart{width:48px;height:48px;padding:0;font-size:1.7rem;line-height:1}
@@ -2398,18 +2398,37 @@ let RTS=null;function rateData(){const j=u=>fetch(u,{cache:"no-cache"}).then(r=>
 /* SARON-Hypothek (Luca 28.12.2026: tiefster üblicher Wert): SARON, mindestens 0 %, plus Marge ab 0.8 % gemäss Marktübersichten vom Dezember 2026. Keine amtliche Zahl, darum «ab» und «geschätzt».
    Von Hand gepflegt: nach «bis» verschwindet die Zeile, damit kein veralteter Zins stehen bleibt. */
 const SARON={rate:.8,m:"2026-12",bis:"2027-04-30"},saron=()=>new Date().toISOString().slice(0,10)<=SARON.bis?SARON:null;
+/* Gute Offerte (Luca 30.12.2026: Methode, die über die Zeit robust ist). Eigene Schätzung für feste Zinsen, nicht für SARON:
+   Richtsatz der SNB (Median der Laufzeit, rund zwei Monate alt)
+   + Änderung der 10-jährigen Bundesobligation seit dem Monatsende des Richtsatzes (Schnitt von je 5 Handelstagen; unter 0 % zählt sie als 0 %, weil die Banken negative Renditen nicht weitergeben)
+   − OFF.d, auf 0.05 gerundet, nie tiefer als Bundesobligation + 0.5.
+   Rückblick mit SNB-Daten 2008–2026: Die Nachführung trifft den heutigen Richtsatz genauer (nicht die Offerte selbst): Sie senkt den mittleren Fehler von 0.14 auf 0.08 Punkte und den grössten von 0.85 auf 0.42 (10 Jahre).
+   OFF.d = 0.6, von Luca am 30.12.2026 gewählt; Ziel sind die tiefsten Zinsen am Markt. Kontrolle mit veröffentlichten tiefsten Zinsen (Comparis, MoneyPark, 2019–2026, keine amtlichen Quellen, Werte bewusst nicht im Repo): mittlerer Fehler rund 0.1 Punkte, grösster rund 0.35, bei 10 und 5 Jahren.
+   Neu prüfen, wenn der Abstand zwei Quartale nacheinander unter 0.4 oder über 0.85 liegt.
+   Keine Schätzung (null, dann steht nur der Richtsatz) nach OFF.bis, bei fehlenden oder alten Daten und bei einem Sprung über 1 Punkt. */
+const OFF={d:.6,bis:"2027-12-31"};
+function offer(o,R){const D=R&&R.bund&&R.bund.daily,t=new Date().toISOString().slice(0,10),num=x=>typeof x==="number"&&isFinite(x)&&Math.abs(x)<15;
+  if(!D||!o||!num(o.rate)||o.rate<=0||!/^\d{4}-\d{2}$/.test(o.month)||t>OFF.bis)return null;
+  const K=Object.keys(D).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=t&&num(D[k])).sort(),a=K.filter(k=>k.slice(0,7)===o.month).slice(-5),b=K.slice(-5),tage=k=>(Date.parse(t)-Date.parse(k))/864e5;
+  if(a.length<5||+a[4].slice(8)<24||tage(b[4])>14||tage(b[0])>30||(+t.slice(0,4)-+o.month.slice(0,4))*12+ +t.slice(5,7)-+o.month.slice(5)>4)return null;
+  const m=k=>Math.max(0,k.reduce((s,x)=>s+D[x],0)/5),d=m(b)-m(a);
+  const g=Math.round(Math.max(o.rate+d-OFF.d,m(b)+.5)*20)/20;return Math.abs(d)>1||g>=o.rate+d-1e-9?null:g} /* nicht unter dem nachgeführten Richtsatz: keine gute Offerte, also keine Schätzung */
+/* Zinsen direkt beim Anbieter (Luca 30.12.2026): nur Links, keine Zahlen. ZKB, Migros Bank, Swiss Life und LLB erlauben die Übernahme ihrer Zahlen nur mit schriftlicher Zustimmung (Nutzungsbedingungen am 30.12.2026 in Auszügen gelesen).
+   Alphabetisch, ohne Provision, ohne Logos. Neue Anbieter erst, wenn ihre Bedingungen gelesen sind. */
+const ANB=[["LLB Schweiz","https://llb.ch/de/private/finanzieren/wohnbau-und-hypotheken/zinssaetze"],["Migros Bank","https://www.migrosbank.ch/de/privatpersonen/hypotheken/aktuelle-hypothekarzinsen.html"],["Swiss Life","https://www.swisslife.ch/de/private/immobilien-hypotheken/hypotheken/aktuelle-zinssaetze.html"],["ZKB","https://www.zkb.ch/de/private/hypotheken-immobilien/hypotheken-zinsen/aktuelle-hypothekarzinsen.html"]];
+const anbList=()=>"<div class='anb'><h3>"+T("Heutige Zinsen beim Anbieter")+"</h3><div>"+ANB.map(([n,u])=>"<a href='"+esc(u)+"' hreflang='de' target='_blank' rel='noopener'>"+esc(n)+" <span aria-hidden='true'>↗</span></a>").join("")+"</div><p class='rsrc'>"+T("Auswahl von A bis Z, keine Empfehlung. apurion erhält dafür kein Geld.")+"</p></div>";
 function rateTicker(R){if(!R||!R.fix10)return "";
   /* Richtsätze (publizierte Zinssätze am Monatsende, SNB-Erhebung ZISA_B): Median und Quartile über die Bankstellen, ungewichtet; Fallback Mittelwert, solange rates.json noch keine Quantile hat */
   const pc=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",mon=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
   const Q=R.q&&R.q.fix10&&R.q.fix10.med&&Object.keys(R.q.fix10.med).length?R.q.fix10:null,M=R.med||{},cur=Q&&M.fix10?M.fix10:R.fix10;
   const sm=Q?Q.med:(R.series&&R.series.fix10||{}),ms=Object.keys(sm).sort(),prev=ms.length>1?sm[ms[ms.length-2]]:null,d=prev!=null?cur.rate-prev:0;
   const arr=Math.abs(d)<.005?"":" <em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+Math.abs(d).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"</em>";
-  const chip=(l,o)=>o?"<span class='rch'><small>"+T(l)+"</small><b>"+pc(o.rate)+"</b></span>":"";
+  const off=o=>offer(o,R)==null?"":"<small class='rgo'>"+T("Gute Offerte")+" <span>≈\u00a0"+pc(offer(o,R))+"</span></small>",chip=(l,o,z)=>o?"<span class='rch'><small>"+T(l)+"</small><b>"+pc(o.rate)+"</b>"+(z||"")+"</span>":"",f5=Q&&M.fix5||R.fix5;
   const q25=Q&&Q.q25&&Q.q25[cur.month]!=null?{rate:Q.q25[cur.month]}:null;
   const B=R.bund,bn=B&&B.now&&typeof B.now.y==="number"?"<p class='rbn'>"+T("Bundesobligation 10 Jahre, {0}: {1}",new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric",year:"numeric"}),"<b>"+pc(B.now.y)+"</b>")+"</p>":"";
-  return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T(Q?"Festhypothek 10 Jahre, Richtsatz (Median)":"Festhypothek 10 Jahre, Richtsatz (Durchschnitt)")+"</small><b>"+pc(cur.rate)+arr+"</b></span></div>"+
-    "<div class='rtr'>"+chip("Günstigere Banken (25 %)",q25)+chip("Fest 5 Jahre",Q&&M.fix5||R.fix5)+(saron()?"<span class='rch'><small>"+T("SARON-Hypothek")+"</small><b>"+T("ab {0}",pc(SARON.rate))+"</b>"+EST(1)+"</span>":"")+chip("Variabel",Q&&M.variable||R.variable)+"</div>"+
-    rChart(R,Q,sm)+bn+"<p class='rsrc'>"+T("Quelle: {0}. Stand {1}.",T("Schweizerische Nationalbank"),mon(cur.month))+"</p>"+
+  return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T(Q?"Festhypothek 10 Jahre, Richtsatz (Median)":"Festhypothek 10 Jahre, Richtsatz (Durchschnitt)")+"</small><b>"+pc(cur.rate)+arr+"</b>"+off(cur)+"</span></div>"+
+    "<div class='rtr'>"+chip("Günstigere Banken (25 %)",q25)+chip("Fest 5 Jahre",f5,off(f5))+(saron()?"<span class='rch'><small>"+T("SARON-Hypothek")+"</small><b>"+T("ab {0}",pc(SARON.rate))+"</b>"+EST(1)+"</span>":"")+chip("Variabel",Q&&M.variable||R.variable)+"</div>"+
+    rChart(R,Q,sm)+bn+"<p class='rsrc'>"+T("Quelle: {0}. Stand {1}.",T("Schweizerische Nationalbank"),mon(cur.month))+(offer(cur,R)==null&&offer(f5,R)==null?"":" "+T("Gute Offerte: Schätzung von apurion. Richtsatz, mit der Bundesobligation auf heute nachgeführt, minus {0} Prozentpunkte.",OFF.d.toLocaleString(LOC()))+" "+T("Den Abzug hat apurion selbst festgelegt und mit den tiefsten veröffentlichten Zinsen von Comparis und MoneyPark verglichen, 2019–2026: im Schnitt rund 0.1 Prozentpunkte daneben. Keine amtliche Zahl, deine Offerte kann abweichen."))+"</p>"+anbList()+
     "<p class='hint' style='margin:6px 0 0'>"+(Q?T("Publizierte Richtsätze der Banken am Monatsende ({0}), keine ausgehandelten Zinsen – diese liegen meist tiefer. Median und Quartile über alle meldenden Bankstellen, ungewichtet. Quelle: SNB-Datenportal.",mon(cur.month))
       :T("Publizierte Richtsätze der Banken am Monatsende ({0}), Durchschnitt aller meldenden Bankstellen, keine ausgehandelten Zinsen – diese liegen meist tiefer. Quelle: SNB-Datenportal.",mon(cur.month)))+"</p>"+(saron()?"<p class='hint' style='margin:6px 0 0'>"+T("SARON-Hypothek: SARON (mindestens 0 %) plus Marge der Bank, meist ab 0.8 %. Eigene Schätzung aus Marktübersichten, Stand {0}, keine Offerte. Variabel: Die Bank legt den Zins selbst fest.",mon(SARON.m))+"</p>":"")+"</div>"}
 /* Zeitreihe: Richtsatz 10 J. (Median, Band 25–75 %) und Rendite 10-jähriger Bundesobligationen (Monatsmittel), gleiche Achse in % */
