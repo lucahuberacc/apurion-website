@@ -1,7 +1,7 @@
 "use strict";
 /* SARON oder fest (Luca 29.12.2026): Zinskosten pro Monat für nur SARON, gemischt und nur fest, und bei welchem SARON alles gleich viel kostet. Adresse #hypothek.
    Regeln: beschreibend, keine Empfehlung, keine Firmennamen. SARON zählt mindestens 0 %, wie es die Banken üblicherweise verrechnen.
-   Vorgaben: Festzins = «Gute Offerte» 10 Jahre (Richtsatz der SNB minus 0.5 Punkte, offer() aus index.html, Luca 30.12.2026), damit fest und SARON beide mit einer guten Offerte rechnen, Marge = SARON.rate aus index.html (eigene Schätzung). Die Angaben bleiben in diesem Browser («apurion.hypo»), es wird nichts gesendet.
+   Vorgaben: Festzins = «Gute Offerte» 10 Jahre (offer() aus index.html, Luca 30.12.2026; ohne Schätzung der Richtsatz), damit fest und SARON beide mit einer guten Offerte rechnen, Marge = SARON.rate aus index.html (eigene Schätzung). Die Angaben bleiben in diesem Browser («apurion.hypo»), es wird nichts gesendet.
    Benutzt T2, num0, mkC, mkP, mkM, mkRate, rateData, saron und EST aus index.html. */
 window.Hypo=(()=>{
 /* Texte: Deutsch, English, Français, Italiano, Español */
@@ -15,7 +15,8 @@ const X=[
 ["Anteil fest","Fixed share","Part à taux fixe","Quota a tasso fisso","Parte a tipo fijo"],
 ["Meist ab {0}, eigene Schätzung, {1}","Usually from {0}, our estimate, {1}","En général dès {0}, notre estimation, {1}","Di solito da {0}, nostra stima, {1}","Normalmente desde {0}, estimación propia, {1}"],
 ["Beispiel, trag deine Offerte ein","Example, enter your own offer","Exemple, saisis ton offre","Esempio, inserisci la tua offerta","Ejemplo, introduce tu oferta"],
-["Gute Offerte ≈ {0}, eigene Schätzung: Richtsatz {1} (SNB, {2}) minus {3} Punkte","Good offer ≈ {0}, our estimate: list rate {1} (SNB, {2}) minus {3} points","Bonne offre ≈ {0}, notre estimation : taux indicatif {1} (BNS, {2}) moins {3} point","Buona offerta ≈ {0}, nostra stima: tasso indicativo {1} (BNS, {2}) meno {3} punti","Buena oferta ≈ {0}, estimación propia: tipo orientativo {1} (BNS, {2}) menos {3} puntos"],
+["Gute Offerte ≈ {0}, eigene Schätzung: SNB-Satz {1} ({2}), auf heute nachgeführt, minus {3} Punkte","Good offer ≈ {0}, our estimate: SNB list rate {1} ({2}), updated to today, minus {3} points","Bonne offre ≈ {0}, notre estimation : taux BNS {1} ({2}), actualisé à aujourd’hui, moins {3} point","Buona offerta ≈ {0}, nostra stima: tasso BNS {1} ({2}), aggiornato a oggi, meno {3} punti","Buena oferta ≈ {0}, estimación propia: tipo BNS {1} ({2}), actualizado a hoy, menos {3} puntos"],
+["Richtsatz {0}, SNB, {1}. Offerten liegen meist tiefer.","List rate {0}, SNB, {1}. Offers are usually lower.","Taux indicatif {0}, BNS, {1}. Les offres sont en général plus basses.","Tasso indicativo {0}, BNS, {1}. Le offerte sono di solito più basse.","Tipo orientativo {0}, BNS, {1}. Las ofertas suelen ser más bajas."],
 ["Gleich teuer, wenn der SARON im Schnitt bei {0} liegt","Same cost if SARON averages {0}","Coût identique si le SARON est en moyenne à {0}","Stesso costo se il SARON è in media al {0}","Mismo coste si el SARON está de media en el {0}"],
 ["Darüber kostet SARON mehr, darunter fest","Above that SARON costs more, below it fixed does","Au-dessus, le SARON coûte plus, en dessous le taux fixe","Sopra costa di più il SARON, sotto il tasso fisso","Por encima cuesta más el SARON, por debajo el tipo fijo"],
 ["Fest kostet nie mehr als SARON","Fixed never costs more than SARON","Le taux fixe ne coûte jamais plus que le SARON","Il tasso fisso non costa mai più del SARON","El tipo fijo nunca cuesta más que el SARON"],
@@ -56,7 +57,7 @@ const rnd=(k,v)=>{const p=10**F[k][3];return Math.round(v*p)/p},valid=(k,v)=>typ
 /* gespeicherte Angaben gelten nur mit richtigem Typ und im erlaubten Bereich */
 function load(){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}const r={};if(o&&typeof o==="object")for(const k of Object.keys(F))if(valid(k,o[k]))r[k]=rnd(k,o[k]);return r}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(U))}catch(e){}}
-let U={},D={m:500000,g:.8,f:2,s:50},R0=null,SA=null;/* U = selbst eingestellt, D = Vorgaben */
+let U={},D={m:500000,g:.8,f:2,s:50},R0=null,GO=null,SA=null;/* U = selbst eingestellt, D = Vorgaben */
 const val=k=>U[k]??D[k];
 /* SARON (SNB, data/macro.json): neuster Monatswert und Jahresendwerte. Fehlt die Datei, rechnet die Seite mit der Annahme 0 % */
 let MAC=null;const macro=()=>MAC||(MAC=fetch("data/macro.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{if(!d)MAC=null;return d}));
@@ -76,7 +77,7 @@ const CSS=`.hyv .card{padding:16px}.hyf+.hyf{margin-top:16px}.hyf>label{display:
 /* Resultat neu zeichnen, die Eingabefelder bleiben stehen (Cursor) */
 function paint(){const o=$("hyo");if(!o)return;const m=val("m"),g=val("g"),f=val("f"),s=val("s"),x0=SA?Math.max(0,SA.now):0,c=calc(m,g,f,s,x0),e=even(g,f),L=saron();
   $("hyn-g").textContent=L?H("Meist ab {0}, eigene Schätzung, {1}",p2(L.rate),mkM(L.m)):H("Beispiel, trag deine Offerte ein");
-  $("hyn-f").textContent=R0&&offer(R0)!=null?H("Gute Offerte ≈ {0}, eigene Schätzung: Richtsatz {1} (SNB, {2}) minus {3} Punkte",p2(offer(R0)),p2(R0.rate),mkM(R0.month),OFFD.toLocaleString(LOC())):H("Beispiel, trag deine Offerte ein");
+  $("hyn-f").textContent=R0&&GO!=null?H("Gute Offerte ≈ {0}, eigene Schätzung: SNB-Satz {1} ({2}), auf heute nachgeführt, minus {3} Punkte",p2(GO),p2(R0.rate),mkM(R0.month),OFF.d.toLocaleString(LOC())):R0?H("Richtsatz {0}, SNB, {1}. Offerten liegen meist tiefer.",p2(R0.rate),mkM(R0.month)):H("Beispiel, trag deine Offerte ein");
   $("hysv").textContent=s+"\u00a0%";$("hysr").setAttribute("aria-valuetext",H("{0} % fest",s));
   const t=(v,l,z)=>"<div><b>≈\u00a0"+mkC(v)+"</b><small>"+l+(z?"<br>"+z:"")+"</small>"+EST(1)+"</div>",xs=[0,.5,1,1.5,2,3];if(e>0&&!xs.includes(e))xs.push(e);xs.sort((a,b)=>a-b);
   o.innerHTML="<section class='card'>"+(e>0?T2(H("Gleich teuer, wenn der SARON im Schnitt bei {0} liegt",p2(e)),H("Darüber kostet SARON mehr, darunter fest")):T2(H("Fest kostet nie mehr als SARON"),H("Dein Festzins liegt nicht über der Marge")))+
@@ -100,5 +101,5 @@ function view(){if(!$("hycss")){const s=document.createElement("style");s.id="hy
   box.onchange=e=>{const i=e.target;if(i.id!=="hysr"){const k=i.closest(".hyf").dataset.k,v=parse(k,i.value);if(v!=null)set(k,v);else i.value=show(k,val(k))}};
   paint();
   /* Vorgaben nachreichen, sobald die Daten da sind; Eingestelltes bleibt */
-  Promise.all([rateData(),macro()]).then(([R,M])=>{R0=mkRate(R);SA=sar(M);if(R0&&offer(R0)!=null)D.f=rnd("f",offer(R0));const i=$("hy-f");if(!i)return;if(U.f==null&&document.activeElement!==i)i.value=show("f",D.f);paint()})}
+  Promise.all([rateData(),macro()]).then(([R,M])=>{R0=mkRate(R);SA=sar(M);GO=offer(R0,R);if(R0)D.f=rnd("f",GO??R0.rate);const i=$("hy-f");if(!i)return;if(U.f==null&&document.activeElement!==i)i.value=show("f",D.f);paint()})}
 return{view,t:H,calc,even,parse}})();

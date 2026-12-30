@@ -1,13 +1,15 @@
 // SARON oder fest (#hypothek, Luca 29.12.2026): unabhängig nachgerechnet, Eingaben, beschädigte Daten und Speicher harmlos, beschreibend, alle Sprachen, nichts abgeschnitten.
 // Aufruf: PW=… CHROME=… URL=http://localhost:8765/ [OUT=/tmp/bilder] node uat/index_hypothek_check.js
 const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/',OUT=process.env.OUT;
+/* feste Zinsdaten, weil der Daten-Bot rates.json und bund.json laufend erneuert, die Uhr im Test aber steht */
+const RT={fix10:{month:'2026-10',rate:2.09},fix5:{month:'2026-10',rate:1.9}},BU={now:{date:'2026-12-28',y:.61},daily:Object.fromEntries([['2026-10-26',.51],['2026-10-27',.51],['2026-10-28',.51],['2026-10-29',.51],['2026-10-30',.51],['2026-12-21',.61],['2026-12-22',.61],['2026-12-23',.61],['2026-12-24',.61],['2026-12-28',.61]])};
 let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  const open=async(l,w,o={})=>{const c=await b.newContext({viewport:{width:w,height:844},locale:l+'-CH',reducedMotion:'reduce',serviceWorkers:'block',colorScheme:o.dark?'dark':'light',deviceScaleFactor:OUT?2:1}),p=await c.newPage();p.err=[];p.on('pageerror',e=>p.err.push(e.message));
-  await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());for(const k of ['rates','macro'])if(k in o)await c.route('**/data/'+k+'.json*',r=>o[k]===null?r.abort():r.fulfill({contentType:'application/json',body:JSON.stringify(o[k])}));
+  await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());o={rates:RT,bund:BU,...o};for(const k of ['rates','bund','macro'])if(k in o)await c.route('**/data/'+k+'.json*',r=>o[k]===null?r.abort():r.fulfill({contentType:'application/json',body:JSON.stringify(o[k])}));
   await p.clock.setFixedTime(new Date((o.tag||'2026-12-29')+'T12:00:00'));await c.addInitScript(([l,s])=>{localStorage.setItem('apurion.lang',l);if(s!==undefined&&!sessionStorage.x){sessionStorage.x=1;localStorage.setItem('apurion.hypo',s)}},[l,o.store]);await p.goto(URL+'#hypothek');await p.waitForSelector('#hyo .g3');await p.waitForTimeout(300);return p};
  const num=s=>+s.replace(/[^\d]/g,''),tiles=p=>p.$$eval('#hyo .g3 b',x=>x.map(e=>e.textContent)).then(x=>x.map(num)),rows=p=>p.$$eval('#hyo .mkt tbody tr',r=>r.map(x=>[...x.children].map(c=>c.textContent))),put=async(p,k,v)=>{await p.fill('#hy-'+k,v);await p.press('#hy-'+k,'Tab')};
- const D=async f=>(await fetch(URL+'data/'+f)).json(),fix=(await D('rates.json')).med.fix10.rate-.5/* gute Offerte: Richtsatz minus 0.5 (Luca 30.12.2026) */,sn=(await D('macro.json')).rows.find(r=>r.id==='saron').now,s0=Math.max(0,sn);
+ const D=async f=>(await fetch(URL+'data/'+f)).json(),fix=1.7/* gute Offerte aus RT und BU: 2.09 + (0.61 − 0.51) − 0.5 = 1.69, auf 0.05 gerundet (Luca 30.12.2026) */,sn=(await D('macro.json')).rows.find(r=>r.id==='saron').now,s0=Math.max(0,sn);
  // eigene Rechnung: erst Jahreszins, dann durch 12
  const soll=(M,g,F,s,x)=>{const j=M*(x+g)/100,k=M*F/100;return[j/12,(j*(1-s/100)+k*s/100)/12,k/12].map(Math.round)},nah=(a,b)=>a.length===b.length&&a.every((x,i)=>Math.abs(x-b[i])<=1);
  {const p=await open('de',390);ok(nah(await tiles(p),soll(500000,.8,fix,50,s0)),'Vorgaben '+await tiles(p));ok(num(await p.inputValue('#hy-m'))===500000,'Betrag ganz im Feld '+await p.inputValue('#hy-m'));

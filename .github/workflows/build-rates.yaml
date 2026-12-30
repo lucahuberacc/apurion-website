@@ -2,7 +2,7 @@ name: build-rates
 on:
   workflow_dispatch:
   schedule:
-    - cron: "23 6 2 * *"
+    - cron: "23 6 2,9,16 * *"   # die SNB publiziert nicht immer vor dem 2.; die gute Offerte in index.html braucht den neusten Monat
 permissions:
   contents: write
 concurrency: data-update
