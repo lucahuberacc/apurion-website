@@ -10,7 +10,7 @@ let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
   const x=txt||await p.evaluate(()=>T('Filter zurücksetzen'));await p.locator('.alt',{hasText:x}).first().click();await p.waitForSelector('#lres .kg');
   const k=await p.evaluate(()=>compute().ok.length),a=await st();ok(a.on&&a.t.includes(String(k)),l+' Meldung sichtbar '+JSON.stringify(a)+' '+k);
   ok(await leer()&&!(await st()).on,l+' Meldung danach leer '+JSON.stringify(await st()));
-  await p.evaluate(()=>{location.hash='filter'});await p.waitForSelector('#klim input');await p.check('[name="kf-mat"][value="20"]',{force:true});await p.click('#show');await p.waitForSelector('#lres .kg');
+  await p.evaluate(()=>{location.hash='filter'});await p.waitForSelector('#klim input');await p.$eval('[name="kf-mat"]',e=>{e.value=LIMS.mat.indexOf(20)+1;e.dispatchEvent(new Event('input',{bubbles:true}))});await p.click('#show');await p.waitForSelector('#lres .kg');
   const z=await p.evaluate(()=>({k:compute().ok.length,n:document.querySelector('#lcount').textContent}));ok(z.k!==k&&z.n.includes(String(z.k))&&!(await st()).t,l+' kein alter Text neben '+JSON.stringify(z));
   // eine neue Meldung während des Ausblendens bleibt stehen
   const w=await p.evaluate(async()=>{toast('A');const e=document.querySelector('#toast');while(e.classList.contains('on'))await new Promise(r=>setTimeout(r,10));toast('B');await new Promise(r=>setTimeout(r,700));return e.textContent+e.classList.contains('on')});ok(w==='Btrue',l+' neue Meldung bleibt '+w);
