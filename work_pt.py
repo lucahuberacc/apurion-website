@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Public transport from every Zurich municipality to the other big work places: Winterthur, Zürich Flughafen,
-Zug and Baden. Same method as the trip to Zürich HB in update-data.py: same departure stop per municipality
+Zug and Baden, with connections per hour ("ph": distinct departures 07:00-07:59, counted like perHour in update-data.py). Same method as the trip to Zürich HB in update-data.py: same departure stop per municipality
 (data/zh.json transit.sid), fastest trip leaving 07:00-07:59 on a Tuesday, transfers of that trip.
 The municipality that contains the destination gets 0 minutes ("on site"), like the city of Zurich for Zürich HB.
--> data/work_pt.json {"meta": {...}, "t": {dest: {bfs: {"min": m, "tr": transfers}}}}"""
+-> data/work_pt.json {"meta": {...}, "t": {dest: {bfs: {"min": m, "tr": transfers, "ph": n}}}}"""
 import json, os, time, urllib.parse, urllib.request
 from datetime import date, timedelta
 
@@ -41,6 +41,8 @@ def main():
     origins["261"] = HB_SID
     d = date.today()
     d += timedelta(days=(1 - d.weekday()) % 7 or 7)       # next Tuesday
+    while (d.month, d.day) >= (12, 20) or (d.month, d.day) <= (1, 6):    # no holiday timetable, same rule as commute_all.py
+        d += timedelta(days=7)
     day = d.isoformat()
     out = {k: {} for k in DEST}
     for key, (sid, name, home) in DEST.items():
@@ -60,7 +62,7 @@ def main():
                 miss.append(b)
                 continue
             m, tr, _ = min(peak or cons)
-            out[key][b] = {"min": m, "tr": tr}
+            out[key][b] = {"min": m, "tr": tr, "ph": len({c[2] for c in peak})}
             time.sleep(0.25)
         print(f"{name}: {len(out[key])} municipalities, missing {miss or 'none'}; Adliswil {out[key].get('131')}, Zürich {out[key].get('261')}")
         if len(out[key]) < 140:
