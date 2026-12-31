@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECK = os.path.join(HERE, "check_data.py")
-FILES = ["demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "news.json", "fin_news.json"]
+FILES = ["demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "project_links.json", "news.json", "fin_news.json"]
 
 
 def run(base):
@@ -77,6 +77,10 @@ def m_key(d):
 
 def m_url(d):
     d["c"]["bl"]["url"] = "javascript:alert(1)"
+
+
+def m_links(d):
+    next(iter(d["p"].values()))["u"] = "javascript:alert(1)"
 
 
 def m_schools(d):
@@ -150,6 +154,7 @@ def main():
         ("cantons c.tg.w als Text", lambda b: edit(b, "cantons.json", m_wh)),
         ("cantons Gemeinde-Schlüssel mit Tag", lambda b: edit(b, "cantons.json", m_key)),
         ("cantons url javascript:", lambda b: edit(b, "cantons.json", m_url)),
+        ("project_links Link ohne https", lambda b: edit(b, "project_links.json", m_links)),
         ("schools Anteil über 100 %", lambda b: edit(b, "schools.json", m_schools)),
         ("labels Name mit Tag", lambda b: edit(b, "labels.json", m_label)),
         ("rates fix10.rate als Text", lambda b: edit(b, "rates.json", m_rate)),

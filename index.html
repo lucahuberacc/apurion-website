@@ -485,7 +485,7 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
 .row .why span{white-space:normal}p.nextp{margin:6px 2px 0;padding:0;background:none;font-size:.8rem;color:var(--muted)}.card>p.q:first-child{margin-top:0}.lgl .row:not(.fcard){align-items:flex-start}.lgl .row .rp .rm{font-size:.78rem;font-weight:500}@media (min-width:900px){.offbar{max-width:1040px}}.favbar[hidden]{display:none}
 .ifx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.ifx>div{background:var(--field);border-radius:10px;padding:7px 9px}.ifx small,.ifx em{display:block;font-style:normal;font-size:.72rem;line-height:1.25;color:var(--muted)}.ifx b{display:block;font-size:.98rem}.ifx b.na{font-size:.82rem;font-weight:500}
 .dkey summary{font-weight:600;cursor:pointer}.dkey ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.dkey li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;font-size:.84rem;line-height:1.4}.dkey li span{color:var(--muted)}
-.rbig small{font-size:.92rem!important}.rbig .rgo{font-size:2.9rem;line-height:1.15}.rt2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px;text-align:center}.rt2 .rch{align-items:center;min-width:0;background:var(--card);border-radius:12px;padding:10px 4px}.rt2 small{font-size:.8rem}.rt2 b{font-size:clamp(1rem,4.6vw,1.25rem);letter-spacing:-.02em}.rlist{margin:12px 0 0;text-align:center;font-size:.92rem}.rtk>.rsrc{text-align:center}.rlist+.rsrc{margin-top:2px}.rtk>.more{margin-top:14px}.rtk>.more>summary{min-height:44px;line-height:44px;margin:0!important}.anb{margin:14px 0 2px}.anb h3{margin:0 0 8px;font-size:.92rem}.anb div{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:600px){.anb div{grid-template-columns:repeat(3,1fr)}}.anb a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--card);color:var(--accent);font-weight:600;font-size:.88rem;text-decoration:none}.rsrc{margin:6px 0 0;font-size:.74rem;color:var(--muted)}.tabbar button{padding:1px 2px}
+.rbig small{font-size:.92rem!important}.rbig .rgo{font-size:2.9rem;line-height:1.15}.rbig .rgs{font-size:clamp(1.8rem,9vw,2.4rem);white-space:nowrap}.rt2 .rgs{font-size:clamp(.88rem,4vw,1.2rem);white-space:nowrap}.rt2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px;text-align:center}.rt2 .rch{align-items:center;min-width:0;background:var(--card);border-radius:12px;padding:10px 4px}.rt2 small{font-size:.8rem}.rt2 b{font-size:clamp(1rem,4.6vw,1.25rem);letter-spacing:-.02em}.rlist{margin:12px 0 0;text-align:center;font-size:.92rem}.rtk>.rsrc{text-align:center}.rlist+.rsrc{margin-top:2px}.rtk>.more{margin-top:14px}.rtk>.more>summary{min-height:44px;line-height:44px;margin:0!important}.anb{margin:14px 0 2px}.anb h3{margin:0 0 8px;font-size:.92rem}.anb div{display:grid;grid-template-columns:1fr;gap:8px}@media(min-width:600px){.anb div{grid-template-columns:repeat(3,1fr)}}.anb a{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;background:var(--card);color:var(--accent);font-weight:600;font-size:.88rem;text-decoration:none}.rsrc{margin:6px 0 0;font-size:.74rem;color:var(--muted)}.tabbar button{padding:1px 2px}
 /* Gemeindeseite und nächster Schritt in den Favoriten: Tippziele mindestens 44 px (28.12.2026) */
 body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tbh,64px) + 96px)}.gd .dimg{height:clamp(220px,62vw,340px);margin-bottom:6px}.gd .credit{bottom:0;right:10px}.gd .credit a{display:inline-block;padding:15px 0}
 .gnm{display:flex;align-items:center;gap:8px}.gnm h2{flex:1;min-width:0;margin:6px 0;overflow-wrap:anywhere;hyphens:auto}.gnm .heart{width:48px;height:48px;padding:0;font-size:1.7rem;line-height:1}
@@ -545,6 +545,7 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 <script src="/netz.js"></script>
 <script src="/hypothek.js"></script>
 <script src="/kosten.js"></script>
+<script src="/leisten.js"></script>
 <script>
 "use strict";
 /* apurion demo: Startseite → wenige Eingaben → Gemeindeliste → Gemeindedetail.
@@ -637,7 +638,9 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clear
    mind. 20 % Eigenmittel, davon mind. 10 % des Preises ohne Pensionskasse; 5 % kalkulatorischer Zins auf die Hypothek, 1 % Nebenkosten,
    Amortisation des Teils über 2/3 des Preises in 15 Jahren; zusammen höchstens 1/3 des Bruttoeinkommens.
    eq = Erspartes + Säule 3a, pk = Pensionskasse. */
-function maxPrice(eq,inc,pk=0){const all=eq+pk,ok=P=>{const M=Math.max(0,P-all);return all>=.2*P&&eq>=.1*P&&.05*M+.01*P+Math.max(0,M-2/3*P)/15<=inc/3};
+/* Eine Regel für Suche und Kaufrechner (leisten.js): M = Hypothek, cost = Kosten pro Jahr, f20 und f10 = was zu 20 % Eigenkapital und zu 10 % ohne Pensionskasse fehlt (höchstens 0 = reicht) */
+function bank(P,eq,inc,pk=0){const all=eq+pk,M=Math.max(0,P-all),cost=.05*M+.01*P+Math.max(0,M-2/3*P)/15,f20=.2*P-all,f10=.1*P-eq;return{M,cost,f20,f10,ok:f20<=0&&f10<=0&&cost<=inc/3}}
+function maxPrice(eq,inc,pk=0){const ok=P=>bank(P,eq,inc,pk).ok;
   let lo=0,hi=2e7;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m}return Math.floor(lo/1000)*1000}
 function invRange(q){const[a,b]=qPr(q);return a<b?kchf(a)+" – "+kchf(b):kchf(b)}
 /* Preise auf heute indexiert: Verkaufsmedian × BFS-Immobilienpreisindex (IMPI) des Gemeindetyps, Mittel der letzten zwei Quartale ÷ Jahresmittel des Medianjahrs.
@@ -695,6 +698,7 @@ function route(){const h=location.hash.replace(/^#\/?/,""),vor=DATA;
   if(p==="markt")return vMarket();
   if(p==="hypothek")return Hypo.view();/* SARON oder fest: hypothek.js (Luca 29.12.2026) */
   if(p==="kosten")return Kosten.view(zur&&/^gemeinde/.test(was||""));/* Kosten pro Wohnort für Mieter: kosten.js (Luca 30.12.2026) */
+  if(p==="leisten")return Leisten.view(id);/* Kaufrechner: leisten.js (Luca 31.12.2026) */
   if(p==="kaufen")return Kaufen.view();/* Kaufhilfe: kaufen.js (Luca 27.12.2026) */
   if(p==="filter")return Kaufen.filter(id);/* Start, Filter, Resultate: drei Seiten (Luca 28.12.2026); frühere Adressen führen mit der passenden Wahl zum Filter */
   if(p==="suche")return Kaufen.open(id==="2"?!S.q||isRent(S.q)?"rent":"":id==="1"||id==="3"?"inv":"");
@@ -711,7 +715,7 @@ function route(){const h=location.hash.replace(/^#\/?/,""),vor=DATA;
 /* Seitentitel je Ansicht und Sprache, allein aus der Adresse und der Suche abgeleitet (stimmt darum auch bei Zurück/Vorwärts und Sprachwechsel) */
 function setTitle(){const [p,id]=location.hash.replace(/^#\/?/,"").split("/"),K=Kaufen.t,q=S.q;
   const gm=b=>{if(!/^\d+$/.test(b||""))return "";for(const D of [DATA,DATZ,DATG])if(D&&D.m[b])return D.m[b].n;const k=KC&&KT.slice(1).find(k=>KC.c[k]&&KC.c[k].shapes[b]);return k?KC.c[k].names[b]||"":""};
-  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),kosten:()=>Kosten.t("Kosten pro Wohnort"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion")}[p]||(()=>""))();
+  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),kosten:()=>Kosten.t("Kosten pro Wohnort"),leisten:()=>Leisten.t("Kann ich mir das leisten?"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion")}[p]||(()=>""))();
   document.title=t?t+" – apurion":T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?")}
 /* Tab-Leiste unten: Entdecken · Karte · Markt · Favoriten · Meine Wohnung */
 function tabBar(p){let t=$("tabbar");if(!t){t=document.createElement("nav");t.id="tabbar";t.className="tabbar";document.body.appendChild(t);
@@ -2348,8 +2352,9 @@ const insBtn=b=>"<button type='button' data-ins='"+b+"' aria-haspopup='dialog'>"
 let NEWS_NAMES=null;
 
 /* ---------------- Bauprojekte aus dem Amtsblatt (Baugesuche, täglich aktualisiert) ---------------- */
-let NEWS=null;
-function news(){return NEWS||(NEWS=fetch("data/news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(N=>{NEWS_NAMES=N.names||null;return N}).catch(()=>{NEWS=null;return null}))}
+let NEWS=null,NEUBAU={};
+function news(){return NEWS||(NEWS=Promise.all([fetch("data/news.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}),
+  fetch("data/project_links.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([N,L])=>{NEWS_NAMES=N.names||null;NEUBAU=(L&&L.p)||{};return N}).catch(()=>{NEWS=null;return null}))}
 /* Symbole für die News (eigene Strichzeichnungen, keine fremden Bilder) */
 const NICO={fin:"<path d='M3 10h18L12 4 3 10zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18'/>",
   wohnbau:"<path d='M4 21V11l6-4 6 4v10M2 21h20M8 21v-5h4v5M16 3v4M16 3h5v3'/>",
@@ -2373,11 +2378,18 @@ function headline(it){const h=Object.assign({},it.h||{}),p=[];if(!own(HO,h.o))h.
   return (h.n?"«"+esc(h.n)+"» – ":"")+a+sep+p.join(", ")}
 /* Kategorie nur aus KL, Gemeinde nur mit bekannter BFS-Nummer verlinken (Werte aus build_news.py; Prüfung ChatGPT 18.12.2026) */
 /* Kompakte Neubau-Meldung für die Startseite (Wunsch Luca 20.12.2026, «weniger ist mehr»): Titel, Gemeinde und Datum; Original, Zone, Einsprachefrist und PDF unter «Details» */
-function nItemC(it){const gm=/^\d{1,5}$/.test(String(it.b))&&DATA.m[it.b],hl=headline(it);
+/* Vom Baugesuch zur Wohnung (Wunsch Luca 31.12.2026): nur Links, keine Daten vom Portal. Von Hand geprüfter Link zum Projekt (data/project_links.json,
+   höchstens 90 Tage nach der Prüfung), sonst die Neubauten der Gemeinde auf neubauprojekte.ch. Nur bei neuen Wohnbauten. */
+function projLink(it,b){const h=it.h||{};if(it.k!=="wohnbau"||(h.a!=="new"&&h.a!=="replace")||!Object.hasOwn(DATA.m,b))return"";
+  const l=Object.hasOwn(NEUBAU,it.id)?NEUBAU[it.id]:null,u=l&&Date.now()-Date.parse(l.d)<90*864e5?httpsUrl(l.u):"";
+  const n=(NEWS_NAMES&&NEWS_NAMES[b])||DATA.m[b].n,o=(/\((.+)\)/.exec(n)||[0,n])[1];
+  const a=(x,t)=>"<a class='nlink nproj' href='"+esc(x)+"' target='_blank' rel='noopener'>"+t+" ↗</a>";
+  return u?a(u,T("Wohnungen in diesem Projekt")):a("https://www.neubauprojekte.ch/kaufen?cities="+encodeURIComponent(o).replace(/'/g,"%27")+"&type=all&radius=0",T("Neubauten in {0} zum Kauf",esc(o)))}
+function nItemC(it,b0){const gm=/^\d{1,5}$/.test(String(it.b))&&DATA.m[it.b],hl=headline(it);
   const ns=[it.s?esc(it.s):"",it.z?esc(it.z):"",it.f&&it.f>=new Date().toISOString().slice(0,10)?T("Einsprachefrist bis {0}",fdate(it.f)):""].filter(Boolean).join(" · ");
   return "<li class='ni nic'>"+nico(own(KL,it.k)?it.k:"andere")+"<div class='nb'><p class='nt nhl'>"+(hl||"<span lang='de'>"+esc(it.t)+"</span>")+"</p>"+
     "<p class='ns'>"+(gm?"<a class='nm' href='#gemeinde/"+it.b+"'>"+esc(gm.n)+"</a> · ":"")+fdate(it.d)+" · <button type='button' class='link ndb' aria-expanded='false'>"+T("Details")+"</button></p>"+
-    "<div class='ndt' hidden>"+(hl?"<p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"")+(ns?"<p class='ns'>"+ns+"</p>":"")+
+    "<div class='ndt' hidden>"+(hl?"<p class='nt norig' lang='de'>"+T("Original:")+" "+esc(it.t)+"</p>":"")+(ns?"<p class='ns'>"+ns+"</p>":"")+projLink(it,String(b0||it.b))+
     (it.id?"<a class='nlink' href='https://amtsblatt.zh.ch/api/v1/publications/"+encodeURIComponent(it.id)+"/pdf' target='_blank' rel='noopener'>"+T("Publikation im Amtsblatt (PDF)")+" ↗</a>":"")+"</div></div></li>"}
 function nFoot(N){return "<p class='hint'>"+T("Quelle: {0}. Stand {1}.",esc(T(N.src)),new Date(N.updated).toLocaleDateString(LOC()))+(LANG!=="de"?" "+T("Projekttexte im Original (Deutsch)."):"")+
   " "+T("Ein Baugesuch zeigt ein geplantes Vorhaben, nicht ob es gebaut wird.")+(httpsUrl(N.mapUrl)?" <a href='"+esc(httpsUrl(N.mapUrl))+"' target='_blank' rel='noopener'>"+T("Karte aller offenen Baugesuche")+"</a>":"")+"</p>"}
@@ -2411,13 +2423,13 @@ document.addEventListener("click",e=>{const nd=e.target.closest(".ndb");if(nd){c
   const b=e.target.closest(".ntm");if(b){const p=document.getElementById(b.getAttribute("aria-controls"));if(p)ntSet(p,!p.classList.contains("open"));return}
   const t=e.target.closest(".nt");if(t)ntSet(t,!t.classList.contains("open"))});
 function newsMuni(b){const el=$("mnews");if(!el)return;if(!el.querySelector(".spin"))el.innerHTML="<h3>🏗 "+T("Bauprojekte in {0}",esc(DATA.m[b].n))+"</h3><div class='spin sm'></div>";news().then(N=>{if(!$("mnews"))return;const box=$("mnews");
-  const item=i=>nItemC(i).replace(/<a class='nm'[^>]*>[^<]*<\/a> · /,"");/* die eigene Gemeinde nicht nochmals verlinken */
+  const item=i=>nItemC(i,b).replace(/<a class='nm'[^>]*>[^<]*<\/a> · /,"");/* die eigene Gemeinde nicht nochmals verlinken */
   if(!N){(box.querySelector(".spin")||{}).outerHTML="<p class='hint'>"+T("Bauprojekte konnten nicht geladen werden.")+"</p>";return}
   /* Nur was Käufer betrifft (news_relevance.py), höchstens drei; ohne relevante Vorhaben fällt die Karte weg (Wunsch Luca 27.12.2026) */
   const o=N.m[b],rel=o?o.items.filter(i=>i.r!==0):[];if(!rel.length){box.hidden=true;return}
   (box.querySelector(".spin")||{}).outerHTML="<ul class='nl' id='nlist'>"+rel.slice(0,3).map(item).join("")+"</ul>"+
     (rel.length>3?"<button class='link' type='button' id='nmm'>"+T("Weitere {0} anzeigen",rel.length-3)+"</button>":"")+
-    "<details class='sinf'><summary>Info</summary><button type='button' class='chip' data-rss='"+b+"'>🔔 "+T("Neue Baugesuche in {0} erhalten",esc(DATA.m[b].n))+"</button>"+nFoot(N)+"</details>";
+    "<details class='sinf'><summary>Info</summary><button type='button' class='chip' data-rss='"+b+"'>🔔 "+T("Neue Baugesuche in {0} erhalten",esc(DATA.m[b].n))+"</button>"+nFoot(N)+"<p class='hint'>"+T("Neue Wohnungen werden oft erst Monate nach dem Baugesuch ausgeschrieben. Die Links führen zu externen Seiten: keine Partnerschaft, keine Daten von dort.")+"</p></details>";
   if($("nmm"))$("nmm").onclick=()=>{$("nlist").innerHTML=rel.map(item).join("");$("nmm").remove()}})}
 /* Top News: nur Meldungen der letzten 14 Tage (Entscheid Luca 11.12.2026).
    Oben «Zinsen und Markt» (SNB-Medienmitteilungen, data/fin_news.json aus build_fin_news.py, gilt für alle Kantone),
@@ -2436,25 +2448,36 @@ const SARON={rate:.8,m:"2026-12",bis:"2027-04-30"},saron=()=>new Date().toISOStr
 /* Gute Offerte (Luca 30.12.2026: Methode, die über die Zeit robust ist). Eigene Schätzung für feste Zinsen, nicht für SARON:
    Richtsatz der SNB (Median der Laufzeit, rund zwei Monate alt)
    + Änderung der 10-jährigen Bundesobligation seit dem Monatsende des Richtsatzes (Schnitt von je 5 Handelstagen; unter 0 % zählt sie als 0 %, weil die Banken negative Renditen nicht weitergeben)
-   − OFF.d der Laufzeit, auf 0.05 gerundet, nie tiefer als Bundesobligation + 0.5 (diese Grenze wird auf 0.05 aufgerundet, damit sie auch nach dem Runden gilt; Hinweis Katelyn 30.12.2026).
+   − Abzug der Laufzeit (offD), auf 0.05 gerundet, nie tiefer als Bundesobligation + 0.5 (diese Grenze wird auf 0.05 aufgerundet, damit sie auch nach dem Runden gilt; Hinweis Katelyn 30.12.2026).
    Rückblick mit SNB-Daten 2008–2026: Die Nachführung trifft den heutigen Richtsatz genauer (nicht die Offerte selbst): Sie senkt den mittleren Fehler von 0.14 auf 0.08 Punkte und den grössten von 0.85 auf 0.42 (10 Jahre).
-   OFF.d = Abzug je Laufzeit, getrennt gemessen und getrennt angepasst (Luca 31.12.2026); beide 0.75 seit 31.12.2026 (vorher 0.6): Luca fand 10 und 5 Jahre zu hoch, 10 Jahre mindestens 0.6 unter dem SNB-Satz. Ziel sind die tiefsten Zinsen am Markt. Kontrolle mit veröffentlichten tiefsten Zinsen (Comparis, MoneyPark, 2019–2026, keine amtlichen Quellen, Werte bewusst nicht im Repo): mit 0.75 mittlerer Fehler 0.17 Punkte bei 10 und 0.16 bei 5 Jahren, meist zu tief (mit 0.6: je 0.11); grösster Fehler 0.35 (Juli 2022).
-   Neu prüfen, wenn der Abstand zwei Quartale nacheinander unter 0.55 oder über 1.0 liegt.
+   Abzug (offD, Luca 31.12.2026) = OFF.b + Gewicht × (zuletzt gemessener Abstand OFF.m[y].g − OFF.b), je Laufzeit getrennt. Das Gewicht sinkt mit dem Alter der Messung (OFF.am) und mit der Änderung des nachgeführten Satzes seit der Messung (OFF.m[y].r = nachgeführter Satz am Messtag). OFF.b = langjähriger Schnitt.
+   Ziel sind die tiefsten Zinsen am Markt. Kontrolle mit veröffentlichten tiefsten Zinsen (Comparis, MoneyPark, 2019–2026, keine amtlichen Quellen, Werte bewusst nicht im Repo): mittlerer Fehler an Stichtagen, die der Abzug nicht kannte, 0.10 Punkte bei 10 und 0.07 bei 5 Jahren (fest 0.75: 0.17 und 0.18), grösster 0.35 (Januar 2023).
+   Spanne (offV): halbe Breite = OFF.k × Monatsschwankung der Bundesobligation (Tagesänderungen der letzten 63 Handelstage, auf 21 Tage hochgerechnet). OFF.k so gewählt, dass rund 8 von 10 tiefsten Zinsen darin liegen. Beide Enden bleiben zwischen Untergrenze und nachgeführtem Richtsatz. Rückblick, Faktor jeweils nur aus früheren Stichtagen, gerundet wie angezeigt: 42 von 51 (ruhig, unter OFF.aus: 35 von 44; unruhig: 7 von 7). 10 und 5 Jahre am gleichen Tag hängen zusammen und unruhige Tage sind selten, die Quote ist darum unsicher. Sie ersetzt die Zahl, sobald die Schwankung OFF.an erreicht (90-%-Quantil seit 1988), und bleibt, bis sie unter OFF.aus fällt (75-%-Quantil).
+   Messung vom 29.12.2026 (OFF.am): nachgeführter Satz minus tiefste veröffentlichte Zinsen, 0.75 bei 10 und 0.75 bei 5 Jahren, auf 0.05 gerundet. Jedes Quartal je Laufzeit neu messen: g, r und am zusammen anpassen. Ohne neue Messung sinkt der Abzug von selbst (bei gleichem Zins 0.73 nach 30, 0.69 nach 90, 0.66 nach 180 Tagen).
    Keine Schätzung (null, dann steht nur der Richtsatz) nach OFF.bis, bei fehlenden oder alten Daten und bei einem Sprung über 1 Punkt. */
-const OFF={d:{10:.75,5:.75},bis:"2027-12-31"},
-  offTxt=()=>{const f=y=>OFF.d[y].toLocaleString(LOC());return OFF.d[10]===OFF.d[5]?f(10):f(10)+" ("+T("Fest 10 Jahre")+"), "+f(5)+" ("+T("Fest 5 Jahre")+")"};
-function offer(o,R,y=10){const D=R&&R.bund&&R.bund.daily,t=new Date().toISOString().slice(0,10),num=x=>typeof x==="number"&&isFinite(x)&&Math.abs(x)<15;
+const OFF={b:.6,m:{10:{g:.75,r:2.18},5:{g:.75,r:1.99}},am:"2026-12-29",k:1.06,an:.275,aus:.198,bis:"2027-12-31"},
+  offD=(y,r,t)=>{const x=OFF.m[y],n=Math.max(0,(Date.parse(t)-Date.parse(OFF.am))/864e5);return OFF.b+(x.g-OFF.b)*Math.exp(-n/180-Math.abs(r-x.r)/.5)},
+  offTxt=X=>{const f=x=>(Math.round(x.d*100)/100).toLocaleString(LOC()),a=f(X[0]),b=f(X[1]);return a===b?a:a+" ("+T("Fest 10 Jahre")+"), "+b+" ("+T("Fest 5 Jahre")+")"};
+/* Schwankung der Tage K (sortiert) und ob die Spanne gilt; null, wenn die letzten 64 Tage fehlen oder Lücken haben */
+function offV(D,K){const n=63;let v=null,an=false;for(let i=n;i<K.length;i++){if(Date.parse(K[i])-Date.parse(K[i-n])>120*864e5){v=null;an=false;continue}
+    let q=0;for(let j=i-n+1;j<=i;j++)q+=(D[K[j]]-D[K[j-1]])**2;v=Math.sqrt(q/n*21);an=v>=(an?OFF.aus:OFF.an)}
+  return v==null?null:{h:OFF.k*v,an}}
+/* g = Schätzung, d = Abzug, h = halbe Spanne oder null, S = [von, bis] bei starken Schwankungen, sonst null */
+const offer=(o,R,y)=>{const x=offerX(o,R,y);return x&&x.g};
+function offerX(o,R,y=10){const D=R&&R.bund&&R.bund.daily,t=new Date().toISOString().slice(0,10),num=x=>typeof x==="number"&&isFinite(x)&&Math.abs(x)<15;
   if(!D||!o||!num(o.rate)||o.rate<=0||!/^\d{4}-\d{2}$/.test(o.month)||t>OFF.bis)return null;
   const K=Object.keys(D).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&k<=t&&num(D[k])).sort(),a=K.filter(k=>k.slice(0,7)===o.month).slice(-5),b=K.slice(-5),tage=k=>(Date.parse(t)-Date.parse(k))/864e5;
   if(a.length<5||+a[4].slice(8)<24||tage(b[4])>14||tage(b[0])>30||(+t.slice(0,4)-+o.month.slice(0,4))*12+ +t.slice(5,7)-+o.month.slice(5)>4)return null;
   const m=k=>Math.max(0,k.reduce((s,x)=>s+D[x],0)/5),d=m(b)-m(a);
-  const g=Math.max(Math.round((o.rate+d-OFF.d[y])*20)/20,Math.ceil((m(b)+.5)*20-1e-6)/20);return Math.abs(d)>1||g>=o.rate+d-1e-9?null:g} /* nicht unter dem nachgeführten Richtsatz: keine gute Offerte, also keine Schätzung */
+  const A=offD(y,o.rate+d,t),r5=x=>Math.round(x*20)/20,u=Math.ceil((m(b)+.5)*20-1e-6)/20,g=Math.max(r5(o.rate+d-A),u);if(Math.abs(d)>1||g>=o.rate+d-1e-9)return null;
+  const V=offV(D,K);return{g,d:A,h:V&&V.h,S:V&&V.an?[Math.max(u,r5(g-V.h)),Math.max(g,Math.min(r5(g+V.h),Math.floor((o.rate+d)*20+1e-6)/20))]:null}} /* nicht unter dem nachgeführten Richtsatz: keine gute Offerte, also keine Schätzung */
 /* Zinsen direkt beim Anbieter (Luca 30.12.2026): nur Links, keine Zahlen. ZKB, Migros Bank und LLB erlauben die Übernahme ihrer Zahlen nur mit schriftlicher Zustimmung (Nutzungsbedingungen am 30.12.2026 in Auszügen gelesen).
    Alphabetisch, ohne Provision, ohne Logos. Neue Anbieter erst, wenn ihre Bedingungen gelesen sind. */
 const ANB=[["LLB Schweiz","https://llb.ch/de/private/finanzieren/wohnbau-und-hypotheken/zinssaetze"],["Migros Bank","https://www.migrosbank.ch/de/privatpersonen/hypotheken/aktuelle-hypothekarzinsen.html"],["ZKB","https://www.zkb.ch/de/private/hypotheken-immobilien/hypotheken-zinsen/aktuelle-hypothekarzinsen.html"]];
 const anbList=()=>"<div class='anb'><h3>"+T("Heutige Zinsen beim Anbieter")+"</h3><div>"+ANB.map(([n,u])=>"<a href='"+esc(u)+"' hreflang='de' target='_blank' rel='noopener'>"+esc(n)+" <span aria-hidden='true'>↗</span></a>").join("")+"</div><p class='rsrc'>"+T("Auswahl von A bis Z, keine Empfehlung. apurion erhält dafür kein Geld.")+"</p></div>";
 /* [10 Jahre, 5 Jahre] der guten Offerte oder null, gleiche Richtsätze wie rateTicker */
-function rateOff(R){if(!R||!R.fix10)return null;const Q=R.q&&R.q.fix10&&R.q.fix10.med&&Object.keys(R.q.fix10.med).length,M=R.med||{},G=[Q&&M.fix10||R.fix10,Q&&M.fix5||R.fix5].map((o,i)=>offer(o,R,i?5:10));return G.includes(null)||!(R.bund.now&&/^\d{4}-\d{2}-\d{2}$/.test(R.bund.now.date))?null:G}
+const rateOff=R=>{const X=rateOffX(R);return X&&X.map(x=>x.g)};
+function rateOffX(R){if(!R||!R.fix10)return null;const Q=R.q&&R.q.fix10&&R.q.fix10.med&&Object.keys(R.q.fix10.med).length,M=R.med||{},G=[Q&&M.fix10||R.fix10,Q&&M.fix5||R.fix5].map((o,i)=>offerX(o,R,i?5:10));return G.includes(null)||!(R.bund.now&&/^\d{4}-\d{2}-\d{2}$/.test(R.bund.now.date))?null:G}
 function rateTicker(R){if(!R||!R.fix10)return "";
   /* Richtsätze (publizierte Zinssätze am Monatsende, SNB-Erhebung ZISA_B): Median und Quartile über die Bankstellen, ungewichtet; Fallback Mittelwert, solange rates.json noch keine Quantile hat */
   const pc=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",mon=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
@@ -2462,17 +2485,17 @@ function rateTicker(R){if(!R||!R.fix10)return "";
   const sm=Q?Q.med:(R.series&&R.series.fix10||{}),ms=Object.keys(sm).sort(),prev=ms.length>1?sm[ms[ms.length-2]]:null,d=prev!=null?cur.rate-prev:0;
   const arr=Math.abs(d)<.005?"":" <em class='"+(d>0?"up":"dn")+"'>"+(d>0?"▲":"▼")+" "+Math.abs(d).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"</em>";
   /* Luca 31.12.2026: Die Karte zeigt zuerst den tiefen Zins (gute Offerte), alles andere steht unter «Details». Ohne Schätzung für beide Laufzeiten steht vorne der Richtsatz. */
-  const G=rateOff(R),f5=Q&&M.fix5||R.fix5,has=o=>o&&typeof o.rate==="number",val=(o,g)=>G?"<b class='rgo'>≈\u00a0"+pc(g)+"</b>":"<b>"+pc(o.rate)+"</b>",chip=(l,o)=>has(o)?"<span class='rch'><small>"+T(l)+"</small><b>"+pc(o.rate)+"</b></span>":"";
+  const G=rateOffX(R),f5=Q&&M.fix5||R.fix5,has=o=>o&&typeof o.rate==="number",val=(o,g)=>G?"<b class='rgo"+(g.S?" rgs":"")+"'>≈\u00a0"+(g.S?pc(g.S[0]).replace(/\s*%$/,"")+"–"+pc(g.S[1]):pc(g.g))+"</b>":"<b>"+pc(o.rate)+"</b>",chip=(l,o)=>has(o)?"<span class='rch'><small>"+T(l)+"</small><b>"+pc(o.rate)+"</b></span>":"";
   const q25=Q&&Q.q25&&Q.q25[cur.month]!=null?{rate:Q.q25[cur.month]}:null;
   const B=R.bund,bn=B&&B.now&&typeof B.now.y==="number"?"<p class='rbn'>"+T("Bundesobligation 10 Jahre, {0}: {1}",new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric",year:"numeric"}),"<b>"+pc(B.now.y)+"</b>")+"</p>":"";
   /* Luca 31.12.2026: beim Richtsatz muss klar sein, dass er der Median ist (und von welchem Monat) */
   const dt=G?new Date(B.now.date+"T12:00").toLocaleDateString(LOC(),{day:"numeric",month:"numeric",year:"numeric"}):"",art=T(Q?"Median aller meldenden Banken, {0}.":"Durchschnitt aller meldenden Banken, {0}.",mon(cur.month));
   return "<div class='rtk'><div class='rtm'><span class='rch rbig'><small>"+T("Fest 10 Jahre")+"</small>"+val(cur,G&&G[0])+"</span></div>"+
     "<div class='rt2'>"+(has(f5)?"<span class='rch'><small>"+T("Fest 5 Jahre")+"</small>"+val(f5,G&&G[1])+"</span>":"")+(saron()?"<span class='rch'><small>"+T("SARON-Hypothek")+"</small><b>"+T("ab {0}",pc(SARON.rate))+"</b>"+(G?"":EST(1))+"</span>":"")+"</div>"+
-    (G?"<p class='rsrc'>"+T("Geschätzt von apurion, Stand {0}. Deine Offerte kann abweichen.",dt)+"</p><p class='rlist'>"+T("Richtsatz der Banken, 10 Jahre: {0}","<b>"+pc(cur.rate)+"</b>")+"</p><p class='rsrc rmed'>"+art+"</p>":"<p class='rsrc rmed'>"+art+" "+T("Quelle: {0}.",T("Schweizerische Nationalbank"))+"</p>")+anbList()+
+    (G?(G[0].S?"<p class='rsrc rsw'>"+T("Die Zinsen schwanken gerade stark. Darum steht hier eine Spanne.")+"</p>":"")+"<p class='rsrc'>"+T("Geschätzt von apurion, Stand {0}. Deine Offerte kann abweichen.",dt)+"</p><p class='rlist'>"+T("Richtsatz der Banken, 10 Jahre: {0}","<b>"+pc(cur.rate)+"</b>")+"</p><p class='rsrc rmed'>"+art+"</p>":"<p class='rsrc rmed'>"+art+" "+T("Quelle: {0}.",T("Schweizerische Nationalbank"))+"</p>")+anbList()+
     "<details class='more'><summary>"+T("Details")+"</summary><div class='rtm'><span class='rch rbig'><small>"+T(Q?"Festhypothek 10 Jahre, Richtsatz (Median)":"Festhypothek 10 Jahre, Richtsatz (Durchschnitt)")+"</small><b>"+pc(cur.rate)+arr+"</b></span></div>"+
     "<div class='rtr'>"+chip("Günstigere Banken (25 %)",q25)+chip("Fest 5 Jahre",f5)+chip("Variabel",Q&&M.variable||R.variable)+"</div>"+
-    rChart(R,Q,sm)+bn+"<p class='rsrc'>"+T("Quelle: {0}. Stand {1}.",T("Schweizerische Nationalbank"),mon(cur.month))+(!G?"":" "+T("Gute Offerte: Schätzung von apurion. Richtsatz, mit der Bundesobligation auf heute nachgeführt, minus {0} Prozentpunkte.",offTxt())+" "+T("Den Abzug hat apurion selbst festgelegt und mit den tiefsten veröffentlichten Zinsen von Comparis und MoneyPark verglichen, 2019–2026: im Schnitt rund 0.2 Prozentpunkte daneben, meist darunter. Keine amtliche Zahl, deine Offerte kann abweichen."))+"</p>"+
+    rChart(R,Q,sm)+bn+"<p class='rsrc'>"+T("Quelle: {0}. Stand {1}.",T("Schweizerische Nationalbank"),mon(cur.month))+(!G?"":" "+T("Gute Offerte: Schätzung von apurion. Richtsatz, mit der Bundesobligation auf heute nachgeführt, minus {0} Prozentpunkte.",offTxt(G))+" "+T("Den Abzug legt apurion selbst fest: Er folgt dem zuletzt gemessenen Abstand zu den tiefsten veröffentlichten Zinsen von Comparis und MoneyPark und nähert sich mit der Zeit dem langjährigen Schnitt von 0.6. Im Rückblick 2019–2026 im Schnitt rund 0.1 Prozentpunkte daneben. Keine amtliche Zahl, deine Offerte kann abweichen.")+(G[0].h==null?"":" "+T("Übliche Abweichung heute: ±{0} Prozentpunkte. Im Rückblick passte das in 42 von 51 Vergleichen, eine Garantie ist es nicht.",G[0].h.toLocaleString(LOC(),{maximumFractionDigits:2}))))+"</p>"+
     "<p class='hint' style='margin:6px 0 0'>"+(Q?T("Publizierte Richtsätze der Banken am Monatsende ({0}), keine ausgehandelten Zinsen – diese liegen meist tiefer. Median und Quartile über alle meldenden Bankstellen, ungewichtet. Quelle: SNB-Datenportal.",mon(cur.month))
       :T("Publizierte Richtsätze der Banken am Monatsende ({0}), Durchschnitt aller meldenden Bankstellen, keine ausgehandelten Zinsen – diese liegen meist tiefer. Quelle: SNB-Datenportal.",mon(cur.month)))+"</p>"+(saron()?"<p class='hint' style='margin:6px 0 0'>"+T("SARON-Hypothek: SARON (mindestens 0 %) plus Marge der Bank, meist ab 0.8 %. Eigene Schätzung aus Marktübersichten, Stand {0}, keine Offerte. Variabel: Die Bank legt den Zins selbst fest.",mon(SARON.m))+"</p>":"")+"</details></div>"}
 /* Zeitreihe: Richtsatz 10 J. (Median, Band 25–75 %) und Rendite 10-jähriger Bundesobligationen (Monatsmittel), gleiche Achse in % */
@@ -2522,11 +2545,11 @@ function newsStart(){if(!$("cnews"))return;Promise.all([news(),finNews(),rateDat
   m1.innerHTML=RT&&RT+"<a class='hyln' href='#hypothek'>"+Hypo.t("SARON und fest vergleichen")+" ›</a>";$("dbm1").hidden=!RT;$("dbm1").querySelector(".dtz").textContent=T(rateOff(R)?"Mit einer guten Offerte":"Richtsatz der Banken");
   const F3=FL.slice(0,3),snb=F3.some(i=>i.s==="SNB"),bfs=F3.some(i=>i.s!=="SNB");
   const src=FL.length?"<p class='hint'>"+T("Quelle: {0}. Stand {1}.",(snb?(httpsUrl(F.srcUrl)?"<a href='"+esc(httpsUrl(F.srcUrl))+"' target='_blank' rel='noopener'>"+T("Schweizerische Nationalbank")+"</a>":T("Schweizerische Nationalbank")):"")+(snb&&bfs?", ":"")+(bfs?T("Bundesamt für Statistik"):""),F?new Date(F.updated).toLocaleDateString(LOC()):"")+"</p>":"";
-  const nb=L.length?"<div class='nzh'><p class='nsub'>"+T("Neubauten")+" · "+T("Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p><ul class='nl' id='nlc'>"+L.slice(0,3).map(nItemC).join("")+"</ul>"+
+  const nb=L.length?"<div class='nzh'><p class='nsub'>"+T("Neubauten")+" · "+T("Grössere Wohnbauprojekte aus dem Amtsblatt, letzte {0} Tage.",NDAYS)+"</p><ul class='nl' id='nlc'>"+L.slice(0,3).map(i=>nItemC(i)).join("")+"</ul>"+
       (L.length>3?"<button class='link' type='button' id='nmore'>"+T("Weitere {0} anzeigen",Math.min(10,L.length)-3)+"</button>":"")+nFoot(N)+"</div><p class='hint nzhn' hidden>"+T("Neue Wohnbauprojekte gibt es bisher nur für den Kanton Zürich.")+"</p>":"";
   /* News: Übersicht = die neusten Meldungen; Details = Quelle und neue Wohnbauprojekte */
   m2.innerHTML=(FL.length?"<ul class='nl nfl'>"+F3.map(fItem).join("")+"</ul>":"")+"<div>"+src+nb+"</div>";
-  if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(nItemC).join("");$("nmore").remove()};
+  if($("nmore"))$("nmore").onclick=()=>{$("nlc").innerHTML=L.slice(0,10).map(i=>nItemC(i)).join("");$("nmore").remove()};
   if(!FL.length&&L.length){/* ohne Meldungen: die ersten Neubauten als Übersicht */const z=m2.querySelector(".nzh");if(z){m2.insertBefore(z,m2.firstChild)}}
   newsVis();mcarWire();if(mcarWire.upd)mcarWire.upd();
   /* eine Quelle nicht geladen (Zinsen, Meldungen oder Neubauten): einmal nach 4 s neu versuchen */
@@ -2644,8 +2667,10 @@ function wert(b,t){if(isRent(S.q))return;fcLoad().then(d=>{const el=$("wert"),w=
    Der Titel nennt die Abzahlung immer mit «inklusive», nie «davon»: Sie kann grösser sein als der Unterschied (Regensdorf). */
 const MKS=.05,mkOn=t=>t==="etw"&&!isRent(S.q)&&!(S.q&&S.q.path==="inv"),
   mkRate=R=>{const x=R&&(R.med&&R.med.fix10||R.fix10);return x&&typeof x.rate==="number"&&x.rate>0&&x.rate<15&&/^\d{4}-\d{2}$/.test(x.month)?x:null};
+/* Kosten pro Monat, auf 10 Franken gerundet: Unterhalt, Amortisation, Zins heute und bei 5 %. Auch für den Kaufrechner (leisten.js) */
+const mkCost=(P,M,rate)=>{const r10=v=>Math.round(v/120)*10;return{up:r10(.01*P),am:r10(Math.max(0,M-2/3*P)/15),z:r10(M*rate/100),zs:r10(M*MKS)}};
 function mkCalc(b,R){const m=DATA.m[b],pr=m&&latest(m,"etw"),rent=m&&rentCHF(m),x=mkRate(R);if(!pr||!rent||!x)return null;
-  const P=pr.v,M=.8*P,r10=v=>Math.round(v/120)*10,up=r10(.01*P),am=r10((M-2/3*P)/15),z=r10(M*x.rate/100),zs=r10(M*MKS),buy=z+up+am,d=buy-rent;
+  const P=pr.v,M=.8*P,{up,am,z,zs}=mkCost(P,M,x.rate),buy=z+up+am,d=buy-rent;
   return{P,M,rent,up,am,z,zs,buy,stress:zs+up+am,d,same:Math.abs(d)<.1*rent,rate:x.rate,month:x.month}}
 const mkC=v=>"CHF\u00a0"+num0(v),mkP=v=>v.toLocaleString(LOC(),{maximumFractionDigits:2})+"\u00a0%",mkM=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
 const mkInfo=x=>[T("Hypothekarzins: {0}, Richtsatz für 10 Jahre (Median, SNB, {1}). Ausgehandelte Zinsen liegen meist tiefer. 5 % ist der Zins, mit dem Banken üblicherweise die Tragbarkeit prüfen.",mkP(x.rate),mkM(x.month)),
@@ -2689,7 +2714,7 @@ function vDetail(b){const ag=AG(),m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=ren
     "<div class='gnm'><h2>"+esc(m.n)+"</h2><button type='button' class='heart' id='sv'></button></div>"+
     (inv&&/class='sum/.test(sum)?(pr?"<p class='gfit'><b>"+pNow(pr)+"</b> <small>"+Kaufen.t("Typischer Preis, {0}",TL[t])+"</small></p>":"")+sum+"<p class='rm gsum'>"+T("Pro Jahr. Wachstum {0}–{1}, keine Prognose.",HY0,HY1)+"</p>":inv?g3(b,q,t,pr):line?"<p class='gfit"+(ok?" ok":"")+"'>"+line+"</p>":"")+(inv?"":g3(b,q,t,pr))+
     (qm2(q)?"<p class='rm' id='dpair'>"+(q.mode==="car"?"🚗 ":"🚆 ")+tPair(b,tmin(b,m,qm(q)),qm(q),tmin(b,m,qm2(q)),qm2(q))+"</p>":"")+
-    (rent?"":(ag?agCard(m,t,pr):"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div>")+"<div id='wert' hidden></div><div id='monat' hidden></div>")+
+    (rent?"":(ag?agCard(m,t,pr):"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div>")+"<div id='wert' hidden></div><div id='monat' hidden></div>"+Leisten.card(b,t))+
     (ag?"":"<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>")+
     "<div id='alltag' hidden></div><div id='schulen' hidden></div>"+locator(b)+
     /* nur bei Wohnungen: für Häuser gibt es keine Schätzung (homeValue), darum keine Taste (28.12.2026) */
@@ -2719,7 +2744,7 @@ function vDetail(b){const ag=AG(),m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=ren
   /* beide Herzen zeigen denselben Stand, ohne die Seite neu zu zeichnen */
   const sv=()=>{const on=S.saved.includes(b),h=$("sv"),x=$("sv2");h.textContent=on?"♥":"♡";h.setAttribute("aria-pressed",on);h.setAttribute("aria-label",T("Merken"));if(x){x.setAttribute("aria-pressed",on);x.querySelector("span").textContent=on?T("Gemerkt"):Kaufen.t("Merken");x.querySelector("svg").style.fill=on?"currentColor":""}};sv();
   $("sv").onclick=()=>{toggleSave(b);sv()};if($("sv2"))$("sv2").onclick=$("sv").onclick;
-  locWire(b);if(!ag)newsMuni(b);alltag(b,inv);wert(b,t);monat(b,t);yieldWire();
+  locWire(b);if(!ag)newsMuni(b);alltag(b,inv);wert(b,t);monat(b,t);Leisten.wire();yieldWire();
   dropEmpty();
   const pc=document.querySelector(".pchart");if(pc)pc.onclick=e=>{const r=e.target.closest("[data-y]");if(!r)return;pc.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));r.classList.add("on");
     $("pv").textContent=r.dataset.p?T("{0}: ≈ {1} (indexiert)",r.dataset.y,kchf(+r.dataset.p)):r.dataset.v?T("{0}: Median {1}",r.dataset.y,kchf(+r.dataset.v)):T("{0}: keine bestätigten Daten (zu wenige Verkäufe)",r.dataset.y)};

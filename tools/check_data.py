@@ -343,7 +343,21 @@ def check_schools(f, d):
             err(f, f"{p}.m", f"kein Prozentwert: {str(e['m'])[:20]!r}")
 
 
+def check_project_links(f, d):
+    """data/project_links.json: Amtsblatt-ID -> {u: https-Link, d: Prüfdatum}; von Hand gepflegt."""
+    p = d.get("p") if isinstance(d, dict) else None
+    if not isinstance(p, dict):
+        err(f, "$.p", "fehlt")
+        return
+    for k, v in p.items():
+        if not UUID.match(str(k)):
+            err(f, "$.p", f"keine UUID: {str(k)[:60]!r}")
+        elif not isinstance(v, dict) or set(v) != {"u", "d"} or not re.fullmatch(r"https://[^\s'\"<>]+", str(v["u"])) or not DATE.match(str(v["d"])):
+            err(f, f"$.p.{k}", "erwartet u (https-Link) und d (Datum)")
+
+
 OWN = {
+    "project_links.json": check_project_links,
     "demo.json": check_demo,
     "demo_ag.json": check_demo_ag,
     "cantons.json": check_cantons,
