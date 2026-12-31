@@ -1021,6 +1021,8 @@ function homeNews(h){news().then(N=>{const box=$("hnews");if(!box)return;
 /* Eine Definition überall (Startseite, Rangliste, Gemeindeseite): Stand des letzten Jahres der Zeitachse, Preisanstieg seit 2008 */
 function yieldData(){return yieldAt(HY1)}
 /* Schätzung direkt am Wert (Regel 6): Mietrendite und Bruttorendite ohne BFS-Miete, Preis pro m² ausser Stadt Zürich, Aargau (Modell), Thurgau (amtliche Schätzwerte) */
+/* Geschätzter Preis unter dem Limit, dessen Spanne darüber hinausgeht: nie als sicher im Budget zeigen (Aargau) */
+const mayOver=(m,t,pr,lim)=>!!(pr&&pr.e&&m.rg&&m.rg[t]&&m.rg[t][1]>lim);
 const EST=on=>on?"<small class='est'>"+T("geschätzt")+"</small>":"";
 /* BFS-Miete mit Beobachtungsstatus U = geringe Zuverlässigkeit (Luca 30.12.2026): Hinweis neben jeder Zahl aus dieser Miete, Zahl unverändert (m.rent.r4u, tools/fetch_rents.py) */
 const rLow=m=>!!(m&&m.rent&&m.rent.r4&&m.rent.r4u===1),LOWR=m=>rLow(m)?"<small class='rlow'>"+T("BFS: wenig zuverlässig")+"</small>":"",lowNote=D=>D.some(d=>d.u)?" "+T("* BFS: Miete wenig zuverlässig."):"";
@@ -2312,7 +2314,7 @@ function vFav(){setTop(S.q?"liste":"",S.q?"Liste":"Start",0);const q=Object.assi
   const row=([k,l,f,dir,,md])=>{const cs=items.map(x=>pctl(k,x.b,t,md||"pt"));if(cs.every(c=>!c))return "";
     return "<tr><th scope='row'>"+l+"</th>"+cs.map((c,i)=>{const v=(k==="time"||k==="car")&&atDest(items[i].b,k==="car"?k:md||"pt");/* Zielgemeinde: 0 Minuten Weg */
       return "<td class='"+(v?"t1":c?ptier(c.p,dir).trim():"")+"'>"+(v?T("vor Ort"):c?cVal(k,f,c.v,items[i].b,t):"–")+"</td>"}).join("")+"</tr>"};
-  const fit=S.q&&q.focus!=="rent"?"<tr><th scope='row'>"+T("Im Budget")+"</th>"+items.map(x=>{const ok=x.pr&&qFit(q,x.b,x.pr.v);return "<td class='"+(x.pr?ok?"t1":"t3":"")+"'>"+(x.pr?ok?"✓ "+T("ja"):T("nein"):"–")+"</td>"}).join("")+"</tr>":"";
+  const fit=S.q&&q.focus!=="rent"?"<tr><th scope='row'>"+T("Im Budget")+"</th>"+items.map(x=>{const ok=x.pr&&qFit(q,x.b,x.pr.v),may=ok&&mayOver(x.m,q.type,x.pr,qPm(q,x.b));return "<td class='"+(x.pr?may?"t2":ok?"t1":"t3":"")+"'>"+(x.pr?(may?Kaufen.t("unsicher"):ok?"✓ "+T("ja"):T("nein"))+EST(x.pr.e):"–")+"</td>"}).join("")+"</tr>":"";
   /* Rangliste und Netz zuerst, Tabelle darunter, Erklärungen nur unter «Info» (netz.js, Luca 28.12.2026) */
   const ids=items.map(x=>x.b),mr=Netz.modRow(ids,t),P_=x=>"<p>"+x+"</p>";
   $("view").innerHTML=T2(T("Deine Favoriten"),ids.length>1?T("Im Vergleich"):"")+
@@ -2713,8 +2715,9 @@ function agCard(m,t,pr){const g=m.rg&&m.rg[t];if(!pr||!g)return "";const x=Math.
 function vDetail(b){const ag=AG(),m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCHF(m):null,t=q.type,pr=latest(m,t),la=lastAny(m,t),P=S.q?qPm(S.q,b):null,gs=gShow(m,t);
   setTop(...from()||(S.q?["liste","Liste"]:["","Start"]));
   const inv=q.path==="inv",sum=inv?invFacts({b,m},q):"";
-  const fit=prev()==="kosten"?""/* der Kostenvergleich kennt kein Budget */:rent?(rn==null?"":rn<q.rmax?"✓ "+T("{0} unter deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(q.rmax-rn))):rn===q.rmax?"✓ "+T("Im Budget"):T("{0} über deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(rn-q.rmax)))):P&&pr&&(qFit(S.q,b,pr.v)||pr.v>P)?(qFit(S.q,b,pr.v)?"✓ "+T("{0} unter deinem Budget",kchf(P-pr.v)):T("{0} über deinem Budget",kchf(pr.v-P))):"",
-    ok=fit[0]==="✓",line=rent||!ok?fit:"✓ "+T("Im Preisrahmen");
+  const est=!rent&&!!(pr&&pr.e),may=est&&mayOver(m,t,pr,P),K=Kaufen.t;
+  const fit=prev()==="kosten"?""/* der Kostenvergleich kennt kein Budget */:rent?(rn==null?"":rn<q.rmax?"✓ "+T("{0} unter deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(q.rmax-rn))):rn===q.rmax?"✓ "+T("Im Budget"):T("{0} über deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(rn-q.rmax)))):P&&pr&&(qFit(S.q,b,pr.v)||pr.v>P)?(qFit(S.q,b,pr.v)?(may?"":"✓ ")+(est?K("Geschätzt {0} unter deinem Budget",kchf(P-pr.v)):T("{0} unter deinem Budget",kchf(P-pr.v)))+(may?". "+K("Preis kann auch darüber liegen")+".":""):est?K("Geschätzt {0} über deinem Budget",kchf(pr.v-P)):T("{0} über deinem Budget",kchf(pr.v-P))):"",
+    ok=fit[0]==="✓",line=may&&fit&&qFit(S.q,b,pr.v)?K("Geschätzt im Preisrahmen")+". "+K("Preis kann auch darüber liegen")+".":rent||!ok?fit:"✓ "+(est?K("Geschätzt im Preisrahmen"):T("Im Preisrahmen"));
   /* Reihenfolge (Luca 28.12.2026): Foto, Name, eine Zeile zur Person, drei Kennzahlen, Preisverlauf, Bauprojekte, Karte, alles Weitere zugeklappt. Ohne Wert fällt der Block weg. */
   $("view").innerHTML="<div class='gd'>"+(m.ph?"<div class='dimg' data-bg=\""+esc(m.ph.src)+"\"><span class='credit'>"+T("Foto:")+" "+(httpsUrl(m.ph.page)?"<a href='"+esc(httpsUrl(m.ph.page))+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>":esc(m.ph.by||"Wikimedia Commons"))+", "+esc(m.ph.lic||"")+"</span></div>":"")+
     "<div class='gnm'><h2>"+esc(m.n)+"</h2><button type='button' class='heart' id='sv'></button></div>"+
