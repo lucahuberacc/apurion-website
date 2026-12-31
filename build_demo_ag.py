@@ -56,6 +56,10 @@ def main():
             m["rent"] = {"r4": e["r4"], "e": 1}
         if e.get("m2"):
             m["m2"] = {"v": {est["model"]["ref"]: e["m2"]}, "k": "mod", "s": e["s"]}
+        fx = can["fx"].get(b) or {}
+        for k in ("land", "inc"):                                      # building land (estimate) and median taxable income (ESTV)
+            if fx.get(k):
+                m[k] = fx[k]
         ph = photos.get(b)
         if ph and os.path.exists(os.path.join(HERE, "img", "ph", b + ".jpg")):
             m["ph"] = {**ph, "src": f"img/ph/{b}.jpg"}
