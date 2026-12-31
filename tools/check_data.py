@@ -115,6 +115,47 @@ def check_demo(f, d):
         bfs_keys(f, d.get(k), f"$.{k}")
 
 
+PT_KEYS = {"hb", "aar", "bad", "bas", "zug", "luz", "win", "apt"}
+
+
+def check_demo_ag(f, d):
+    """data/demo_ag.json (build_demo_ag.py): Aargau in derselben Form wie demo.json, Preise und Mieten sind Schätzungen."""
+    m = d.get("meta") if isinstance(d, dict) else None
+    if not isinstance(m, dict):
+        err(f, "$.meta", "fehlt")
+        return
+    if not is_int(m.get("taxYear")):
+        err(f, "$.meta.taxYear", f"keine Ganzzahl: {m.get('taxYear')!r}")
+    for k in ("w", "h", "km"):
+        if not is_num((m.get("map") or {}).get(k)):
+            err(f, f"$.meta.map.{k}", "keine Zahl")
+    for k in ("etw", "efh"):
+        if not is_num((m.get("model") or {}).get(k)):
+            err(f, f"$.meta.model.{k}", "Abweichung des Modells fehlt")
+    for k in ("m", "shapes"):
+        bfs_keys(f, d.get(k), f"$.{k}")
+    g = d.get("m") if isinstance(d.get("m"), dict) else {}
+    if len(g) < 190 or not all(re.match(r"^4[0-3]\d\d$", str(b)) for b in g):
+        err(f, "$.m", "weniger als 190 Gemeinden oder Nummer ausserhalb des Aargaus")
+    if set(g) != set(d.get("shapes") or {}):
+        err(f, "$.shapes", "Umrisse und Gemeinden passen nicht zusammen")
+    for b, x in g.items():
+        p = f"$.m.{b}"
+        if x.get("pe") != 1:
+            err(f, p + ".pe", "Preis nicht als Schätzung markiert")
+        for t in ("etw", "efh"):
+            v, r = list((x.get(t) or {}).values()), (x.get("rg") or {}).get(t)
+            if len(v) != 1 or not is_num(v[0]) or not 200000 < v[0] < 6000000:
+                err(f, f"{p}.{t}", f"kein plausibler Preis: {str(v)[:60]!r}")
+            elif not (isinstance(r, list) and len(r) == 2 and all(is_num(z) for z in r) and r[0] < v[0] < r[1]):
+                err(f, f"{p}.rg.{t}", f"Spanne passt nicht zum Preis: {str(r)[:60]!r}")
+        w = x.get("w") or {}
+        if set(w) - PT_KEYS or not all(isinstance(z, list) and len(z) == 2 and all(q is None or is_num(q) for q in z) for z in w.values()):
+            err(f, p + ".w", f"unbekanntes Ziel oder keine Minuten: {str(w)[:60]!r}")
+        if not (is_num(x.get("tax")) and 30 <= x["tax"] <= 160):
+            err(f, p + ".tax", f"kein plausibler Steuerfuss: {str(x.get('tax'))[:20]!r}")
+
+
 def check_cantons(f, d):
     c = d.get("c")
     if not isinstance(c, dict):
@@ -302,8 +343,23 @@ def check_schools(f, d):
             err(f, f"{p}.m", f"kein Prozentwert: {str(e['m'])[:20]!r}")
 
 
+def check_project_links(f, d):
+    """data/project_links.json: Amtsblatt-ID -> {u: https-Link, d: Prüfdatum}; von Hand gepflegt."""
+    p = d.get("p") if isinstance(d, dict) else None
+    if not isinstance(p, dict):
+        err(f, "$.p", "fehlt")
+        return
+    for k, v in p.items():
+        if not UUID.match(str(k)):
+            err(f, "$.p", f"keine UUID: {str(k)[:60]!r}")
+        elif not isinstance(v, dict) or set(v) != {"u", "d"} or not re.fullmatch(r"https://[^\s'\"<>]+", str(v["u"])) or not DATE.match(str(v["d"])):
+            err(f, f"$.p.{k}", "erwartet u (https-Link) und d (Datum)")
+
+
 OWN = {
+    "project_links.json": check_project_links,
     "demo.json": check_demo,
+    "demo_ag.json": check_demo_ag,
     "cantons.json": check_cantons,
     "labels.json": check_labels,
     "rates.json": check_rates,

@@ -24,6 +24,7 @@ jobs:
         run: |
           python tools/fetch_rents.py
           python build_demo.py
+          python build_demo_ag.py
       - name: Canton Zurich rent series (BFS structural survey)
         run: |
           pip install -q openpyxl
