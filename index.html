@@ -544,6 +544,7 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 <script src="/netz.js"></script>
 <script src="/hypothek.js"></script>
 <script src="/kosten.js"></script>
+<script src="/leisten.js"></script>
 <script>
 "use strict";
 /* apurion demo: Startseite → wenige Eingaben → Gemeindeliste → Gemeindedetail.
@@ -624,7 +625,9 @@ function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clear
    mind. 20 % Eigenmittel, davon mind. 10 % des Preises ohne Pensionskasse; 5 % kalkulatorischer Zins auf die Hypothek, 1 % Nebenkosten,
    Amortisation des Teils über 2/3 des Preises in 15 Jahren; zusammen höchstens 1/3 des Bruttoeinkommens.
    eq = Erspartes + Säule 3a, pk = Pensionskasse. */
-function maxPrice(eq,inc,pk=0){const all=eq+pk,ok=P=>{const M=Math.max(0,P-all);return all>=.2*P&&eq>=.1*P&&.05*M+.01*P+Math.max(0,M-2/3*P)/15<=inc/3};
+/* Eine Regel für Suche und Kaufrechner (leisten.js): M = Hypothek, cost = Kosten pro Jahr, f20 und f10 = was zu 20 % Eigenkapital und zu 10 % ohne Pensionskasse fehlt (höchstens 0 = reicht) */
+function bank(P,eq,inc,pk=0){const all=eq+pk,M=Math.max(0,P-all),cost=.05*M+.01*P+Math.max(0,M-2/3*P)/15,f20=.2*P-all,f10=.1*P-eq;return{M,cost,f20,f10,ok:f20<=0&&f10<=0&&cost<=inc/3}}
+function maxPrice(eq,inc,pk=0){const ok=P=>bank(P,eq,inc,pk).ok;
   let lo=0,hi=2e7;for(let i=0;i<60;i++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m}return Math.floor(lo/1000)*1000}
 function invRange(q){const[a,b]=qPr(q);return a<b?kchf(a)+" – "+kchf(b):kchf(b)}
 /* Preise auf heute indexiert: Verkaufsmedian × BFS-Immobilienpreisindex (IMPI) des Gemeindetyps, Mittel der letzten zwei Quartale ÷ Jahresmittel des Medianjahrs.
@@ -677,6 +680,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="markt")return vMarket();
   if(p==="hypothek")return Hypo.view();/* SARON oder fest: hypothek.js (Luca 29.12.2026) */
   if(p==="kosten")return Kosten.view(zur&&/^gemeinde/.test(was||""));/* Kosten pro Wohnort für Mieter: kosten.js (Luca 30.12.2026) */
+  if(p==="leisten")return Leisten.view(id);/* Kaufrechner: leisten.js (Luca 31.12.2026) */
   if(p==="kaufen")return Kaufen.view();/* Kaufhilfe: kaufen.js (Luca 27.12.2026) */
   if(p==="filter")return Kaufen.filter(id);/* Start, Filter, Resultate: drei Seiten (Luca 28.12.2026); frühere Adressen führen mit der passenden Wahl zum Filter */
   if(p==="suche")return Kaufen.open(id==="2"?!S.q||isRent(S.q)?"rent":"":id==="1"||id==="3"?"inv":"");
@@ -693,7 +697,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
 /* Seitentitel je Ansicht und Sprache, allein aus der Adresse und der Suche abgeleitet (stimmt darum auch bei Zurück/Vorwärts und Sprachwechsel) */
 function setTitle(){const [p,id]=location.hash.replace(/^#\/?/,"").split("/"),K=Kaufen.t,q=S.q;
   const gm=b=>{if(!/^\d+$/.test(b||""))return "";if(DATA&&DATA.m[b])return DATA.m[b].n;const k=KC&&KT.slice(1).find(k=>KC.c[k]&&KC.c[k].shapes[b]);return k?KC.c[k].names[b]||"":""};
-  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),kosten:()=>Kosten.t("Kosten pro Wohnort"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion")}[p]||(()=>""))();
+  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),kosten:()=>Kosten.t("Kosten pro Wohnort"),leisten:()=>Leisten.t("Kann ich mir das leisten?"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion")}[p]||(()=>""))();
   document.title=t?t+" – apurion":T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?")}
 /* Tab-Leiste unten: Entdecken · Karte · Markt · Favoriten · Meine Wohnung */
 function tabBar(p){let t=$("tabbar");if(!t){t=document.createElement("nav");t.id="tabbar";t.className="tabbar";document.body.appendChild(t);
@@ -2624,8 +2628,10 @@ function wert(b,t){if(isRent(S.q))return;fcLoad().then(d=>{const el=$("wert"),w=
    Der Titel nennt die Abzahlung immer mit «inklusive», nie «davon»: Sie kann grösser sein als der Unterschied (Regensdorf). */
 const MKS=.05,mkOn=t=>t==="etw"&&!isRent(S.q)&&!(S.q&&S.q.path==="inv"),
   mkRate=R=>{const x=R&&(R.med&&R.med.fix10||R.fix10);return x&&typeof x.rate==="number"&&x.rate>0&&x.rate<15&&/^\d{4}-\d{2}$/.test(x.month)?x:null};
+/* Kosten pro Monat, auf 10 Franken gerundet: Unterhalt, Amortisation, Zins heute und bei 5 %. Auch für den Kaufrechner (leisten.js) */
+const mkCost=(P,M,rate)=>{const r10=v=>Math.round(v/120)*10;return{up:r10(.01*P),am:r10(Math.max(0,M-2/3*P)/15),z:r10(M*rate/100),zs:r10(M*MKS)}};
 function mkCalc(b,R){const m=DATA.m[b],pr=m&&latest(m,"etw"),rent=m&&rentCHF(m),x=mkRate(R);if(!pr||!rent||!x)return null;
-  const P=pr.v,M=.8*P,r10=v=>Math.round(v/120)*10,up=r10(.01*P),am=r10((M-2/3*P)/15),z=r10(M*x.rate/100),zs=r10(M*MKS),buy=z+up+am,d=buy-rent;
+  const P=pr.v,M=.8*P,{up,am,z,zs}=mkCost(P,M,x.rate),buy=z+up+am,d=buy-rent;
   return{P,M,rent,up,am,z,zs,buy,stress:zs+up+am,d,same:Math.abs(d)<.1*rent,rate:x.rate,month:x.month}}
 const mkC=v=>"CHF\u00a0"+num0(v),mkP=v=>v.toLocaleString(LOC(),{maximumFractionDigits:2})+"\u00a0%",mkM=m=>new Date(m+"-15").toLocaleDateString(LOC(),{month:"short",year:"numeric"});
 const mkInfo=x=>[T("Hypothekarzins: {0}, Richtsatz für 10 Jahre (Median, SNB, {1}). Ausgehandelte Zinsen liegen meist tiefer. 5 % ist der Zins, mit dem Banken üblicherweise die Tragbarkeit prüfen.",mkP(x.rate),mkM(x.month)),
@@ -2665,7 +2671,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
     "<div class='gnm'><h2>"+esc(m.n)+"</h2><button type='button' class='heart' id='sv'></button></div>"+
     (inv&&/class='sum/.test(sum)?(pr?"<p class='gfit'><b>"+pNow(pr)+"</b> <small>"+Kaufen.t("Typischer Preis, {0}",TL[t])+"</small></p>":"")+sum+"<p class='rm gsum'>"+T("Pro Jahr. Wachstum {0}–{1}, keine Prognose.",HY0,HY1)+"</p>":inv?g3(b,q,t,pr):line?"<p class='gfit"+(ok?" ok":"")+"'>"+line+"</p>":"")+(inv?"":g3(b,q,t,pr))+
     (qm2(q)?"<p class='rm' id='dpair'>"+(q.mode==="car"?"🚗 ":"🚆 ")+tPair(b,tmin(b,m,qm(q)),qm(q),tmin(b,m,qm2(q)),qm2(q))+"</p>":"")+
-    (rent?"":"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div><div id='wert' hidden></div><div id='monat' hidden></div>")+
+    (rent?"":"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div><div id='wert' hidden></div><div id='monat' hidden></div>"+Leisten.card(b,t))+
     "<section class='card nws' id='mnews'><h3>🏗 "+T("Bauprojekte in {0}",esc(m.n))+"</h3><div class='spin sm'></div></section>"+
     "<div id='alltag' hidden></div><div id='schulen' hidden></div>"+locator(b)+
     /* nur bei Wohnungen: für Häuser gibt es keine Schätzung (homeValue), darum keine Taste (28.12.2026) */
@@ -2694,7 +2700,7 @@ function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCH
   /* beide Herzen zeigen denselben Stand, ohne die Seite neu zu zeichnen */
   const sv=()=>{const on=S.saved.includes(b),h=$("sv"),x=$("sv2");h.textContent=on?"♥":"♡";h.setAttribute("aria-pressed",on);h.setAttribute("aria-label",T("Merken"));if(x){x.setAttribute("aria-pressed",on);x.querySelector("span").textContent=on?T("Gemerkt"):Kaufen.t("Merken");x.querySelector("svg").style.fill=on?"currentColor":""}};sv();
   $("sv").onclick=()=>{toggleSave(b);sv()};if($("sv2"))$("sv2").onclick=$("sv").onclick;
-  locWire(b);newsMuni(b);alltag(b,inv);wert(b,t);monat(b,t);yieldWire();
+  locWire(b);newsMuni(b);alltag(b,inv);wert(b,t);monat(b,t);Leisten.wire();yieldWire();
   dropEmpty();
   const pc=document.querySelector(".pchart");if(pc)pc.onclick=e=>{const r=e.target.closest("[data-y]");if(!r)return;pc.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));r.classList.add("on");
     $("pv").textContent=r.dataset.p?T("{0}: ≈ {1} (indexiert)",r.dataset.y,kchf(+r.dataset.p)):r.dataset.v?T("{0}: Median {1}",r.dataset.y,kchf(+r.dataset.v)):T("{0}: keine bestätigten Daten (zu wenige Verkäufe)",r.dataset.y)};
