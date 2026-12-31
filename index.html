@@ -677,7 +677,7 @@ const from=()=>{const h=prev()||"";return h==="favoriten"?[h,"Favoriten"]:/^kart
 function recall(){if(S.q)return;const q=cleanQ(Kaufen.last());if(!q)return;S.q=q;S.sort=qSort(q);if([q.dest,q.d2&&q.d2.dest].some(d=>isG(d)&&!CT[d.slice(1)]))dLoad([q]).then(()=>{if(S.q===q)route()})}
 window.addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const b=e.target.closest(".fnr");if(!b)return;const n=$("fn"+b.dataset.fn),fd=n&&n.closest("details");if(fd)fd.open=true;if(n){n.scrollIntoView({behavior:"smooth",block:"center"});n.classList.remove("fnhi");void n.offsetWidth;n.classList.add("fnhi");clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove("fnhi"),1600)}});
-function route(){const h=location.hash.replace(/^#\/?/,"");
+function route(){const h=location.hash.replace(/^#\/?/,""),vor=DATA;
   /* Zurück aus einer Gemeinde: Liste an derselben Stelle zeigen */
   const was=CUR,zur=h==="liste"&&!!history.state;if(was==="liste"&&h!=="liste")route.y=scrollY;
   track(h);
@@ -687,7 +687,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
       $("view").innerHTML="<div class='empty card'><b>"+T("Die Daten konnten nicht geladen werden.")+"</b><p>"+T("Bitte prüfe die Internetverbindung.")+"</p><div class='btns'><button class='cta' id='retry'>"+T("Erneut versuchen")+"</button></div></div>";$("retry").onclick=route});return}
   sw(kn);if(/^(favoriten|gemeinde|karte)$/.test(p))recall();tabBar(p);
   /* nach dem Wechsel zurück: Zeiten eines getippten Orts laden (dLoad ersetzt, was fehlt, darum keine Schleife) */
-  if(S.q&&[S.q.dest,S.q.d2&&S.q.d2.dest].some(d=>isG(d)&&!CT[d.slice(1)]))dLoad([S.q]).then(()=>{if(CUR===h&&!$("kst"))route()});
+  if(DATA!==vor&&S.q&&[S.q.dest,S.q.d2&&S.q.d2.dest].some(d=>isG(d)&&!CT[d.slice(1)]))dLoad([S.q]).then(()=>{if(CUR===h&&!$("kst"))route()});
   setTitle();
   if(p==="ueber")return vAbout();
   if(p==="daten"){vStart();const d=$("daten");if(d){d.open=true;d.scrollIntoView({block:"start"})}return}
@@ -1533,7 +1533,7 @@ function dGrowth(){const D=Object.entries(DATA.m).filter(([b,m])=>m.g&&m.g.etw).
    (derselbe Wert wie der graue Teil der Ertrags-Rangliste: Ertrag = Wachstum + Miete) */
 /* Miete (Wunsch Luca 20.12.2026): Sicht für Mietende = tiefste Miete 4 Zimmer; die Mietrendite (Miete × 12 ÷ Kaufpreis) steckt im Ertrag.
    Rangliste nur mit BFS-Werten: die Schätzungen (m.rentE) werden aus dem Kaufpreisniveau abgeleitet und würden nur die Günstig-Rangliste wiederholen. */
-function dRent(){const D=Object.entries(DATA.m).filter(([b,m])=>m.rent&&m.rent.r4>0&&!m.rent.e).map(([b,m])=>({b,n:m.n,v:rentCHF(m),u:rLow(m)})).sort((p,q)=>p.v-q.v||p.n.localeCompare(q.n,"de"));if(D.length<6)return "";
+function dRent(){const D=Object.entries(DATA.m).filter(([b,m])=>m.rent&&m.rent.r4>0&&(AG()||!m.rent.e)).map(([b,m])=>({b,n:m.n,v:rentCHF(m),u:rLow(m)})).sort((p,q)=>p.v-q.v||p.n.localeCompare(q.n,"de"));if(D.length<6)return "";
   D.forEach(d=>{d.t="≈ CHF "+num0(Math.round(d.v/10)*10);d.e=1});
   const r=Object.values(DATA.m).map(m=>m.rent&&m.rent.r4||m.rentE&&m.rentE.r4).filter(v=>v>0).map(rentNeu);
   return dCard(T("Neue Miete 4 Zimmer pro Monat"),AG()?agRent():T("Geschätzt: bestehende Mieten (BFS, Stand {0}) plus 20 %.",yRentP()),dHist(r,250,v=>chfK(v),T("Neue Miete 4 Zimmer pro Monat"),v=>"CHF "+num0(Math.round(v/10)*10)))+

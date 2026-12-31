@@ -1,0 +1,45 @@
+// Aargau mit eigener Suche (Luca 31.12.2026): Suche, Gemeinde, Karte und Favoriten wie Zürich, Preise und Mieten überall als Schätzung erkennbar, kein Wachstum, alle Sprachen, Wechsel des Kantons ohne Verlust.
+// Aufruf: PW=… CHROME=… URL=http://localhost:8765/ [OUT=/tmp/bilder] node uat/index_aargau_check.js
+const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL||'http://localhost:8765/',OUT=process.env.OUT;
+let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
+const DE=/(?<![\p{L}])(und|der|die|das|für|mit|nach|Preis|Preise|Miete|Mieten|Steuerfuss|Daten|Gemeinden|geschätzt|Wohnung|Fahrplan|Bundesamt|Schätzung|Spanne)(?![\p{L}])/u;
+const E={de:'geschätzt',en:'estimated',fr:'estimé',it:'stimato',es:'estimado'},WACHS=/wachstum|growth|croissance|crescita|crecimiento|mietrendite/i;
+const RENT={path:'live',focus:'rent'},BUY={path:'live',focus:'afford'};
+(async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{}),J=async f=>(await fetch(URL+f)).json(),A=await J('data/demo_ag.json'),B=Object.keys(A.m);
+ const open=async(l='de',w=390,o={})=>{const c=await b.newContext({viewport:{width:w,height:844},locale:l+'-CH',reducedMotion:'reduce',serviceWorkers:'block',colorScheme:o.dark?'dark':'light'}),p=await c.newPage();p.setDefaultTimeout(8000);p.err=[];p.on('pageerror',e=>p.err.push(e.message));
+  await c.route('**/*',r=>r.request().url().startsWith(URL)?r.continue():r.abort());if(o.ag)await c.route('**/data/demo_ag.json*',o.ag);await c.addInitScript(l=>{localStorage.setItem('apurion.lang',l);if(!sessionStorage.getItem('apurion.canton'))sessionStorage.setItem('apurion.canton','ag')},l);await p.goto(URL);await p.waitForSelector('.kin');return p};
+ const to=async(p,h,s,q)=>{await p.evaluate(([h,q])=>{if(q){S.q=Object.assign({},DEF,q,{k:'ag'});S.sort=qSort(S.q);save()}if(location.hash==='#'+h)route();else location.hash=h},[h,q]);await p.waitForSelector(s);await p.waitForTimeout(120)},text=p=>p.evaluate(()=>{document.querySelectorAll('#view details').forEach(d=>d.open=true);return document.querySelector('#view').innerText}),
+  breit=p=>p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
+ // 1 Resultate stimmen mit den Daten überein, Kauf und Miete
+ {const p=await open();await to(p,'liste','#lres .kg',{...BUY,eq:300000,inc:200000});
+  const k=await p.evaluate(()=>({b:compute().ok.map(x=>x.b),max:qP(S.q),v:compute().ok.map(x=>x.pr.v)})),soll=B.filter(x=>A.m[x].etw['2025']<=k.max).sort();
+  ok(k.b.length>20&&k.b.slice().sort().join()===soll.join(),'Kauf: Gemeinden bis zum Budget '+k.b.length+' statt '+soll.length);ok(k.b.every((x,i)=>k.v[i]===A.m[x].etw['2025']),'Kauf: Preis wie in den Daten');ok((await p.innerText('#lcount')).startsWith(k.b.length+' '),'Kauf: Anzahl');
+  ok(await p.$$eval('#lres .kg',e=>e.every(x=>/≈/.test(x.innerText)&&/geschätzt/.test(x.innerText))),'Kauf: jeder Preis als Schätzung');ok(!WACHS.test(await text(p)),'Kauf: kein Wachstum');
+  await to(p,'liste','#lres .kg',{...RENT,rmax:2100});const r=await p.evaluate(()=>({b:compute().ok.map(x=>[x.b,rentCHF(DATA.m[x.b])]),all:Object.keys(DATA.m).map(b=>rentCHF(DATA.m[b])),i:DATA.m['4001'].rent.r4,z:rentCHF(DATA.m['4001'])}));
+  ok(r.b.length>5&&r.b.every(x=>x[1]<=2100)&&r.b.length===r.all.filter(x=>x<=2100).length,'Miete: bis zum Budget '+r.b.length);ok(r.all.every(x=>x>1000&&x<4000)&&r.z>r.i*1.2&&r.z<r.i*1.35,'Miete: auf heute und plus 20 % '+r.i+' → '+r.z);ok(!/Kaufpreis|Medianpreis/i.test(await text(p)),'Miete: keine Kaufpreise');
+  // Pendelzeit filtert mit den Zeiten des gewählten Ziels
+  await to(p,'liste','#lres .kg',{...BUY,eq:2000000,inc:900000,com:true,max:30,dest:'aar'});const z=await p.evaluate(()=>compute().ok.map(x=>x.b)),zs=B.filter(x=>A.m[x].w.aar&&A.m[x].w.aar[0]!=null&&A.m[x].w.aar[0]<=30);ok(z.length>10&&z.sort().join()===zs.sort().join(),'Reisezeit nach Aarau '+z.length+' statt '+zs.length);
+  ok(!p.err.length,'Fehler '+p.err[0]);await p.context().close()}
+ // 2 Alle Ansichten in allen Sprachen und Breiten
+ for(const [l,w,dark] of [['de',320],['de',390,1],['de',1280],['en',320],['fr',320],['it',320],['es',320]]){const p=await open(l,w,{dark}),t=`${l} ${w} `,see=async(k,g)=>{const x=await text(p);ok(await breit(p),t+k+' ragt heraus');ok(!WACHS.test(x.replace(/[^\n]*(?:gibt es hier auch kein|That is why|C’est pourquoi|Perciò|Por eso)[^\n]*/g,'')),t+k+' ohne Wachstum '+(x.match(WACHS)||''));if(l!=='de'){const z=x.split('\n').filter(s=>DE.test(s));ok(!z.length,t+k+' deutsche Reste '+z.slice(0,2).join(' | ').slice(0,240))}if(g)ok(x.includes('≈')&&new RegExp(E[l],'i').test(x),t+k+' Schätzung erkennbar');if(OUT)await p.screenshot({path:`${OUT}/ag-${l}-${w}-${k}.png`,fullPage:true});return x};
+  await p.waitForFunction(()=>DATG&&!document.querySelector('#db3').hidden&&/^4/.test((document.querySelector('#db3 .dtop button')||{dataset:{}}).dataset.b));await p.waitForSelector('#imap svg path');await see('start',1);
+  ok(await p.evaluate(()=>swD(DATG)||document.querySelector('#db3 .dtop button').dataset.b===Object.keys(DATA.m).sort((a,b)=>rentCHF(DATA.m[a])-rentCHF(DATA.m[b])||DATA.m[a].n.localeCompare(DATA.m[b].n,'de'))[0]),t+'tiefste Miete auf der Startseite wie in der Liste');
+  for(const [g,q] of [['kauf',BUY],['haus',{...BUY,type:'efh',eq:600000,inc:300000}],['miete',RENT]]){await to(p,'filter','#show',q);await see('filter-'+g);await to(p,'liste','#lres .kg');await see('liste-'+g,1);
+   for(const m of ['4001','4204']){await to(p,'gemeinde/'+m,'.gd');const x=await see('gemeinde-'+g+m,1);ok(x.includes(A.m[m].tax+' %')||x.includes(A.m[m].tax+'%'),t+g+m+' Steuerfuss');ok(g!=='miete'||!/Medianpreis|median price|prix médian|prezzo mediano|precio mediano/i.test(x),t+g+m+' Mieter ohne Kaufpreis')}
+   await to(p,'karte/ag','.mmap path[data-b="4001"]');for(const e of await p.$$eval('#mlay button',e=>e.map(x=>x.dataset.l))){await p.click(`#mlay [data-l=${e}]`);await see('karte-'+g+'-'+e)}ok(await p.$$eval('.mmap path[data-b]',(e,k)=>e.length===k,B.length),t+g+' alle Gemeinden auf der Karte')}
+  await p.evaluate(()=>{S.saved=['4001','4021','4204'];save()});await to(p,'favoriten','.cmpx',BUY);await see('favoriten',1);
+  ok(!p.err.length,t+'Fehler '+p.err[0]);await p.context().close()}
+ // 3 Wechsel des Kantons: Gewichte, Grenzen und Ziel kommen zurück, Favoriten beider Kantone bleiben
+ {const p=await open();await p.evaluate(()=>{KI=0;kKeep();S.saved=['230','4001'];S.q=cleanQ(Object.assign({},DEF,{path:'live',focus:'afford',pri:['price','growth','mat'],w:{price:2,growth:3,mat:1},lim:{growth:3,tax:110},com:true,max:45,dest:'g4001',dn:'Aarau'}));save();location.hash='filter'});await p.waitForSelector('#show');
+  const q=()=>p.evaluate(()=>JSON.stringify([S.q.dest,S.q.w,S.q.lim,S.q.k||'zh',S.q.max])),v=await q();ok(/g4001/.test(v),'Zürich mit Ziel Aarau '+v);await p.click('[data-do="kt:1"]');await p.waitForTimeout(500);const a=await q();ok(a.includes('"aar"')&&a.includes('"ag"')&&!/growth":3/.test(a),'im Aargau '+a);
+  await p.click('[data-do="kt:0"]');await p.waitForTimeout(500);ok(await q()===v,'zurück in Zürich '+await q()+' statt '+v);
+  await p.evaluate(()=>{location.hash='favoriten'});await p.waitForSelector('#favk');for(const [k,x] of [['ag','Aarau'],['zh','Winterthur']]){await p.click(`[data-fk=${k}]`);await p.waitForTimeout(300);ok((await p.innerText('#view')).includes(x),'Favoriten '+k)}
+  ok(await p.evaluate(()=>JSON.stringify(savedAll()))==='["230","4001"]','Favoriten unverändert');
+  // Neuer Tab direkt auf einer Aargauer Gemeinde
+  const r=await p.context().newPage();await r.goto(URL+'#gemeinde/4021');await r.waitForSelector('.gd');ok(/Baden/.test(await r.innerText('#view')),'direkt geöffnet');ok(!p.err.length,'Wechsel Fehler '+p.err[0]);await p.context().close()}
+ // 4 Daten nicht ladbar: Meldung und neuer Versuch, keine Zürcher Zahlen
+ {let zu=true;const p=await open('de',390,{ag:r=>zu?r.abort():r.continue()});await p.evaluate(()=>{location.hash='gemeinde/4001'});await p.waitForSelector('#retry');ok(!/CHF/.test(await p.innerText('#view')),'ohne Daten keine Zahlen');zu=false;await p.click('#retry');await p.waitForSelector('.gd');ok(/Aarau/.test(await p.innerText('#view')),'neuer Versuch');await p.context().close()}
+ // 5 Eingeschleuster Text aus der Datei wird nie zu HTML
+ {const X='<img src=x onerror=window.X=1>',D=JSON.parse(JSON.stringify(A));D.m['4001'].n='Aarau'+X;D.m['4001'].ph.by=X;D.m['4001'].pt.stop=X;D.meta.src.tax=X;const p=await open('de',390,{ag:r=>r.fulfill({contentType:'application/json',body:JSON.stringify(D)})});await p.evaluate(()=>{S.saved=['4001','4021'];save()});
+  for(const [h,s] of [['liste','#lres .kg'],['gemeinde/4001','.gd'],['favoriten','.cmpx'],['karte/ag','.mmap']]){await to(p,h,s,{...BUY,eq:2000000,inc:900000});await text(p);await p.waitForTimeout(80);ok(await p.evaluate(()=>!window.X&&!document.querySelector('#view img[src="x"]')),'kein HTML aus Daten '+h)}await p.context().close()}
+ await b.close();console.log((n-f)+'/'+n);process.exit(f?1:0)})().catch(e=>{console.log('FAIL '+e.stack);process.exit(1)});

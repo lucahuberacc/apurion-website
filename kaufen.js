@@ -148,7 +148,7 @@ function load(){let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch(e
 function store(){try{const o=Object.assign({},Z);delete o.geld;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 /* Gemeinden: dieselbe Suche wie auf der Liste, damit Zahl und Preise übereinstimmen */
 const query=()=>{const g=view(),pri=curP(),n=null;return Object.assign({},DEF,{path:g==="inv"?"inv":"live",focus:g==="inv"?"ret":g==="rent"?"rent":pri.join()==="tax"?"tax":"afford",type:g==="own"?Z.type:"etw",pri,w:Object.assign({},curW()),lim:(l=>{if(!l||!AG())return l;const o=Object.fromEntries(Object.entries(l).filter(([k])=>limG(g).includes(k)));return Object.keys(o).length?o:null})(limOf(Z.lim,g)),
-  eq:Z.eq,v3:Z.v3,pk:Z.pk,inc:Z.inc,hyp:Z.hyp,rmax:Z.rmax,near:Z.near,km:Z.km,dest:Z.dest,dn:Z.dn,da:Z.da,d2:Z.d2,mode:Z.mode,ph:Z.mode==="car"?0:Z.ph,tax:Z.tax,k:AG()?"ag":n,gk:g==="inv"?Z.gk:n,gmin:g==="rent"?n:Z.gmin,ymin:g==="inv"?Z.ymin:n,rymin:g==="inv"?Z.rymin:n},Z.max?{com:true,max:Z.max}:{com:false})};
+  eq:Z.eq,v3:Z.v3,pk:Z.pk,inc:Z.inc,hyp:Z.hyp,rmax:Z.rmax,near:Z.near,km:Z.km,dest:Z.dest,dn:Z.dn,da:Z.da,d2:Z.d2,mode:Z.mode,ph:Z.mode==="car"?0:Z.ph,tax:Z.tax,gk:g==="inv"?Z.gk:n,gmin:g==="rent"?n:Z.gmin,ymin:g==="inv"?Z.ymin:n,rymin:g==="inv"?Z.rymin:n},Z.max?{com:true,max:Z.max}:{com:false},AG()?{k:"ag"}:{})};
 const price=()=>qP(query()),range=()=>{const q=query();if(q.path==="inv"){const[a,b]=qPr(q);if(a<b)return invRange(q)}return B("Bis {0}",chf(qP(q)))};
 /* Eine Quelle für alle Ansichten: Änderungen auf der Liste gelten hier und umgekehrt */
 function pull(){const q=S.q;if(!q)return;Z.goal=isRent(q)?"rent":"buy";const ag=q.k==="ag",g=qView(q);if(Z.goal==="buy"&&!ag)Z.use=q.path==="inv"?"inv":"own";Z.k=ag?"ag":"zh";const m=k=>amount(q[k],Z[k]);

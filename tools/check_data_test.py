@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECK = os.path.join(HERE, "check_data.py")
-FILES = ["demo.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "news.json", "fin_news.json"]
+FILES = ["demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "news.json", "fin_news.json"]
 
 
 def run(base):
@@ -48,6 +48,18 @@ def edit(base, f, mut):
 
 def m_tax(d):
     d["meta"]["taxYear"] = "<img id=ty src=x>"
+
+
+def m_ag_est(d):
+    del d["m"]["4001"]["pe"]
+
+
+def m_ag_tax(d):
+    d["m"]["4001"]["tax"] = "96<b>"
+
+
+def m_ag_key(d):
+    d["m"]["230"] = d["m"]["4001"]
 
 
 def m_years(d):
@@ -131,6 +143,9 @@ def main():
     bad = [
         ("demo meta.taxYear mit Tag", lambda b: edit(b, "demo.json", m_tax)),
         ("demo meta.priceYears unvollständig", lambda b: edit(b, "demo.json", m_price_years)),
+        ("demo_ag Preis nicht als Schätzung markiert", lambda b: edit(b, "demo_ag.json", m_ag_est)),
+        ("demo_ag Steuerfuss mit Tag", lambda b: edit(b, "demo_ag.json", m_ag_tax)),
+        ("demo_ag fremde Gemeinde", lambda b: edit(b, "demo_ag.json", m_ag_key)),
         ("cantons c.bl.years als Text", lambda b: edit(b, "cantons.json", m_years)),
         ("cantons c.tg.w als Text", lambda b: edit(b, "cantons.json", m_wh)),
         ("cantons Gemeinde-Schlüssel mit Tag", lambda b: edit(b, "cantons.json", m_key)),
