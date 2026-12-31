@@ -54,6 +54,7 @@ def aargau():
     except (FileNotFoundError, ValueError):
         old = {}
     try:
+        sys.path.insert(0, ROOT)        # update-data.py imports commute_all.py
         spec = importlib.util.spec_from_file_location("upd", os.path.join(ROOT, "update-data.py"))
         upd = importlib.util.module_from_spec(spec); spec.loader.exec_module(upd)
         fch = json.load(open(os.path.join(ROOT, "data", "features_ch.json")))["byBfs"]
