@@ -78,7 +78,7 @@ const CSS=`.hyv .card{padding:16px}.hyf+.hyf{margin-top:16px}.hyf>label{display:
 /* Resultat neu zeichnen, die Eingabefelder bleiben stehen (Cursor) */
 function paint(){const o=$("hyo");if(!o)return;const m=val("m"),g=val("g"),f=val("f"),s=val("s"),x0=SA?Math.max(0,SA.now):0,c=calc(m,g,f,s,x0),e=even(g,f),L=saron();
   $("hyn-g").textContent=L?H("Meist ab {0}, eigene Schätzung, {1}",p2(L.rate),mkM(L.m)):H("Beispiel, trag deine Offerte ein");
-  $("hyn-f").textContent=R0&&GO!=null?H("Gute Offerte ≈ {0}, eigene Schätzung: SNB-Satz {1} ({2}), auf heute nachgeführt, minus {3} Punkte",p2(GO),p2(R0.rate),mkM(R0.month),OFF.d.toLocaleString(LOC())):R0?H("Richtsatz {0}, SNB, {1}. Offerten liegen meist tiefer.",p2(R0.rate),mkM(R0.month)):H("Beispiel, trag deine Offerte ein");
+  $("hyn-f").textContent=R0&&GO!=null?H("Gute Offerte ≈ {0}, eigene Schätzung: SNB-Satz {1} ({2}), auf heute nachgeführt, minus {3} Punkte",p2(GO),p2(R0.rate),mkM(R0.month),OFF.d[10].toLocaleString(LOC())):R0?H("Richtsatz {0}, SNB, {1}. Offerten liegen meist tiefer.",p2(R0.rate),mkM(R0.month)):H("Beispiel, trag deine Offerte ein");
   $("hysv").textContent=s+"\u00a0%";$("hysr").setAttribute("aria-valuetext",H("{0} % fest",s));
   const t=(v,l,z)=>"<div><b>≈\u00a0"+mkC(v)+"</b><small>"+l+(z?"<br>"+z:"")+"</small>"+EST(1)+"</div>",xs=[0,.5,1,1.5,2,3];if(e>0&&!xs.includes(e))xs.push(e);xs.sort((a,b)=>a-b);
   o.innerHTML="<section class='card'>"+(e>0?T2(H("Gleich teuer, wenn der SARON im Schnitt bei {0} liegt",p2(e)),H("Darüber kostet SARON mehr, darunter fest")):T2(H("Fest kostet nie mehr als SARON"),H("Dein Festzins liegt nicht über der Marge")))+
