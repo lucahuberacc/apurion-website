@@ -76,6 +76,45 @@ def regional_centres(feats):
     return n
 
 
+def fill_density(feats, canton="ag"):
+    """Population density for merged municipalities that the BFS regional portrait does not know yet (Zurzach, Böztal,
+    Herznach-Ueken): dwellings x persons per dwelling (median of the canton) / area of the boundary in ag.json. Without it
+    they kept an old estimate, far too low (560k instead of 760k; found by Apurion, 31.12.2026)."""
+    geo = {f["id"]: f["geometry"] for f in json.load(open(D("ag.json")))["geo"]["features"]}
+
+    def area(g):
+        s = 0
+        for p in (g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]):
+            r = p[0]
+            s += abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(r, r[1:] + r[:1]))) / 2 * 111.32 * math.cos(math.radians(r[0][1])) * 110.57
+        return s
+    ids = [b for b in geo if b in feats and feats[b]["canton"] == canton and feats[b].get("dwellings")]
+    ppd = float(np.median([feats[b]["density"] * area(geo[b]) / feats[b]["dwellings"] for b in ids if feats[b].get("density")]))
+    miss = [b for b in ids if not feats[b].get("density")]
+    for b in miss:
+        feats[b]["density"] = ppd * feats[b]["dwellings"] / area(geo[b])
+    return miss
+
+
+def rent_model(feats, f_m2):
+    """Average rent of a 4-room flat (existing contracts, BFS) for Aargau municipalities without a BFS value:
+    ln(rent) = a + b ln(modelled CHF/m²), fitted on all Zurich and Aargau towns with a BFS value (same idea as m.rentE in
+    build_demo.py, but with the modelled price level because Aargau has no sale prices). Level check: official canton average."""
+    rz, ra = (json.load(open(D(f)))["m"] for f in ("rents.json", "rents_ag.json"))
+    obs = {b: r["r4"] for m in (rz, ra) for b, r in m.items() if r.get("r4") and b in feats and usable(feats[b])}
+    bs = sorted(obs, key=int); x = f_m2(mat(bs, feats)); y = np.log([obs[b] for b in bs])
+    line = lambda k: np.polyfit(x[k], y[k], 1)
+    err = np.array([y[i] - np.polyval(line(np.arange(len(bs)) != i), x[i]) for i in range(len(bs))])
+    ea = err[[b in ra for b in bs]]
+    p = line(np.ones(len(bs), bool))
+    ag = [b for b, v in feats.items() if v["canton"] == "ag" and usable(v)]
+    est = dict(zip(ag, np.exp(np.polyval(p, f_m2(mat(ag, feats))))))
+    w = np.array([feats[b]["dwellings"] * (1 - feats[b]["sfhShare"]) for b in ag])
+    info = {"n": len(bs), "nAg": len(ea), "slope": round(float(p[0]), 3), "looAg": round(float(np.sqrt((ea ** 2).mean())), 3),
+            "meanAg": round(float((np.array([est[b] for b in ag]) * w).sum() / w.sum()))}
+    return {b: int(round(v / 10) * 10) for b, v in est.items()}, info
+
+
 def impi_factor(ref):
     """BFS IMPI, Switzerland: mean of the two latest quarters / mean of the reference year, for houses and flats.
     Same rule as the Zurich prices in the app (pIx in index.html), but with the national series because the BFS
@@ -139,6 +178,7 @@ def main():
     m2 = json.load(open(D("m2.json")))["m"]
     zh = json.load(open(D("zh.json")))["prices"]
     old = json.load(open(D("ag_estimates.json")))
+    filled = fill_density(feats)
     as_of, ix = impi_factor(REF)
 
     t_m2 = pooled({b: v["m2"] for b, v in m2.items() if v.get("k") == "mun"})
@@ -186,8 +226,10 @@ def main():
     r10 = lambda x: int(round(x / 10000.0) * 10000)
     rng = lambda l, s, f: [r10(f * math.exp(l)), r10(f * math.exp(l - Z80 * s)), r10(f * math.exp(l + Z80 * s))]
     est = {}
-    for b, le, lh in zip(ag, l_etw, l_efh):
-        est[b] = {"etw": rng(le, s_etw, ix["egw"]), "efh": rng(lh, s_efh, ix["efh"])}
+    l_size = lsize(ag); r4, rinfo = rent_model(feats, f_m2)
+    for b, le, lh, ls in zip(ag, l_etw, l_efh, l_size):
+        est[b] = {"etw": rng(le, s_etw, ix["egw"]), "efh": rng(lh, s_efh, ix["efh"]),
+                  "m2": int(round(ix["egw"] * math.exp(le - ls) / 10) * 10), "s": int(round(math.exp(ls))), "r4": r4[b]}
         if (old["est"].get(b) or {}).get("land") is not None:
             est[b]["land"] = old["est"][b]["land"]
     missing = sorted(set(old["est"]) - set(est), key=int)
@@ -212,7 +254,7 @@ def main():
            "model": {"inputs": COLS, "lambda": LAM, "years": [YEARS[0], YEARS[-1]], "ref": REF,
                      "etw_m2": {"n": n_m2, "looSd": round(sd_m2, 3), "coef": [round(float(c), 4) for c in f_m2.c]},
                      "efh": {"n": n_efh, "looSd": round(sd_efh, 3), "coef": [round(float(c), 4) for c in f_efh.c]},
-                     "size": {"n": len(sb), "sd": round(sd_size, 3)}, "blRatio": round(bl_ratio, 3)},
+                     "size": {"n": len(sb), "sd": round(sd_size, 3)}, "rent": rinfo, "blRatio": round(bl_ratio, 3)},
            "est": dict(sorted(est.items(), key=lambda x: int(x[0])))}
     json.dump(out, open(D("ag_estimates.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 
@@ -228,6 +270,7 @@ def main():
           f"houses: n={n_efh}, LOO sd {100 * sd_efh:.1f} %; BL official/model {bl_ratio:.3f}")
     print(f"regional centres: carCentre shortened for {n_reg} municipalities; houses: Lake Zurich distance capped at "
           f"{math.exp(zs_cap) - 0.5:.1f} km; indexed to {as_of}: {ix}")
+    print(f"density filled: {filled}; rents: {rinfo}")
     print(f"Aargau: {len(ag)} modelled, kept previous: {missing or 'none'}")
 
 

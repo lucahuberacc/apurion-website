@@ -4,7 +4,7 @@ Luzern, Winterthur and Zürich Flughafen. Same rule as for Zurich (work_pt.py): 
 holidays, number of distinct departures in that hour, the faster of two Tuesdays.
 
 Departure stop: a station inside the municipality, train station first (station_in in commute_all.py), kept once stored.
-Destinations further than MAX_CAR minutes by car (data/car_times.json, data/features_ch.json) are not asked, except Zürich HB.
+Destinations further away than MAX_KM (straight line) are not asked, except Zürich HB.
 Restartable: answers of the same query days are kept; a query without an answer keeps the previous value with its old day.
 -> data/ag_work_pt.json {"meta": {...}, "s": {bfs: [stop id, stop name]}, "t": {dest: {bfs: {"min", "tr", "ph", "day"}}}}"""
 import json, math, os, sys
