@@ -680,7 +680,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="markt")return vMarket();
   if(p==="hypothek")return Hypo.view();/* SARON oder fest: hypothek.js (Luca 29.12.2026) */
   if(p==="kosten")return Kosten.view();/* Kosten pro Wohnort für Mieter: kosten.js (Luca 30.12.2026) */
-  if(p==="leisten")return Leisten.view();/* Kaufrechner: leisten.js (Luca 31.12.2026) */
+  if(p==="leisten")return Leisten.view(id);/* Kaufrechner: leisten.js (Luca 31.12.2026) */
   if(p==="kaufen")return Kaufen.view();/* Kaufhilfe: kaufen.js (Luca 27.12.2026) */
   if(p==="filter")return Kaufen.filter(id);/* Start, Filter, Resultate: drei Seiten (Luca 28.12.2026); frühere Adressen führen mit der passenden Wahl zum Filter */
   if(p==="suche")return Kaufen.open(id==="2"?!S.q||isRent(S.q)?"rent":"":id==="1"||id==="3"?"inv":"");
