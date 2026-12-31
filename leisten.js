@@ -52,7 +52,9 @@ const CSS=`.lsd{padding-top:6px;padding-bottom:6px}.lsd[open]{padding-bottom:16p
 .lsf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:end;margin:4px 0 14px}.lsf label{display:block;margin:0 0 4px;color:var(--muted);font-size:.82rem;line-height:1.25}.lsf .field{padding:2px 10px}.lsf .field:focus-within{box-shadow:0 0 0 2px var(--accent)}.lsf input{width:100%;font-size:1rem;font-variant-numeric:tabular-nums}@media(max-width:350px){.lsf .field span{display:none}}
 .lso h3{margin:0 0 10px;font-size:1.15rem;line-height:1.25}.lso h3 span{color:var(--muted)}.lso .g3>div{background:var(--field)}.lso .g3 b{letter-spacing:-.03em;white-space:nowrap;font-size:clamp(.72rem,3.5vw,1rem)}.lso ul{margin:12px 0 0;padding:0;list-style:none}.lso li{margin:6px 0 0;line-height:1.4}.lso .sinf{margin:8px 0 0}.lso .rm{margin:0}.lso .g3~.rm{margin:12px 0 0;font-size:.85rem}`;
 const css=()=>{if(!$("lscss")){const s=document.createElement("style");s.id="lscss";s.textContent=CSS;document.head.appendChild(s)}};
-const body=()=>"<div class='lsf' id='lsf'>"+F.map(([k,l])=>"<div><label for='ls-"+k+"'>"+H(l)+"</label><div class='field'><span>CHF</span><input id='ls-"+k+"' inputmode='numeric' autocomplete='off' value='"+(U[k]==null?"":esc(num0(U[k])))+"'></div></div>").join("")+"</div><div class='lso' id='lso' aria-live='polite'></div>";
+/* Eingabefelder, auch für verkaufen.js: i = Kürzel, L = [Schlüssel, Beschriftung, ohne CHF], V = Werte */
+const fields=(i,L,V)=>"<div class='lsf' id='"+i+"f'>"+L.map(([k,l,n])=>"<div><label for='"+i+"-"+k+"'>"+l+"</label><div class='field'>"+(n?"":"<span>CHF</span>")+"<input id='"+i+"-"+k+"' inputmode='numeric' autocomplete='off' value='"+(V[k]==null?"":esc(num0(V[k])))+"'></div></div>").join("")+"</div>";
+const body=()=>fields("ls",F.map(([k,l])=>[k,H(l)]),U)+"<div class='lso' id='lso' aria-live='polite'></div>";
 function paint(){const o=$("lso");if(!o)return;const P=U.p,eq=U.eq,pk=U.pk||0,inc=U.inc,op=!!o.querySelector("details[open]");
   if(!(P>0)||eq==null||!(inc>0)){o.innerHTML="<p class='rm'>"+H("Kaufpreis, Erspartes und Einkommen eingeben.")+"</p>";return}
   const c=calc(P,eq,pk,inc),r=RX?RX.rate:MKS*100,k=mkCost(P,c.M,r),t=(v,l,z)=>"<div><b>"+v+"</b><small>"+l+(z?"<br>"+z:"")+"</small></div>",tr=(l,a,z,s)=>"<tr"+(s?" class='mks'":"")+"><th scope='row'>"+l+"</th>"+(RX?"<td>"+num0(a)+"</td>":"")+"<td>"+num0(z)+"</td></tr>",L=[];
@@ -76,4 +78,4 @@ function card(b,t){const pr=latest(DATA.m[b],t);if(isRent(S.q)||S.q&&S.q.path===
 /* Mit Gemeinde aus «Kauf starten» (#leisten/230): ihr Preis als Startwert, und Zurück führt wieder zu ihr */
 function view(b){const m=Object.hasOwn(DATA.m,b||"")?DATA.m[b]:null,t=S.q&&S.q.type==="efh"?"efh":"etw",pr=m&&latest(m,t);fill(pr?b+t:"",pr?pr.v:null);setTop("kaufen/3"+(m?"/"+b:""),"Zurück");
   $("view").innerHTML="<h2 class='t2'>"+H("Kann ich mir das leisten?")+" <span>"+H("Selbst bewohntes Eigentum")+(m?", "+esc(m.n):"")+".</span></h2>"+"<section class='card'>"+body()+"</section>";wire()}
-return{view,card,wire,t:H,calc,parse}})();
+return{view,card,wire,t:H,calc,parse,fields,css}})();

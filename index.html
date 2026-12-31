@@ -545,6 +545,7 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 <script src="/hypothek.js"></script>
 <script src="/kosten.js"></script>
 <script src="/leisten.js"></script>
+<script src="/verkaufen.js"></script>
 <script>
 "use strict";
 /* apurion demo: Startseite → wenige Eingaben → Gemeindeliste → Gemeindedetail.
@@ -681,6 +682,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="hypothek")return Hypo.view();/* SARON oder fest: hypothek.js (Luca 29.12.2026) */
   if(p==="kosten")return Kosten.view(zur&&/^gemeinde/.test(was||""));/* Kosten pro Wohnort für Mieter: kosten.js (Luca 30.12.2026) */
   if(p==="leisten")return Leisten.view(id);/* Kaufrechner: leisten.js (Luca 31.12.2026) */
+  if(p==="verkaufen")return Verkaufen.view();/* Verkaufsrechner: verkaufen.js (Luca 31.12.2026) */
   if(p==="kaufen")return Kaufen.view();/* Kaufhilfe: kaufen.js (Luca 27.12.2026) */
   if(p==="filter")return Kaufen.filter(id);/* Start, Filter, Resultate: drei Seiten (Luca 28.12.2026); frühere Adressen führen mit der passenden Wahl zum Filter */
   if(p==="suche")return Kaufen.open(id==="2"?!S.q||isRent(S.q)?"rent":"":id==="1"||id==="3"?"inv":"");
@@ -697,7 +699,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
 /* Seitentitel je Ansicht und Sprache, allein aus der Adresse und der Suche abgeleitet (stimmt darum auch bei Zurück/Vorwärts und Sprachwechsel) */
 function setTitle(){const [p,id]=location.hash.replace(/^#\/?/,"").split("/"),K=Kaufen.t,q=S.q;
   const gm=b=>{if(!/^\d+$/.test(b||""))return "";if(DATA&&DATA.m[b])return DATA.m[b].n;const k=KC&&KT.slice(1).find(k=>KC.c[k]&&KC.c[k].shapes[b]);return k?KC.c[k].names[b]||"":""};
-  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),kosten:()=>Kosten.t("Kosten pro Wohnort"),leisten:()=>Leisten.t("Kann ich mir das leisten?"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion")}[p]||(()=>""))();
+  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),kosten:()=>Kosten.t("Kosten pro Wohnort"),leisten:()=>Leisten.t("Kann ich mir das leisten?"),verkaufen:()=>Verkaufen.t("Was bleibt beim Verkauf?"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion")}[p]||(()=>""))();
   document.title=t?t+" – apurion":T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?")}
 /* Tab-Leiste unten: Entdecken · Karte · Markt · Favoriten · Meine Wohnung */
 function tabBar(p){let t=$("tabbar");if(!t){t=document.createElement("nav");t.id="tabbar";t.className="tabbar";document.body.appendChild(t);
@@ -910,6 +912,7 @@ function vHomeReport(h){const g=homeFrom();setTop(g?"gemeinde/"+g.b:null,g?"Zur�
       "<p class='hint'>"+(C.src==="mun"?T("Verlauf der Medianpreise von Wohnungen in {0} (Ø von drei Jahren), auf deinen heutigen Wert umgerechnet. Zeigt die Gemeinde, nicht deine Wohnung.",esc(m.n)):T("{0} hat zu wenige Verkäufe pro Jahr für eine eigene Kurve. Verlauf darum nach dem Schweizer Preisindex für Eigentumswohnungen (Wüest Partner, via Schweizerische Nationalbank), auf deinen heutigen Wert umgerechnet.",esc(m.n)))+"</p></section>";
     /* Kauf und Gewinn */
     v+="<section class='card' id='hbuy'>"+homeBuy(h,V,C)+"</section>"}
+  v+=Verkaufen.card(h);
   /* Lage */
   const tt=tier("tax",h.b,"etw","pt"),tp=tier("time",h.b,"etw","pt"),tc=tier("time",h.b,"etw","car"),tg=tier("growth",h.b,t,"pt"),vi=m.v&&m.v[t],ry=rentYears(m,t),gs=gShow(m,t);
   v+="<section class='card'><h3>"+T("Lage in {0}",esc(m.n))+"</h3><div class='kv hl'>"+
@@ -935,7 +938,7 @@ function vHomeReport(h){const g=homeFrom();setTop(g?"gemeinde/"+g.b:null,g?"Zur�
   $("hdel").onclick=()=>{homeSet(null);toast(T("Gelöscht."));go("wohnung/neu",true)};
   if($("hper"))$("hper").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;homeVRange=+b.dataset.n;$("hper").querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",z===b));
     hcvDraw(h,C,V)};
-  if(V&&C)homeBuyWire(h,V,C);
+  if(V&&C)homeBuyWire(h,V,C);Verkaufen.wire();
   homeNews(h)}
 let homeVRange=10;
 /* Kurve neu zeichnen; mit Kaufpreis reicht der Ausschnitt mindestens bis zum Kaufjahr zurück */
