@@ -7,7 +7,7 @@ Licences: Commons photos are CC BY / CC BY-SA or public domain; author and licen
 
 Downloads the 500 px thumbnail (a standard Wikimedia size) for every photo in data/zh.json that is not yet in img/ph,
 politely (one at a time, pause, identifying User-Agent). build_demo.py then points m.ph.src to the local file."""
-import json, os, re, sys, time, urllib.request
+import importlib.util, json, os, re, sys, time, urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "img", "ph")
@@ -46,8 +46,30 @@ def normalize(path, max_w=640, q=80):
     im.save(path, "JPEG", quality=q, optimize=True, progressive=True)
 
 
+def aargau():
+    """Same photo source and licence filter as Zurich (load_photos in update-data.py) -> data/ag_photos.json."""
+    path = os.path.join(ROOT, "data", "ag_photos.json")
+    try:
+        old = json.load(open(path))
+    except (FileNotFoundError, ValueError):
+        old = {}
+    try:
+        spec = importlib.util.spec_from_file_location("upd", os.path.join(ROOT, "update-data.py"))
+        upd = importlib.util.module_from_spec(spec); spec.loader.exec_module(upd)
+        fch = json.load(open(os.path.join(ROOT, "data", "features_ch.json")))["byBfs"]
+        new = upd.load_photos(sorted((b for b, v in fch.items() if v.get("canton") == "ag"), key=int))
+        if len(new) < 100:
+            raise RuntimeError(f"only {len(new)} photos")
+    except Exception as e:
+        print("WARNING Aargau photos failed, keeping previous values:", repr(e)[:200])
+        return old
+    new = {**new, **old}            # a stored photo stays, so file, author and licence always belong together
+    json.dump(new, open(path, "w"), ensure_ascii=False, separators=(",", ":"))
+    return new
+
+
 def main():
-    photos = json.load(open(os.path.join(ROOT, "data", "zh.json")))["photos"]
+    photos = {**json.load(open(os.path.join(ROOT, "data", "zh.json")))["photos"], **aargau()}
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):   # bestehende Dateien ebenfalls normalisieren (idempotent)
         if f.endswith(".jpg"):
