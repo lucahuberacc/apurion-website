@@ -1329,7 +1329,7 @@ function introCanton(){const box=$("imap");if(!box)return;const k=KT[KI],kt=$("i
     if(window.IntersectionObserver){const io=new IntersectionObserver(es=>{if(!document.body.contains(sv)){io.disconnect();return}const r=es[es.length-1].intersectionRatio;
         if(r>=.6&&away&&document.visibilityState==="visible"){away=false;setTimeout(play,250)}else if(r<.3)away=true},{threshold:[0,.3,.6]});io.observe(sv);introWire.io=io}else play();
     return true};
-  if(!draw())kLoad().then(()=>{if(KT[KI]===k)draw()})}
+  if(!draw())kLoad().then(()=>{if(KT[KI]===k&&$("ileg"))draw()/* Startseite inzwischen verlassen: nichts zeichnen */})}
 function vStart(){setTop(null,null,null,true);const H=document.documentElement;H.dataset.path="all";H.dataset.foc="";   /* Startseite zeigt immer beide Kapitel */
   /* Ein Abschnitt «Entdecken», jeder Block gleich gebaut: Titel, drei Zeilen, «Alle ansehen» (Luca 28.12.2026) */
   dCanton.i=0;dAv=Array(7).fill(KI?0:1);/* anderer Kanton: bis seine Daten da sind keine Zürcher Zahlen zeigen */
