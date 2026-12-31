@@ -129,7 +129,8 @@ function paint(){const o=$("koo");if(!o)return;const u=all();$("koo-t").textCont
     (!flat&&C.top<n||C.out.length?"<section class='card' id='kow'>"+(!flat&&C.top<n?"<h3>"+H("Weitere Gemeinden")+"</h3>"+ul(C.ok.slice(C.top),C.top+1):"")+(C.out.length?"<h3>"+H("Ohne Rang")+"</h3>"+ul(C.out):"")+"</section>":"");
   $("kom").textContent=H("Miete: bestehende Mieten (BFS, {0}) auf heute gerechnet, plus 20 % für neue Verträge. Das BFS gibt sie nur für {1} Gemeinden im Kanton an.",RYR(),Object.keys(DJ.m).length)}
 function set(k,v){U[k]=v;save();paint()}
-function view(){if(!$("kocss")){const s=document.createElement("style");s.id="kocss";s.textContent=CSS;document.head.appendChild(s)}
+let POS=null;/* offene Zeilen und Stelle beim Öffnen einer Gemeinde, nur bis zum Neuladen */
+function view(zur){if(!$("kocss")){const s=document.createElement("style");s.id="kocss";s.textContent=CSS;document.head.appendChild(s)}
   U=load();const rent=!!(S.q&&isRent(S.q));setTop(rent?"liste":"","Zurück");$("bk").onclick=()=>go(rent?"liste":"");
   $("view").innerHTML="<div class='kov'>"+T2(H("Kosten pro Wohnort"),H("Mieten, pro Jahr"))+"<section class='card' id='koin'>"+two("h","Haushalt",[["s",H("Allein")],["m",H("Verheiratet")]])+inp("a","Dein Bruttolohn pro Jahr","Für Steuer und Prämienverbilligung rechnen wir mit 80 % davon.")+inp("b","Bruttolohn der zweiten Person","Für Steuer und Prämienverbilligung rechnen wir mit 80 % davon.")+inp("w","Steuerbares Vermögen")+
     "<div class='kof'><label for='ko-d'>"+H("Du arbeitest in")+"</label><select id='ko-d'>"+DST.map(([v,l])=>"<option value='"+v+"'"+(all().d===v?" selected":"")+">"+H(l)+"</option>").join("")+"</select></div>"+two("z","Wohnung",[[3,H("{0} Zimmer",3)],[4,H("{0} Zimmer",4)]])+rng("t","Tage pro Woche vor Ort",0,5,1)+rng("v","Eine Stunde Reisezeit kostet",0,100,10)+"</section><div id='koo' aria-live='off'><div class='spin'></div></div>"+
@@ -139,5 +140,6 @@ function view(){if(!$("kocss")){const s=document.createElement("style");s.id="ko
     const k=b.closest(".kof").dataset.k,st=F[k][2],q=all()[k]/st;put(k,(+b.dataset.d>0?Math.floor(q)+1:Math.ceil(q)-1)*st)};
   box.oninput=e=>{const k=e.target.id.slice(3);if(k==="t"||k==="v")return set(k,+e.target.value);if(F[k]){const v=parse(e.target.value);if(v!=null&&good[k](v))set(k,v)}};
   box.onchange=e=>{const k=e.target.id.slice(3);if(k==="d")return set("d",e.target.value);if(F[k]){const v=parse(e.target.value);if(v!=null)put(k,v);else e.target.value=num0(all()[k])}};
-  rents().then(d=>{DJ=d;paint()})}
+  $("koo").onclick=e=>{if(e.target.closest("a.hyln"))POS={y:scrollY,b:[...$("koo").querySelectorAll("details[data-b][open]")].map(d=>d.dataset.b)}};
+  rents().then(d=>{DJ=d;paint();if(!zur||!POS||!$("koo"))return;$("koo").querySelectorAll("details[data-b]").forEach(d=>{d.open=POS.b.includes(d.dataset.b)});scrollTo(0,POS.y)})}
 return{view,t:H,calc,parse}})();
