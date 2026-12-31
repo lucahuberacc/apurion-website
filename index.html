@@ -658,15 +658,15 @@ function track(h){if(!history.state||!("p" in history.state)){const r=REP!==unde
 function go(h,replace){if(replace){if(location.hash.replace(/^#\/?/,"")!==h)REP=prev();location.replace("#"+h)}else location.hash=h}
 /* «‹ …» führt immer dorthin, was die Taste sagt: über den Verlauf nur, wenn die vorherige Seite genau diese ist */
 function back(parent){const v=prev();if(v===parent)history.back();else go(parent,v===null)}
-/* Woher kommt man auf eine Gemeindeseite? [Adresse, Beschriftung] für Favoriten und Karte, sonst null */
-const from=()=>{const h=prev()||"";return h==="favoriten"?[h,"Favoriten"]:/^karte/.test(h)?[h,"Karte"]:null};
+/* Woher kommt man auf eine Gemeindeseite? [Adresse, Beschriftung] für Favoriten, Karte und Kosten pro Wohnort, sonst null */
+const from=()=>{const h=prev()||"";return h==="favoriten"?[h,"Favoriten"]:/^karte/.test(h)?[h,"Karte"]:h==="kosten"?[h,"Zurück"]:null};
 /* Ohne Suche zählt die zuletzt gewählte Sicht (Mieten, Selbst wohnen, Vermieten); ist nichts bekannt, bleibt S.q leer: neutral, ohne Rendite */
 function recall(){if(S.q)return;const q=cleanQ(Kaufen.last());if(!q)return;S.q=q;S.sort=qSort(q);if([q.dest,q.d2&&q.d2.dest].some(d=>isG(d)&&!CT[d.slice(1)]))dLoad([q]).then(()=>{if(S.q===q)route()})}
 window.addEventListener("hashchange",route);
 document.addEventListener("click",e=>{const b=e.target.closest(".fnr");if(!b)return;const n=$("fn"+b.dataset.fn),fd=n&&n.closest("details");if(fd)fd.open=true;if(n){n.scrollIntoView({behavior:"smooth",block:"center"});n.classList.remove("fnhi");void n.offsetWidth;n.classList.add("fnhi");clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove("fnhi"),1600)}});
 function route(){const h=location.hash.replace(/^#\/?/,"");
-  /* Zurück aus einer Gemeinde: Liste an derselben Stelle zeigen */
-  const was=CUR,zur=h==="liste"&&!!history.state;if(was==="liste"&&h!=="liste")route.y=scrollY;
+  /* Zurück aus einer Gemeinde: Liste und Kosten pro Wohnort an derselben Stelle zeigen */
+  const was=CUR,zur=(h==="liste"||h==="kosten")&&!!history.state;if(was==="liste"&&h!=="liste")route.y=scrollY;
   track(h);
   if(!DATA)return;document.documentElement.classList.remove("snap","pvs","pvjs");window.scrollTo(0,0);
   const [p,id]=h.split("/");if(/^(favoriten|gemeinde|karte)$/.test(p))recall();tabBar(p);
@@ -676,7 +676,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");
   if(p==="ziel")return go("",true);
   if(p==="markt")return vMarket();
   if(p==="hypothek")return Hypo.view();/* SARON oder fest: hypothek.js (Luca 29.12.2026) */
-  if(p==="kosten")return Kosten.view();/* Kosten pro Wohnort für Mieter: kosten.js (Luca 30.12.2026) */
+  if(p==="kosten")return Kosten.view(zur&&/^gemeinde/.test(was||""));/* Kosten pro Wohnort für Mieter: kosten.js (Luca 30.12.2026) */
   if(p==="kaufen")return Kaufen.view();/* Kaufhilfe: kaufen.js (Luca 27.12.2026) */
   if(p==="filter")return Kaufen.filter(id);/* Start, Filter, Resultate: drei Seiten (Luca 28.12.2026); frühere Adressen führen mit der passenden Wahl zum Filter */
   if(p==="suche")return Kaufen.open(id==="2"?!S.q||isRent(S.q)?"rent":"":id==="1"||id==="3"?"inv":"");
@@ -2658,7 +2658,7 @@ function g3(b,q,t,pr){const m=DATA.m[b],M=qm(q),t1=tmin(b,m,M),t2=qm2(q)?tmin(b,
 function vDetail(b){const m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCHF(m):null,t=q.type,pr=latest(m,t),la=lastAny(m,t),P=S.q?qPm(S.q,b):null,gs=gShow(m,t);
   setTop(...from()||(S.q?["liste","Liste"]:["","Start"]));
   const inv=q.path==="inv",sum=inv?invFacts({b,m},q):"";
-  const fit=rent?(rn==null?"":rn<q.rmax?"✓ "+T("{0} unter deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(q.rmax-rn))):rn===q.rmax?"✓ "+T("Im Budget"):T("{0} über deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(rn-q.rmax)))):P&&pr&&(qFit(S.q,b,pr.v)||pr.v>P)?(qFit(S.q,b,pr.v)?"✓ "+T("{0} unter deinem Budget",kchf(P-pr.v)):T("{0} über deinem Budget",kchf(pr.v-P))):"",
+  const fit=prev()==="kosten"?""/* der Kostenvergleich kennt kein Budget */:rent?(rn==null?"":rn<q.rmax?"✓ "+T("{0} unter deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(q.rmax-rn))):rn===q.rmax?"✓ "+T("Im Budget"):T("{0} über deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(rn-q.rmax)))):P&&pr&&(qFit(S.q,b,pr.v)||pr.v>P)?(qFit(S.q,b,pr.v)?"✓ "+T("{0} unter deinem Budget",kchf(P-pr.v)):T("{0} über deinem Budget",kchf(pr.v-P))):"",
     ok=fit[0]==="✓",line=rent||!ok?fit:"✓ "+T("Im Preisrahmen");
   /* Reihenfolge (Luca 28.12.2026): Foto, Name, eine Zeile zur Person, drei Kennzahlen, Preisverlauf, Bauprojekte, Karte, alles Weitere zugeklappt. Ohne Wert fällt der Block weg. */
   $("view").innerHTML="<div class='gd'>"+(m.ph?"<div class='dimg' data-bg=\""+esc(m.ph.src)+"\"><span class='credit'>"+T("Foto:")+" "+(httpsUrl(m.ph.page)?"<a href='"+esc(httpsUrl(m.ph.page))+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>":esc(m.ph.by||"Wikimedia Commons"))+", "+esc(m.ph.lic||"")+"</span></div>":"")+
