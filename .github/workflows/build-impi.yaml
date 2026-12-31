@@ -25,8 +25,9 @@ jobs:
           pip install -q openpyxl numpy
           python tools/fetch_impi.py
           python build_demo.py
-          # Aargau: Preise der Modellschätzung auf dasselbe Quartal rechnen
-          python ag_model.py && python build_ag.py && python build_cantons.py && python build_demo_ag.py
+          # Aargau: Preise der Modellschätzung auf dasselbe Quartal rechnen (ohne build_ag.py, das swisstopo braucht).
+          # Ein Fehler hier darf die Zürcher Preise nicht aufhalten: dann bleibt der Aargau ganz auf dem alten Stand.
+          python ag_model.py && python build_cantons.py && python build_demo_ag.py || { echo "::warning::Aargau prices not updated"; git checkout -- data/ag.json data/ag_estimates.json data/cantons.json data/labels.json data/demo_ag.json; }
       - name: Data check (report only, see tools/check_data.py)
         continue-on-error: true
         run: python tools/check_data.py || { echo "::warning::check_data failed – data/*.json for index.html (see log above)"; exit 1; }
