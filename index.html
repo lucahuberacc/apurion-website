@@ -1625,9 +1625,12 @@ function entStart(){$("ent").onclick=e=>{const b=e.target.closest("button[data-e
 function entNews(){Promise.all([news(),finNews(),rateData()]).then(([N,F,R])=>{const z=$("dbz"),n=$("dbn");if(!z||!n)return;
   const M=R&&R.med||{},p=x=>x.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2})+"\u00a0%",Q=R&&R.q&&R.q.fix10&&R.q.fix10.med&&Object.keys(R.q.fix10.med).length;/* gleiche Wahl wie rateTicker */
   const L=R&&R.fix10?[["Fest 10 Jahre",Q&&M.fix10||R.fix10],["Fest 5 Jahre",Q&&M.fix5||R.fix5],["SARON-Hypothek",saron()],["Variabel",Q&&M.variable||R.variable]].filter(x=>x[1]&&typeof x[1].rate==="number").slice(0,3)/* drei Zeilen wie jeder Block; «Variabel» steht auf der Seite Markt */:[];
-  z.querySelector(".dtop").innerHTML=L.map(([l,o])=>"<li><div><span>"+T(l)+(o===SARON?" "+EST(1):"")+"</span><b>"+(o===SARON?T("ab {0}",p(o.rate)):p(o.rate))+"</b></div></li>").join("");z.hidden=!L.length;
-  /* aktueller Richtsatz für 10 Jahre gleich in der Taste oben (Luca 28.12.2026) */
-  const zb=document.querySelector("#ent [data-e=z]");if(zb&&L.length&&L[0][0]==="Fest 10 Jahre"){const v=p(L[0][1].rate);zb.innerHTML="<b class='erate'>"+v+"</b><span>"+T("Zinsen")+"</span>";zb.setAttribute("aria-label",T("Zinsen")+", "+T("Fest 10 Jahre")+": "+v)}
+  /* dieselbe «Gute Offerte» wie auf der Seite Markt (Luca 31.12.2026: tiefer Zins zuerst); ohne Schätzung wie bisher der Richtsatz */
+  const G=L.length?rateOffX(R):null,go={"Fest 10 Jahre":0,"Fest 5 Jahre":1},gv=l=>G&&go[l]!=null?G[go[l]]:null,rv=(l,o)=>{const g=gv(l);return g?"≈\u00a0"+p(g.g):o===SARON?T("ab {0}",p(o.rate)):p(o.rate)};
+  {const h=z.querySelector("h2 em")||z.querySelector("h2");if(h)h.innerHTML=h.innerHTML.replace(T("Richtsatz"),()=>T(G?"Gute Offerte":"Richtsatz"))}
+  z.querySelector(".dtop").innerHTML=L.map(([l,o])=>"<li><div><span>"+T(l)+(o===SARON||gv(l)?" "+EST(1):"")+"</span><b>"+rv(l,o)+"</b></div></li>").join("");z.hidden=!L.length;
+  /* derselbe Zins für 10 Jahre gleich in der Taste oben (Luca 28./31.12.2026) */
+  const zb=document.querySelector("#ent [data-e=z]");if(zb&&L.length&&L[0][0]==="Fest 10 Jahre"){const v=rv(...L[0]);zb.innerHTML="<b class='erate'>"+v+"</b><span>"+T("Zinsen")+"</span>";zb.setAttribute("aria-label",T("Zinsen")+", "+T("Fest 10 Jahre")+": "+v+(G?", "+T("geschätzt"):""))}
   const cs=nCut(),I=finList(F,cs).slice(0,3).map(i=>{const u=httpsUrl(i.u),t="<span>"+esc(i.t)+"</span><b>"+fdate(i.d)+"</b>";return u?"<a href='"+esc(u)+"' target='_blank' rel='noopener'>"+t+"</a>":"<div>"+t+"</div>"});
   if(!KI&&N&&N.canton)N.canton.filter(i=>(i.d||"")>=cs).slice(0,3-I.length).forEach(i=>{const g=/^\d{1,5}$/.test(String(i.b))&&DATA.m[i.b],t="<span>"+(headline(i)||"<span lang='de'>"+esc(i.t)+"</span>")+(g?" · "+esc(g.n):"")+"</span><b>"+fdate(i.d)+"</b>";
     I.push(g?"<button type='button' data-b='"+esc(i.b)+"'>"+t+"</button>":"<div>"+t+"</div>")});
