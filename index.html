@@ -1537,7 +1537,7 @@ function dRent(){const D=Object.entries(DATA.m).filter(([b,m])=>m.rent&&m.rent.r
   D.forEach(d=>{d.t="≈ CHF "+num0(Math.round(d.v/10)*10);d.e=1});
   const r=Object.values(DATA.m).map(m=>m.rent&&m.rent.r4||m.rentE&&m.rentE.r4).filter(v=>v>0).map(rentNeu);
   return dCard(T("Neue Miete 4 Zimmer pro Monat"),AG()?agRent():T("Geschätzt: bestehende Mieten (BFS, Stand {0}) plus 20 %.",yRentP()),dHist(r,250,v=>chfK(v),T("Neue Miete 4 Zimmer pro Monat"),v=>"CHF "+num0(Math.round(v/10)*10)))+
-    dCard(T("Günstigste Miete"),T("Neue Miete 4 Zimmer pro Monat, geschätzt, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert.",D.length)+lowNote(D),dRank("dr2",D,Math.max(...D.map(d=>d.v)),"y"))}
+    dCard(T("Günstigste Miete"),(AG()?T("Neue Miete 4 Zimmer pro Monat, geschätzt, tiefste zuerst. {0} Gemeinden mit BFS-Wert, {1} aus dem Preisniveau geschätzt.",DATA.meta.rent.n,D.length-DATA.meta.rent.n):T("Neue Miete 4 Zimmer pro Monat, geschätzt, tiefste zuerst. Nur die {0} Gemeinden mit BFS-Wert.",D.length)+lowNote(D)),dRank("dr2",D,Math.max(...D.map(d=>d.v)),"y"))}
 /* Andere Kantone (Daten aus data/cantons.json): Wachstum = Veränderung pro Jahr der Kennzahl (kRankData), Günstig = Preisniveau im Kartenjahr */
 const DLAB={ag:"Median Wohnung, Schätzung",bl:"Bauland pro m²",ge:"Wohnungen, Median pro m²",tg:"Amtlicher Landwert pro m²"};
 function dAffK(k,c){const Y=c.years?(KY[k]!=null?KY[k]:c.years[1]):null,seen={},D=[];
@@ -2269,7 +2269,7 @@ function listResults(){const q=S.q,rent=isRent(q),inv=q.path==="inv";if(rent&&!R
   if($("mkd"))$("mkd").ontoggle=()=>{if($("mkd").open&&!$("mkd").dataset.on){$("mkd").dataset.on=1;$("mkd").querySelectorAll(".dlm").forEach(x=>x.hidden=true);newsStart()}};
   if(!R.ok.length){const A=qAlts(q);$("lres").querySelectorAll(".alt").forEach(b=>b.onclick=()=>{const a=A[+b.dataset.i];if(!a)return goEdit();S.q=a.q;save();toast(T(a.n===1?"{0} Gemeinde passt.":"{0} Gemeinden passen.",a.n));vList()})}
   bgScan($("lres"));}
-const agRent=()=>T("Neue Miete, geschätzt: bestehende Mieten für 4 Zimmer plus 20 %. Bestehende Mieten stammen für {0} Städte und Gemeinden vom BFS, sonst aus dem Preisniveau geschätzt (Abweichung im Test typisch {1} %).",DATA.meta.rent.n,DATA.meta.rent.err);
+const agRent=()=>T("Neue Miete, geschätzt: bestehende Mieten für 4 Zimmer plus 20 %. Bestehende Mieten stammen für {0} Städte und Gemeinden vom BFS, sonst aus dem Preisniveau geschätzt. Der Test an diesen {0} Orten ergab typisch {1} % Abweichung; in kleinen Gemeinden kann es mehr sein.",DATA.meta.rent.n,DATA.meta.rent.err);
 /* Quellen unter der Liste: gewähltes Ziel und Verkehrsmittel, nicht immer Zürich HB (Befund Katelyn 28.12.2026). Zürich HB und die festen Ziele (work_pt.py) sind an zwei Dienstagen abgefragt (meta.*.dates), getippte Orte an einem. */
 function srcNote(q,rent){const M=[qm(q),qm2(q)].filter(Boolean).map(mdest),way=q.mode==="car"?[T("Auto: Reisezeit ohne Verkehr (OpenStreetMap-Routing), zu Stosszeiten länger.")]:
     M.map(d=>T(d==="hb"||((DATA.meta.work||{}).dates||[]).length>1&&(DATA.meta.work.dest||{})[d]?"ÖV: schnellste Verbindung nach {0}, Abfahrt 7–8 Uhr, an zwei Dienstagen abgefragt. Der kürzere Wert zählt.":"ÖV: schnellste Verbindung nach {0}, Abfahrt 7–8 Uhr, an einem Dienstag abgefragt.",dName(d))).concat(T("Das ist ein günstiger Fall, nicht die typische Reisezeit."));
