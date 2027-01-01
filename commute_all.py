@@ -461,6 +461,16 @@ def main():
     for b in ("230", "1711"):
         if b in dest:
             print(f"  {dest[b]['n']}: Adliswil {pt[b].get('131')} min transit, {car[b].get('131')} min car (this run)")
+    # Aargau as origin (commute_ag.py, Luca 1.1.2027): only when every Zurich destination is done, with what is left of the budget.
+    # The Zurich files are written above; an error there must not keep them from being committed.
+    if stopped is None and used < MAX_REQ:
+        try:
+            import commute_ag
+            commute_ag.run(sys.modules[__name__], {b: v["c"] for b, v in dest.items()}, MAX_REQ - used, TIME_BUDGET)
+        except Exception as e:
+            print("::warning::commute_ag failed:", repr(e)[:200])
+    else:
+        print("Aargau origins: not this run, Zurich destinations come first")
 
 
 if __name__ == "__main__":
