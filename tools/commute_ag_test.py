@@ -88,6 +88,17 @@ run(10 ** 6, date(2028, 1, 10))
 ok(all(get(b)["pd"] == "2028-01-11" for b, e in idx()["d"].items() if "co" not in e) and idx()["meta"]["transitComplete"] == sum("co" not in e for e in idx()["d"].values()),
    "new timetable year: every destination asked again and complete")
 ok(sha() == before, "Zurich files untouched")
+# a car time is missing: transit complete, but not "f" before the car time is there
+gap, o2 = [True], tempfile.mkdtemp()
+ca.car_matrix = lambda orig, dest: {d: {o: v for o, v in t.items() if not (gap[0] and d == "4229" and o == "4001")} for d, t in matrix(orig, dest).items()}
+run2 = lambda: commute_ag.run(ca, coords, 300, 1e12, o2, day)
+e2 = lambda: json.load(open(os.path.join(o2, "index.json")))["d"]["4229"]
+run2()
+ok(e2()["c"] == len(ag) - 1 and e2()["p"] > 50 and "f" not in e2(), "car time missing: not complete")
+ok(check_commute.check(o2) == [], "still a valid file")
+gap[0] = False
+run2()
+ok(e2()["c"] == len(ag) and e2().get("f") == 1, "car time there: complete")
 p = [f for f in os.listdir(out) if f.endswith(".tmp")]
 ok(not p, "no half files")
 src = open(os.path.join(ca.HERE, "commute_all.py"), encoding="utf-8").read()

@@ -19,7 +19,9 @@ ZH = os.path.join(HERE, "data", "commute")
 OUT = os.path.join(ZH, "ag")
 FIXED = {"261", "230", "1711", "4021", "4001"}      # Zürich HB, Winterthur, Zug, Baden, Aarau
 FIRST = ["4229"]                                    # Bünzen: the place Luca typed
-CAR_MAX = 50        # of all known transit trips up to 60 minutes, 10 of 666 (Aargau) and 45 of 9432 (Zurich) start farther away by car
+# Known transit trips that start farther away by car (Aargau to the fixed places and Bünzen): up to 75 minutes 2 of 1025, up to 90 minutes
+# 20 of 1259; with a limit of 50 it would be 74 and 193. Raising it later takes "f" away from finished destinations (car only until asked again).
+CAR_MAX = 60
 MIN_PT = 10
 
 
@@ -149,7 +151,7 @@ def run(ca, coords, limit, seconds, out=OUT, today=None):
             i["z"] = 1
         if b in co:
             i["co"] = 1
-        elif not todo(b):
+        elif not todo(b) and len(car[b]) == len(orig):      # complete only with every car time, the page falls back to the car
             i["f"] = 1
     left = sum(len(todo(b)) for b in index)
     meta = {"updated": today.isoformat(), "window": "07:00-08:00 (Tuesday)", "carMax": CAR_MAX, "origins": len(orig),
