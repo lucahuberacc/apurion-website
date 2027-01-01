@@ -2624,7 +2624,7 @@ function locator(b){const M=DATA.meta.map,m=DATA.m[b],n=esc(m.n),C=nearCity(b),p
   return "<div class='card loc'><svg viewBox='"+[x0,y0,x1-x0,y1-y0].map(v=>v.toFixed(0)).join(" ")+"' role='img' aria-label='"+(AG()?T("Karte: Lage von {0} im Kanton {1}",n,T(KTN.ag)):T("Karte: Lage von {0} im Kanton Zürich",n))+"'>"+
     Object.entries(DATA.shapes).filter(([k])=>k!==b).map(([k,d])=>"<path d='"+d+"'"+(k==="261"&&(!C||C.k==="hb")?" class='city'":"")+"></path>").join("")+
     "<path class='me' d='"+DATA.shapes[b]+"'></path>"+(p?"<circle cx='"+p[0].toFixed(1)+"' cy='"+p[1].toFixed(1)+"' r='24'></circle>":"")+"</svg>"+
-    "<div><small>"+T("Lage im Kanton")+"</small><b id='lpos'>"+n+"</b>"+(C?l("lcity",T("Weg nach {0}",name))+l("ldist",(C.min!=null?T("{0} Min. mit dem ÖV",C.min)+"<br>":"")+T("≈ {0} km Luftlinie",C.km))+
+    "<div><small>"+T("Lage im Kanton")+"</small><b id='lpos'>"+n+"</b>"+(C?l("lcity",T(C.min!=null?"Reisezeit nach {0}":"Distanz nach {0}",name))+l("ldist",(C.min!=null?T("{0} Min. mit dem ÖV",C.min)+"<br>":"")+T("≈ {0} km Luftlinie",C.km))+
       /* Zürich HB bleibt als kleine zweite Angabe */(C.k!=="hb"&&m.pt&&m.pt.min!=null?l("lhb",T("Zürich HB")+": "+T("{0} Min.",m.pt.min)):""):isCity(b)?l("ldist",T("Zürich HB liegt in dieser Gemeinde.")):"")+
     "<span class='lkey'><span><i class='k1'></i>"+n+"</span>"+(p?" <span><i class='k2'></i>"+name+"</span>":"")+"</span></div></div>"}
 function locWire(){const me=document.querySelector(".loc .me");if(!me)return;
