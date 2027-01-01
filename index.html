@@ -2083,7 +2083,7 @@ function workTimes(b){const m=DATA.m[b],ds=dests().filter(k=>k!=="hb");if(!ds.le
   return "<div class='wide'><small>"+T("Weitere Arbeitsorte")+"</small><table class='wt'><thead><tr><th></th><th>🚆 "+T("ÖV")+"</th><th>🚗 "+T("Auto")+"</th></tr></thead><tbody>"+
     ds.map(k=>"<tr><th>"+esc(T(DSTN[k]))+"</th><td>"+c(k,"pt")+"</td><td>"+c(k,"car")+"</td></tr>").join("")+"</tbody></table></div>"}
 /* Reisezeit: mode = "pt" | "car", für andere Arbeitsorte mit Ziel, z. B. "pt:zug". 0 = Ziel liegt in der Gemeinde. */
-const DSTN={hb:"Zürich HB",win:"Winterthur",apt:"Flughafen Zürich",zug:"Zug",bad:"Baden",aar:"Aarau",bas:"Basel",luz:"Luzern"},DHOME={hb:"261",win:"230",apt:"62",bad:"4021",aar:"4001"};
+const DSTN={hb:"Zürich HB",win:"Winterthur",apt:"Flughafen Zürich",zug:"Zug",bad:"Baden",aar:"Aarau",bas:"Basel",luz:"Luzern",/* nur Stadt in der Nähe (m.nc), kein Ziel der Suche: fehlen in meta.work.dest */olt:"Olten",sha:"Schaffhausen",rap:"Rapperswil"},DHOME={hb:"261",win:"230",apt:"62",bad:"4021",aar:"4001"};
 /* Eingetipptes Ziel (Luca 22.12.2026): jede Gemeinde im Kanton Zürich und im Umkreis von 30 km um Zürich HB, Schlüssel "g"+BFS.
    Reisezeiten vorberechnet (commute_all.py): data/commute/index.json = Liste, data/commute/<BFS>.json = {t:{Gemeinde:[ÖV,Auto]}}, erst bei Bedarf geladen. */
 let CIX=null,CIXP=null;const CT={},DFIX={"261":"hb","230":"win","1711":"zug","4021":"bad"};
@@ -2620,9 +2620,9 @@ function priceChart(s,pr){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);cons
     (pr?"<p class='hint'>"+T("Gezählt sind die Jahre {0}–{1}. Je mehr Jahre mit genug Verkäufen, desto verlässlicher ist der Preis. Bei höchstens {2} Jahren steht ≈.",HY1-9,HY1,PTHIN)+"</p>":"")+
     "<p class='hint'>"+T("Kleine graue Markierung: Jahr mit zu wenigen Verkäufen, kein veröffentlichter Wert. Jeder Balken ist der Median aller Verkäufe dieses Jahres – die Mischung der verkauften Objekte ändert sich, darum schwanken einzelne Jahre.")+"</p>"+"</details>"}
 /* Lage im Kanton (Luca 01.01.2027: «die Städte referenzieren, die in der Nähe liegen»): Bezug ist eine Stadt in der Nähe, nicht immer Zürich HB.
-   Gewählt aus sieben Städten (CKM), darum nicht «nächste Stadt» genannt: Schaffhausen, Rapperswil und Olten fehlen noch (Einwand Katelyn und Apurion 01.01.2027). Massgebend: am schnellsten mit dem ÖV (m.nc, gleiche Stadt wie bei «Verbindungen pro Stunde»); Luftlinie allein ergäbe über den See Zug statt Zürich für Stäfa.
+   Gewählt aus zehn Städten (CKM), darum nicht «nächste Stadt» genannt; Olten, Schaffhausen und Rapperswil aus city_pt.py (Einwand Katelyn und Apurion 01.01.2027). Massgebend: am schnellsten mit dem ÖV (m.nc, gleiche Stadt wie bei «Verbindungen pro Stunde»); Luftlinie allein ergäbe über den See Zug statt Zürich für Stäfa.
    Ohne ÖV-Angabe die nächste nach Luftlinie. CKM = Lage der Bahnhöfe in km östlich und nördlich von Zürich HB; liegt die Stadt ausserhalb, wird der Kartenausschnitt grösser. */
-const CKM={hb:[0,0],win:[13.8,13.6],zug:[-1.9,-22.8],bad:[-17.5,10.9],aar:[-36.9,1.5],bas:[-71.7,18.8],luz:[-17.3,-36.5]};
+const CKM={hb:[0,0],win:[13.8,13.6],zug:[-1.9,-22.8],bad:[-17.5,10.9],aar:[-36.9,1.5],bas:[-71.7,18.8],luz:[-17.3,-36.5],olt:[-47.7,-2.9],sha:[7,35.6],rap:[20.8,-17]};
 function nearCity(b){const M=DATA.meta.map,m=DATA.m[b],o=M.hb||M.off,c=mCen(b);if(!o||!c||!M.km||isCity(b))return null;
   const P=k=>[o[0]+CKM[k][0]/M.km,o[1]-CKM[k][1]/M.km],km=k=>Math.hypot(c[0]-P(k)[0],c[1]-P(k)[1])*M.km,nc=m.nc&&Object.hasOwn(CKM,m.nc[0])?m.nc:null,
     k=nc?nc[0]:Object.keys(CKM).reduce((x,y)=>km(y)<km(x)?y:x);return{k,min:nc?nc[1]:null,km:Math.max(1,Math.round(km(k))),p:P(k)}}

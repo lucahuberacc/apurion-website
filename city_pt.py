@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Public transport to three more cities near the canton borders: Olten, Schaffhausen and Rapperswil. Only candidates for the
+nearby city (field nc in build_demo.py and build_demo_ag.py), not destinations of the search.
+Same rule as work_pt.py and ag_work_pt.py: same departure stop per municipality (data/zh.json, data/ag_work_pt.json), fastest trip
+leaving 07:00-07:59, number of distinct departures in that hour. Same single day as the stored values of the other cities
+(meta.date of data/work_pt.json), so that the cities stay comparable. Only municipalities within MAX_KM (straight line) are asked.
+Restartable: answers of the same day are kept; a query without an answer keeps the previous value with its old day.
+-> data/city_pt.json {"meta": {...}, "t": {dest: {bfs: {"min", "tr", "ph", "day"}}}}"""
+import json, os, time
+
+from commute_all import km
+from work_pt import ask
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PATH = os.path.join(HERE, "data", "city_pt.json")
+# key: (station id, name, lat, lon)
+DEST = {"olt": ("8500218", "Olten", 47.3519, 7.9077), "sha": ("8503424", "Schaffhausen", 47.6983, 8.6327),
+        "rap": ("8503110", "Rapperswil SG", 47.2249, 8.8168)}
+MAX_KM = 30
+TIME_BUDGET = int(os.environ.get("TIME_BUDGET", "720"))         # seconds; tools/probe_city_pt.py runs in a 15-minute job
+
+
+def candidates(path=PATH):
+    """{dest: {bfs: {...}}} for the build scripts; empty without the file. Without a departure in the hour a city does not count."""
+    try:
+        t = json.load(open(path))["t"]
+    except (FileNotFoundError, ValueError, KeyError):
+        t = {}
+    return {k: {b: x for b, x in (t.get(k) or {}).items() if x.get("min") and x.get("ph")} for k in DEST}
+
+
+def main():
+    load = lambda f: json.load(open(os.path.join(HERE, "data", f)))
+    stops = {b: v["sid"] for b, v in load("zh.json")["transit"].items() if v.get("sid") and b != "261"}
+    stops.update({b: s[0] for b, s in load("ag_work_pt.json")["s"].items()})
+    feats, day = load("features_ch.json")["byBfs"], load("work_pt.json")["meta"]["date"]
+    try:
+        old = json.load(open(PATH))["t"]
+    except (FileNotFoundError, ValueError, KeyError):
+        old = {}
+    out, miss, t0 = {k: dict(old.get(k) or {}) for k in DEST}, {k: [] for k in DEST}, time.monotonic()
+    for k, (sid, _, la, lo) in DEST.items():
+        for b in sorted(stops, key=int):
+            v = feats.get(b) or {}
+            if v.get("lat") is None or km((v["lat"], v["lon"]), (la, lo)) > MAX_KM or (out[k].get(b) or {}).get("day") == day:
+                continue
+            x = ask(stops[b], sid, [day]) if time.monotonic() - t0 < TIME_BUDGET else None
+            if x:
+                out[k][b] = x
+            else:
+                miss[k].append(b)
+        print(DEST[k][1], len(out[k]), "no answer (previous value kept):", miss[k] or "none", flush=True)
+    meta = {"date": day, "window": "07:00-08:00", "maxKm": MAX_KM, "source": "transport.opendata.ch", "dest": {k: v[1] for k, v in DEST.items()}}
+    with open(PATH + ".tmp", "w") as fh:
+        json.dump({"meta": meta, "t": out}, fh, ensure_ascii=False, separators=(",", ":"))
+    os.replace(PATH + ".tmp", PATH)
+
+
+if __name__ == "__main__":
+    main()

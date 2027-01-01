@@ -585,6 +585,10 @@ Object.assign(window.I18N.en,{"Basel": "Basel", "Luzern": "Lucerne", "Aarau": "A
 Object.assign(window.I18N.fr,{"Basel": "Bâle", "Luzern": "Lucerne", "Aarau": "Aarau"});
 Object.assign(window.I18N.it,{"Basel": "Basilea", "Luzern": "Lucerna", "Aarau": "Aarau"});
 Object.assign(window.I18N.es,{"Basel": "Basilea", "Luzern": "Lucerna", "Aarau": "Aarau"});
+Object.assign(window.I18N.en,{"Olten": "Olten", "Schaffhausen": "Schaffhausen", "Rapperswil": "Rapperswil"});
+Object.assign(window.I18N.fr,{"Olten": "Olten", "Schaffhausen": "Schaffhouse", "Rapperswil": "Rapperswil"});
+Object.assign(window.I18N.it,{"Olten": "Olten", "Schaffhausen": "Sciaffusa", "Rapperswil": "Rapperswil"});
+Object.assign(window.I18N.es,{"Olten": "Olten", "Schaffhausen": "Schaffhausen", "Rapperswil": "Rapperswil"});
 Object.assign(window.I18N.en,{"Neue Miete 4 Zimmer pro Monat, geschätzt, tiefste zuerst. {0} Gemeinden mit BFS-Wert, {1} aus dem Preisniveau geschätzt.": "New rent, 4 rooms, per month, estimated, lowest first. {0} municipalities with an FSO figure, {1} estimated from the price level."});
 Object.assign(window.I18N.fr,{"Neue Miete 4 Zimmer pro Monat, geschätzt, tiefste zuerst. {0} Gemeinden mit BFS-Wert, {1} aus dem Preisniveau geschätzt.": "Nouveau loyer 4 pièces par mois, estimé, le plus bas d’abord. {0} communes avec une valeur de l’OFS, {1} estimées d’après le niveau des prix."});
 Object.assign(window.I18N.it,{"Neue Miete 4 Zimmer pro Monat, geschätzt, tiefste zuerst. {0} Gemeinden mit BFS-Wert, {1} aus dem Preisniveau geschätzt.": "Nuovo affitto 4 locali al mese, stimato, dal più basso. {0} comuni con un valore dell’UST, {1} stimati dal livello dei prezzi."});
