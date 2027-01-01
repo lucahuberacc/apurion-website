@@ -2083,7 +2083,7 @@ function workTimes(b){const m=DATA.m[b],ds=dests().filter(k=>k!=="hb");if(!ds.le
   return "<div class='wide'><small>"+T("Weitere Arbeitsorte")+"</small><table class='wt'><thead><tr><th></th><th>🚆 "+T("ÖV")+"</th><th>🚗 "+T("Auto")+"</th></tr></thead><tbody>"+
     ds.map(k=>"<tr><th>"+esc(T(DSTN[k]))+"</th><td>"+c(k,"pt")+"</td><td>"+c(k,"car")+"</td></tr>").join("")+"</tbody></table></div>"}
 /* Reisezeit: mode = "pt" | "car", für andere Arbeitsorte mit Ziel, z. B. "pt:zug". 0 = Ziel liegt in der Gemeinde. */
-const DSTN={hb:"Zürich HB",win:"Winterthur",apt:"Flughafen Zürich",zug:"Zug",bad:"Baden",aar:"Aarau",bas:"Basel",luz:"Luzern"},DHOME={hb:"261",win:"230",apt:"62",bad:"4021",aar:"4001"};
+const DSTN={hb:"Zürich HB",win:"Winterthur",apt:"Flughafen Zürich",zug:"Zug",bad:"Baden",aar:"Aarau",bas:"Basel",luz:"Luzern",/* nur Stadt in der Nähe (m.nc), kein Ziel der Suche: fehlen in meta.work.dest */olt:"Olten",sha:"Schaffhausen",rap:"Rapperswil"},DHOME={hb:"261",win:"230",apt:"62",bad:"4021",aar:"4001"};
 /* Eingetipptes Ziel (Luca 22.12.2026): jede Gemeinde im Kanton Zürich und im Umkreis von 30 km um Zürich HB, Schlüssel "g"+BFS.
    Reisezeiten vorberechnet (commute_all.py): data/commute/index.json = Liste, data/commute/<BFS>.json = {t:{Gemeinde:[ÖV,Auto]}}, erst bei Bedarf geladen. */
 let CIX=null,CIXP=null;const CT={},DFIX={"261":"hb","230":"win","1711":"zug","4021":"bad"};
@@ -2346,19 +2346,25 @@ function portalLinks(b,t,rent){const off=(NEWS_NAMES&&NEWS_NAMES[b])||DATA.m[b].
   const hg=en?"https://www.homegate.ch/"+(rent?"rent":"buy")+"/"+(t==="efh"?"house":"apartment")+"/city-"+sl+"/matching-list":"https://www.homegate.ch/"+(rent?"mieten":"kaufen")+"/"+hw+"/ort-"+sl+"/trefferliste";
   const is="https://www.immoscout24.ch/en/"+(t==="efh"?"house":"flat")+"/"+(rent?"rent":"buy")+"/city-"+sl;
   const cp="https://"+(LANG==="de"?"www":LANG==="es"?"en":LANG)+".comparis.ch/immobilien/marktplatz/"+sl+"/"+(t==="efh"?"haus":"wohnung")+"/"+(rent?"mieten":"kaufen");
-  return{hg,is,cp}}
+  return{hg,is,cp,nb:neubauLink(b,rent)}}
+/* Neubauprojekte.ch (Wunsch Luca 1.1.2027): sucht nach dem amtlichen Postort («Brugg AG», «Egg b. Zürich»), ein anderer Name ergibt 0 Treffer.
+   Der Postort kommt aus data/plz.json. Solange er fehlt, führt der Link zum ganzen Kanton. */
+function postOrt(b){const r=(PLZ||[]).filter(x=>x.b===String(b));if(!r.length)return null;const c=s=>s.replace(/\s*\(.*?\)|\s+(ZH|AG)$|\s+b\. .*$/g,"").trim().toLowerCase(),g=c(r[0].g),
+    fix={4038:"Nussbaumen AG",4185:"Bözen"}[b]/* Gemeinden ohne gleichnamigen Ort: der grösste bzw. zentrale Ort */;
+  return(r.find(x=>x.o===fix)||r.find(x=>c(x.o)===g)||r.find(x=>c(x.o).includes(g)||g.includes(c(x.o)))||r[0]).o}
+function neubauLink(b,rent){const o=postOrt(b);return"https://www.neubauprojekte.ch/"+(rent?"mieten":"kaufen")+"/?"+(o?"cities="+encodeURIComponent(o)+"&radius=5":"states="+encodeURIComponent(isAgB(String(b))?"Aargau":"Zürich"))+"&offerType="+(rent?"rent":"sale")+"&type=all"}
 /* «Inserate ansehen»: Blatt von unten mit den Portalen, gleich grosse Tasten. Mieten oder kaufen je Sicht der Person. */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ins]");if(b&&Object.hasOwn(DATA.m,b.dataset.ins))portalSheet(b.dataset.ins,b)});
 function portalSheet(b,from){closeSheet();const rent=isRent(S.q),t=rent?"etw":(S.q||DEF).type,n=esc(DATA.m[b].n),h=rent?T("Aktuelle Inserate: Mieten in {0}",n):T("Aktuelle Inserate: {0} in {1}",TL[t],n);
-  const L=()=>{const l=portalLinks(b,t,rent);return[["Homegate",l.hg],["ImmoScout24",l.is],["Comparis",l.cp]]};
+  const L=()=>{const l=portalLinks(b,t,rent);return[["Homegate",l.hg],["ImmoScout24",l.is],["Comparis",l.cp],["Neubauprojekte.ch",l.nb]]};
   const bk=document.createElement("div");bk.className="lback";bk.id="lback";const sh=document.createElement("div");sh.className="lsheet";sh.id="lsheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");sh.setAttribute("aria-labelledby","gph");
   sh.innerHTML="<div class='lgrab'></div><div class='lsh'><b id='gph'>"+h+"</b><button class='lx2' id='lx2' aria-label='"+T("Schliessen")+"'>✕</button></div><div class='gps'>"+
-    L().map(([l,u])=>"<a class='sec' href='"+esc(httpsUrl(u))+"' target='_blank' rel='noopener'>"+l+" ↗</a>").join("")+"</div><details class='sinf'><summary>Info</summary><p>"+T("Comparis zeigt Inserate aus vielen Quellen an einem Ort. Externe Seiten: apurion hat keine Partnerschaft mit den Portalen und übernimmt keine Daten von dort.")+"</p></details>";
+    L().map(([l,u])=>"<a class='sec' href='"+esc(httpsUrl(u))+"' target='_blank' rel='noopener'>"+l+" ↗</a>").join("")+"</div><details class='sinf'><summary>Info</summary><p>"+T("Comparis zeigt Inserate aus vielen Quellen an einem Ort. Externe Seiten: apurion hat keine Partnerschaft mit den Portalen und übernimmt keine Daten von dort.")+"</p><p>"+T("Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.")+"</p></details>";
   document.body.append(bk,sh);requestAnimationFrame(()=>{bk.classList.add("on");sh.classList.add("on")});
   const off=()=>{removeEventListener("keydown",key);removeEventListener("hashchange",off);if(sh.isConnected)closeSheet();if(from&&from.isConnected)from.focus({preventScroll:true})},key=e=>{if(e.key==="Escape")off()};
   addEventListener("keydown",key);addEventListener("hashchange",off);bk.onclick=$("lx2").onclick=off;sh.querySelector(".gps a").focus({preventScroll:true});
   /* amtliche Gemeindenamen für die Links nachladen */
-  if(!NEWS_NAMES)news().then(()=>sh.querySelectorAll(".gps a").forEach((x,i)=>{x.href=httpsUrl(L()[i][1])}))}
+  const neu=()=>sh.querySelectorAll(".gps a").forEach((x,i)=>{x.href=httpsUrl(L()[i][1])});if(!NEWS_NAMES)news().then(neu);if(!PLZ)plzLoad().then(neu)}
 /* Nächster Schritt je Person, auf der Gemeindeseite und in den Favoriten */
 const HERZ="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 20.5s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.700c0 5.600-7.500 10.200-7.500 10.200z'/></svg>";
 const insBtn=b=>"<button type='button' data-ins='"+b+"' aria-haspopup='dialog'>"+Kaufen.icon("lupe")+"<span>"+T("Inserate ansehen")+"</span></button>",
@@ -2614,9 +2620,9 @@ function priceChart(s,pr){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);cons
     (pr?"<p class='hint'>"+T("Gezählt sind die Jahre {0}–{1}. Je mehr Jahre mit genug Verkäufen, desto verlässlicher ist der Preis. Bei höchstens {2} Jahren steht ≈.",HY1-9,HY1,PTHIN)+"</p>":"")+
     "<p class='hint'>"+T("Kleine graue Markierung: Jahr mit zu wenigen Verkäufen, kein veröffentlichter Wert. Jeder Balken ist der Median aller Verkäufe dieses Jahres – die Mischung der verkauften Objekte ändert sich, darum schwanken einzelne Jahre.")+"</p>"+"</details>"}
 /* Lage im Kanton (Luca 01.01.2027: «die Städte referenzieren, die in der Nähe liegen»): Bezug ist eine Stadt in der Nähe, nicht immer Zürich HB.
-   Gewählt aus sieben Städten (CKM), darum nicht «nächste Stadt» genannt: Schaffhausen, Rapperswil und Olten fehlen noch (Einwand Katelyn und Apurion 01.01.2027). Massgebend: am schnellsten mit dem ÖV (m.nc, gleiche Stadt wie bei «Verbindungen pro Stunde»); Luftlinie allein ergäbe über den See Zug statt Zürich für Stäfa.
+   Gewählt aus zehn Städten (CKM), darum nicht «nächste Stadt» genannt; Olten, Schaffhausen und Rapperswil aus city_pt.py (Einwand Katelyn und Apurion 01.01.2027). Massgebend: am schnellsten mit dem ÖV (m.nc, gleiche Stadt wie bei «Verbindungen pro Stunde»); Luftlinie allein ergäbe über den See Zug statt Zürich für Stäfa.
    Ohne ÖV-Angabe die nächste nach Luftlinie. CKM = Lage der Bahnhöfe in km östlich und nördlich von Zürich HB; liegt die Stadt ausserhalb, wird der Kartenausschnitt grösser. */
-const CKM={hb:[0,0],win:[13.8,13.6],zug:[-1.9,-22.8],bad:[-17.5,10.9],aar:[-36.9,1.5],bas:[-71.7,18.8],luz:[-17.3,-36.5]};
+const CKM={hb:[0,0],win:[13.8,13.6],zug:[-1.9,-22.8],bad:[-17.5,10.9],aar:[-36.9,1.5],bas:[-71.7,18.8],luz:[-17.3,-36.5],olt:[-47.7,-2.9],sha:[7,35.6],rap:[20.8,-17]};
 function nearCity(b){const M=DATA.meta.map,m=DATA.m[b],o=M.hb||M.off,c=mCen(b);if(!o||!c||!M.km||isCity(b))return null;
   const P=k=>[o[0]+CKM[k][0]/M.km,o[1]-CKM[k][1]/M.km],km=k=>Math.hypot(c[0]-P(k)[0],c[1]-P(k)[1])*M.km,nc=m.nc&&Object.hasOwn(CKM,m.nc[0])?m.nc:null,
     k=nc?nc[0]:Object.keys(CKM).reduce((x,y)=>km(y)<km(x)?y:x);return{k,min:nc?nc[1]:null,km:Math.max(1,Math.round(km(k))),p:P(k)}}

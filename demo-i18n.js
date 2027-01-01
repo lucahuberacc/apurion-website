@@ -585,6 +585,10 @@ Object.assign(window.I18N.en,{"Basel": "Basel", "Luzern": "Lucerne", "Aarau": "A
 Object.assign(window.I18N.fr,{"Basel": "Bâle", "Luzern": "Lucerne", "Aarau": "Aarau"});
 Object.assign(window.I18N.it,{"Basel": "Basilea", "Luzern": "Lucerna", "Aarau": "Aarau"});
 Object.assign(window.I18N.es,{"Basel": "Basilea", "Luzern": "Lucerna", "Aarau": "Aarau"});
+Object.assign(window.I18N.en,{"Olten": "Olten", "Schaffhausen": "Schaffhausen", "Rapperswil": "Rapperswil"});
+Object.assign(window.I18N.fr,{"Olten": "Olten", "Schaffhausen": "Schaffhouse", "Rapperswil": "Rapperswil"});
+Object.assign(window.I18N.it,{"Olten": "Olten", "Schaffhausen": "Sciaffusa", "Rapperswil": "Rapperswil"});
+Object.assign(window.I18N.es,{"Olten": "Olten", "Schaffhausen": "Schaffhausen", "Rapperswil": "Rapperswil"});
 Object.assign(window.I18N.en,{"Neue Miete 4 Zimmer pro Monat, geschätzt, tiefste zuerst. {0} Gemeinden mit BFS-Wert, {1} aus dem Preisniveau geschätzt.": "New rent, 4 rooms, per month, estimated, lowest first. {0} municipalities with an FSO figure, {1} estimated from the price level."});
 Object.assign(window.I18N.fr,{"Neue Miete 4 Zimmer pro Monat, geschätzt, tiefste zuerst. {0} Gemeinden mit BFS-Wert, {1} aus dem Preisniveau geschätzt.": "Nouveau loyer 4 pièces par mois, estimé, le plus bas d’abord. {0} communes avec une valeur de l’OFS, {1} estimées d’après le niveau des prix."});
 Object.assign(window.I18N.it,{"Neue Miete 4 Zimmer pro Monat, geschätzt, tiefste zuerst. {0} Gemeinden mit BFS-Wert, {1} aus dem Preisniveau geschätzt.": "Nuovo affitto 4 locali al mese, stimato, dal più basso. {0} comuni con un valore dell’UST, {1} stimati dal livello dei prezzi."});
@@ -613,3 +617,7 @@ Object.assign(window.I18N.en,{"Distanz nach {0}": "Distance to {0}", "≈ {0} km
 Object.assign(window.I18N.fr,{"Distanz nach {0}": "Distance jusqu’à {0}", "≈ {0} km Luftlinie": "≈ {0} km à vol d’oiseau"});
 Object.assign(window.I18N.it,{"Distanz nach {0}": "Distanza fino a {0}", "≈ {0} km Luftlinie": "≈ {0} km in linea d’aria"});
 Object.assign(window.I18N.es,{"Distanz nach {0}": "Distancia a {0}", "≈ {0} km Luftlinie": "≈ {0} km en línea recta"});
+Object.assign(window.I18N.en,{"Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.": "Neubauprojekte.ch shows new builds only, including places within 5 km. Some are visible there only with a subscription."});
+Object.assign(window.I18N.fr,{"Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.": "Neubauprojekte.ch montre seulement des constructions neuves, aussi dans un rayon de 5 km. Une partie n’y est visible qu’avec un abonnement."});
+Object.assign(window.I18N.it,{"Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.": "Neubauprojekte.ch mostra solo nuove costruzioni, anche entro un raggio di 5 km. Una parte è visibile solo con un abbonamento."});
+Object.assign(window.I18N.es,{"Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.": "Neubauprojekte.ch muestra solo obra nueva, también en un radio de 5 km. Una parte solo se ve allí con suscripción."});
