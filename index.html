@@ -215,7 +215,11 @@ html[data-foc=afford] #dsec .dblk:not(#db0),html[data-foc=rent] #dsec .dblk:not(
 .loc path{fill:var(--na);stroke:var(--card);stroke-width:2}.loc path.city{fill:color-mix(in srgb,var(--na) 70%,var(--muted))}.loc path.me{fill:var(--accent);stroke:var(--ink);stroke-width:5}
 .loc circle{fill:var(--ink);stroke:var(--card);stroke-width:5}.loc circle.ring{fill:none;stroke:var(--accent);stroke-width:9;opacity:.9;animation:pulse 1.6s ease-out 2}
 @keyframes pulse{0%{opacity:0;stroke-width:30}100%{opacity:.9;stroke-width:9}}@media (prefers-reduced-motion:reduce){.loc circle.ring{animation:none}}.loc small{display:block;color:var(--muted);font-size:.78rem}.loc b{display:block;font-size:1.1rem;margin:2px 0}.loc span{display:block;font-size:.9rem}
+<<<<<<< HEAD
 .m2c .g3{margin:10px 0 8px}.m2c .g3>div{background:var(--na)}.loc .lkey{font-size:.75rem;color:var(--muted);margin-top:8px}.loc .lkey span{display:inline-block;white-space:nowrap;font-size:inherit;margin-right:10px}.lkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px -1px 0}.lkey .k1{background:var(--accent)}.lkey .k2{background:var(--ink);border-radius:50%}
+=======
+.loc #lcity{font-weight:600;hyphens:manual}.loc #lhb{color:var(--muted);font-size:.8rem;margin-top:4px}.loc .lkey{font-size:.75rem;color:var(--muted);margin-top:8px}.loc .lkey span{display:inline-block;white-space:nowrap;font-size:inherit;margin-right:10px}.lkey i{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px -1px 0}.lkey .k1{background:var(--accent)}.lkey .k2{background:var(--ink);border-radius:50%}
+>>>>>>> origin/main
 .nws h3{margin:0 0 .5rem;font-size:1.05rem}.rtt[hidden]{display:none}.nzh{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.nzh:first-child{margin-top:0;padding-top:0;border-top:0}.mtabs{margin:0 0 12px;overflow-x:auto;scrollbar-width:none}.mtabs::-webkit-scrollbar{display:none}.mtabs button{flex:1 0 auto;white-space:nowrap;font-size:.9rem;padding-left:14px;padding-right:14px}.mtabs button[hidden]{display:none}.nic .nhl{font-weight:600;margin:0 0 2px}.nic .ns{margin:0}.nic .ndb{padding:0;font-size:inherit}.ndt{margin-top:6px}.spin.sm{width:20px;height:20px;margin:12px auto}
 .nsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 6px}.nsum div{background:var(--field);border-radius:12px;padding:8px 10px}.nsum b{display:block;font-size:1.2rem}.nsum small{font-size:.72rem;color:var(--muted)}
 .ni{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;align-items:start}.nb{min-width:0}
@@ -2613,20 +2617,23 @@ function priceChart(s,pr){const ys=[];for(let y=2008;y<=2025;y++)ys.push(y);cons
     (PJ?"<p class='hint'>"+T("Heller Balken: Median {0} auf {1} indexiert (BFS-Immobilienpreisindex), noch keine Verkaufszahlen.",PJ.y,IXQ())+"</p>":"")+
     (pr?"<p class='hint'>"+T("Gezählt sind die Jahre {0}–{1}. Je mehr Jahre mit genug Verkäufen, desto verlässlicher ist der Preis. Bei höchstens {2} Jahren steht ≈.",HY1-9,HY1,PTHIN)+"</p>":"")+
     "<p class='hint'>"+T("Kleine graue Markierung: Jahr mit zu wenigen Verkäufen, kein veröffentlichter Wert. Jeder Balken ist der Median aller Verkäufe dieses Jahres – die Mischung der verkauften Objekte ändert sich, darum schwanken einzelne Jahre.")+"</p>"+"</details>"}
-/* Lage im Kanton: kleine Karte mit der Gemeinde hervorgehoben, Zürich HB als Punkt, Luftlinie und Himmelsrichtung */
-function locator(b){const M=DATA.meta.map,n=esc(DATA.m[b].n);
-  return "<div class='card loc'><svg viewBox='-70 -70 "+(M.w+140)+" "+(M.h+140)+"' role='img' aria-label='"+(AG()?T("Karte: Lage von {0} im Kanton {1}",n,T(KTN.ag)):T("Karte: Lage von {0} im Kanton Zürich",n))+"'>"+
-    Object.entries(DATA.shapes).filter(([k])=>k!==b).map(([k,d])=>"<path d='"+d+"'"+(k==="261"?" class='city'":"")+"></path>").join("")+
-    "<path class='me' d='"+DATA.shapes[b]+"'></path>"+(M.hb?"<circle cx='"+M.hb[0]+"' cy='"+M.hb[1]+"' r='16'></circle>":"")+"</svg>"+
-    "<div><small>"+T("Lage im Kanton")+"</small><b id='lpos'>"+n+"</b><span id='ldist'></span><span class='lkey'><span><i class='k1'></i>"+n+"</span>"+(M.hb?" <span><i class='k2'></i>"+T("Zürich HB")+"</span>":"")+"</span></div></div>"}
-function locWire(b){const M=DATA.meta.map,me=document.querySelector(".loc .me");const hb=M.hb||M.off;/* off = Lage von Zürich HB ausserhalb der Karte */if(!me||!hb||!M.km)return;
-  if(isCity(b)){$("ldist").textContent=T("Zürich HB liegt in dieser Gemeinde.");return}
-  const bb=me.getBBox(),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,ring=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  ring.setAttribute("class","ring");ring.setAttribute("cx",cx);ring.setAttribute("cy",cy);ring.setAttribute("r",Math.max(bb.width,bb.height)/2+55);me.parentNode.appendChild(ring);
-  const dx=bb.x+bb.width/2-hb[0],dy=bb.y+bb.height/2-hb[1],km=Math.hypot(dx,dy)*M.km;
-  const dirs=["östlich","nordöstlich","nördlich","nordwestlich","westlich","südwestlich","südlich","südöstlich"],a=Math.atan2(-dy,dx);
-  const d=dirs[(Math.round(a/(Math.PI/4))+8)%8];
-  $("ldist").textContent=T("≈ {0} km {1} von Zürich HB (Luftlinie)",Math.max(1,Math.round(km)),T(d))}
+/* Lage im Kanton (Luca 01.01.2027: «die Städte referenzieren, die in der Nähe liegen»): Bezug ist eine Stadt in der Nähe, nicht immer Zürich HB.
+   Gewählt aus sieben Städten (CKM), darum nicht «nächste Stadt» genannt: Schaffhausen, Rapperswil und Olten fehlen noch (Einwand Katelyn und Apurion 01.01.2027). Massgebend: am schnellsten mit dem ÖV (m.nc, gleiche Stadt wie bei «Verbindungen pro Stunde»); Luftlinie allein ergäbe über den See Zug statt Zürich für Stäfa.
+   Ohne ÖV-Angabe die nächste nach Luftlinie. CKM = Lage der Bahnhöfe in km östlich und nördlich von Zürich HB; liegt die Stadt ausserhalb, wird der Kartenausschnitt grösser. */
+const CKM={hb:[0,0],win:[13.8,13.6],zug:[-1.9,-22.8],bad:[-17.5,10.9],aar:[-36.9,1.5],bas:[-71.7,18.8],luz:[-17.3,-36.5]};
+function nearCity(b){const M=DATA.meta.map,m=DATA.m[b],o=M.hb||M.off,c=mCen(b);if(!o||!c||!M.km||isCity(b))return null;
+  const P=k=>[o[0]+CKM[k][0]/M.km,o[1]-CKM[k][1]/M.km],km=k=>Math.hypot(c[0]-P(k)[0],c[1]-P(k)[1])*M.km,nc=m.nc&&Object.hasOwn(CKM,m.nc[0])?m.nc:null,
+    k=nc?nc[0]:Object.keys(CKM).reduce((x,y)=>km(y)<km(x)?y:x);return{k,min:nc?nc[1]:null,km:Math.max(1,Math.round(km(k))),p:P(k)}}
+function locator(b){const M=DATA.meta.map,m=DATA.m[b],n=esc(m.n),C=nearCity(b),p=C?C.p:M.hb,x0=Math.min(-70,p?p[0]-60:0),y0=Math.min(-70,p?p[1]-60:0),x1=Math.max(M.w+70,p?p[0]+60:0),y1=Math.max(M.h+70,p?p[1]+60:0),name=C?T(DSTN[C.k]):T("Zürich HB"),l=(id,t)=>"<span id='"+id+"'>"+t+"</span>";
+  return "<div class='card loc'><svg viewBox='"+[x0,y0,x1-x0,y1-y0].map(v=>v.toFixed(0)).join(" ")+"' role='img' aria-label='"+(AG()?T("Karte: Lage von {0} im Kanton {1}",n,T(KTN.ag)):T("Karte: Lage von {0} im Kanton Zürich",n))+"'>"+
+    Object.entries(DATA.shapes).filter(([k])=>k!==b).map(([k,d])=>"<path d='"+d+"'"+(k==="261"&&(!C||C.k==="hb")?" class='city'":"")+"></path>").join("")+
+    "<path class='me' d='"+DATA.shapes[b]+"'></path>"+(p?"<circle cx='"+p[0].toFixed(1)+"' cy='"+p[1].toFixed(1)+"' r='24'></circle>":"")+"</svg>"+
+    "<div><small>"+T("Lage im Kanton")+"</small><b id='lpos'>"+n+"</b>"+(C?l("lcity",T(C.min!=null?"Reisezeit nach {0}":"Distanz nach {0}",name))+l("ldist",(C.min!=null?T("{0} Min. mit dem ÖV",C.min)+"<br>":"")+T("≈ {0} km Luftlinie",C.km))+
+      /* Zürich HB bleibt als kleine zweite Angabe */(C.k!=="hb"&&m.pt&&m.pt.min!=null?l("lhb",T("Zürich HB")+": "+T("{0} Min.",m.pt.min)):""):isCity(b)?l("ldist",T("Zürich HB liegt in dieser Gemeinde.")):"")+
+    "<span class='lkey'><span><i class='k1'></i>"+n+"</span>"+(p?" <span><i class='k2'></i>"+name+"</span>":"")+"</span></div></div>"}
+function locWire(){const me=document.querySelector(".loc .me");if(!me)return;
+  const bb=me.getBBox(),ring=document.createElementNS("http://www.w3.org/2000/svg","circle");
+  ring.setAttribute("class","ring");ring.setAttribute("cx",bb.x+bb.width/2);ring.setAttribute("cy",bb.y+bb.height/2);ring.setAttribute("r",Math.max(bb.width,bb.height)/2+55);me.parentNode.insertBefore(ring,me.nextSibling)}
 /* Alltag zu Fuss und Strassenlärm (data/esg.json aus build_esg.py): Anteil der Wohnungen mit Angebot im Umkreis von 800 m Luftlinie; Anteil ab 60 dB(A) am Tag.
    Unter 0.5 % fällt die Kachel weg (OpenStreetMap kann Lücken haben). Bahnlärm fehlt bewusst: Nutzungsbedingungen nicht geklärt. */
 let ESG=null;const esgLoad=()=>ESG||(ESG=fetch("data/esg.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{ESG=null;return null}));
@@ -2771,7 +2778,7 @@ function vDetail(b){const ag=AG(),m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=ren
   /* beide Herzen zeigen denselben Stand, ohne die Seite neu zu zeichnen */
   const sv=()=>{const on=S.saved.includes(b),h=$("sv"),x=$("sv2");h.textContent=on?"♥":"♡";h.setAttribute("aria-pressed",on);h.setAttribute("aria-label",T("Merken"));if(x){x.setAttribute("aria-pressed",on);x.querySelector("span").textContent=on?T("Gemerkt"):Kaufen.t("Merken");x.querySelector("svg").style.fill=on?"currentColor":""}};sv();
   $("sv").onclick=()=>{toggleSave(b);sv()};if($("sv2"))$("sv2").onclick=$("sv").onclick;
-  locWire(b);if(!ag)newsMuni(b);alltag(b,inv);wert(b,t);monat(b,t);Leisten.wire();yieldWire();
+  locWire();if(!ag)newsMuni(b);alltag(b,inv);wert(b,t);monat(b,t);Leisten.wire();yieldWire();
   dropEmpty();
   const pc=document.querySelector(".pchart");if(pc)pc.onclick=e=>{const r=e.target.closest("[data-y]");if(!r)return;pc.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));r.classList.add("on");
     $("pv").textContent=r.dataset.p?T("{0}: ≈ {1} (indexiert)",r.dataset.y,kchf(+r.dataset.p)):r.dataset.v?T("{0}: Median {1}",r.dataset.y,kchf(+r.dataset.v)):T("{0}: keine bestätigten Daten (zu wenige Verkäufe)",r.dataset.y)};
