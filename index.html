@@ -2717,7 +2717,7 @@ function g3(b,q,t,pr){const m=DATA.m[b],M=qm(q),t1=tmin(b,m,M),t2=qm2(q)?tmin(b,
 /* 1:1-Vergleich (Luca 01.01.2027): Ein Median sagt nicht, wie gross die Wohnung ist (Küsnacht typisch 116 m², Winterthur 96 m²). Darum pro m², typische Grösse und derselbe Massstab überall: 100 m².
    Gleiche Werte wie Startseite, Sortierung und «Alle Zahlen» (m2Now, build_m2.py, ag_model.py). Für Häuser gibt es keine Schätzung pro m². */
 const m2Med=()=>qnt(Object.values(DATA.m).map(m=>(m2Now(m)||{}).v).filter(v=>v>0).sort((a,b)=>a-b),.5);
-const m2Line=m=>{const z=m2Now(m);return z?T("{0} pro m², typisch {1} m²",(z.o.k==="city"?"":"≈ ")+"CHF "+num0(z.v),z.o.s):""};
+const m2Line=m=>{const z=m2Now(m);return z?"<span>"+T("{0} pro m²",(z.o.k==="city"?"":"≈ ")+"CHF "+num0(z.v))+"</span> · <span>"+T("typisch {0} m²",z.o.s)+"</span>":""};
 function m2Card(m,t){const z=t==="etw"&&m2Now(m);if(!z)return "";const e=z.o.k!=="city",md=m2Med(),d=Math.round(100*(z.v/md-1)),c=(v,l)=>"<div><b>"+v+"</b><small>"+l+"</small></div>";
   return "<section class='card galt m2c'>"+T2(T("Preis pro m²"),T(d>0?"{0} % über dem Kanton":d<0?"{0} % unter dem Kanton":"Wie im Kanton",Math.abs(d)).replace(" %","\u00a0%"))+"<div class='g3'>"+c((e?"≈\u00a0":"")+"CHF "+num0(z.v),T("pro m²")+EST(e))+c("≈\u00a0"+z.o.s+"\u00a0m²",T("Typische Wohnung"))+c("≈\u00a0"+kchf(z.v*100).replace(/(\d) /,"$1\u00a0"),T("100 m² hier")+EST(1))+"</div>"+
     "<p class='rm'>"+T("Mit 100 m² vergleichst du Orte direkt, weil Wohnungen nicht überall gleich gross sind.")+"</p><details class='sinf'><summary>Info</summary><p>"+T("Der Medianpreis gilt für alle verkauften Wohnungen, egal wie gross. Die Zimmerzahl wird nicht veröffentlicht.")+"</p><p>"+
