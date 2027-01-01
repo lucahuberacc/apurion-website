@@ -1773,10 +1773,13 @@ function envBox(bfs){const e=ESG&&ESG[bfs];if(!e)return "";const ct=+bfs<1000?"z
     row("Homes with road noise of 60 dB(A) or more by day",e.road,ctMed(ESG,"road",ct),"60 dB(A) is the daytime limit in residential zones (65 in mixed zones)")+
     row("Homes with railway noise of 60 dB(A) or more by day",e.rail,ctMed(ESG,"rail",ct))+
     "<p class='sub envsrc'>Heating: federal building register (main heat source, by number of homes; "+Math.round(e.known)+" % of homes with a known source). Noise: federal noise model sonBASE (BAFU), highest value near each residential building. Aircraft noise is not included yet.</p>"}
-function popBox(bfs){const p=POP&&POP[bfs];if(!p)return "";const ct=+bfs<1000?"zh":"ag",cn=ct==="zh"?"Typical Zurich municipality":"Typical Aargau municipality";
+/* Merged since the regional portraits 2021 but same BFS number: the figures still cover the area before the merger. Empty this list when population.json moves to a newer edition (uat/app_bevoelkerung_check.js compares it with data/steuer_ag.json). */
+const POP_MERGED={4139:2023,4021:2024,4095:2026};
+function popBox(bfs){const p=POP&&POP[bfs];if(!p||[p.foreign,p.age65,p.popChg,p.density].every(v=>v==null))return "";const ct=+bfs<1000?"zh":"ag",cn=ct==="zh"?"Typical Zurich municipality":"Typical Aargau municipality";
   const row=(lab,v,u,m)=>v==null?"":"<div class='envrow'><span>"+lab+"</span><b>"+v.toLocaleString("de-CH",{maximumFractionDigits:1})+u+"</b>"+(m!=null?"<small>"+cn+": "+m.toLocaleString("de-CH",{maximumFractionDigits:1})+u+"</small>":"")+"</div>";
   return row("Foreign nationals",p.foreign," %",ctMed(POP,"foreign",ct))+row("Aged 65 and over",p.age65," %",ctMed(POP,"age65",ct))+
     row("Population growth in the 2010s",p.popChg," %",ctMed(POP,"popChg",ct))+row("Residents per km²",p.density,"",ctMed(POP,"density",ct))+
+    (POP_MERGED[bfs]?"<p class='sub envsrc'>Figures cover the area before the "+POP_MERGED[bfs]+" merger.</p>":"")+
     "<p class='sub envsrc'>Federal Statistical Office, regional portraits 2021. Shown for information only – not used in matching or rankings.</p>"}
 
 function infraBox(bfs){const e=ESG&&ESG[bfs],f=e&&e.infra;if(!f)return "";const ct=+bfs<1000?"zh":"ag",cn=ct==="zh"?"Typical Zurich municipality":"Typical Aargau municipality";
