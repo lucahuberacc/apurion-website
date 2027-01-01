@@ -39,7 +39,7 @@ def days_of(d):
 def main():
     load = lambda f: json.load(open(os.path.join(HERE, "data", f)))
     stops = {b: v["sid"] for b, v in load("zh.json")["transit"].items() if v.get("sid") and b != "261"}
-    zh_days = days_of(load("work_pt.json"))
+    zh_stops, zh_days = set(stops), days_of(load("work_pt.json"))
     days = {b: zh_days for b in stops}
     ag = load("ag_work_pt.json")
     stops.update({b: s[0] for b, s in ag["s"].items()})
@@ -61,6 +61,12 @@ def main():
             else:
                 miss[k].append(b)
         print(DEST[k][1], len(out[k]), "no answer (previous value kept):", miss[k] or "none", flush=True)
+    # Values kept from other days (no answer now or earlier) count as stale: a workflow warning, not only the log (Katelyn 01.01.2027)
+    for k in DEST:
+        for kt, bs in (("ZH", zh_stops), ("AG", set(ag["s"]))):
+            n = sum(1 for b, x in out[k].items() if b in bs and x.get("day") not in days[b])
+            if n:
+                print(f"::warning::city_pt {DEST[k][1]} {kt}: {n} values from another day kept (no answer)", flush=True)
     meta = {"date": zh_days[0], "dates": {"ZH": zh_days, "AG": days_of(ag)}, "window": "07:00-08:00", "maxKm": MAX_KM, "source": "transport.opendata.ch", "dest": {k: v[1] for k, v in DEST.items()}}
     with open(PATH + ".tmp", "w") as fh:
         json.dump({"meta": meta, "t": out}, fh, ensure_ascii=False, separators=(",", ":"))

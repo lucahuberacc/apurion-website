@@ -25,7 +25,11 @@ old = {"min": 99, "tr": 1, "ph": 3, "day": "2020-01-07"}
 json.dump({"t": {"olt": {"4271": old, "4289": {**old, "day": AG[0]}}, "rap": {"3": {**old, "day": ZH[1]}, "2": {**old, "day": AG[0]}}}}, open(city_pt.PATH, "w"))
 asked = []
 city_pt.ask = lambda origin, dest, days: asked.append((origin, dest, list(days))) and None
-city_pt.main()
+import contextlib, io
+log = io.StringIO()
+with contextlib.redirect_stdout(log):
+    city_pt.main()
+assert "::warning::city_pt Olten AG: 1 values from another day kept" in log.getvalue() and "::warning::city_pt Rapperswil SG ZH: 1 values" in log.getvalue(), log.getvalue()[-600:]
 t = json.load(open(city_pt.PATH))["t"]
 assert t["olt"] == {"4271": old, "4289": {**old, "day": AG[0]}}, t["olt"]                      # no answer: previous values kept
 assert t["rap"]["3"]["day"] == ZH[1] and t["rap"]["2"]["day"] == AG[0]
