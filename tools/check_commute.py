@@ -16,6 +16,9 @@ Checks:
     "x" (optional) is a list of origin numbers
   - index "p"/"c" equal the number of transit/car times in the file
 
+The subfolder "ag" (times from the Aargau municipalities, commute_ag.py, 1.1.2027) has the same format and the same checks; also
+every entry has a car time from every origin (index "c" = meta.origins), because the page falls back to the car.
+
 Usage: python tools/check_commute.py [folder]   (default data/commute); exit code 1 on errors.
 """
 import json
@@ -102,15 +105,33 @@ def check(base):
     return errs
 
 
+def check_ag(base):
+    """Errors of base/ag, [] if the folder does not exist."""
+    ag = os.path.join(base, "ag")
+    if not os.path.isdir(ag):
+        return []
+    errs = check(ag)
+    try:
+        with open(os.path.join(ag, "index.json"), encoding="utf-8") as fh:
+            idx = json.load(fh)
+        n = idx["meta"]["origins"]
+        for b, e in idx["d"].items():
+            if e.get("c") != n:
+                errs.append(f"index.json $.d.{b}.c: {e.get('c')!r} statt {n} Auto-Zeiten")
+    except Exception as e:  # noqa: BLE001
+        errs.append(f"index.json $: nicht prüfbar ({e!r})")
+    return ["ag/" + e for e in errs]
+
+
 def main():
     base = sys.argv[1] if len(sys.argv) > 1 else os.path.join("data", "commute")
-    errs = check(base)
+    errs = check(base) + check_ag(base)
     if errs:
         print(f"check_commute: {len(errs)} Fehler")
         for e in errs[:200]:
             print("  " + e)
         return 1
-    n = sum(1 for x in os.listdir(base) if x.endswith(".json"))
+    n = sum(1 for _, _, fs in os.walk(base) for x in fs if x.endswith(".json"))
     print(f"check_commute: ok ({n} Dateien)")
     return 0
 
