@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECK = os.path.join(HERE, "check_data.py")
-FILES = ["demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "project_links.json", "news.json", "fin_news.json"]
+FILES = ["demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "project_links.json", "news.json", "fin_news.json", "esg.json"]
 
 
 def run(base):
@@ -168,6 +168,11 @@ def main():
         ("plz BFS-Nr. als Text", lambda b: edit(b, "plz.json", m_plz_bfs)),
         ("plz Ortschaft mit Tag", lambda b: edit(b, "plz.json", m_plz_name)),
         ("demo.json fehlt", lambda b: os.remove(os.path.join(b, "demo.json"))),
+        ("esg.json fehlt", lambda b: os.remove(os.path.join(b, "esg.json"))),
+        ("esg Supermarkt 120 %", lambda b: edit(b, "esg.json", lambda d: d["byBfs"]["261"]["infra"].update(supermarket=120))),
+        ("esg dw 0", lambda b: edit(b, "esg.json", lambda d: d["byBfs"]["261"].update(dw=0))),
+        ("esg Gemeinde fehlt", lambda b: edit(b, "esg.json", lambda d: d["byBfs"].pop("4001"))),
+        ("esg byBfs leer", lambda b: edit(b, "esg.json", lambda d: d.update(byBfs={}))),
     ]
     for name, fn in bad:
         n, code, out = case(name, fn)
