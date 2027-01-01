@@ -9,16 +9,21 @@ from playwright.sync_api import sync_playwright
 URL = "https://swisstaxcalculator.estv.admin.ch/#/taxdata/tax-rates"
 with sync_playwright() as pw:
     b = pw.chromium.launch()
+    fail = 0
     for y in range(2010, 2027):
         for a in range(2):
             p = b.new_context(accept_downloads=True, locale="en-GB", viewport={"width": 1280, "height": 1000}).new_page()
             p.set_default_timeout(45000)
             try:
                 p.goto(URL)
-                p.get_by_role("radio", name="By canton").wait_for(state="attached")
+                p.get_by_text("2026", exact=True).first.wait_for()       # Jahre kommen nach, vorher stürzt die Seite beim Klicken ab
+                p.wait_for_timeout(2000)
                 p.get_by_text("By canton", exact=True).first.click()
-                p.get_by_text("Aargau", exact=True).first.click()
+                p.wait_for_timeout(500)
                 p.get_by_text(str(y), exact=True).first.click()
+                p.wait_for_timeout(500)
+                p.get_by_text("Aargau", exact=True).first.click()
+                p.wait_for_timeout(500)
                 p.get_by_role("button", name="Show tax multipliers").click()
                 with p.expect_download() as d:
                     p.get_by_role("button", name="Export tax multipliers").click()
@@ -41,5 +46,11 @@ with sync_playwright() as pw:
             finally:
                 p.context.close()
             time.sleep(5)
+        else:
+            fail += 1
+            if fail == 2:                                                # nicht weiter anklopfen, wenn es grundsätzlich nicht geht
+                sys.exit("zwei Jahre hintereinander ohne Ergebnis")
+            continue
+        fail = 0
         time.sleep(2)
     b.close()
