@@ -613,3 +613,7 @@ Object.assign(window.I18N.en,{"Distanz nach {0}": "Distance to {0}", "≈ {0} km
 Object.assign(window.I18N.fr,{"Distanz nach {0}": "Distance jusqu’à {0}", "≈ {0} km Luftlinie": "≈ {0} km à vol d’oiseau"});
 Object.assign(window.I18N.it,{"Distanz nach {0}": "Distanza fino a {0}", "≈ {0} km Luftlinie": "≈ {0} km in linea d’aria"});
 Object.assign(window.I18N.es,{"Distanz nach {0}": "Distancia a {0}", "≈ {0} km Luftlinie": "≈ {0} km en línea recta"});
+Object.assign(window.I18N.en,{"Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.": "Neubauprojekte.ch shows new builds only, including places within 5 km. Some are visible there only with a subscription."});
+Object.assign(window.I18N.fr,{"Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.": "Neubauprojekte.ch montre seulement des constructions neuves, aussi dans un rayon de 5 km. Une partie n’y est visible qu’avec un abonnement."});
+Object.assign(window.I18N.it,{"Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.": "Neubauprojekte.ch mostra solo nuove costruzioni, anche entro un raggio di 5 km. Una parte è visibile solo con un abbonamento."});
+Object.assign(window.I18N.es,{"Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.": "Neubauprojekte.ch muestra solo obra nueva, también en un radio de 5 km. Una parte solo se ve allí con suscripción."});
