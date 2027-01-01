@@ -8,6 +8,7 @@ Every estimate carries a flag: m.pe = 1 with ranges in m.rg, m.rent.e = 1. Field
 history, share of Matura. Indices (rents to today) come from demo.json at runtime. No network."""
 import json, os
 
+import build_tax_hist
 from city_pt import candidates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -87,6 +88,7 @@ def main():
     json.dump({"meta": meta, "m": out, "shapes": can["shapes"]}, open(os.path.join(HERE, "data", "demo_ag.json"), "w"),
               ensure_ascii=False, separators=(",", ":"))
     print(len(out), {k: sum(1 for m in out.values() if m.get(k)) for k in ("etw", "efh", "tax", "pt", "car", "w", "nc", "rent", "m2", "ph")})
+    build_tax_hist.build("ag")                                         # Verlauf des Steuerfusses -> data/steuer_ag.json
 
 
 def points(g):

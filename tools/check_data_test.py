@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECK = os.path.join(HERE, "check_data.py")
-FILES = ["demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "project_links.json", "news.json", "fin_news.json", "esg.json"]
+FILES = ["steuer_zh.json", "steuer_ag.json", "demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "project_links.json", "news.json", "fin_news.json", "esg.json"]
 
 
 def run(base):
@@ -52,6 +52,22 @@ def m_tax(d):
 
 def m_ag_est(d):
     del d["m"]["4001"]["pe"]
+
+
+def m_st_last(d):
+    d["m"]["4239"][-1] += 1
+
+
+def m_st_gap(d):
+    d["m"]["131"][5] = None
+
+
+def m_st_tag(d):
+    d["meta"]["med"][0] = "107<b>"
+
+
+def m_st_weg(d):
+    del d["m"]["4001"]
 
 
 def m_ag_tax(d):
@@ -149,6 +165,10 @@ def main():
         ("demo meta.priceYears unvollständig", lambda b: edit(b, "demo.json", m_price_years)),
         ("demo_ag Preis nicht als Schätzung markiert", lambda b: edit(b, "demo_ag.json", m_ag_est)),
         ("demo_ag Steuerfuss mit Tag", lambda b: edit(b, "demo_ag.json", m_ag_tax)),
+        ("Steuerverlauf letzter Wert falsch", lambda b: edit(b, "steuer_ag.json", m_st_last)),
+        ("Steuerverlauf Lücke", lambda b: edit(b, "steuer_zh.json", m_st_gap)),
+        ("Steuerverlauf Median mit Tag", lambda b: edit(b, "steuer_zh.json", m_st_tag)),
+        ("Steuerverlauf Gemeinde fehlt", lambda b: edit(b, "steuer_ag.json", m_st_weg)),
         ("demo_ag fremde Gemeinde", lambda b: edit(b, "demo_ag.json", m_ag_key)),
         ("cantons c.bl.years als Text", lambda b: edit(b, "cantons.json", m_years)),
         ("cantons c.tg.w als Text", lambda b: edit(b, "cantons.json", m_wh)),

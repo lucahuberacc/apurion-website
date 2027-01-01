@@ -373,7 +373,41 @@ def check_esg(f, d):
         err(f, "$.byBfs", f"{len(ids - set(g))} Gemeinden fehlen, {len(set(g) - ids)} unbekannt")
 
 
+def check_steuer(f, d):
+    """data/steuer_zh.json, steuer_ag.json (build_tax_hist.py): gleiche Gemeinden wie auf der Seite, letzter Wert = angezeigter Steuerfuss,
+    Lücken nur am Anfang (Fusion)."""
+    m = d.get("meta") if isinstance(d, dict) else None
+    g = d.get("m") if isinstance(d, dict) else None
+    if not isinstance(m, dict) or not isinstance(g, dict) or not all(is_int(m.get(k)) and 1990 < m[k] < 2100 for k in ("y0", "y1")):
+        err(f, "$", "meta mit y0 und y1 oder m fehlt")
+        return
+    n, ok = m["y1"] - m["y0"] + 1, lambda v: is_num(v) and 30 <= v <= 160
+    for k in ("med", "canton") if "ag" in f else ("med",):
+        if not (isinstance(m.get(k), list) and len(m[k]) == n and all(ok(v) for v in m[k])):
+            err(f, f"$.meta.{k}", f"nicht {n} plausible Werte")
+    for b, l in g.items():
+        if not (isinstance(l, list) and len(l) == n):
+            err(f, f"$.m.{str(b)[:20]}", f"nicht {n} Jahre")
+            continue
+        i = next((i for i, v in enumerate(l) if v is not None), n)
+        if i == n or not all(ok(v) for v in l[i:]):
+            err(f, f"$.m.{str(b)[:20]}", "Lücke nach dem ersten Wert oder kein plausibler Steuerfuss")
+    try:
+        with open(os.path.join(BASE, "demo_ag.json" if "ag" in f else "demo.json"), encoding="utf-8") as fh:
+            demo = json.load(fh)
+        now, year = {b: x.get("tax") for b, x in demo["m"].items()}, demo["meta"]["taxYear"]
+    except Exception:  # noqa: BLE001
+        return   # wird bei demo.json gemeldet
+    if year != m["y1"] or set(now) != set(g):
+        err(f, "$", "letztes Jahr oder Gemeinden passen nicht zur Seite")
+    for b in set(now) & set(g):
+        if isinstance(g[b], list) and g[b] and g[b][-1] != now[b]:
+            err(f, f"$.m.{b}", f"letzter Wert {str(g[b][-1])[:20]} ist nicht der angezeigte {str(now[b])[:20]}")
+
+
 OWN = {
+    "steuer_zh.json": check_steuer,
+    "steuer_ag.json": check_steuer,
     "project_links.json": check_project_links,
     "demo.json": check_demo,
     "demo_ag.json": check_demo_ag,

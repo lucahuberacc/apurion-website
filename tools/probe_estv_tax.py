@@ -1,5 +1,11 @@
 """Steuerfüsse aller Aargauer Gemeinden 2010–2026: offizieller Export der ESTV (Steuerrechner, Grunddaten, Knopf «Export tax multipliers»).
-Ein Aufruf je Jahr, Ausgabe als JSON im Protokoll, schreibt nichts ins Repo. Aufruf: Workflow «probe»."""
+Ein Aufruf je Jahr, Ausgabe als JSON im Protokoll, schreibt nichts ins Repo. Aufruf: Workflow «probe».
+
+Jährlich nachführen (Januar):
+1. data/ag_tax.json auf die neue Liste des Kantons setzen (year, canton, url, m). Das genügt für die Seite: Der Verlauf nimmt dieses Jahr von dort.
+2. Das abgelaufene Jahr in data/ag_tax_hist.json eintragen (m und canton): hier unten range() und das Jahr im Warten auf die Seite erhöhen,
+   Workflow «probe» starten, Zeilen «DATEN» übernehmen ({BFS: [Name, Wert]}). Neue Fusionen beginnen mit ihrem ersten Jahr, nichts zurückrechnen.
+3. python build_demo_ag.py (schreibt auch data/steuer_ag.json), dann python tools/check_data.py."""
 import json, subprocess, sys, time
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright", "openpyxl"], check=True)
 subprocess.run([sys.executable, "-m", "playwright", "install", "--with-deps", "chromium"], check=True, stdout=subprocess.DEVNULL)
