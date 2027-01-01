@@ -3,7 +3,7 @@
 wenn sie vollständig ist und nicht nach einem Teilausfall von Overpass oder einem kaputten Lärmraster aussieht.
 
 Nur Standardbibliothek, damit pr-checks den Selbsttest ohne numpy/rasterio ausführen kann.
-Die Schwellen (mehr als 3 Gemeinden von mindestens 30 % auf 0, bei Lärm 10 %; vorher über 0 und jetzt überall 0; Kantonsmittel mehr als 20 % tiefer) sind
+Die Schwellen (mehr als 3 Gemeinden von mindestens 30 % auf 0, bei Lärm 10 %; vorher über 0 und jetzt überall 0; kleine Anteile: Zahl über 0 und Mittel mindestens die Hälfte; Register: Wohnungen und bekannte Heizungen höchstens 20 % weniger, keine Heizart verschwindet; Kantonsmittel mehr als 20 % tiefer) sind
 Prüfgrenzen gegen Ausfälle, keine fachlichen Werte (Claude Luca, Apurion, Katelyn im Drive, 01.01.2027).
 """
 import json
@@ -18,6 +18,9 @@ DROP_FROM = 30.0
 DROP_FROM_K = {"road": 10.0, "rail": 10.0}   # Lärmanteile sind kleiner (Strasse Ø 22–24 %, Bahn höchstens 12.5 %)
 MEAN_MIN = 5.0            # Kantonsmittel darunter (z. B. Bahnlärm < 1 %) wird nicht verglichen
 MEAN_KEEP = 0.8           # neues Kantonsmittel mindestens 80 % des alten
+LOW_MIN_TOWNS = 10        # kleine Anteile (Mittel < MEAN_MIN, z. B. Bahnlärm): ab so vielen Gemeinden über 0 ...
+LOW_KEEP = 0.5            # ... müssen Zahl der Gemeinden über 0 und Mittel mindestens halb so gross bleiben
+GWR = ("known", "fossil", "heat")
 
 
 def osm_elements(raw):
@@ -104,7 +107,7 @@ def compare(new, old, ids):
                 errs.append(f"{b}: {k} fehlt")
     o = (old or {}).get("byBfs") or {}
     for b in set(o) & set(g):
-        for k in INFRA + NOISE + KM:
+        for k in INFRA + NOISE + KM + GWR:
             if _get(o[b], k) is not None and _get(g[b], k) is None:
                 errs.append(f"{b}: {k} war vorhanden und fehlt jetzt")
     for kt in sorted(set(ids.values())):
@@ -125,6 +128,25 @@ def compare(new, old, ids):
                 errs.append(f"{kt} {k}: vorher Werte über 0, jetzt überall 0")
             if ma >= MEAN_MIN and mn < MEAN_KEEP * ma:
                 errs.append(f"{kt} {k}: Kantonsmittel {ma:.1f} -> {mn:.1f} (mehr als {100 - 100 * MEAN_KEEP:.0f} % tiefer)")
+            pa, pn = sum(1 for a, _ in pairs if a > 0), sum(1 for _, n in pairs if n > 0)
+            if ma < MEAN_MIN and pa >= LOW_MIN_TOWNS and (pn < LOW_KEEP * pa or mn < LOW_KEEP * ma):
+                errs.append(f"{kt} {k}: Gemeinden über 0 {pa} -> {pn}, Mittel {ma:.2f} -> {mn:.2f} (weniger als die Hälfte)")
+        # Gebäude- und Wohnungsregister: Wohnungen, Anteil bekannter Heizungen, Heizarten
+        dwa, dwn = sum(o[b]["dw"] for b in bs), sum(g[b]["dw"] for b in bs)
+        kn = [(o[b].get("known"), g[b].get("known")) for b in bs]
+        ka = sum(a for a, _ in kn if pct(a)) / max(1, len(bs)); kb = sum(n for _, n in kn if pct(n)) / max(1, len(bs))
+        ha = {t for b in bs for t, v in (o[b].get("heat") or {}).items() if v > 0}
+        hn = {t for b in bs for t, v in (g[b].get("heat") or {}).items() if v > 0}
+        hk = [(_get(o[b], "hospitalKm"), _get(g[b], "hospitalKm")) for b in bs]
+        hk = [(a, n) for a, n in hk if a is not None and n is not None]
+        print(f"esg guard {kt} GWR: dwellings {dwa} -> {dwn}, known mean {ka:.1f} -> {kb:.1f}, heating types {sorted(ha)} -> {sorted(hn)}"
+              + (f", hospitalKm mean {sum(a for a, _ in hk) / len(hk):.2f} -> {sum(n for _, n in hk) / len(hk):.2f}" if hk else ""))
+        if bs and dwn < MEAN_KEEP * dwa:
+            errs.append(f"{kt}: Wohnungen {dwa} -> {dwn} (mehr als {100 - 100 * MEAN_KEEP:.0f} % weniger)")
+        if ka >= MEAN_MIN and kb < MEAN_KEEP * ka:
+            errs.append(f"{kt} known: Kantonsmittel {ka:.1f} -> {kb:.1f} (mehr als {100 - 100 * MEAN_KEEP:.0f} % tiefer)")
+        if ha - hn:
+            errs.append(f"{kt}: Heizart fehlt im ganzen Kanton: {sorted(ha - hn)}")
     return errs
 
 

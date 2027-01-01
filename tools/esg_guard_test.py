@@ -70,6 +70,26 @@ check("Bahnlärm überall 0: Abbruch", any("rail" in e for e in G.compare(mut(la
 check("Bahnlärm nur in ZH überall 0: Abbruch", any("ZH rail" in e for e in G.compare(mut(lambda g: [g[b].update(rail=0) for b in zh()]), OLD, IDS)))
 check("Strassenlärm: 4 ZH-Gemeinden von >= 10 % auf 0: Abbruch", any("ZH road" in e for e in G.compare(mut(lambda g: [g[b].update(road=0) for b in sorted((b for b in zh() if 10 <= OLD["byBfs"][b]["road"] < 30), key=lambda b: OLD["byBfs"][b]["road"])[:4]]), OLD, IDS)))
 check("Strassenlärm: 3 ZH-Gemeinden auf 0 bleibt erlaubt", G.compare(mut(lambda g: [g[b].update(road=0) for b in sorted((b for b in zh() if OLD["byBfs"][b]["road"] >= 10), key=lambda b: OLD["byBfs"][b]["road"])[:3]]), OLD, IDS) == [])
+def rail_one(g):
+    for kt, keep in (("ZH", "14"), ("AG", "4044")):
+        for b, k in IDS.items():
+            if k == kt:
+                g[b]["rail"] = 0.1 if b == keep else 0
+
+
+def rail_small_half(g):
+    for kt in ("ZH", "AG"):
+        pos = sorted((b for b, k in IDS.items() if k == kt and OLD["byBfs"][b]["rail"] > 0), key=lambda b: OLD["byBfs"][b]["rail"])
+        for b in pos[len(pos) // 2:]:
+            g[b]["rail"] = 0
+
+
+check("Bahnlärm: nur je eine Gemeinde mit 0.1 % übrig: Abbruch", any("rail" in e for e in G.compare(mut(rail_one), OLD, IDS)))
+check("Bahnlärm: nur die kleinere Hälfte übrig: Abbruch (Mittel)", any("ZH rail" in e for e in G.compare(mut(rail_small_half), OLD, IDS)) and any("AG rail" in e for e in G.compare(mut(rail_small_half), OLD, IDS)))
+check("Register: known = 0 ohne heat und fossil: Abbruch", G.compare(mut(lambda g: [(g[b].update(known=0), g[b].pop("heat", None), g[b].pop("fossil", None)) for b in g]), OLD, IDS) != [])
+check("Register: known fehlt: Abbruch", any("known" in e for e in G.compare(mut(lambda g: [g[b].pop("known") for b in g]), OLD, IDS)))
+check("Register: Wohnungen durch 10: Abbruch", any("Wohnungen" in e for e in G.compare(mut(lambda g: [g[b].update(dw=max(1, g[b]["dw"] // 10)) for b in g]), OLD, IDS)))
+check("Register: Heizart oil fehlt überall: Abbruch", any("Heizart" in e for e in G.compare(mut(lambda g: [g[b].get("heat", {}).pop("oil", None) for b in g]), OLD, IDS)))
 check("Angaben infra fehlen überall (leere Liste): Abbruch", G.compare(mut(lambda g: [g[b].pop("infra") for b in g]), OLD, IDS) != [])
 check("eine Angabe fehlt bei einer Gemeinde: Abbruch", any("kita" in e for e in G.compare(mut(lambda g: g[zh()[0]]["infra"].pop("kita")), OLD, IDS)))
 check("Kanton AG fehlt: Abbruch", any("fehlen" in e for e in G.compare(mut(lambda g: [g.pop(b) for b, k in IDS.items() if k == "AG"]), OLD, IDS)))
