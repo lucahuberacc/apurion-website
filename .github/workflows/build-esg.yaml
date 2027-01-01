@@ -9,7 +9,7 @@ concurrency: data-update
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90   # osm() tries up to 6 times with 400 s each
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,6 +17,8 @@ jobs:
           python-version: "3.12"
       - run: pip install numpy rasterio scipy
       - run: python build_esg.py zh ag
+      - name: Daten prüfen (blockiert, kein continue-on-error)
+        run: python tools/check_data.py
       - name: Commit
         run: |
           git config user.name "apurion-data-bot"

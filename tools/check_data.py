@@ -19,6 +19,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from esg_guard import expected_ids, shape as esg_shape   # noqa: E402
+
 BFS = re.compile(r"^\d{1,5}$")
 YEAR = re.compile(r"^(19|20)\d\d$")
 PER_GDE = ("shapes", "names", "v", "rng", "fx", "efh", "grp", "efh_grp")
@@ -370,6 +373,20 @@ def check_wiki(f, d):
             err(f, f"$.byBfs.{b}", f"kein Artikeltitel: {str(t)[:60]!r}")
 
 
+def check_esg(f, d):
+    """data/esg.json (build_esg.py): Aufbau, Prozentwerte 0–100, dw > 0, genau die Gemeinden von demo.json und demo_ag.json.
+    intlName stammt aus OpenStreetMap (Fremdtext), darum hier ohne «<»-Prüfung; die Seite zeigt ihn nicht."""
+    for e in esg_shape(d):
+        err(f, "$", e)
+    g = d.get("byBfs") if isinstance(d, dict) else None
+    try:
+        ids = set(expected_ids(BASE))
+    except Exception:  # noqa: BLE001
+        return   # demo.json/demo_ag.json fehlen: wird dort gemeldet
+    if isinstance(g, dict) and set(g) != ids:
+        err(f, "$.byBfs", f"{len(ids - set(g))} Gemeinden fehlen, {len(set(g) - ids)} unbekannt")
+
+
 OWN = {
     "wiki.json": check_wiki,
     "project_links.json": check_project_links,
@@ -383,11 +400,15 @@ OWN = {
     "plz.json": check_plz,
     "schools.json": check_schools,
 }
-FOREIGN = {"news.json": check_news, "fin_news.json": None}
+FOREIGN = {"news.json": check_news, "fin_news.json": None, "esg.json": check_esg}
+
+
+BASE = "data"
 
 
 def main():
-    base = sys.argv[1] if len(sys.argv) > 1 else "data"
+    global BASE
+    base = BASE = sys.argv[1] if len(sys.argv) > 1 else "data"
     # Alle JSON-Dateien müssen sich laden lassen
     for name in sorted(os.listdir(base)):
         if not name.endswith(".json"):
