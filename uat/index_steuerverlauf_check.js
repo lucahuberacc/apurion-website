@@ -5,6 +5,8 @@ const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL
 let n=0,f=0;const ok=(c,t)=>{n++;if(!c){f++;console.log('FAIL '+t)}};
 const SAY={de:['Seit 2018: 4 Punkte tiefer','Seit 2012: 4 Punkte tiefer','Steuersenkung'],en:['Since 2018: 4 points lower','Since 2012: 4 points lower','tax cut'],fr:['Depuis 2018 : 4 points de moins','Depuis 2012 : 4 points de moins','baisse d’impôt'],
  it:['Dal 2018: 4 punti in meno','Dal 2012: 4 punti in meno','riduzione delle imposte'],es:['Desde 2018: 4 puntos menos','Desde 2012: 4 puntos menos','bajada de impuestos']};
+const ZU={de:['2020 kam Schinznach-Bad dazu, 2026 Villnachern.','2019 kam Attelwil dazu.','damalige Gebiet'],en:['Schinznach-Bad joined in 2020, Villnachern in 2026.','Attelwil joined in 2019.','area at that time'],fr:['Schinznach-Bad a rejoint la commune en 2020, Villnachern en 2026.','Attelwil a rejoint la commune en 2019.','territoire de l’époque'],
+ it:['Schinznach-Bad si è aggiunto nel 2020, Villnachern nel 2026.','Attelwil si è aggiunto nel 2019.','territorio di allora'],es:['Schinznach-Bad se incorporó en 2020, Villnachern en 2026.','Attelwil se incorporó en 2019.','territorio de entonces']};
 const DE=/(?<![\p{L}])(und|der|die|das|für|ohne|Gemeinde|Gemeinden|Punkte|tiefer|Kanton|Steuerfuss|Verlauf|Quellen|Jahr)(?![\p{L}])/u,low=s=>s.replace(/[\u00a0\u202f]/g,' ');
 (async()=>{const b=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME}:{});
  const open=async(l,w,o={})=>{const c=await b.newContext({viewport:{width:w,height:844},locale:l+'-CH',reducedMotion:'reduce',serviceWorkers:'block',deviceScaleFactor:OUT?2:1}),p=await c.newPage(),err=[];p.on('pageerror',e=>err.push(e.message));p.setDefaultTimeout(10000);
@@ -36,7 +38,12 @@ const DE=/(?<![\p{L}])(und|der|die|das|für|ohne|Gemeinde|Gemeinden|Punkte|tiefe
   if(OUT&&w===390)await p.screenshot({path:`${OUT}/zurzach-${l}.png`});
   /* Zurück schliesst das Blatt */
   await p.goBack();await p.waitForFunction(()=>!document.getElementById('lsheet'));
-  await to('131');await tap();r=await see(p);ok(low(r.t).includes(SAY[l][1])&&!low(r.t).includes(SAY[l][2])&&r.rows['2012'][0]==='108 %'&&r.rows['2026'][0]==='104 %',t+'Adliswil '+r.t.slice(0,200));ok(r.svg&&r.wide<=0&&r.sw<=0&&r.links,t+'Adliswil Layout');
+  /* Eingemeindung: Linie läuft durch, Hinweis direkt beim Trendsatz (über der Grafik), Ring im Jahr; 2014 steht er unter der Grafik */
+  for(const [g,say,ringe,oben] of [['4095',ZU[l][0],2,1],['4281',ZU[l][1],1,1],['4063','2014',1,0]]){await to(g);await tap();r=await see(p);
+   const z=await p.evaluate(()=>{const e=document.querySelector('.stz'),s=document.querySelector('.stc');return{n:document.querySelectorAll('.stz').length,t:e&&e.textContent,top:e&&e.getBoundingClientRect().bottom<=s.getBoundingClientRect().top+1,r:s.querySelectorAll('.stj').length,info:!!(e&&e.closest('details'))}});
+   ok(z.n===1&&z.t.includes(say)&&z.t.includes(ZU[l][2])&&z.r===ringe&&z.top===!!oben&&!z.info,t+g+' Eingemeindung '+JSON.stringify(z));ok(r.aria.includes(say)&&(r.paths[1].match(/M/g)||[]).length===1&&!Object.values(r.rows).some(x=>x[0]==='–'),t+g+' Linie oder Screenreader '+r.aria);
+   ok(r.svg&&r.wide<=0&&r.sw<=0&&r.top>=0,t+g+' Layout');if(OUT&&w===390)await p.screenshot({path:`${OUT}/eingemeindet-${g}-${l}.png`});await p.click('#lx2')}
+  await to('131');await tap();r=await see(p);ok(!await p.$('.stz,.stj'),t+'Adliswil ohne Hinweis');ok(low(r.t).includes(SAY[l][1])&&!low(r.t).includes(SAY[l][2])&&r.rows['2012'][0]==='108 %'&&r.rows['2026'][0]==='104 %',t+'Adliswil '+r.t.slice(0,200));ok(r.svg&&r.wide<=0&&r.sw<=0&&r.links,t+'Adliswil Layout');
   /* Jahr antippen */
   const q=await p.evaluate(()=>{const r=document.querySelector('.stc').getBoundingClientRect();return[r.left+r.width*.1,r.top+r.height/2]});await p.mouse.move(...q);ok(await p.evaluate(()=>document.getElementById('sty').textContent==='2012'&&/108/.test(document.getElementById('stv1').textContent)),t+'Jahr überfahren');await p.mouse.move(5,5);
   if(OUT&&w===390)for(const d of [0,1]){await p.evaluate(d=>document.documentElement.classList.toggle('dark',!!d),d);await p.waitForTimeout(400);await p.screenshot({path:`${OUT}/adliswil-${d?'dunkel':'hell'}-${l}.png`})}

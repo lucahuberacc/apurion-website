@@ -66,6 +66,10 @@ def m_st_tag(d):
     d["meta"]["med"][0] = "107<b>"
 
 
+def m_st_zu(d):
+    d["zu"]["4095"][0][0] = "2020"
+
+
 def m_st_weg(d):
     del d["m"]["4001"]
 
@@ -168,6 +172,7 @@ def main():
         ("Steuerverlauf letzter Wert falsch", lambda b: edit(b, "steuer_ag.json", m_st_last)),
         ("Steuerverlauf Lücke", lambda b: edit(b, "steuer_zh.json", m_st_gap)),
         ("Steuerverlauf Median mit Tag", lambda b: edit(b, "steuer_zh.json", m_st_tag)),
+        ("Steuerverlauf Eingemeindung Jahr als Text", lambda b: edit(b, "steuer_ag.json", m_st_zu)),
         ("Steuerverlauf Gemeinde fehlt", lambda b: edit(b, "steuer_ag.json", m_st_weg)),
         ("demo_ag fremde Gemeinde", lambda b: edit(b, "demo_ag.json", m_ag_key)),
         ("cantons c.bl.years als Text", lambda b: edit(b, "cantons.json", m_years)),

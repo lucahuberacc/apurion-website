@@ -21,6 +21,7 @@ try:
         assert R(tmp, f"steuer_{kt}.json") == R(os.path.join(ROOT, "data"), f"steuer_{kt}.json"), f"steuer_{kt}.json ist nicht aktuell: python build_tax_hist.py"
     d = R(tmp, "steuer_ag.json")
     assert d["m"]["4324"].index(next(v for v in d["m"]["4324"] if v)) == 2022 - d["meta"]["y0"]
+    assert d["zu"]["4095"] == [[2020, "Schinznach-Bad"], [2026, "Villnachern"]] and len(d["zu"]) == 8 and None not in d["m"]["4095"]
     # neues Jahr nur in der Liste des Kantons
     n = R(tmp, "ag_tax.json"); n["year"] += 1
     json.dump(n, open(os.path.join(tmp, "ag_tax.json"), "w"))

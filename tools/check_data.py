@@ -392,6 +392,14 @@ def check_steuer(f, d):
         i = next((i for i, v in enumerate(l) if v is not None), n)
         if i == n or not all(ok(v) for v in l[i:]):
             err(f, f"$.m.{str(b)[:20]}", "Lücke nach dem ersten Wert oder kein plausibler Steuerfuss")
+    zu = d.get("zu", {})
+    bfs_keys(f, zu, "$.zu")
+    if "ag" in f and not zu:
+        err(f, "$.zu", "Eingemeindungen fehlen")
+    for b, l in zu.items() if isinstance(zu, dict) else ():
+        if b not in g or not (isinstance(l, list) and l and all(isinstance(x, list) and len(x) == 2 and is_int(x[0]) and m["y0"] < x[0] <= m["y1"]
+                                                                and isinstance(x[1], str) and x[1].strip() for x in l)):
+            err(f, f"$.zu.{str(b)[:20]}", "erwartet [[Jahr, Gemeinde], ...] einer bekannten Gemeinde")
     try:
         with open(os.path.join(BASE, "demo_ag.json" if "ag" in f else "demo.json"), encoding="utf-8") as fh:
             demo = json.load(fh)
