@@ -23,7 +23,7 @@ function weights(ks){const q=S.q||{},w=q.w&&typeof q.w==="object"?q.w:Array.isAr
 function strong(v,w,ks){const o=[];let way=0;for(const k of ks.filter(k=>w[k]&&v[k]>200/3).sort((a,b)=>w[b]*v[b]-w[a]*v[a])){if(AX[k][1]==="time"&&way++)continue;o.push(k);if(o.length===2)break}return o}
 /* Gemeinsame Rangfolge für Liste und Favoriten: gewichteter Durchschnitt der Lage im Kanton, vollständige Gemeinden zuerst, bei Gleichstand nach Name.
    p = Durchschnitt der vorhandenen Werte (nur Reihenfolge), s = Prozentzahl oder null, miss = gewichtete Achsen ohne Wert. wo = nur gewichtete Achsen rechnen. */
-function fit(bs,t,wo){/* Schulen nur als Achse, wenn gewichtet */const all=SETS[who()].concat(schW(S.q)),u=weights(all),w=u||Object.fromEntries(all.map(k=>[k,1])),ks=wo?all.filter(k=>w[k]):all;
+function fit(bs,t,wo){/* Schulen nur als Achse, wenn gewichtet */const all=SETS[who()].filter(k=>!(AG()&&k==="ry"))/* Aargau: Mietrendite ohne Wertung */.concat(schW(S.q)),u=weights(all),w=u||Object.fromEntries(all.map(k=>[k,1])),ks=wo?all.filter(k=>w[k]):all;
   const R=bs.map(b=>{const v=Object.fromEntries(ks.map(k=>[k,val(b,k,t)])),miss=u?ks.filter(k=>w[k]&&v[k]==null):[];let s=0,g=0;for(const k of ks)if(v[k]!=null){s+=w[k]*v[k];g+=w[k]}
     const p=g?Math.round(s/g*1e9)/1e9:null;return{b,v,p,s:miss.length?null:p,miss}});
   return{ks,w,u:!!u,R:R.sort((a,b)=>(b.s!=null)-(a.s!=null)||(b.p??-1)-(a.p??-1)||DATA.m[a.b].n.localeCompare(DATA.m[b.b].n,"de"))}}
