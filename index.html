@@ -550,6 +550,7 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 <script src="/hypothek.js"></script>
 <script src="/kosten.js"></script>
 <script src="/leisten.js"></script>
+<script src="/rechnung.js"></script>
 <script src="/verkaufen.js"></script>
 <script src="/ratgeber.js"></script>
 <script>
@@ -2248,11 +2249,11 @@ const altBtns=A=>A.length?"<p class='altt'>"+T("So würden Gemeinden passen:")+"
 /* Nächster Schritt: merken, dann vergleichen. Die Leiste erscheint ab zwei Favoriten. */
 function favBar(){const f=$("favbar"),n=S.saved.filter(b=>DATA.m[b]).length;if(!f)return;f.hidden=n<2;$("fvn").textContent=n}
 /* Investieren: Miete und Preis getrennt, jede Zahl mit ihrer Art (Luca 27.12.2026). Geschätzte Miete trägt «≈». */
-function invFacts(x,q){const d=q.type==="etw"?yMap()[x.b]:null,sg=d?null:gShow(x.m,q.type),g=d?d.g:sg?sg.pa:null;
+function invFacts(x,q,tap/* nur auf der Gemeindeseite antippbar: In der Liste ist die ganze Karte schon eine Taste */){const tile=(k,h,cl)=>tap?Rechn.tile(k,x.b,h,cl):"<div"+(cl?" class='"+cl.trim()+"'":"")+">"+h+"</div>";const d=q.type==="etw"?yMap()[x.b]:null,sg=d?null:gShow(x.m,q.type),g=d?d.g:sg?sg.pa:null;
   /* Rechnung sichtbar: Wachstum + Mietrendite = Bruttorendite (Luca 28.12.2026), dieselben Werte wie in Rangliste und Vergleich */
   const y=d?d.y:null,est=!!(d&&d.e);if(y==null&&g==null)return "";
-  const c=(l,v,t,e)=>"<div"+(t||"")+"><b>"+v+"</b><small>"+T(l)+"</small>"+(AG()&&d?agSrc(d):EST(e))+(l==="Mietrendite"?LOWR(x.m):"")+"</div>",k=d?pctl("ret",x.b,"etw","pt"):null;
-  return "<div class='ifx'>"+[g==null?"":"<div><b>"+(sg?gSay(sg,pct1):(g>=0?"+":"")+pct1(g))+"</b><small>"+T("Wachstum")+"</small>"+(sg&&sg.few?"<small class='est'>"+gFrom(sg)+"</small>":"")+"</div>",y==null?"":c("Mietrendite",(est?"≈ ":"")+pct1(y),"",est),d&&g!=null?c("Bruttorendite",(est?"≈ ":"")+pct1(d.t)," class='sum"+(k?ptier(k.p,"hi"):"")+"'",est):""].filter(Boolean).map((z,i,a)=>(i&&a.length>2/* Rechenzeichen nur, wenn die Summe dasteht */?"<i aria-hidden='true'>"+(i===2?"=":"+")+"</i>":"")+z).join("")+"</div>"}
+  const c=(l,v,t,e)=>tile(l==="Mietrendite"?"ry":"total","<b>"+v+"</b><small>"+T(l)+"</small>"+(AG()&&d?agSrc(d):EST(e))+(l==="Mietrendite"?LOWR(x.m):""),t),k=d?pctl("ret",x.b,"etw","pt"):null;
+  return "<div class='ifx'>"+[g==null?"":tile("growth","<b>"+(sg?gSay(sg,pct1):(g>=0?"+":"")+pct1(g))+"</b><small>"+T("Wachstum")+"</small>"+(sg&&sg.few?"<small class='est'>"+gFrom(sg)+"</small>":"")),y==null?"":c("Mietrendite",(est?"≈ ":"")+pct1(y),"",est),d&&g!=null?c("Bruttorendite",(est?"≈ ":"")+pct1(d.t),"sum"+(k?ptier(k.p,"hi"):"")+" ",est):""].filter(Boolean).map((z,i,a)=>(i&&a.length>2/* Rechenzeichen nur, wenn die Summe dasteht */?"<i aria-hidden='true'>"+(i===2?"=":"+")+"</i>":"")+z).join("")+"</div>"}
 /* Aargau: Preise kommen aus einem Modell (ag_model.py), ein Satz für alle Stellen */
 const agModel=()=>T("Preise: Modellschätzung von apurion, keine Verkaufspreise. Das Modell hat aus Zürcher Verkäufen gelernt und nutzt Lage, Reisezeit, Einkommen und Wohnungsbestand. Im Test mit Zürcher Gemeinden lag es typisch {0} % (Wohnungen) und {1} % (Häuser) daneben; im Aargau kann es mehr sein.",DATA.meta.model.etw,DATA.meta.model.efh);
 /* Was ist gemessen, was geschätzt, was angenommen? */
@@ -2403,13 +2404,15 @@ function stChart(D,l,ag,lab,zu){const n=l.length,W=Math.max(240,Math.min(560,inn
   const mid=ag?STX-D.y0:Math.floor((n-1)/2),xs=[0,mid,n-1].map(i=>"<text class='ax' x='"+f(i===n-1?W-1:X(i+.5))+"' y='"+(H-5)+"' text-anchor='"+(i===n-1?"end":"middle")+"'>"+(D.y0+i)+"</text>").join("");
   const mk=ag?"<line class='stx' x1='"+f(X(mid))+"' x2='"+f(X(mid))+"' y1='"+(TM-12)+"' y2='"+(H-B)+"'/><text class='ax' x='"+f(X(mid)+5)+"' y='"+(TM-8)+"'>"+T("Abtausch {0}",STX)+"</text>":"";
   return "<svg class='stc' data-lo='"+lo+"' data-hi='"+hi+"' viewBox='0 0 "+W+" "+H+"' role='img' aria-label=\""+esc(lab)+"\">"+g+xs+mk+"<rect class='stc0' y='"+TM+"' width='"+f((W-L-R)/n)+"' height='"+(H-TM-B)+"'/><path class='stm' d='"+path(D.med)+"'/><path class='stg' d='"+path(l)+"'/>"+zu.map(x=>{const i=x[0]-D.y0;return l[i]==null?"":"<circle class='stj' r='3.5' cx='"+f(X(i))+"' cy='"+f(Y(l[i]))+"'/>"}).join("")+"<circle class='stm0' r='4'/><circle class='stg0' r='5'/></svg>"}
-function stSheet(b,from){closeSheet();const ag=AG(),k=ag?"ag":"zh",m=DATA.m[b],n=esc(m.n),ty=DATA.meta.taxYear,A=(u,t)=>"<a href='"+esc(httpsUrl(u))+"' target='_blank' rel='noopener'>"+t+" ↗</a>";
-  const bk=document.createElement("div");bk.className="lback";bk.id="lback";const sh=document.createElement("div");sh.className="lsheet sts";sh.id="lsheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");sh.setAttribute("aria-labelledby","sth");
-  sh.innerHTML="<div class='lgrab'></div><div class='lsh'><b id='sth'>"+T("Steuerfuss in {0}",n)+"</b><button type='button' class='lx2' id='lx2' aria-label='"+T("Schliessen")+"'>✕</button></div><div class='stn'><b>"+stP(m.tax)+"</b><small>"+ty+"</small><span id='stw'></span></div><div id='stb'><div class='spin sm'></div></div>";
+/* Blatt von unten mit Titel, Fokus bleibt darin; Escape, Hintergrund, ✕ und Zurück schliessen es. Auch für rechnung.js */
+function dlg(cls,title,html,from){closeSheet();const bk=document.createElement("div");bk.className="lback";bk.id="lback";const sh=document.createElement("div");sh.className="lsheet sts "+cls;sh.id="lsheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");sh.setAttribute("aria-labelledby","sth");
+  sh.innerHTML="<div class='lgrab'></div><div class='lsh'><b id='sth'>"+title+"</b><button type='button' class='lx2' id='lx2' aria-label='"+T("Schliessen")+"'>✕</button></div>"+html;
   document.body.append(bk,sh);requestAnimationFrame(()=>{bk.classList.add("on");sh.classList.add("on")});
   const off=()=>{removeEventListener("keydown",key);removeEventListener("hashchange",off);if(sh.isConnected)closeSheet();if(from&&from.isConnected)from.focus({preventScroll:true})},
     key=e=>{if(!sh.isConnected)return off();if(e.key==="Escape")return off();if(e.key!=="Tab")return;/* im Blatt bleiben */const F=[...sh.querySelectorAll("button,summary,a")].filter(x=>x.getClientRects().length),z=F.length-1,i=F.indexOf(document.activeElement);if(i<0||i===(e.shiftKey?0:z)){e.preventDefault();F[e.shiftKey?z:0].focus()}};
-  addEventListener("keydown",key);addEventListener("hashchange",off);bk.onclick=$("lx2").onclick=off;$("lx2").focus({preventScroll:true});
+  addEventListener("keydown",key);addEventListener("hashchange",off);bk.onclick=$("lx2").onclick=off;$("lx2").focus({preventScroll:true});return sh}
+function stSheet(b,from){const ag=AG(),k=ag?"ag":"zh",m=DATA.m[b],n=esc(m.n),ty=DATA.meta.taxYear,A=(u,t)=>"<a href='"+esc(httpsUrl(u))+"' target='_blank' rel='noopener'>"+t+" ↗</a>",
+  sh=dlg("",T("Steuerfuss in {0}",n),"<div class='stn'><b>"+stP(m.tax)+"</b><small>"+ty+"</small><span id='stw'></span></div><div id='stb'><div class='spin sm'></div></div>",from);
   return stLoad(k).then(D=>{if(!sh.isConnected)return;const l=D&&D.of(b),el=$("stb"),i0=l?l.findIndex(v=>v!=null):-1;if(i0<0){el.innerHTML="<p class='rm'>"+T("Der Verlauf ist gerade nicht verfügbar.")+"</p>";return}
     const say=stSay(l,D.y0,ag),z=l.length-1,y=i=>D.y0+i,c=D.kt,x=STX-D.y0,md=T("Mittlere Gemeinde im Kanton"),zu=D.zu(b),zs=stZu(zu),zh=zs?"<p class='rm stz'><i aria-hidden='true'></i>"+esc(zs)+"</p>":"",zo=zu.some(v=>y(Math.max(i0,ag?x:0))<v[0])/* nach dem Startjahr des Vergleichs: direkt beim Trendsatz */;$("stw").textContent=say;
     el.innerHTML=(zo?zh:"")+"<div class='stl0'><b id='sty'></b><span><i class='k1'></i>"+n+" <b id='stv1'></b></span><span><i class='k2'></i>"+md+" <b id='stv2'></b></span></div>"+
@@ -2742,12 +2745,11 @@ function worth(d,b,t){const m=DATA.m[b],pr=m&&latest(m,t),x=d&&d.m&&Object.hasOw
   return{pr,now:x.now,own,loc,locClear:!!(v&&v.s),sgn,f,y:f?d.years[y]:null}}
 const span=([a,z])=>{const M=z>=1e6,f=v=>M?(v/1e6).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(v/1e4)*10;return f(a)+"–"+f(z)+(M?" "+T("Mio."):"k")};
 function wert(b,t){if(isRent(S.q))return;fcLoad().then(d=>{const el=$("wert"),w=worth(d,b,t);if(!el||!w||location.hash!=="#gemeinde/"+b||isRent(S.q))return;
-  const c=(v,l,n)=>"<div><b>"+v+"</b><small>"+l+"</small>"+(n?EST(1):"")+"</div>",pc=x=>Math.round(Math.abs(x)*100),say=(x,cl)=>!cl||!pc(x)?T("nicht eindeutig"):T(x<0?"{0} % unter":"{0} % über",pc(x));
+  const c=(k,v,l,n)=>Rechn.tile(k,b,"<b>"+v+"</b><small>"+l+"</small>"+(n?EST(1):"")),pc=x=>Math.round(Math.abs(x)*100),say=(x,cl)=>!cl||!pc(x)?T("nicht eindeutig"):T(x<0?"{0} % unter":"{0} % über",pc(x));
   el.innerHTML="<section class='card galt wrt'>"+T2(T(w.sgn<0?"Unter dem Modellwert":w.sgn>0?"Über dem Modellwert":"Nahe am Modellwert"),w.sgn?T("Um {0} %",pc(w.own)):"")+
-    "<div class='g3'>"+c(pNow(w.pr).replace("≈ ","≈\u00a0"),T("Preis heute"))+c("≈\u00a0"+kchf(w.now),T("Modellwert"),1)+(w.f?c(span(w.f),T("Im Jahr {0}",w.y),1):"")+"</div>"+
+    "<div class='g3'>"+c("price",pNow(w.pr).replace("≈ ","≈\u00a0"),T("Preis heute"))+c("mw","≈\u00a0"+kchf(w.now),T("Modellwert"),1)+(w.f?c("mb",span(w.f),T("Im Jahr {0}",w.y),1):"")+"</div>"+
     "<details class='sinf'><summary>Info</summary><ul><li>"+T("Eigene Preisgeschichte")+": <b>"+say(w.own,Math.abs(w.own)>=.1)+"</b></li>"+(w.loc==null?"":"<li>"+T("Steuern und Lage")+": <b>"+say(w.loc,w.locClear)+"</b></li>")+"</ul>"+
-    (w.sgn?"<p>"+T("Solche Abweichungen haben sich in den letzten Jahren meist wieder ausgeglichen.")+"</p>":"")+"<p>"+T("Preis heute: mittlerer Preis der letzten Verkäufe, auf heute gerechnet. Modellwert: Preisniveau der Gemeinde über acht Jahre, auf heute gerechnet.")+"</p>"+
-    (w.f?"<p>"+T("Im Jahr {0}: Annahme mit Spanne, keine Vorhersage. Die Preise können auch ausserhalb liegen.",w.y)+"</p>":"")+"<p>"+T("Gilt für die Gemeinde, nicht für eine einzelne Wohnung. Keine Anlageberatung.")+"</p></details></section>";el.hidden=false;
+    (w.sgn?"<p>"+T("Solche Abweichungen haben sich in den letzten Jahren meist wieder ausgeglichen.")+"</p>":"")+"<p>"+T("Gilt für die Gemeinde, nicht für eine einzelne Wohnung. Keine Anlageberatung.")+"</p></details></section>";el.hidden=false;
   const z=document.querySelector(".nzml");if(z)z.hidden=true})}
 /* Kaufen und Mieten pro Monat (Luca 29.12.2026, Freigabe im Projekt). Gleiche Regeln wie die Tragbarkeit (maxPrice): 20 % Eigenkapital, 1 % Unterhalt, Teil über ⅔ in 15 Jahren.
    Zins = Richtsatz 10 Jahre wie im Zins-Ticker, Belastungsprobe 5 %. Miete = neue Miete (rentCHF), darum nur Gemeinden mit BFS-Miete und nur Wohnungen; nicht für Mieter (kein Kaufpreis) und nicht beim Vermieten.
@@ -2768,13 +2770,11 @@ const mkInfo=x=>[T("Hypothekarzins: {0}, Richtsatz für 10 Jahre (Median, SNB, {
   T("Nicht eingerechnet: Heiz- und Nebenkosten, Steuern, Kaufkosten, Zinsen auf dem Eigenkapital und Preisänderungen. Modellrechnung, keine Hypothekar- oder Finanzberatung.")];
 function monat(b,t){if(!mkOn(t))return;rateData().then(R=>{const el=$("monat"),x=mkCalc(b,R),m=DATA.m[b];if(!el||location.hash!=="#gemeinde/"+b||!mkOn(t))return;
   if(!x){if(m&&latest(m,"etw")&&!rentCHF(m)&&mkRate(R)){el.innerHTML="<p class='rm mkn'>"+T("Kosten pro Monat: Für diese Gemeinde gibt es keine BFS-Miete.")+"</p>";el.hidden=false}return}
-  const c=(v,l,z)=>"<div><b>≈\u00a0"+mkC(v)+"</b><small>"+l+"</small>"+EST(1)+(z||"")+"</div>",tr=(l,a,z,k)=>"<tr"+(k?" class='mks'":"")+"><th scope='row'>"+l+"</th><td>"+num0(a)+"</td><td>"+num0(z)+"</td></tr>";
+  const c=(k,v,l,z)=>Rechn.tile(k,b,"<b>≈\u00a0"+mkC(v)+"</b><small>"+l+"</small>"+EST(1)+(z||""));
   el.innerHTML="<section class='card galt mkc'>"+T2(T("Kosten pro Monat"),x.same?T("Etwa gleich viel, inklusive {0} Abzahlung",mkC(x.am)):T(x.d>0?"Kaufen {0} mehr, inklusive {1} Abzahlung":"Kaufen {0} weniger, inklusive {1} Abzahlung",mkC(Math.abs(x.d)),mkC(x.am)))+
-    "<div class='g3'>"+c(x.buy,T("Kaufen|Monat"))+c(x.rent,T("Mieten|Monat"),LOWR(m))+c(x.stress,T("Kaufen bei 5 % Zins"))+"</div>"+
+    "<div class='g3'>"+c("buy",x.buy,T("Kaufen|Monat"))+c("rent",x.rent,T("Mieten|Monat"),LOWR(m))+c("stress",x.stress,T("Kaufen bei 5 % Zins"))+"</div>"+
     "<p class='rm'>"+T("Selbst bewohnt, 20 % Eigenkapital. Die Abzahlung senkt deine Hypothek.")+"</p>"+
-    "<details class='sinf'><summary>Info</summary><table class='mkt'><thead><tr><th scope='col'>"+T("CHF pro Monat")+"</th><th scope='col'>"+mkP(x.rate)+"</th><th scope='col'>"+mkP(MKS*100)+"</th></tr></thead><tbody>"+
-      tr(T("Zins"),x.z,x.zs)+tr(T("Unterhalt"),x.up,x.up)+tr(T("Amortisation"),x.am,x.am)+tr(T("Zusammen"),x.buy,x.stress,1)+"</tbody></table>"+
-      "<p>"+T("Kaufpreis {0}, Hypothek {1}.","≈\u00a0"+kchf(x.P),kchf(x.M))+"</p>"+mkInfo(x).map(z=>"<p>"+z+"</p>").join("")+"</details><a class='hyln' href='#hypothek'>"+Hypo.t("SARON und fest vergleichen")+" ›</a></section>";el.hidden=false})}
+    "<details class='sinf'><summary>Info</summary>"+/* Rechenweg und Zins stehen im Blatt der Kacheln (rechnung.js) */mkInfo(x).slice(2).map(z=>"<p>"+z+"</p>").join("")+"</details><a class='hyln' href='#hypothek'>"+Hypo.t("SARON und fest vergleichen")+" ›</a></section>";el.hidden=false})}
 /* Dieselbe Rechnung nebeneinander in den Favoriten */
 function monatFav(ids,t){if(!mkOn(t))return;const tb=document.querySelector(".cmpx tbody");rateData().then(R=>{if(!tb||!tb.isConnected||!mkOn(t))return;const X=ids.map(b=>mkCalc(b,R)),x0=X.find(Boolean);if(!x0)return;
   const row=(l,k)=>"<tr class='mkr'><th scope='row'>"+l+"</th>"+X.map((x,i)=>"<td>"+(x?"≈\u00a0"+mkC(x[k])+(k==="rent"?LOWR(DATA.m[ids[i]]):""):"–")+"</td>").join("")+"</tr>";
@@ -2783,28 +2783,26 @@ function monatFav(ids,t){if(!mkOn(t))return;const tb=document.querySelector(".cm
   const i=$("mkfi");if(i)i.innerHTML=mkInfo(x0).map(z=>"<p>"+z+"</p>").join("")})}
 /* Drei Kennzahlen, gleich gross: Mieter Miete, Weg, Steuerfuss · Selbst wohnen Preis, Weg, Steuerfuss · Investieren Preis, Mietrendite, Wachstum */
 function g3(b,q,t,pr){const m=DATA.m[b],M=qm(q),t1=tmin(b,m,M),t2=qm2(q)?tmin(b,m,qm2(q)):null,K=Kaufen.t;
-  const c=(i,v,l)=>"<div>"+Kaufen.icon(i)+"<b>"+v+"</b><small>"+l+"</small></div>",price=pr?c("tag",pNow(pr).replace("≈ ","≈\u00a0").replace(/ (?=[^\d\s]\S*$)/,"\u00a0"),T("Preis heute")+" · "+TL[t]+EST(pr.e)):"";
-  const two=qm2(q)?tMean(t1,t2):null,way=qm2(q)?(two==null?"":c(q.mode==="car"?"auto":"bahn","Ø "+T("{0} Min.",Math.round(two)),K("Reisezeit"))):t1==null?"":c(q.mode==="car"?"auto":"bahn",tlab(b,t1,M),K("Reisezeit")+" · "+dShort(q.dest||"hb"));
+  const c=(i,v,l,k)=>{const h=Kaufen.icon(i)+"<b>"+v+"</b><small>"+l+"</small>";return k?Rechn.tile(k,b,h):"<div>"+h+"</div>"},price=pr?c("tag",pNow(pr).replace("≈ ","≈\u00a0").replace(/ (?=[^\d\s]\S*$)/,"\u00a0"),T("Preis heute")+" · "+TL[t]+EST(pr.e),"price"):"";
+  const two=qm2(q)?tMean(t1,t2):null,way=qm2(q)?(two==null?"":c(q.mode==="car"?"auto":"bahn","Ø "+T("{0} Min.",Math.round(two)),K("Reisezeit"),"way")):t1==null?"":c(q.mode==="car"?"auto":"bahn",tlab(b,t1,M),K("Reisezeit")+" · "+dShort(q.dest||"hb"),atDest(b,M)?"":"way");
   const tax=m.tax!=null?c("steuer",m.tax+" %",K("Steuerfuss")).replace("<div>","<div class='stb'><button type='button' data-stv='"+b+"' aria-haspopup='dialog'>").replace("</div>","<em>"+T("Verlauf|Steuerfuss")+"<i aria-hidden='true'> ›</i></em></button></div>"):"";let F;
-  if(q.path==="inv"){const d=t==="etw"?yMap()[b]:null,sg=d?null:gShow(m,t),g=d?d.g:sg?sg.pa:null;F=[price,d&&d.y>0?c("coin",(d.e?"≈ ":"")+pct1(d.y),T("Mietrendite")+(AG()?agSrc(d):"")+LOWR(m)):"",g==null?AG()?way:"":c("trend",sg?gSay(sg,pct1).replace("≈ ","≈\u00a0"):(g>=0?"+":"")+pct1(g),T("Wachstum")+(sg&&sg.few?"<br>"+gFrom(sg):""))]}
-  else F=[isRent(q)?rentCHF(m)==null?"":c("key",rentTxt(m).replace("≈ ","≈\u00a0"),T("Neue Miete")+" · "+T("4 Zimmer")+EST(1)+LOWR(m)):price,way,tax];
+  if(q.path==="inv"){const d=t==="etw"?yMap()[b]:null,sg=d?null:gShow(m,t),g=d?d.g:sg?sg.pa:null;F=[price,d&&d.y>0?c("coin",(d.e?"≈ ":"")+pct1(d.y),T("Mietrendite")+(AG()?agSrc(d):"")+LOWR(m),"ry"):"",g==null?AG()?way:"":c("trend",sg?gSay(sg,pct1).replace("≈ ","≈\u00a0"):(g>=0?"+":"")+pct1(g),T("Wachstum")+(sg&&sg.few?"<br>"+gFrom(sg):""),"growth")]}
+  else F=[isRent(q)?rentCHF(m)==null?"":c("key",rentTxt(m).replace("≈ ","≈\u00a0"),T("Neue Miete")+" · "+T("4 Zimmer")+EST(1)+LOWR(m),"rent"):price,way,tax];
   F=F.filter(Boolean);return F.length?"<div class='g3'>"+F.join("")+"</div>":""}
 /* 1:1-Vergleich (Luca 01.01.2027): Ein Median sagt nicht, wie gross die Wohnung ist (Küsnacht typisch 116 m², Winterthur 96 m²). Darum pro m², typische Grösse und derselbe Massstab überall: 100 m².
    Gleiche Werte wie Startseite, Sortierung und «Alle Zahlen» (m2Now, build_m2.py, ag_model.py). Für Häuser gibt es keine Schätzung pro m². */
 const m2Med=()=>qnt(Object.values(DATA.m).map(m=>(m2Now(m)||{}).v).filter(v=>v>0).sort((a,b)=>a-b),.5);
 const m2Line=m=>{const z=m2Now(m);return z?"<span>"+T("{0} pro m²",(z.o.k==="city"?"":"≈ ")+"CHF "+num0(z.v))+"</span> · <span>"+T("typisch {0} m²",z.o.s)+"</span>":""};
-function m2Card(m,t){const z=t==="etw"&&m2Now(m);if(!z)return "";const e=z.o.k!=="city",md=m2Med(),d=Math.round(100*(z.v/md-1)),c=(v,l)=>"<div><b>"+v+"</b><small>"+l+"</small></div>";
-  return "<section class='card galt m2c'>"+T2(T("Preis pro m²"),T(d>0?"{0} % über der mittleren Gemeinde":d<0?"{0} % unter der mittleren Gemeinde":"Wie die mittlere Gemeinde",Math.abs(d)).replace(" %","\u00a0%"))+"<div class='g3'>"+c((e?"≈\u00a0":"")+"CHF "+num0(z.v),T("pro m²")+EST(e))+c("≈\u00a0"+z.o.s+"\u00a0m²",T("Typische Wohnung"))+c("≈\u00a0"+kchf(z.v*100).replace(/(\d) /,"$1\u00a0"),T("100 m² hier")+EST(1))+"</div>"+
-    "<p class='rm'>"+T("Mit 100 m² vergleichst du Orte direkt, weil Wohnungen nicht überall gleich gross sind.")+"</p><details class='sinf'><summary>Info</summary>"+(AG()?""/* Aargau: Modellpreis, kein Median von Verkäufen */:"<p>"+T("Der Medianpreis gilt für alle verkauften Wohnungen, egal wie gross. Die Zimmerzahl wird nicht veröffentlicht.")+"</p>")+"<p>"+
-    (AG()?T("Geschätzter Preis ÷ typische Grösse einer Wohnung hier ({0} m²).",z.o.s)+" "+agModel():e?T("Typische Grösse: Median der Wohnungen in Häusern ab 3 Wohnungen, gebaut ab {0} (Gebäude- und Wohnungsregister). Preis pro m²: Mittel {1}, darum nicht genau Preis ÷ Grösse.",(DATA.meta.m2||{}).newFrom||2000,yrs(z.ys)):T("Gemessen: Median der verkauften Wohnungen {0}, Statistik Stadt Zürich.",z.ys[0])+" "+T("Die typische Grösse ist gerechnet: Medianpreis pro Wohnung ÷ Medianpreis pro m²."))+"</p><p>"+T("100 m² sind ein Rechenwert zum Vergleichen, kein Preis einer bestimmten Wohnung.")+"</p><p>"+
-    T("Vergleich mit dem mittleren Preis pro m² aller Gemeinden im Kanton mit Angabe: CHF {0}.",num0(md))+" "+T("Grosse Wohnungen kosten pro m² oft etwas weniger als kleine.")+"</p></details></section>"}
+function m2Card(m,t){const z=t==="etw"&&m2Now(m);if(!z)return "";const e=z.o.k!=="city",md=m2Med(),d=Math.round(100*(z.v/md-1)),b=Object.keys(DATA.m).find(k=>DATA.m[k]===m),c=(k,v,l)=>Rechn.tile(k,b,"<b>"+v+"</b><small>"+l+"</small>");
+  return "<section class='card galt m2c'>"+T2(T("Preis pro m²"),T(d>0?"{0} % über der mittleren Gemeinde":d<0?"{0} % unter der mittleren Gemeinde":"Wie die mittlere Gemeinde",Math.abs(d)).replace(" %","\u00a0%"))+"<div class='g3'>"+c("m2",(e?"≈\u00a0":"")+"CHF "+num0(z.v),T("pro m²")+EST(e))+c("size","≈\u00a0"+z.o.s+"\u00a0m²",T("Typische Wohnung"))+c("m100","≈\u00a0"+kchf(z.v*100).replace(/(\d) /,"$1\u00a0"),T("100 m² hier")+EST(1))+"</div>"+
+    "<p class='rm'>"+T("Mit 100 m² vergleichst du Orte direkt, weil Wohnungen nicht überall gleich gross sind.")+"</p><details class='sinf'><summary>Info</summary>"+(AG()?""/* Aargau: Modellpreis, kein Median von Verkäufen */:"<p>"+T("Der Medianpreis gilt für alle verkauften Wohnungen, egal wie gross. Die Zimmerzahl wird nicht veröffentlicht.")+"</p>")+"<p>"+/* Rechenweg im Blatt der Kacheln (rechnung.js) */T("Vergleich mit dem mittleren Preis pro m² aller Gemeinden im Kanton mit Angabe: CHF {0}.",num0(md))+" "+T("Grosse Wohnungen kosten pro m² oft etwas weniger als kleine.")+"</p></details></section>"}
 /* Aargau statt Preisverlauf: ein geschätzter Preis mit Spanne, gleich gebaut wie die Skala im Kantonsvergleich, aber neutral gefärbt */
 function agCard(m,t,pr){const g=m.rg&&m.rg[t];if(!pr||!g)return "";const x=Math.max(2,Math.min(98,100*(pr.v-g[0])/((g[1]-g[0])||1)));
   return "<section class='card galt agc'>"+T2(T("Geschätzter Preis"),TL[t])+"<div class='kv'><div class='wide'><b>"+pNow(pr)+"</b><div class='psc'><div class='psb'><i style='left:"+x.toFixed(1)+"%'></i></div><div class='psl'><span>"+kchf(g[0])+"</span><span>"+kchf(g[1])+"</span></div></div></div></div>"+
     "<p class='rm'>"+T("In diesem Bereich liegt der typische Preis vermutlich. Im Aargau werden keine Verkaufspreise je Gemeinde veröffentlicht.")+"</p><details class='sinf'><summary>Info</summary><p>"+agModel()+"</p><p>"+T("Die Spanne gilt für den Median, nicht für eine einzelne Wohnung. Keine Anlageberatung.")+"</p></details></section>"}
 function vDetail(b){const ag=AG(),m=DATA.m[b],q=S.q||DEF,rent=isRent(S.q),rn=rent?rentCHF(m):null,t=q.type,pr=latest(m,t),la=lastAny(m,t),P=S.q?qPm(S.q,b):null,gs=gShow(m,t);
   setTop(...from()||(S.q?["liste","Liste"]:["","Start"]));
-  const inv=q.path==="inv",sum=inv?invFacts({b,m},q):"";
+  const inv=q.path==="inv",sum=inv?invFacts({b,m},q,1):"";
   const est=!rent&&!!(pr&&pr.e),may=est&&mayOver(m,t,pr,P),K=Kaufen.t;
   const fit=prev()==="kosten"?""/* der Kostenvergleich kennt kein Budget */:rent?(rn==null?"":rn<q.rmax?"✓ "+T("{0} unter deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(q.rmax-rn))):rn===q.rmax?"✓ "+T("Im Budget"):T("{0} über deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(rn-q.rmax)))):P&&pr&&(qFit(S.q,b,pr.v)||pr.v>P)?(qFit(S.q,b,pr.v)?(may?"":"✓ ")+(est?K("Geschätzt {0} unter deinem Budget",kchf(P-pr.v)):T("{0} unter deinem Budget",kchf(P-pr.v)))+(may?". "+K("Preis kann auch darüber liegen")+".":""):est?K("Geschätzt {0} über deinem Budget",kchf(pr.v-P)):T("{0} über deinem Budget",kchf(pr.v-P))):"",
     ok=fit[0]==="✓",line=may&&fit&&qFit(S.q,b,pr.v)?K("Geschätzt im Preisrahmen")+". "+K("Preis kann auch darüber liegen")+".":rent||!ok?fit:"✓ "+(est?K("Geschätzt im Preisrahmen"):T("Im Preisrahmen"));

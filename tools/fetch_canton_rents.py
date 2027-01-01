@@ -4,7 +4,9 @@ Source: BFS, «Durchschnittlicher Mietpreis in Franken nach Zimmerzahl und Kanto
 asset 36398431, XLSX, years 2000, 2003, 2010–2024. Licence OPEN-BY: free use, source must be cited.
 Existing tenancies (Bestandesmieten), net rent without service charges, survey estimate.
 
-Writes data/rents_canton.json {src, url, asset, years: {YYYY: {"total": CHF, "r4": CHF}}} for canton Zurich.
+Writes data/rents_canton.json {src, url, asset, years: {YYYY: {"total": CHF, "r4": CHF}}} for canton Zurich, plus
+"cantons": {YYYY: {canton: CHF}}, the 4-room average of every canton shown on the site and of Switzerland ("ch"),
+for the newest years (comparison in rechnung.js).
 The script is defensive: it prints the sheet layout and keeps the previous file when parsing fails.
 BFS gives a new asset number when a new edition appears; the old URL keeps the old edition, so ASSET must be
 updated by hand once a year (the asset page says «neuere Version»)."""
@@ -14,6 +16,10 @@ ASSET = "36398431"
 URL = f"https://dam-api.bfs.admin.ch/hub/api/dam/assets/{ASSET}/master"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "rents_canton.json")
 UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"}
+
+
+CANTONS = {"zh": "Zürich", "ag": "Aargau", "bl": "Basel-Landschaft", "ge": "Genf", "tg": "Thurgau", "ch": "Schweiz"}
+CANTONS_FROM = 2023                       # year of the municipal rents (meta.rent.period) and later
 
 
 def num(v):
@@ -26,7 +32,7 @@ def num(v):
 
 
 def parse(wb):
-    years = {}
+    years, cantons = {}, {}
     for ws in wb.worksheets:
         rows = [list(r) for r in ws.iter_rows(values_only=True)]
         print("SHEET", repr(ws.title), "rows", len(rows))
@@ -59,7 +65,12 @@ def parse(wb):
         if tot:
             years[yr] = {"total": round(tot), **({"r4": round(v4)} if v4 else {})}
             print("  ->", yr, years[yr])
-    return years
+        if r4 is not None and int(yr) >= CANTONS_FROM:
+            by = {str(r[0] or "").strip(): num(r[r4]) for r in rows[hdr + 1:] if r}
+            row = {k: round(by[n]) for k, n in CANTONS.items() if by.get(n)}
+            if len(row) == len(CANTONS):
+                cantons[yr] = row
+    return years, cantons
 
 
 def main():
@@ -69,12 +80,14 @@ def main():
         sys.exit("openpyxl missing")
     raw = urllib.request.urlopen(urllib.request.Request(URL, headers=UA), timeout=120).read()
     wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
-    years = parse(wb)
+    years, cantons = parse(wb)
     if len(years) < 5:
         sys.exit(f"too few years parsed ({len(years)}), keeping the previous file")
+    if not cantons:
+        sys.exit("no canton comparison parsed, keeping the previous file")
     json.dump({"src": "BFS, Strukturerhebung: durchschnittlicher monatlicher Nettomietpreis nach Kanton (je-d-09.03.03.01)",
                "url": f"https://www.bfs.admin.ch/asset/de/{ASSET}", "asset": ASSET, "canton": "ZH",
-               "years": dict(sorted(years.items()))}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+               "years": dict(sorted(years.items())), "cantons": dict(sorted(cantons.items()))}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("written", OUT, sorted(years))
 
 
