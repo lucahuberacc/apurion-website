@@ -3,16 +3,18 @@
 favourites work with the same code. -> data/demo_ag.json {"meta", "m", "shapes"}
 
 Official: tax multipliers (canton, data/ag_tax.json), 4-room rents of 13 towns (BFS, data/rents_ag.json), travel times
-(timetable data/ag_work_pt.json, OpenStreetMap data/car_times.json). Estimated: all prices and the other rents (ag_model.py).
+(timetable data/ag_work_pt.json and data/city_pt.json, OpenStreetMap data/car_times.json). Estimated: all prices and the other rents (ag_model.py).
 Every estimate carries a flag: m.pe = 1 with ranges in m.rg, m.rent.e = 1. Fields without data stay away: growth, price
 history, share of Matura. Indices (rents to today) come from demo.json at runtime. No network."""
 import json, os
+
+from city_pt import candidates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = lambda f: json.load(open(os.path.join(HERE, "data", f)))
 CAR = {"win": "Winterthur", "apt": "Zürich Flughafen", "zug": "Zug", "bad": "Baden", "aar": "Aarau", "bas": "Basel", "luz": "Luzern"}
 HOME = {"aar": "4001", "bad": "4021"}
-NEAR = ("hb", "win", "zug", "bad", "aar", "bas", "luz")           # cities for "connections per hour to the nearest city"
+NEAR = ("hb", "win", "zug", "bad", "aar", "bas", "luz")           # cities for "connections per hour to the nearest city", plus city_pt.py
 HB = (8.5402, 47.3782)
 
 
@@ -23,7 +25,7 @@ def main():
         photos = D("ag_photos.json")
     except FileNotFoundError:
         photos = {}
-    out = {}
+    out, city = {}, candidates(os.path.join(HERE, "data", "city_pt.json"))
     for b, n in can["names"].items():
         e, c = est["est"].get(b) or {}, car.get(b) or {}
         m = {"n": n, "pe": 1, "rg": {}}
@@ -46,6 +48,7 @@ def main():
         if w:
             m["w"] = w
         near = [(T(k)["min"], i, k, T(k)["ph"]) for i, k in enumerate(NEAR) if T(k).get("min") and T(k).get("ph") is not None]
+        near += [(v[b]["min"], i, k, v[b]["ph"]) for i, (k, v) in enumerate(city.items(), 9) if b in v]
         if near:
             x = min(near)
             m["nc"] = [x[2], x[0], x[3]]
