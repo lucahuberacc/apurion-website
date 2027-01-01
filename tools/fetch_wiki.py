@@ -36,12 +36,16 @@ def build(rows, names):
     """rows: [(BFS-Nr., Wikidata-ID, Sprache, Titel)]. Gibt (Ergebnis, Fehler) zurück."""
     items, out, errs = {}, {}, []
     for b, item, lang, title in rows:
-        items.setdefault(b, set()).add(item)
-        out.setdefault(b, {})[lang] = title
+        items.setdefault(b, {}).setdefault(item, {})[lang] = title
     for b, n in names.items():
-        t = out.get(b, {})
-        if len(items.get(b, ())) > 1:
-            errs.append(f"{b} {n}: mehrere Einträge {sorted(items[b])}")
+        E = items.get(b, {})
+        # mehrere Einträge (Arni AG neben der früheren Gemeinde Arni-Islisberg): nur der mit genau diesem Namen, sonst Fehler
+        pick = list(E.values()) if len(E) < 2 else [t for t in E.values() if norm(t.get("de", "")) == norm(n)]
+        t = pick[0] if len(pick) == 1 else {}
+        if t:
+            out[b] = t
+        if len(E) > 1 and not t:
+            errs.append(f"{b} {n}: mehrere Einträge {sorted((i, x.get('de')) for i, x in E.items())}")
         elif "de" not in t:
             errs.append(f"{b} {n}: kein deutscher Artikel")
         elif not passt(n, t["de"]):

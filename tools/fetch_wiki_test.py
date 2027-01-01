@@ -10,7 +10,8 @@ CASES = [
     ("richtig", OK, 0),
     ("deutscher Artikel fehlt", OK[1:], 1),
     ("andere Gemeinde", OK[:2] + [("4003", "Q2", "de", "Aarau")], 1),
-    ("Nummer doppelt", OK + [("4003", "Q3", "de", "Buchs ZH")], 1),
+    ("Nummer doppelt", OK + [("4003", "Q3", "de", "Buchs ZH")], 0),
+    ("Nummer doppelt, keiner passt genau", OK[:2] + [("4003", "Q2", "de", "Buchs-Rohr"), ("4003", "Q3", "de", "Buchs ZH")], 1),
 ]
 bad = 0
 for name, rows, n in CASES:
@@ -18,6 +19,9 @@ for name, rows, n in CASES:
     good = len(errs) == n
     bad += not good
     print("PASS" if good else "FAIL", name, errs)
+if w.build(CASES[3][1], N)[0]["4003"] != {"de": "Buchs AG"}:
+    bad += 1
+    print("FAIL falscher Eintrag gewählt")
 if w.build(OK, N)[0]["14"] != {"de": "Wettswil am Albis", "en": "Wettswil am Albis"}:
     bad += 1
     print("FAIL Ergebnis")
