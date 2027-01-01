@@ -605,3 +605,7 @@ Object.assign(window.I18N.en,{"Distanz nach {0}": "Distance to {0}", "≈ {0} km
 Object.assign(window.I18N.fr,{"Distanz nach {0}": "Distance jusqu’à {0}", "≈ {0} km Luftlinie": "≈ {0} km à vol d’oiseau"});
 Object.assign(window.I18N.it,{"Distanz nach {0}": "Distanza fino a {0}", "≈ {0} km Luftlinie": "≈ {0} km in linea d’aria"});
 Object.assign(window.I18N.es,{"Distanz nach {0}": "Distancia a {0}", "≈ {0} km Luftlinie": "≈ {0} km en línea recta"});
+Object.assign(window.I18N.en,{"Mehr über {0} auf Wikipedia": "More about {0} on Wikipedia"});
+Object.assign(window.I18N.fr,{"Mehr über {0} auf Wikipedia": "En savoir plus sur {0} sur Wikipédia"});
+Object.assign(window.I18N.it,{"Mehr über {0} auf Wikipedia": "Di più su {0} su Wikipedia"});
+Object.assign(window.I18N.es,{"Mehr über {0} auf Wikipedia": "Más sobre {0} en Wikipedia"});
