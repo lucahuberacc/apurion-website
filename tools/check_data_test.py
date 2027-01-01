@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECK = os.path.join(HERE, "check_data.py")
-FILES = ["demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "project_links.json", "news.json", "fin_news.json"]
+FILES = ["demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "wiki.json", "project_links.json", "news.json", "fin_news.json"]
 
 
 def run(base):
@@ -87,6 +87,14 @@ def m_schools(d):
     d["byBfs"]["151"]["m"] = 510
 
 
+def m_wiki(d):
+    d["byBfs"]["151"]["de"] = "x\" onclick=\"y"
+
+
+def m_wiki_de(d):
+    del d["byBfs"]["151"]["de"]
+
+
 def m_label(d):
     d["zh"][0]["n"] = "<i>Zürich</i>"
 
@@ -156,6 +164,8 @@ def main():
         ("cantons url javascript:", lambda b: edit(b, "cantons.json", m_url)),
         ("project_links Link ohne https", lambda b: edit(b, "project_links.json", m_links)),
         ("schools Anteil über 100 %", lambda b: edit(b, "schools.json", m_schools)),
+        ("wiki Titel mit Anführungszeichen", lambda b: edit(b, "wiki.json", m_wiki)),
+        ("wiki ohne deutschen Artikel", lambda b: edit(b, "wiki.json", m_wiki_de)),
         ("labels Name mit Tag", lambda b: edit(b, "labels.json", m_label)),
         ("rates fix10.rate als Text", lambda b: edit(b, "rates.json", m_rate)),
         ("news Gemeinde-Schlüssel mit Tag", lambda b: edit(b, "news.json", m_news)),

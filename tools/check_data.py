@@ -356,7 +356,22 @@ def check_project_links(f, d):
             err(f, f"$.p.{k}", "erwartet u (https-Link) und d (Datum)")
 
 
+def check_wiki(f, d):
+    """data/wiki.json (tools/fetch_wiki.py): BFS-Nr. -> {Sprache: Artikeltitel}; index.html baut daraus den Wikipedia-Link."""
+    g = d.get("byBfs") if isinstance(d, dict) else None
+    if not isinstance(g, dict) or len(g) < 350:
+        err(f, "$.byBfs", "fehlt oder weniger als 350 Gemeinden")
+        return
+    bfs_keys(f, g, "$.byBfs")
+    for b, t in g.items():
+        if not isinstance(t, dict) or "de" not in t or set(t) - {"de", "en", "fr", "it", "es"}:
+            err(f, f"$.byBfs.{str(b)[:20]}", "erwartet Titel je Sprache, mindestens Deutsch")
+        elif not all(isinstance(x, str) and 0 < len(x) < 120 and not re.search(r'[<>"#?|\[\]{}]', x) for x in t.values()):
+            err(f, f"$.byBfs.{b}", f"kein Artikeltitel: {str(t)[:60]!r}")
+
+
 OWN = {
+    "wiki.json": check_wiki,
     "project_links.json": check_project_links,
     "demo.json": check_demo,
     "demo_ag.json": check_demo_ag,
