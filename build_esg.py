@@ -11,8 +11,11 @@ Output: data/esg.json
 """
 import csv, io, json, re, sys, urllib.parse, urllib.request, zipfile
 from datetime import date
+import os
 import numpy as np, rasterio
 from rasterio.windows import from_bounds
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "tools"))
+from esg_guard import osm_elements, write_checked   # noqa: E402
 
 UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"}
 CANTONS = [c.lower() for c in (sys.argv[1:] or ["zh", "ag"])]
@@ -41,10 +44,10 @@ def osm(bb):
     q = "[out:json][timeout:300];(" + "".join(f"nwr{f}({bb});" for f in POI.values()) + ");out center tags;"
     for u in OVERPASS * 2:
         try:
-            return json.loads(get(u, 400, urllib.parse.urlencode({"data": q}).encode()))["elements"]
+            return osm_elements(get(u, 400, urllib.parse.urlencode({"data": q}).encode()))
         except Exception as e:
-            print("overpass failed", u, repr(e)[:100])
-    return []
+            print("overpass failed", u, repr(e)[:160])
+    raise RuntimeError("all Overpass servers failed or answered incompletely")
 
 def infra(pts, out):
     from scipy.spatial import cKDTree
@@ -113,10 +116,7 @@ def main():
                 except (ValueError, KeyError):
                     pass
         print("GWR", c, sum(1 for b in out), "municipalities so far")
-    try:
-        infra(pts, out)
-    except Exception as e:
-        print("WARNING infra", repr(e)[:200])
+    infra(pts, out)   # a failure stops the run; esg.json stays as it is
     # noise
     allp = [p for v in pts.values() for p in v]
     xs = np.array([p[0] for p in allp]); ys = np.array([p[1] for p in allp])
@@ -146,7 +146,7 @@ def main():
                     if tot:
                         out[b][key] = round(100 * hit / tot, 1)
         except Exception as e:
-            print("WARNING noise", key, repr(e)[:200])
+            raise RuntimeError(f"noise {key} failed, esg.json not replaced") from e
     res = {}
     for b, a in out.items():
         if not a["w"]:
@@ -163,7 +163,7 @@ def main():
         res[b] = d
     for b in ["261", "230", "191", "4001"]:
         print("SAMPLE", b, res.get(b))
-    json.dump({"generated": date.today().isoformat(), "byBfs": res}, open("data/esg.json", "w"), separators=(",", ":"))
+    write_checked({"generated": date.today().isoformat(), "byBfs": res})   # compares with the old file, aborts instead of writing bad data
     print("written", len(res))
 
 if __name__ == "__main__":
