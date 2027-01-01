@@ -3,7 +3,7 @@
 wenn sie vollständig ist und nicht nach einem Teilausfall von Overpass oder einem kaputten Lärmraster aussieht.
 
 Nur Standardbibliothek, damit pr-checks den Selbsttest ohne numpy/rasterio ausführen kann.
-Die Schwellen (mehr als 3 Gemeinden von mindestens 30 % auf 0; Kantonsmittel mehr als 20 % tiefer) sind
+Die Schwellen (mehr als 3 Gemeinden von mindestens 30 % auf 0, bei Lärm 10 %; vorher über 0 und jetzt überall 0; Kantonsmittel mehr als 20 % tiefer) sind
 Prüfgrenzen gegen Ausfälle, keine fachlichen Werte (Claude Luca, Apurion, Katelyn im Drive, 01.01.2027).
 """
 import json
@@ -15,6 +15,7 @@ NOISE = ("road", "rail")
 KM = ("hospitalKm", "intlKm")
 MAX_DROP_TO_ZERO = 3      # Gemeinden je Kanton und Angebot, die von >= 30 % auf genau 0 fallen dürfen
 DROP_FROM = 30.0
+DROP_FROM_K = {"road": 10.0, "rail": 10.0}   # Lärmanteile sind kleiner (Strasse Ø 22–24 %, Bahn höchstens 12.5 %)
 MEAN_MIN = 5.0            # Kantonsmittel darunter (z. B. Bahnlärm < 1 %) wird nicht verglichen
 MEAN_KEEP = 0.8           # neues Kantonsmittel mindestens 80 % des alten
 
@@ -113,12 +114,15 @@ def compare(new, old, ids):
             pairs = [(a, n) for a, n in pairs if pct(a) and pct(n)]
             if not pairs:
                 continue
-            zero = sum(1 for a, n in pairs if a >= DROP_FROM and n == 0)
+            lim = DROP_FROM_K.get(k, DROP_FROM)
+            zero = sum(1 for a, n in pairs if a >= lim and n == 0)
             ma, mn = sum(a for a, _ in pairs) / len(pairs), sum(n for _, n in pairs) / len(pairs)
             print(f"esg guard {kt} {k}: mean {ma:.1f} -> {mn:.1f}, zeros {sum(1 for a, _ in pairs if a == 0)} -> {sum(1 for _, n in pairs if n == 0)}, "
-                  f">= {DROP_FROM:.0f} % -> 0: {zero}, changed > 10 points: {sum(1 for a, n in pairs if abs(a - n) > 10)}")
+                  f">= {lim:.0f} % -> 0: {zero}, changed > 10 points: {sum(1 for a, n in pairs if abs(a - n) > 10)}")
             if zero > MAX_DROP_TO_ZERO:
-                errs.append(f"{kt} {k}: {zero} Gemeinden fallen von >= {DROP_FROM:.0f} % auf 0")
+                errs.append(f"{kt} {k}: {zero} Gemeinden fallen von >= {lim:.0f} % auf 0")
+            if any(a > 0 for a, _ in pairs) and all(n == 0 for _, n in pairs):
+                errs.append(f"{kt} {k}: vorher Werte über 0, jetzt überall 0")
             if ma >= MEAN_MIN and mn < MEAN_KEEP * ma:
                 errs.append(f"{kt} {k}: Kantonsmittel {ma:.1f} -> {mn:.1f} (mehr als {100 - 100 * MEAN_KEEP:.0f} % tiefer)")
     return errs
