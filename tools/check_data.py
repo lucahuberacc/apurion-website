@@ -226,6 +226,20 @@ def check_rents_canton(f, d):
         for k, v in (o or {}).items():
             if not is_num(v):
                 err(f, f"$.years.{y}.{k}", f"keine Zahl: {str(v)[:60]!r}")
+    # Vergleich der Kantone (rechnung.js): 4-Zimmer-Miete je Kanton und Schweiz
+    cs = d.get("cantons")
+    if not isinstance(cs, dict) or not cs:
+        err(f, "$.cantons", "fehlt")
+        return
+    for y, o in cs.items():
+        if not YEAR.match(str(y)) or not isinstance(o, dict):
+            err(f, "$.cantons", f"Jahr oder Werte ungültig: {str(y)[:60]!r}")
+            continue
+        for k in ("zh", "ag", "bl", "ge", "tg", "ch"):
+            if not is_num(o.get(k)) or not 500 <= o[k] <= 5000:
+                err(f, f"$.cantons.{y}.{k}", f"keine plausible Miete: {str(o.get(k))[:60]!r}")
+        if y in ys and is_num(o.get("zh")) and o["zh"] != (ys[y] or {}).get("r4"):
+            err(f, f"$.cantons.{y}.zh", "weicht von $.years ab")
 
 
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
