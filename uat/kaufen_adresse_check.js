@@ -8,7 +8,7 @@ const run=async(name,{g,slow=0,block},f)=>{const c=await b.newContext({viewport:
  await c.addInitScript(()=>{localStorage.setItem('apurion.lang','de');if(!localStorage.getItem('apurion.buy'))localStorage.setItem('apurion.buy','{"calc":1,"eq":900000,"inc":400000,"max":45}')});
  const R=(r,x)=>r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify(x)});
  await c.route('**/*',async r=>{const u=r.request().url();
-  if(/SearchServer/.test(u))return R(r,{results:[{attrs:{label:g==141?'Seestrasse 10 <b>8800 Thalwil</b>':'Bahnhofstrasse 1 <b>8200 Schaffhausen</b>',lat:47.7,lon:8.6}}]});
+  if(/SearchServer/.test(u))return R(r,{results:g==='#'?[{attrs:{label:'Weidhof # <b>5624 Bünzen</b>',lat:47.3,lon:8.3}}]:[{attrs:{label:g==141?'Seestrasse 10 <b>8800 Thalwil</b>':'Bahnhofstrasse 1 <b>8200 Schaffhausen</b>',lat:47.7,lon:8.6}}]});
   if(/identify/.test(u)){await new Promise(z=>setTimeout(z,slow));return R(r,{results:[{attributes:{gde_nr:g,gemname:'x',kanton:g==141?'ZH':'SH'}}]})}
   if(block&&/commute\/\d+\.json/.test(u))return r.abort();
   return u.startsWith(U)?r.continue():r.abort()});
@@ -23,6 +23,7 @@ await run('Adresse ausserhalb',{g:2939},async x=>{await adr(x,150);const s=await
 await run('Adresse ausserhalb, Antwort nach 600 ms',{g:2939,slow:600},async x=>{await adr(x,0);const s=await x.st();ok(s.box===weiter(SH)&&(s.dest||'hb')==='hb','langsame Antwort: '+JSON.stringify(s))});
 await run('Uster, Daten blockiert',{g:2939,block:1},async({typ,p,blur,st})=>{await typ('Uster');await p.click('.kds [data-db="198"]');await p.waitForTimeout(200);await blur();await p.waitForTimeout(700);
   const s=await st();ok(s.box==='Suche gerade nicht möglich'&&(s.dest||'hb')==='hb','blockiert bleibt «Suche gerade nicht möglich»: '+JSON.stringify(s))});
+await run('Strasse ohne Hausnummer',{g:'#'},async({typ,st})=>{await typ('Weidhof');const s=await st();ok(s.box==='Weidhof 5624 Bünzen','ohne «#»: '+JSON.stringify(s))});
 await run('PLZ 8200',{g:1},async({typ,blur,p,st})=>{await typ('8200');await blur();await p.waitForTimeout(600);const s=await st();ok(s.box===weiter('8200'),'PLZ 8200: '+JSON.stringify(s))});
 await run('späte Antwort, dann neu getippt',{g:2939,slow:1500},async({typ,p,st})=>{await typ('Bahnhofstr');await p.click('.kds [data-ll]');await typ('Uster');await p.waitForTimeout(1500);
   const s=await st();ok(/Uster/.test(s.box)&&!/Zu weit|Keine Reisezeiten/.test(s.box),'späte Antwort ersetzt die neuen Vorschläge nicht: '+JSON.stringify(s))});
