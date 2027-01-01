@@ -239,7 +239,7 @@ function dType(inp){const el=inp.closest(".kdf"),kz=el.closest(".kdz"),box=el.qu
     box.innerHTML=L.join("");if(v.length<3||zip&&P||!zip&&gsNorm(v).length>6&&F.length)return;
     if(zip&&v.length<4)return;
     dTm=setTimeout(()=>gj(GEOAPI+"SearchServer?"+new URLSearchParams({searchText:v,type:"locations",origins:zip?"zipcode":"address",sr:"4326",limit:"5"})).then(d=>{if(id!==dSeq)return;
-      const R=(d.results||[]).map(r=>r.attrs||{}).filter(a=>Number.isFinite(+a.lat)&&Number.isFinite(+a.lon)).map(a=>sBtn(String(a.label||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").replace(/^(\d{4}) - /,"$1 ").trim(),"","data-ll='"+(+a.lon)+","+(+a.lat)+"'"));
+      const R=(d.results||[]).map(r=>r.attrs||{}).filter(a=>Number.isFinite(+a.lat)&&Number.isFinite(+a.lon)).map(a=>sBtn(String(a.label||"").replace(/<[^>]*>/g," ").replace(/\s+/g," ").replace(/^(\d{4}) - /,"$1 ").replace(/ # /," ")/* Strasse ohne Hausnummer */.trim(),"","data-ll='"+(+a.lon)+","+(+a.lat)+"'"));
       box.innerHTML=L.concat(R).join("")||"<p>"+B("Kein Treffer")+"</p>"}).catch(()=>{if(id===dSeq&&!L.length)box.innerHTML="<p>"+B("Suche gerade nicht möglich")+"</p>"}),250)})}
 function dPick(b){const el=b.closest(".kdz"),fl=b.closest(".kdf"),two=fl.dataset.i==="1",rm=dRm,box=fl.querySelector(".kds"),nr=fl.dataset.i,id=++dPk[nr],kt=cKt(),old=()=>id!==dPk[nr]||kt!==cKt(),msg=x=>{if(!old())box.innerHTML="<p data-keep>"+B(x)+"</p>"};dSeq++;clearTimeout(dTm);
   /* derselbe Ort zweimal bringt nichts: Auswahl bleibt, kurzer Hinweis */
