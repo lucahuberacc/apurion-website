@@ -1,5 +1,5 @@
 name: ag-work-pt
-# Aargau: Fahrzeiten mit dem ÖV zu acht Zielen (ag_work_pt.py). Von Hand starten, nach dem Fahrplanwechsel im Dezember.
+# Aargau: Fahrzeiten mit dem ÖV zu acht Zielen (ag_work_pt.py), danach Olten, Schaffhausen, Rapperswil am gleichen Tag (city_pt.py). Von Hand starten, nach dem Fahrplanwechsel im Dezember.
 on:
   workflow_dispatch:
 permissions:
@@ -15,6 +15,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -u ag_work_pt.py
+      - run: python -u city_pt.py || echo "::warning::city_pt failed, previous values kept"
+        env:
+          TIME_BUDGET: "1500"
+      - run: python build_demo.py
       - run: python build_demo_ag.py
       - name: Data check (report only, see tools/check_data.py)
         continue-on-error: true
@@ -23,6 +27,6 @@ jobs:
         run: |
           git config user.name "apurion-data-bot"
           git config user.email "apurion-data-bot@users.noreply.github.com"
-          git add data/ag_work_pt.json data/demo_ag.json
+          git add data/ag_work_pt.json data/city_pt.json data/demo.json data/demo_ag.json
           git diff --cached --quiet || git commit -m "Aargau: public transport times to eight destinations"
           git pull --rebase -q && git push

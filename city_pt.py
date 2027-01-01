@@ -2,9 +2,10 @@
 """Public transport to three more cities near the canton borders: Olten, Schaffhausen and Rapperswil. Only candidates for the
 nearby city (field nc in build_demo.py and build_demo_ag.py), not destinations of the search.
 Same rule as work_pt.py and ag_work_pt.py: same departure stop per municipality (data/zh.json, data/ag_work_pt.json), fastest trip
-leaving 07:00-07:59, number of distinct departures in that hour. Same single day as the stored values of the other cities
-(meta.date of data/work_pt.json), so that the cities stay comparable. Only municipalities within MAX_KM (straight line) are asked.
-Restartable: answers of the same day are kept; a query without an answer keeps the previous value with its old day.
+leaving 07:00-07:59, number of distinct departures in that hour. Same days as the stored values of the other cities of
+the same canton, so that the cities stay comparable: Zurich municipalities use meta.dates of data/work_pt.json (refreshed every month
+by update-data), Aargau municipalities meta.dates of data/ag_work_pt.json (refreshed by hand after the timetable change). Only municipalities within MAX_KM (straight line) are asked.
+Restartable: answers from one of those days are kept; a query without an answer keeps the previous value with its old day.
 -> data/city_pt.json {"meta": {...}, "t": {dest: {bfs: {"min", "tr", "ph", "day"}}}}"""
 import json, os, time
 
@@ -29,11 +30,21 @@ def candidates(path=PATH):
     return {k: {b: x for b, x in (t.get(k) or {}).items() if x.get("min") and x.get("ph")} for k in DEST}
 
 
+def days_of(d):
+    """Query days of a travel-time file: meta.dates, or the single meta.date of older files."""
+    m = d["meta"]
+    return list(m.get("dates") or [m["date"]])
+
+
 def main():
     load = lambda f: json.load(open(os.path.join(HERE, "data", f)))
     stops = {b: v["sid"] for b, v in load("zh.json")["transit"].items() if v.get("sid") and b != "261"}
-    stops.update({b: s[0] for b, s in load("ag_work_pt.json")["s"].items()})
-    feats, day = load("features_ch.json")["byBfs"], load("work_pt.json")["meta"]["date"]
+    zh_days = days_of(load("work_pt.json"))
+    days = {b: zh_days for b in stops}
+    ag = load("ag_work_pt.json")
+    stops.update({b: s[0] for b, s in ag["s"].items()})
+    days.update({b: days_of(ag) for b in ag["s"]})
+    feats = load("features_ch.json")["byBfs"]
     try:
         old = json.load(open(PATH))["t"]
     except (FileNotFoundError, ValueError, KeyError):
@@ -42,15 +53,15 @@ def main():
     for k, (sid, _, la, lo) in DEST.items():
         for b in sorted(stops, key=int):
             v = feats.get(b) or {}
-            if v.get("lat") is None or km((v["lat"], v["lon"]), (la, lo)) > MAX_KM or (out[k].get(b) or {}).get("day") == day:
+            if v.get("lat") is None or km((v["lat"], v["lon"]), (la, lo)) > MAX_KM or (out[k].get(b) or {}).get("day") in days[b]:
                 continue
-            x = ask(stops[b], sid, [day]) if time.monotonic() - t0 < TIME_BUDGET else None
+            x = ask(stops[b], sid, days[b]) if time.monotonic() - t0 < TIME_BUDGET else None
             if x:
                 out[k][b] = x
             else:
                 miss[k].append(b)
         print(DEST[k][1], len(out[k]), "no answer (previous value kept):", miss[k] or "none", flush=True)
-    meta = {"date": day, "window": "07:00-08:00", "maxKm": MAX_KM, "source": "transport.opendata.ch", "dest": {k: v[1] for k, v in DEST.items()}}
+    meta = {"date": zh_days[0], "dates": {"ZH": zh_days, "AG": days_of(ag)}, "window": "07:00-08:00", "maxKm": MAX_KM, "source": "transport.opendata.ch", "dest": {k: v[1] for k, v in DEST.items()}}
     with open(PATH + ".tmp", "w") as fh:
         json.dump({"meta": meta, "t": out}, fh, ensure_ascii=False, separators=(",", ":"))
     os.replace(PATH + ".tmp", PATH)
