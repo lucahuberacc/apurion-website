@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Probe (read only, workflow probe.yaml): runs commute_ag.py into a temporary folder and prints the files as a base64 archive.
-Transit: only the first destination (Bünzen), at most MAX_Q queries, and it stops at the first HTTP 429."""
-import base64, io, os, sys, tarfile, tempfile
+"""Probe (read only, workflow probe.yaml): runs commute_ag.py on a copy of data/commute/ag and prints the files as a base64 archive.
+Fills missing car times only. First run 1.1.2027 with 196 queries: also the transit times to Bünzen; the rest comes at night (commute_all.py)."""
+import base64, io, os, shutil, sys, tarfile, tempfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import commute_ag
 import commute_all as ca
-MAX_Q = 196
+MAX_Q = 0
 out = tempfile.mkdtemp()
+if os.path.isdir(commute_ag.OUT):
+    shutil.copytree(commute_ag.OUT, out, dirs_exist_ok=True)
 coords = {b: v["c"] for b, v in ca.outside_municipalities().items()}
 commute_ag.run(ca, coords, MAX_Q, 720, out)
 buf = io.BytesIO()

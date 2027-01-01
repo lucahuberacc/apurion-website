@@ -71,7 +71,7 @@ a = get("4229")
 ok(sum(v[0] == 31 for v in a["t"].values()) == 50, "fastest trip leaving 07:00-07:59")
 ok(len(cars) == 1, "stored car times are not asked again")
 run(200)
-ok("f" in idx()["d"]["4229"] and all(v[0] is None for o, v in get("4229")["t"].items() if v[1] == 70), "complete; origins over 60 minutes by car are not asked")
+ok("f" in idx()["d"]["4229"] and all(v[0] is None for o, v in get("4229")["t"].items() if v[1] == 70), "complete; origins over the limit by car are not asked")
 ok(all(get("4229")["t"][o] == v for o, v in a["t"].items() if v[0] is not None), "times of the earlier run unchanged")
 for m in ("429", "none"):
     mode["a"], s = m, {b: get(b) for b in idx()["d"]}
