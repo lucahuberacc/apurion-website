@@ -595,7 +595,7 @@ let DATA=null;
    DATA zeigt auf den Kanton der offenen Seite; sw() wechselt und leert alles, was aus den alten Daten gerechnet war. Die Startseite rechnet immer mit Zürich, einzelne Blöcke über withK(). */
 let DATZ=null,DATG=null,FK=null;
 const AG=()=>!!DATG&&DATA===DATG,isAgB=b=>/^4[0-3]\d\d$/.test(b||""),AGHID=["growth","mat"]/* im Aargau ohne Daten: Wachstum, Matura */,AGW=[...AGHID,"ry"];/* dort auch ohne Gewicht und Filter: Mietrendite, weil bei 183 Orten Miete und Preis aus demselben Modell kommen und die Rangfolge nur den Preis wiederholte (Einwand Katelyn und Apurion 01.01.2027) */
-function swD(D){if(!D||D===DATA)return;DATA=D;for(const o of [RK,YSC])for(const k of Object.keys(o))delete o[k];HYD={};HYR=YMAP=MCEN=ZHI=null;zhImg.k=null;const d=$("zhdefs");if(d)d.remove()}
+function swD(D){if(!D||D===DATA)return;DATA=D;const kt=D===DATG?"ag":"zh";CIX=CIS[kt];CT=CTS[kt];for(const o of [RK,YSC])for(const k of Object.keys(o))delete o[k];HYD={};HYR=YMAP=MCEN=ZHI=null;zhImg.k=null;const d=$("zhdefs");if(d)d.remove()}
 function withK(k,f){const D=DATA;swD(k==="ag"?DATG:DATZ);try{return f()}finally{swD(D)}}
 function sw(k){swD(k==="ag"?DATG:DATZ);Kaufen.kant(k)}
 /* Kanton zur Adresse. Karte, Filter und Resultate folgen der Kantonswahl (KI), eine Gemeinde ihrer Nummer, die Favoriten der eigenen Wahl (FK). */
@@ -618,13 +618,13 @@ if(S.q&&!("com" in S.q))S.q.com=true;
 /* Gespeicherte Angaben nur mit erwarteten Typen übernehmen: sie landen später in HTML (Regel 5 in AGENTS.md) */
 /* Zweiter Ort (Luca 28.12.2026): {dest,dn,da} oder null. Ungültiges und derselbe Ort wie der erste zählen nicht. */
 function cleanD2(o,first){if(!o||typeof o!=="object"||typeof o.dest!=="string"||!DRE.test(o.dest))return null;
-  const same={g261:"hb",g230:"win",g1711:"zug",g4021:"bad"},k=d=>same[d]||d,t=v=>typeof v==="string"?v.slice(0,120):"";return k(o.dest)===k(first||"hb")?null:{dest:o.dest,dn:t(o.dn),da:t(o.da)}}
+  const same={g261:"hb",g230:"win",g1711:"zug",g4021:"bad",g4001:"aar",g1061:"luz",g2701:"bas"},k=d=>same[d]||d,t=v=>typeof v==="string"?v.slice(0,120):"";return k(o.dest)===k(first||"hb")?null:{dest:o.dest,dn:t(o.dn),da:t(o.da)}}
 function cleanQ(q){if(!q||typeof q!=="object")return null;const n=(v,d)=>v==null||v===""||typeof v==="object"||!isFinite(+v)?d:+v,o=(v,a,d)=>a.includes(v)?v:d,t=v=>typeof v==="string"?v.slice(0,120):"";
   const c={type:o(q.type,["etw","efh"],"etw"),mode:o(q.mode,["pt","car"],"pt"),dest:DRE.test(q.dest)?q.dest:"hb",dn:t(q.dn),da:t(q.da),focus:o(q.focus,["afford","rent","tax","ret","growth","ryield"],null),path:o(q.path,["live","inv"],null),gk:o(q.gk,["growth","yield","ry"],null),
     near:null/* Ortsfilter entfernt (Luca 28.12.2026), «Reisezeit zu» genügt */};
   c.d2=cleanD2(q.d2,c.dest);
   const PK=PRIS[qView(c)],pr=Array.isArray(q.pri)?PK.filter(x=>q.pri.includes(x)):[];if(pr.length)c.pri=pr;if(pr.length&&q.w&&typeof q.w==="object"){c.w={};for(const x of PK)c.w[x]=pr.includes(x)?[1,2,3].includes(q.w[x])?q.w[x]:2:0}
-  for(const k of ["max","km"])c[k]=n(q[k],DEF[k]);for(const k of ["eq","inc","rmax","v3","pk","hyp"])c[k]=Math.min(1e8,Math.max(0,n(q[k],DEF[k]||0)));for(const k of ["tax","gmin","ymin","rymin","gk"])c[k]=null;/* alte Grenzen, ersetzt durch «lim»; alte gespeicherte Werte dürfen nicht unsichtbar weiterfiltern */c.lim=limOf(q.lim,qView(c));c.ph=[2,4,6].includes(+q.ph)?+q.ph:0;if("com" in q)c.com=!!q.com;if(q.k==="ag")c.k="ag";/* aus der Suche im Aargau: ohne die dort fehlenden Kriterien */return c}
+  for(const k of ["max","km"])c[k]=n(q[k],DEF[k]);for(const k of ["eq","inc","rmax","v3","pk","hyp"])c[k]=Math.min(1e8,Math.max(0,n(q[k],DEF[k]||0)));for(const k of ["tax","gmin","ymin","rymin","gk"])c[k]=null;/* alte Grenzen, ersetzt durch «lim»; alte gespeicherte Werte dürfen nicht unsichtbar weiterfiltern */c.lim=limOf(q.lim,qView(c));c.ph=[2,4,6].includes(+q.ph)?+q.ph:0;if("com" in q)c.com=!!q.com;if(q.k==="ag"){c.k="ag";if(q.am)c.am=1}/* aus der Suche im Aargau: ohne die dort fehlenden Kriterien */return c}
 function isIds(a){return Array.isArray(a)?[...new Set(a.map(String).filter(b=>/^\d{1,5}$/.test(b)))]:null}
 /* Favoriten bleiben auch ohne abgeschlossene Suche und nach dem Schliessen des Browsers erhalten */
 function savedAll(){try{const v=isIds(JSON.parse(localStorage.getItem("apurion.saved")));if(v)return v;return isIds((JSON.parse(localStorage.getItem("apurion.demo.last"))||{}).saved)||[]}catch(e){return[]}}
@@ -2086,11 +2086,13 @@ function workTimes(b){const m=DATA.m[b],ds=dests().filter(k=>k!=="hb");if(!ds.le
 const DSTN={hb:"Zürich HB",win:"Winterthur",apt:"Flughafen Zürich",zug:"Zug",bad:"Baden",aar:"Aarau",bas:"Basel",luz:"Luzern",/* nur Stadt in der Nähe (m.nc), kein Ziel der Suche: fehlen in meta.work.dest */olt:"Olten",sha:"Schaffhausen",rap:"Rapperswil"},DHOME={hb:"261",win:"230",apt:"62",bad:"4021",aar:"4001"};
 /* Eingetipptes Ziel (Luca 22.12.2026): jede Gemeinde im Kanton Zürich und im Umkreis von 30 km um Zürich HB, Schlüssel "g"+BFS.
    Reisezeiten vorberechnet (commute_all.py): data/commute/index.json = Liste, data/commute/<BFS>.json = {t:{Gemeinde:[ÖV,Auto]}}, erst bei Bedarf geladen. */
-let CIX=null,CIXP=null;const CT={},DFIX={"261":"hb","230":"win","1711":"zug","4021":"bad"};
+/* Aargau als Wohnkanton (Luca 1.1.2027): eigener Ordner data/commute/ag (commute_ag.py), gleicher Aufbau. CIX und CT zeigen auf den Kanton der offenen Seite (swD). */
+const CIS={zh:null,ag:null},CIP={},CTS={zh:{},ag:{}},cDir=kt=>"data/commute/"+(kt==="ag"?"ag/":""),cKt=()=>AG()?"ag":"zh",qKt=x=>x.k==="ag"?"ag":"zh";
+let CIX=null,CT=CTS.zh;const DFIX={"261":"hb","230":"win","1711":"zug","4021":"bad"},DFIXA={"4001":"aar","1061":"luz","2701":"bas"},dFix=b=>DFIX[b]||AG()&&DFIXA[b]||"";
 const isG=k=>/^g\d+$/.test(k||"");
-const cIx=()=>CIXP||(CIXP=fetch("data/commute/index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>CIX=d&&d.d&&d.meta?d:null).catch(()=>{CIXP=null;return null}));
-function cLoad(k){if(!isG(k))return Promise.resolve(true);const b=k.slice(1);if(CT[b])return Promise.resolve(true);
-  return Promise.all([cIx(),fetch("data/commute/"+b+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([,d])=>{if(d&&d.t){CT[b]=d.t;return true}return false})}
+const cIx=(kt=cKt())=>CIP[kt]||(CIP[kt]=fetch(cDir(kt)+"index.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(d=>{CIS[kt]=d&&d.d&&d.meta?d:null;if(kt===cKt())CIX=CIS[kt];return CIS[kt]}).catch(()=>{CIP[kt]=null;return null}));
+function cLoad(k,kt=cKt()){if(!isG(k))return Promise.resolve(true);const b=k.slice(1),C=CTS[kt];if(C[b])return Promise.resolve(true);
+  return Promise.all([cIx(kt),fetch(cDir(kt)+b+".json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([,d])=>{if(d&&d.t){C[b]=d.t;return true}return false})}
 function cFind(v){if(!CIX)return[];const a=gsNorm(v),u=gsNorm(v,1);if(!a)return[];const L=Object.entries(CIX.d).map(([b,e])=>{const s=gsNorm(e.n),su=gsNorm(e.n,1);
     const sc=s.startsWith(a)||su.startsWith(u)?0:(" "+s).includes(" "+a)||(" "+su).includes(" "+u)?1:a.length>=3&&(s.includes(a)||su.includes(u))?2:9;return[sc,b,e.n]});
   return L.filter(r=>r[0]<9).sort((p,q)=>p[0]-q[0]||p[2].localeCompare(q[2],"de")).slice(0,8).map(r=>r[1])}
@@ -2112,9 +2114,15 @@ const dBoth=q=>dShort(q.dest||"hb")+" + "+dShort(q.d2.dest)+" · "+T("{0} Min.",
 function tPair(b,t,M,t2,M2){const L=[[t,M],[t2,M2]],num=([v,m])=>v!=null&&!atDest(b,m),all=L.every(num);
   return L.map((x,i)=>dShort(mdest(x[1]))+" "+(all&&!i?x[0]:tlab(b,x[0],x[1]))).map(s=>s.replace(/ /g,"\u00a0")).join(" · ")}
 /* Zeittabellen aller Orte laden; was fehlt, fällt weg: erster Ort → Zürich HB, zweiter Ort → keiner. Ohne vollständigen Fahrplan gilt das Auto. */
-function dLoad(Q){Q=Q.filter(Boolean);const K=[...new Set(Q.flatMap(x=>[x.dest,x.d2&&x.d2.dest]).filter(isG))];
-  return Promise.all(K.map(k=>cLoad(k).then(ok=>ok?"":k))).then(F=>Q.forEach(x=>{if(F.includes(x.dest)){x.dest="hb";x.dn=x.da=""}
-    const o=x.d2=cleanD2(x.d2,x.dest);if(o&&isG(o.dest)){if(F.includes(o.dest)||!CIX||!CIX.d[o.dest.slice(1)])x.d2=null;else if(cPart(o.dest))x.mode="car"}}))}
+function dLoad(Q){Q=Q.filter(Boolean);const KT0=Q.map(qKt),J={};Q.forEach((x,i)=>[x.dest,x.d2&&x.d2.dest].filter(isG).forEach(k=>J[KT0[i]+k]=[k,KT0[i]]));
+  return Promise.all(Object.entries(J).map(([j,a])=>cLoad(...a).then(ok=>ok?"":j))).then(F=>Q.forEach((x,i)=>{const kt=qKt(x),I=CIS[kt],bad=k=>F.includes(kt+k);if(kt!==KT0[i])return;/* inzwischen anderer Kanton */
+    if(bad(x.dest)){x.dest="hb";x.dn=x.da=""}
+    const o=x.d2=cleanD2(x.d2,x.dest);if(o&&isG(o.dest)){if(bad(o.dest)||!I||!I.d[o.dest.slice(1)])x.d2=null;else if(kt==="zh"&&!cFull(o.dest,kt))x.mode="car"}cAuto(x)}))}
+/* ÖV-Zeiten zu einem eingetippten Ort vollständig? */
+function cFull(k,kt){const I=CIS[kt],e=I&&I.d[k.slice(1)];return !e||!!e.f||!(e.p<I.meta.origins)}
+/* Aargau: Fehlen die ÖV-Zeiten noch, gilt das Auto. am merkt sich, dass das nicht gewählt wurde: mit Zeiten oder in Zürich gilt wieder der ÖV. */
+function cAuto(x){const G=x.k==="ag"?[x.dest,x.d2&&x.d2.dest].filter(isG):[];if(x.k!=="ag"||G.length&&!CIS.ag)return;const full=G.every(k=>cFull(k,"ag"));
+  if(!full){if(x.mode!=="car"){x.mode="car";x.am=1}}else if(x.am){x.mode="pt";x.am=0}}
 const mdest=mode=>mode.split(":")[1]||"hb";
 const atDest=(b,mode)=>{const d=mdest(mode);return isG(d)?d.slice(1)===b:DHOME[d]===b};
 function tval(b,m,mode){const[md,d]=mode.split(":");if(atDest(b,mode))return 0;

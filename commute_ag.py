@@ -19,7 +19,7 @@ ZH = os.path.join(HERE, "data", "commute")
 OUT = os.path.join(ZH, "ag")
 FIXED = {"261", "230", "1711", "4021", "4001"}      # Zürich HB, Winterthur, Zug, Baden, Aarau
 FIRST = ["4229"]                                    # Bünzen: the place Luca typed
-CAR_MAX = 60
+CAR_MAX = 50        # of all known transit trips up to 60 minutes, 10 of 666 (Aargau) and 45 of 9432 (Zurich) start farther away by car
 MIN_PT = 10
 
 
@@ -39,7 +39,7 @@ def places(zh_index, coords):
     """-> origins {bfs: (sid, (lat, lon))}, destinations {bfs: {n, k, s, sid, c, z}}; coords: points of places outside the four cantons"""
     feat, stops, ag = jload("features_ch.json")["byBfs"], jload("ag_work_pt.json")["s"], jload("demo_ag.json")["m"]
     pt = lambda b: (feat[b]["lat"], feat[b]["lon"]) if feat.get(b, {}).get("lat") is not None else coords.get(b)
-    orig = {b: (stops[b][0], pt(b)) for b in ag if b in stops and pt(b)}
+    orig = {b: (stops.get(b, (None,))[0], pt(b)) for b in ag if pt(b)}        # without a stop: car only
     dest = {}
     for b, e in zh_index.items():
         if b not in FIXED:
@@ -82,7 +82,7 @@ def run(ca, coords, limit, seconds, out=OUT, today=None):
 
     need = {b: e["c"] for b, e in dest.items() if e["c"] and any(o not in car[b] for o in orig)}
     if need:
-        new = ca.car_matrix({o: v[1] for o, v in orig.items()}, need)
+        new = ca.car_matrix({o: v[1] for o, v in orig.items() if any(o not in car[b] for b in need)}, need)
         for b in need:
             for o, v in new[b].items():
                 car[b].setdefault(o, v)
@@ -90,7 +90,7 @@ def run(ca, coords, limit, seconds, out=OUT, today=None):
         if b in orig:
             car[b][b] = 0
 
-    reach = {b: [o for o in sorted(orig, key=int) if car[b].get(o, 999) <= CAR_MAX] for b in dest}
+    reach = {b: [o for o in sorted(orig, key=int) if orig[o][0] and car[b].get(o, 999) <= CAR_MAX] for b in dest}
     co = {b for b in dest if not dest[b]["sid"] or len(car[b]) == len(orig) and len(reach[b]) < MIN_PT}
     todo = lambda b: [] if b in co else [o for o in reach[b] if o not in pt[b] and o not in miss[b]]
     feat = jload("features_ch.json")["byBfs"]
