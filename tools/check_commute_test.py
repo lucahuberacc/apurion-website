@@ -78,5 +78,24 @@ expect("index entry with canton null", run(i, GOOD), False)
 i = cp(GOOD_IDX); i["d"]["141"]["k"] = ""
 expect("index entry with empty canton", run(i, GOOD), False)
 
+
+def run_ag(idx, files):
+    with tempfile.TemporaryDirectory() as d:
+        os.mkdir(os.path.join(d, "ag"))
+        json.dump(idx, open(os.path.join(d, "ag", "index.json"), "w"))
+        for b, f in files.items():
+            json.dump(f, open(os.path.join(d, "ag", b + ".json"), "w"))
+        return check_commute.check_ag(d)
+
+
+AG_IDX = {"meta": {"origins": 2}, "d": {"4229": {"n": "Bünzen", "k": "ag", "p": 1, "c": 2}}}
+AG = {"4229": {"pd": "2027-01-12", "t": {"4001": [40, 30], "4229": [None, 0]}, "x": []}}
+expect("ag: good data", run_ag(AG_IDX, AG), True)
+f = cp(AG); f["4229"]["t"]["4001"] = [40, None]; i = cp(AG_IDX); i["d"]["4229"]["c"] = 1
+expect("ag: car time missing", run_ag(i, f), False)
+expect("ag: file missing", run_ag(AG_IDX, {}), False)
+with tempfile.TemporaryDirectory() as d:
+    expect("ag: no folder", check_commute.check_ag(d), True)
+
 print("check_commute_test: " + ("ok" if not fails else f"{fails} failed"))
 sys.exit(1 if fails else 0)
