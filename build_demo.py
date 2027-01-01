@@ -217,3 +217,6 @@ except FileNotFoundError:
     pass
 json.dump({"meta": meta, "m": out, "shapes": shapes}, open("data/demo.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "municipalities")
+# Verlauf des Steuerfusses -> data/steuer_zh.json
+import build_tax_hist
+build_tax_hist.build("zh")
