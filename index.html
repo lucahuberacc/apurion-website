@@ -2346,19 +2346,25 @@ function portalLinks(b,t,rent){const off=(NEWS_NAMES&&NEWS_NAMES[b])||DATA.m[b].
   const hg=en?"https://www.homegate.ch/"+(rent?"rent":"buy")+"/"+(t==="efh"?"house":"apartment")+"/city-"+sl+"/matching-list":"https://www.homegate.ch/"+(rent?"mieten":"kaufen")+"/"+hw+"/ort-"+sl+"/trefferliste";
   const is="https://www.immoscout24.ch/en/"+(t==="efh"?"house":"flat")+"/"+(rent?"rent":"buy")+"/city-"+sl;
   const cp="https://"+(LANG==="de"?"www":LANG==="es"?"en":LANG)+".comparis.ch/immobilien/marktplatz/"+sl+"/"+(t==="efh"?"haus":"wohnung")+"/"+(rent?"mieten":"kaufen");
-  return{hg,is,cp}}
+  return{hg,is,cp,nb:neubauLink(b,rent)}}
+/* Neubauprojekte.ch (Wunsch Luca 1.1.2027): sucht nach dem amtlichen Postort («Brugg AG», «Egg b. Zürich»), ein anderer Name ergibt 0 Treffer.
+   Der Postort kommt aus data/plz.json. Solange er fehlt, führt der Link zum ganzen Kanton. */
+function postOrt(b){const r=(PLZ||[]).filter(x=>x.b===String(b));if(!r.length)return null;const c=s=>s.replace(/\s*\(.*?\)|\s+(ZH|AG)$|\s+b\. .*$/g,"").trim().toLowerCase(),g=c(r[0].g),
+    fix={4038:"Nussbaumen AG",4185:"Bözen"}[b]/* Gemeinden ohne gleichnamigen Ort: der grösste bzw. zentrale Ort */;
+  return(r.find(x=>x.o===fix)||r.find(x=>c(x.o)===g)||r.find(x=>c(x.o).includes(g)||g.includes(c(x.o)))||r[0]).o}
+function neubauLink(b,rent){const o=postOrt(b);return"https://www.neubauprojekte.ch/"+(rent?"mieten":"kaufen")+"/?"+(o?"cities="+encodeURIComponent(o)+"&radius=5":"states="+encodeURIComponent(isAgB(String(b))?"Aargau":"Zürich"))+"&offerType="+(rent?"rent":"sale")+"&type=all"}
 /* «Inserate ansehen»: Blatt von unten mit den Portalen, gleich grosse Tasten. Mieten oder kaufen je Sicht der Person. */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ins]");if(b&&Object.hasOwn(DATA.m,b.dataset.ins))portalSheet(b.dataset.ins,b)});
 function portalSheet(b,from){closeSheet();const rent=isRent(S.q),t=rent?"etw":(S.q||DEF).type,n=esc(DATA.m[b].n),h=rent?T("Aktuelle Inserate: Mieten in {0}",n):T("Aktuelle Inserate: {0} in {1}",TL[t],n);
-  const L=()=>{const l=portalLinks(b,t,rent);return[["Homegate",l.hg],["ImmoScout24",l.is],["Comparis",l.cp]]};
+  const L=()=>{const l=portalLinks(b,t,rent);return[["Homegate",l.hg],["ImmoScout24",l.is],["Comparis",l.cp],["Neubauprojekte.ch",l.nb]]};
   const bk=document.createElement("div");bk.className="lback";bk.id="lback";const sh=document.createElement("div");sh.className="lsheet";sh.id="lsheet";sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");sh.setAttribute("aria-labelledby","gph");
   sh.innerHTML="<div class='lgrab'></div><div class='lsh'><b id='gph'>"+h+"</b><button class='lx2' id='lx2' aria-label='"+T("Schliessen")+"'>✕</button></div><div class='gps'>"+
-    L().map(([l,u])=>"<a class='sec' href='"+esc(httpsUrl(u))+"' target='_blank' rel='noopener'>"+l+" ↗</a>").join("")+"</div><details class='sinf'><summary>Info</summary><p>"+T("Comparis zeigt Inserate aus vielen Quellen an einem Ort. Externe Seiten: apurion hat keine Partnerschaft mit den Portalen und übernimmt keine Daten von dort.")+"</p></details>";
+    L().map(([l,u])=>"<a class='sec' href='"+esc(httpsUrl(u))+"' target='_blank' rel='noopener'>"+l+" ↗</a>").join("")+"</div><details class='sinf'><summary>Info</summary><p>"+T("Comparis zeigt Inserate aus vielen Quellen an einem Ort. Externe Seiten: apurion hat keine Partnerschaft mit den Portalen und übernimmt keine Daten von dort.")+"</p><p>"+T("Neubauprojekte.ch zeigt nur Neubauten, auch aus Orten im Umkreis von 5 km. Ein Teil ist dort nur mit Abo sichtbar.")+"</p></details>";
   document.body.append(bk,sh);requestAnimationFrame(()=>{bk.classList.add("on");sh.classList.add("on")});
   const off=()=>{removeEventListener("keydown",key);removeEventListener("hashchange",off);if(sh.isConnected)closeSheet();if(from&&from.isConnected)from.focus({preventScroll:true})},key=e=>{if(e.key==="Escape")off()};
   addEventListener("keydown",key);addEventListener("hashchange",off);bk.onclick=$("lx2").onclick=off;sh.querySelector(".gps a").focus({preventScroll:true});
   /* amtliche Gemeindenamen für die Links nachladen */
-  if(!NEWS_NAMES)news().then(()=>sh.querySelectorAll(".gps a").forEach((x,i)=>{x.href=httpsUrl(L()[i][1])}))}
+  const neu=()=>sh.querySelectorAll(".gps a").forEach((x,i)=>{x.href=httpsUrl(L()[i][1])});if(!NEWS_NAMES)news().then(neu);if(!PLZ)plzLoad().then(neu)}
 /* Nächster Schritt je Person, auf der Gemeindeseite und in den Favoriten */
 const HERZ="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 20.5s-7.5-4.6-7.5-10.2A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.700c0 5.600-7.500 10.200-7.500 10.200z'/></svg>";
 const insBtn=b=>"<button type='button' data-ins='"+b+"' aria-haspopup='dialog'>"+Kaufen.icon("lupe")+"<span>"+T("Inserate ansehen")+"</span></button>",
