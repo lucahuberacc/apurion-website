@@ -2,7 +2,7 @@ name: Build rents (BFS city statistics)
 
 on:
   schedule:
-    - cron: "17 4 3 * *"   # monthly, 3rd day 04:17 UTC
+    - cron: "17 6 3 * *"   # monthly, 3rd day 06:17 UTC: two hours after update-data (same day 04:17), both rewrite data/demo.json (Apurion 01.01.2027)
   workflow_dispatch:
 
 concurrency:
