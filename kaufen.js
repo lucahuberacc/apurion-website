@@ -242,8 +242,8 @@ function dPick(b){const el=b.closest(".kdz"),fl=b.closest(".kdf"),two=fl.dataset
   /* derselbe Ort zweimal bringt nichts: Auswahl bleibt, kurzer Hinweis */
   const put=o=>{if(old()||two&&rm!==dRm)return;const Q=document.contains(el)||!Z?dq(el):Z;if(two?!cleanD2(o,Q.dest):Q.d2&&!cleanD2(Q.d2,o.dest))return msg("Ort schon gewählt");setD(el,two?{d2:o}:o)};
   if(b.dataset.dk)return put({dest:b.dataset.dk,dn:"",da:""});
-  const to=(g,da,nm)=>{const fx=dests().includes(dFix(g))?dFix(g):null,k=fx||"g"+g;if(!fx&&!(CIX&&CIX.d[g]))return old()?0:dFar(fl,nm);
-    return cLoad(k).then(ok=>ok?put({dest:k,dn:fx?"":CIX.d[g].n,da}):msg("Suche gerade nicht möglich"))};
+  const to=(g,da,nm)=>{const fx=dests().includes(dFix(g))?dFix(g):null,k=fx||"g"+g;if(!fx&&!(CIX&&CIX.d[g]))return old()?0:dFar(fl,nm);const dn=fx?"":CIX.d[g].n;
+    return cLoad(k).then(ok=>ok?put({dest:k,dn,da}):msg("Suche gerade nicht möglich"))};
   if(b.dataset.db)return to(b.dataset.db,b.dataset.da||"",b.querySelector("b").textContent);
   const l=b.querySelector("b").textContent,[x,y]=b.dataset.ll.split(",");box.innerHTML="<div class='spin sm'></div>";Promise.all([gsMuni(x,y),cIx()]).then(([m])=>m?to(m.b,l,l):msg("Kein Treffer")).catch(()=>msg("Suche gerade nicht möglich"))}
 function dBlur(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return;const el=t.closest(".kdz");setTimeout(()=>{if(!document.contains(t)||el.contains(document.activeElement))return;dSeq++;const q=dq(el),f=t.closest(".kdf"),o=f.dataset.i==="1"?q.d2:q;t.value=o?dLab(o):"";const bx=f.querySelector(".kds"),far=bx.querySelector("[data-far]");
