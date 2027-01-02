@@ -152,8 +152,8 @@ def check_demo_ag(f, d):
                 err(f, f"{p}.{t}", f"kein plausibler Preis: {str(v)[:60]!r}")
             elif not (isinstance(r, list) and len(r) == 2 and all(is_num(z) for z in r) and r[0] < v[0] < r[1]):
                 err(f, f"{p}.rg.{t}", f"Spanne passt nicht zum Preis: {str(r)[:60]!r}")
-        w = x.get("w") or {}
-        if set(w) - PT_KEYS or not all(isinstance(z, list) and len(z) == 2 and all(q is None or is_num(q) for q in z) for z in w.values()):
+        w = x.get("w") or {}                                       # olt: nur Autozeit, für «Nächste Stadt» (kein Ziel der Suche)
+        if set(w) - PT_KEYS - {"olt"} or (w.get("olt") or [None])[0] is not None or not all(isinstance(z, list) and len(z) == 2 and all(q is None or is_num(q) for q in z) for z in w.values()):
             err(f, p + ".w", f"unbekanntes Ziel oder keine Minuten: {str(w)[:60]!r}")
         if not (is_num(x.get("tax")) and 30 <= x["tax"] <= 160):
             err(f, p + ".tax", f"kein plausibler Steuerfuss: {str(x.get('tax'))[:20]!r}")
