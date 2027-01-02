@@ -19,6 +19,9 @@ const W={de:[/^Wohnungspreise Zürich Median, CHF$/,/^Finde Gemeinden/,/^(\d+) p
   // Reisezeiten des Ziels fehlen oder kein Treffer: keine Zahl
   for(const q of [{path:'live',focus:'rent',com:true,dest:'g999999'},{path:'live',focus:'rent',rmax:1}]){await p.evaluate(q=>{S.q=Object.assign({},DEF,q);location.hash='';route()},q);await p.waitForSelector('#icon');ok(!/\d/.test((await m()).link),t+'ohne Zahl '+(await m()).link)}
   // andere Kantone nennen ihre eigene Messgrösse
-  await p.evaluate(()=>{S.q=null;save();route()});for(const [k,x] of [[1,/CHF$/],[2,/CHF\/m²$/],[3,/CHF\/m²$/],[4,/CHF\/m²$/]]){await p.click(`.kpick [data-ki="${k}"]`);await p.waitForFunction(k=>dCanton.i===k,k);await p.waitForTimeout(80);r=await m();ok(x.test(r.t)&&r.ueber&&r.breit&&!W[l][0].test(r.t),t+'Kanton '+k+' '+JSON.stringify(r))}
+  await p.evaluate(()=>{S.q=null;save();route()});for(const [k,x] of [[1,/CHF$/],[2,/CHF\/m²$/],[3,/CHF\/m²$/],[4,/CHF\/m²$/]]){await p.click(`.kpick [data-ki="${k}"]`);await p.waitForFunction(k=>dCanton.i===k,k);await p.waitForTimeout(80);r=await m();
+   // Aargau zeigt dieselbe Skala bis Rot wie Zürich und sagt es, die übrigen Kantone nennen ihre eigene Skala
+   const g=await p.evaluate(()=>({h:document.querySelector('#ihi').textContent,z:document.querySelectorAll('#ileg .ilz span').length,rot:/165, 0, 38|#A50026/i.test(document.querySelector('#ileg .ilb').style.background),a:T('Gleiche Farben wie Zürich, Rot ab rund 1.5 Mio.'),e:T('Eigene Farbskala, nicht mit Zürich vergleichbar.')}));ok(k===1?g.z===5&&g.rot&&g.h.includes(g.a):g.z===0&&g.h===g.e,t+'Farbskala '+k+' '+JSON.stringify(g));if(l!=='de')ok(!/Farb/.test(g.a+g.e),t+'Farbskala übersetzt');
+   ok(x.test(r.t)&&r.ueber&&r.breit&&!W[l][0].test(r.t),t+'Kanton '+k+' '+JSON.stringify(r))}
   ok(!err.length,t+'Fehler '+err[0]);await c.close()}
  await b.close();console.log((n-f)+'/'+n);process.exit(f?1:0)})().catch(e=>{console.log('FAIL '+e.stack);process.exit(1)});
