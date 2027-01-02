@@ -622,9 +622,9 @@ const DRE=/^(hb|win|apt|zug|bad|aar|bas|luz|g\d{1,5})$/;/* gültige Ziele der Re
 let S=load();/* Arbeitsweg ist seit 21.12.2026 optional; ältere Suchen hatten ihn immer → eingeschaltet lassen */
 if(S.q&&!("com" in S.q))S.q.com=true;
 /* Gespeicherte Angaben nur mit erwarteten Typen übernehmen: sie landen später in HTML (Regel 5 in AGENTS.md) */
-/* Zweiter Ort (Luca 28.12.2026): {dest,dn,da} oder null. Ungültiges und derselbe Ort wie der erste zählen nicht. */
+/* Zweiter Ort (Luca 28.12.2026): {dest,dn,da,max} oder null. max = eigene Höchstzeit (Luca 02.01.2027): 0 = ohne Grenze, fehlt = gleich wie beim ersten Ort. Ungültiges und derselbe Ort wie der erste zählen nicht. */
 function cleanD2(o,first){if(!o||typeof o!=="object"||typeof o.dest!=="string"||!DRE.test(o.dest))return null;
-  const same={g261:"hb",g230:"win",g1711:"zug",g4021:"bad",g4001:"aar",g1061:"luz",g2701:"bas"},k=d=>same[d]||d,t=v=>typeof v==="string"?v.slice(0,120):"";return k(o.dest)===k(first||"hb")?null:{dest:o.dest,dn:t(o.dn),da:t(o.da)}}
+  const same={g261:"hb",g230:"win",g1711:"zug",g4021:"bad",g4001:"aar",g1061:"luz",g2701:"bas"},k=d=>same[d]||d,t=v=>typeof v==="string"?v.slice(0,120):"";return k(o.dest)===k(first||"hb")?null:Object.assign({dest:o.dest,dn:t(o.dn),da:t(o.da)},Number.isFinite(o.max)&&o.max>=0&&o.max<=90?{max:o.max}:{})}
 function cleanQ(q){if(!q||typeof q!=="object")return null;const n=(v,d)=>v==null||v===""||typeof v==="object"||!isFinite(+v)?d:+v,o=(v,a,d)=>a.includes(v)?v:d,t=v=>typeof v==="string"?v.slice(0,120):"";
   const c={type:o(q.type,["etw","efh"],"etw"),mode:o(q.mode,["pt","car"],"pt"),dest:DRE.test(q.dest)?q.dest:"hb",dn:t(q.dn),da:t(q.da),focus:o(q.focus,["afford","rent","tax","ret","growth","ryield"],null),path:o(q.path,["live","inv"],null),gk:o(q.gk,["growth","yield","ry"],null),
     near:null/* Ortsfilter entfernt (Luca 28.12.2026), «Reisezeit zu» genügt */};
@@ -2119,9 +2119,11 @@ function dests(){const W=DATA.meta.work&&DATA.meta.work.dest;return["hb"].concat
 const qm=q=>{const d=q.dest&&q.dest!=="hb"&&(dests().includes(q.dest)||isG(q.dest)&&CT[q.dest.slice(1)])?q.dest:"";return q.mode+(d?":"+d:"")};
 /* Zweiter Ort: eigener Modus, "" ohne zweiten Ort oder solange seine Zeiten fehlen. tMean = Mittel beider Zeiten, null wenn eine fehlt. */
 const qm2=q=>{const o=q&&cleanD2(q.d2,q.dest);if(!o)return"";const r=qm({mode:q.mode,dest:o.dest});return o.dest!=="hb"&&!r.includes(":")||r===qm(q)?"":r};
+/* Höchstzeit je Ort [erster, zweiter], 0 = ohne Grenze */
+const qMax=q=>{const a=q.com?q.max:0,b=q.d2&&q.d2.max;return[a,b==null?a:b]};
 const tMean=(a,c)=>a==null||c==null?null:(a+c)/2;
 const dShort=k=>k==="hb"?"HB":k==="apt"?Kaufen.t("Flughafen"):dName(k);
-const dBoth=q=>dShort(q.dest||"hb")+" + "+dShort(q.d2.dest)+" · "+T("{0} Min.",q.com?q.max:"90+");
+const dBoth=q=>{const M=qMax(q),N=[q.dest||"hb",q.d2.dest].map(dShort);return M[0]===M[1]?N.join(" + ")+(M[0]?" · "+T("{0} Min.",M[0]):""):N.map((n,i)=>n+" "+T("{0} Min.",M[i]||"90+")).join(" + ")};
 /* «HB 29 · Zug 40 Min.», HTML-sicher */
 function tPair(b,t,M,t2,M2){const L=[[t,M],[t2,M2]],num=([v,m])=>v!=null&&!atDest(b,m),all=L.every(num);
   return L.map((x,i)=>dShort(mdest(x[1]))+" "+(all&&!i?x[0]:tlab(b,x[0],x[1]))).map(s=>s.replace(/ /g,"\u00a0")).join(" · ")}
@@ -2190,8 +2192,8 @@ function limOk(q,b){const l=limOf(q.lim,qView(q));return !l||Object.keys(l).ever
 function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",P=qP(q),ok=[],noPrice=[],within=new Set(),blank=new Set();let tooFar=0,tooDear=0,filtered=0,noData=0,away=0;
   if(inv&&FETW.includes(q.focus))q.type="etw";
   /* t und t2 = Zeit zum ersten und zweiten Ort, tm = Mittel für Sortierung und Gewicht */
-  const M=qm(q),M2=qm2(q);for(const[b,m]of Object.entries(DATA.m)){if(!nearIn(q,b)){away++;continue}const pr=latest(m,q.type),t=tmin(b,m,M),t2=M2?tmin(b,m,M2):null,tm=M2?tMean(t,t2):t;
-    if(q.com&&(t==null||t>q.max||M2&&(t2==null||t2>q.max))){tooFar++;continue}
+  const M=qm(q),M2=qm2(q),[X1,X2]=qMax(q);for(const[b,m]of Object.entries(DATA.m)){if(!nearIn(q,b)){away++;continue}const pr=latest(m,q.type),t=tmin(b,m,M),t2=M2?tmin(b,m,M2):null,tm=M2?tMean(t,t2):t;
+    if(X1&&(t==null||t>X1)||M2&&X2&&(t2==null||t2>X2)){tooFar++;continue}
     /* Verbindungen pro Stunde in die nächste Stadt (Luca 29.12.2026, Feld nc aus build_demo.py), nur mit ÖV; die Stadt Zürich ist selbst eine */
     if(q.ph&&q.mode!=="car"&&!isCity(b)&&!(m.nc&&m.nc[2]>=q.ph)){tooFar++;continue}
     within.add(b);
@@ -2209,7 +2211,7 @@ function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",
   return{P,ok,noPrice,tooFar,tooDear,filtered,within,blank/* erreichbar, aber ohne Preis oder Miete */,noData,away}}
 /* Resultate (Luca 28.12.2026): Zusammenfassung, zwei gleiche Tasten «Filter» und «Karte», Sortierung, dann grosse Fotokarten; gleich für Mieten, Selbst wohnen und Vermieten */
 function vList(){if(KI>1){KI=0;kKeep()}const ag=AG();setTop("filter","Zurück");$("bk").onclick=()=>go("filter");const q=S.q=noGrow(Object.assign({},DEF,S.q)),M=DATA.meta.map;if(q.path==="inv"&&FETW.includes(q.focus))q.type="etw";
-  const map=S.lv==="map",pn=q.com&&q.mode!=="car"?[q.dest,q.d2&&q.d2.dest].filter(isG).map(cPart).filter(Boolean)[0]||"":"";
+  const map=S.lv==="map",pn=qMax(q).some(Boolean)&&q.mode!=="car"?[q.dest,q.d2&&q.d2.dest].filter(isG).map(cPart).filter(Boolean)[0]||"":"";
   $("view").innerHTML="<div class='kauf klh'><h1 id='lcount' class='kn' aria-live='polite'></h1><p class='kzf'>"+Kaufen.chips().replace(/CHF (?=\d)/g,"CHF\u00a0")+"</p>"+(pn?"<p class='hint' id='lpart'>"+esc(pn)+"</p>":"")+(ag&&Kaufen.gap({...q,max:q.com?q.max:0})?"<p class='hint' id='lgap'>"+Kaufen.gap({...q,max:q.com?q.max:0})+"</p>":"")+(Kaufen.limTxt(q)?"<p class='hint' id='lflt'>"+Kaufen.limTxt(q)+"</p>":"")+(ag&&q.path==="inv"?"<p class='hint' id='lmie'>"+T("Preisrahmen rechnet mit geschätzter Miete.")+"</p>":"")+"<p class='nod' id='lnod'></p>"+
     "<div class='klc'><button type='button' id='chg'>"+Kaufen.icon("regler")+"<span>"+Kaufen.t("Filter")+"</span></button><button type='button' id='lvt' aria-pressed='"+map+"'></button><div id='lbar'></div></div>"+(isRent(q)&&!ag?"<a class='hyln' href='#kosten'>"+Kosten.t("Kosten pro Wohnort vergleichen")+" ›</a>":"")+"</div>"+
     "<div class='lgrid' id='lgrid' data-v='"+(map?"map":"list")+"'><div class='lgl kauf'><div id='lres'></div></div>"+
@@ -2238,9 +2240,11 @@ function qAlts(q){const out=[],seen=new Set(),rent=isRent(q),inv=q.path==="inv",
   else if(q.type==="efh"&&!inv)add(T("Wohnung statt Haus"),{type:"etw"});
   if(limOf(q.lim,qView(q)))add(T("Filter zurücksetzen"),off);
   if(nearOk(q)){if(+q.km<20)add(T("Umkreis {0} km",20),{km:20});add(T("Ganzer Kanton"),{near:null})}
-  if(q.com){if(qm2(q))add(Kaufen.t("Ohne zweiten Ort"),{d2:null});if(q.max<90)add(T("{0} Min. mehr Reisezeit",15),{max:Math.min(90,q.max+15)});
-    if(q.max<75)add(T("{0} Min. mehr Reisezeit",30),{max:Math.min(90,q.max+30)});
-    if(q.mode==="pt")add(T("Mit dem Auto statt ÖV"),{mode:"car"});add(Kaufen.t("Reisezeit")+": "+T("{0} Min.","90+"),{com:false})}
+  /* zwei Orte: «mehr Reisezeit» lockert beide Grenzen */
+  const two=!!qm2(q),MX=two?qMax(q):[qMax(q)[0]],zeit=f=>Object.assign(MX[0]?{max:f(MX[0])}:{},two?{d2:Object.assign({},q.d2,{max:MX[1]&&f(MX[1])})}:{}),mehr=d=>zeit(m=>Math.min(90,m+d));
+  if(MX.some(Boolean)){if(two)add(Kaufen.t("Ohne zweiten Ort"),{d2:null});if(MX.some(m=>m&&m<90))add(T("{0} Min. mehr Reisezeit",15),mehr(15));
+    if(MX.some(m=>m&&m<75))add(T("{0} Min. mehr Reisezeit",30),mehr(30));
+    if(q.mode==="pt")add(T("Mit dem Auto statt ÖV"),{mode:"car"});add(Kaufen.t("Reisezeit")+": "+T("{0} Min.","90+"),Object.assign({com:false},two?{d2:Object.assign({},q.d2,{max:0})}:{}))}
   if(!rent){first("eq",d=>T("CHF {0} mehr Eigenkapital",num0(d)),[50000,100000,200000,500000]);first("inc",d=>Kaufen.t("CHF {0} mehr Einkommen",num0(d)),[20000,50000,100000,200000])}
   /* reicht nichts allein: alle freiwilligen Grenzen zusammen weg */
   const alle=Object.assign({near:null,com:false,d2:null},off);if(!out.length&&!add(T("Filter zurücksetzen"),alle)&&q.type==="efh"&&!rent&&!inv)add(T("Wohnung statt Haus")+" + "+T("Filter zurücksetzen"),Object.assign({type:"etw"},alle));
