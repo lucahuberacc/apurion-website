@@ -10,7 +10,7 @@ const AX={rent:["Miete","rent","price","tiefe Miete"],price:["Preis","price","pr
 const SETS={rent:["rent","tax","pt","ph","car"],buy:["value","price","tax","ph","pt","car"],inv:["ry","growth","price","pt","car","tax"]};
 const who=()=>S.q&&S.q.path==="inv"?"inv":isRent(S.q)?"rent":"buy",MAX=5,START=3;
 /* Ziel der Reisezeit wie in der Suche: ein Ort, oder zwei Orte mit dem Mittel beider Zeiten; solange Zeiten fehlen, Zürich HB */
-const mode=k=>{if(k!=="pt"&&k!=="car")return"pt";const q=Object.assign({},DEF,S.q,{mode:k}),b=qm2(q);return qm(q)+(b?"+"+b:"")},goals=()=>mode("pt").split("+").map(m=>dName(mdest(m))).join(" + ");
+const mode=k=>{if(k!=="pt"&&k!=="car")return"pt";const q=Object.assign({},qZ(),{mode:k}),b=qm2(q);return qm(q)+(b?"+"+b:"")},goals=()=>mode("pt").split("+").map(m=>{const k=mdest(m);return k==="nc"?T("die nächste Stadt"):dName(k)}).join(" + ");
 /* besser wenn tief oder hoch, wie in crits */
 const DIR={rent:"lo",price:"lo",tax:"lo",time:"lo",ph:"hi",growth:"hi",ry:"hi",mat:"hi"};
 /* Wert 0..100 oder null. Die Zielgemeinde selbst hat 0 Minuten Weg, also den besten Wert (wie in der Liste). */
@@ -64,7 +64,7 @@ function click(e){const x=e.target.closest&&e.target.closest("[data-nz],[data-nz
   const b=x.dataset.nz;if(ON.includes(b))ON=ON.filter(z=>z!==b);else put(b);$("nzb").innerHTML=chart();const f=$("nzb").querySelector("[data-nz='"+b+"']");if(f)f.focus({preventScroll:true})}
 /* Erklärungen: nur unter «Info» */
 const info=()=>[T("So entsteht die Prozentzahl: Jede Gemeinde erhält pro Thema 0 bis 100 Punkte, verglichen mit allen Gemeinden im Kanton. «Wenig» zählt einfach, «Mittel» doppelt, «Sehr» dreifach. Daraus wird der Durchschnitt. Ohne Gewichtung zählt jede Achse gleich viel."),T("Netz: Lage unter allen Gemeinden im Kanton, 0 = am schwächsten, 100 = am besten. Die Fläche ist keine Gesamtnote. Ohne Daten bleibt die Achse leer."),
-  T("Fehlt ein gewichteter Wert, gibt es keine Prozentzahl: Die Gemeinde steht hinter den vollständigen."),T("Die genannten Stärken liegen im besten Drittel des Kantons."),T("Reisezeit nach {0}. Gewichtet zählt nur das gewählte Verkehrsmittel. Verbindungen: ÖV pro Stunde nach Zürich HB, 7–8 Uhr.",goals())];
+  T("Fehlt ein gewichteter Wert, gibt es keine Prozentzahl: Die Gemeinde steht hinter den vollständigen."),T("Die genannten Stärken liegen im besten Drittel des Kantons."),T("Reisezeit nach {0}. Gewichtet zählt nur das gewählte Verkehrsmittel. Verbindungen: ÖV pro Stunde nach "+(AG()?"{1}":"Zürich HB")+", 7–8 Uhr.",goals(),T("die nächste Stadt")).replace(/nach die nächste/g,"in die nächste").replace(/fino a la /g,"fino alla ")];
 /* Preis gegenüber der Modellschätzung (value_model.py): v.a = bezahlter Preis im Mittel, v.e = Modell, v.s = Unterschied deutlich */
 const mod=(b,t)=>{const v=DATA.m[b].v&&DATA.m[b].v[t];return v&&v.e>0&&v.a>0?v:null};
 const say=(v,A)=>{const d=Math.round(100*Math.abs(v.a/v.e-1));return !v.s||!d?T(A[1]):T(v.a<v.e?A[0]:A[2],d)};
