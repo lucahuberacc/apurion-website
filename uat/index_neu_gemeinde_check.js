@@ -15,6 +15,10 @@ const {chromium}=require(process.env.PW||'playwright');const URL=process.env.URL
    ok(!!x.steuer===ch,g+' Steuerfuss nur bei Änderung');if(ch)ok(s.startsWith(`Steuerfuss ${ty}: ${l[i].toLocaleString('de-CH')} % statt ${l[i-1].toLocaleString('de-CH')} %`)&&s.includes(l[i]<l[i-1]?'tiefer':'höher'),g+' '+s);
    ok(l[i]==null||l[i]===D.m[g].tax,g+' gleich wie Kachel');ok(!!x.kanton===(kt==='ag'&&T.meta.canton[i]!==T.meta.canton[i-1]),g+' Kanton');ok(!spaet.steuer&&!spaet.kanton&&!alt.preis,g+' abgelaufen');
    ok(!!miete.steuer===ch&&!miete.preis,g+' Mieter ohne Kaufpreis');ok(!!x.preis===(kt==='zh'&&!!(D.m[g].etw||{})[py]),g+' Preis')}}
+ /* Quellen: je gezeigte Zeile genau ihre Seite (Befund ChatGPT 2.1.2027: Medianpreis verlinkte auf die Steuerfüsse) */
+ await p.evaluate(()=>{S.q=null});for(const[g,will]of[['141',['preis']],['155',['steuer','preis']],['4021',null]]){await p.evaluate(g=>{location.hash='gemeinde/'+g},g);await p.waitForFunction(n=>{const e=document.querySelector('#mnews .sinf');return e&&document.querySelector('.gnm h2').textContent===n},(Z.m[g]||A.m[g]).n);
+  const q=await p.evaluate(()=>[...document.querySelectorAll('#mnews .sinf a[href*="zh.ch/"],#mnews .sinf a[href*="ag.ch/"]')].filter(a=>!/daten\.statistik/.test(a.href)).map(a=>[a.dataset.q||'',a.getAttribute('href')])),U={steuer:'https://www.zh.ch/steuerfuesse',preis:'https://www.zh.ch/de/planen-bauen/raumplanung/immobilienmarkt/immobilienpreise.html'};
+  ok(JSON.stringify(q)===JSON.stringify(will?will.map(k=>[k,U[k]]):[['',A.meta.src.taxUrl]]),g+' Quellen '+JSON.stringify(q))}
  const g0=Object.keys(SZ.m).find(g=>SZ.m[g].at(-1)!==SZ.m[g].at(-2));await p.context().close();
  /* Seite selbst: kein Überlauf, Verlauf öffnet, übersetzt; Aargau ohne RSS-Knopf; Bauprojekte nicht ladbar */
  await Promise.all([['de',390],['fr',320],['it',320],['en',390],['es',320]].map(async([l,w])=>{const p=await open(l,w,l==='de'&&/data\/news\.json/);
