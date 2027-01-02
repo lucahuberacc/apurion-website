@@ -553,6 +553,7 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 <script src="/rechnung.js"></script>
 <script src="/verkaufen.js"></script>
 <script src="/ratgeber.js"></script>
+<script src="/frage.js"></script>
 <script>
 "use strict";
 /* apurion demo: Startseite → wenige Eingaben → Gemeindeliste → Gemeindedetail.
@@ -709,6 +710,7 @@ function route(){const h=location.hash.replace(/^#\/?/,""),vor=DATA;
   if(p==="hypothek")return Hypo.view();/* SARON oder fest: hypothek.js (Luca 29.12.2026) */
   if(p==="kosten")return Kosten.view(zur&&/^gemeinde/.test(was||""));/* Kosten pro Wohnort für Mieter: kosten.js (Luca 30.12.2026) */
   if(p==="leisten")return Leisten.view(id);/* Kaufrechner: leisten.js (Luca 31.12.2026) */
+  if(p==="frage")return Frage.view(id);/* Frage zum Kauf: frage.js (Luca 02.01.2027) */
   if(p==="verkaufen")return Verkaufen.view();/* Verkaufsrechner: verkaufen.js (Luca 31.12.2026) */
   if(p==="kaufen")return Kaufen.view();/* Kaufhilfe: kaufen.js (Luca 27.12.2026) */
   if(p==="filter")return Kaufen.filter(id);/* Start, Filter, Resultate: drei Seiten (Luca 28.12.2026); frühere Adressen führen mit der passenden Wahl zum Filter */
@@ -726,7 +728,7 @@ function route(){const h=location.hash.replace(/^#\/?/,""),vor=DATA;
 /* Seitentitel je Ansicht und Sprache, allein aus der Adresse und der Suche abgeleitet (stimmt darum auch bei Zurück/Vorwärts und Sprachwechsel) */
 function setTitle(){const [p,id]=location.hash.replace(/^#\/?/,"").split("/"),K=Kaufen.t,q=S.q;
   const gm=b=>{if(!/^\d+$/.test(b||""))return "";for(const D of [DATA,DATZ,DATG])if(D&&D.m[b])return D.m[b].n;const k=KC&&KT.slice(1).find(k=>KC.c[k]&&KC.c[k].shapes[b]);return k?KC.c[k].names[b]||"":""};
-  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),kosten:()=>Kosten.t("Kosten pro Wohnort"),leisten:()=>Leisten.t("Kann ich mir das leisten?"),verkaufen:()=>Verkaufen.t("Was bleibt beim Verkauf?"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion"),ratgeber:()=>Ratgeber.title(id)}[p]||(()=>""))();
+  const t=p==="gemeinde"?gm(id):p==="liste"?q?K(isRent(q)?"Wohnung mieten":q.path==="inv"?"Anlageobjekt kaufen":"Eigenheim kaufen"):"":({filter:()=>K("Filter"),kaufen:()=>K("Kauf starten"),karte:()=>T("Karte"),favoriten:()=>T("Favoriten"),markt:()=>T("Markt"),hypothek:()=>Hypo.t("SARON oder fest"),kosten:()=>Kosten.t("Kosten pro Wohnort"),leisten:()=>Leisten.t("Kann ich mir das leisten?"),verkaufen:()=>Verkaufen.t("Was bleibt beim Verkauf?"),frage:()=>Frage.t("Frage zum Kauf"),wohnung:()=>T("Meine Wohnung"),rendite:()=>T("Rangliste Ertrag"),ueber:()=>T("Über apurion"),ratgeber:()=>Ratgeber.title(id)}[p]||(()=>""))();
   document.title=t?t+" – apurion":T("apurion – Wo im Kanton Zürich kannst du dir ein Eigenheim leisten?")}
 /* Tab-Leiste unten: Entdecken · Karte · Markt · Favoriten · Meine Wohnung */
 function tabBar(p){let t=$("tabbar");if(!t){t=document.createElement("nav");t.id="tabbar";t.className="tabbar";document.body.appendChild(t);
@@ -1382,7 +1384,7 @@ function vStart(){setTop(null,null,null,true);const H=document.documentElement;H
     "<p><b>"+T("Karte:")+"</b> "+T("Median der Verkaufspreise von Wohnungen (Stockwerkeigentum) je Gemeinde und Jahr, {0}–{1}. Statistisches Amt des Kantons Zürich, Handänderungsstatistik. Grau: in diesem Jahr weniger als 15 Verkäufe, darum kein veröffentlichter Wert.",HY0,HY1)+"</p>"+
     "<p><b>"+T("Zeitachse:")+"</b> "+T("Angebotspreise Eigentumswohnungen und Angebotsmieten, ganze Schweiz, {0} = 100. Wüest Partner, via Schweizerische Nationalbank (Datenwürfel plimoincha). Rückblick, keine Prognose und keine Finanzberatung.",HY0)+"</p>"+
     "<p><b>"+T("Suche:")+"</b> "+T("zusätzlich Steuerfuss {0} (Statistisches Amt Kanton Zürich), Reisezeit mit dem ÖV nach Zürich HB (Schweizer Fahrplan, schnellste Verbindung mit Abfahrt 7–8 Uhr) und mit dem Auto (OpenStreetMap-Routing, ohne Verkehr).",DATA.meta.taxYear)+"</p>"+
-    "<p><b>"+T("Datenschutz:")+"</b> "+T("keine Registrierung. Deine Angaben bleiben nur in diesem Browser; die letzte Suche kannst du später fortsetzen.")+" "+T("Besuche werden anonym und ohne Cookies gezählt (GoatCounter).")+"</p></details></section>";
+    "<p><b>"+T("Datenschutz:")+"</b> "+T("keine Registrierung. Deine Angaben bleiben nur in diesem Browser; die letzte Suche kannst du später fortsetzen.")+" "+T("Besuche werden anonym und ohne Cookies gezählt (GoatCounter).")+" "+Frage.t("Stellst du uns eine Frage, schickst du sie selbst per E-Mail. Wir brauchen sie nur für die Antwort und löschen sie nach 90 Tagen. Für den Entwurf der Antwort geht die Frage ohne Name und E-Mail-Adresse an einen KI-Dienst, auch im Ausland (USA).")+"</p></details></section>";
   /* Favoriten bleiben (vorher S=fresh() ohne saved: der Knopf löschte die Favoriten, Claude Luca 22.12.2026) */
   if($("go"))$("go").onclick=()=>{if(S.q)go("liste");else{S=Object.assign(fresh(),{saved:S.saved});save();go("")}};
   if($("new"))$("new").onclick=restart;
@@ -2841,7 +2843,7 @@ function vDetail(b){const ag=AG(),m=DATA.m[b],q=qZ(),rent=isRent(S.q),rn=rent?re
     (inv?"":Kaufen.destBtn(b))+(qm2(q)?"<p class='rm' id='dpair'>"+(q.mode==="car"?"🚗 ":"🚆 ")+tPair(b,tmin(b,m,qm(q)),qm(q),tmin(b,m,qm2(q)),qm2(q))+"</p>":"")+
     (rent?"":(ag?agCard(m,t,pr):"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div>")+m2Card(m,t)+"<div id='wert' hidden></div><div id='monat' hidden></div>"+Leisten.card(b,t))+
     "<section class='card nws' id='mnews'></section>"+
-    "<div id='alltag' hidden></div><div id='schulen' hidden></div>"+locator(b)+(inv?"":Ratgeber.card(rent))+
+    "<div id='alltag' hidden></div><div id='schulen' hidden></div>"+locator(b)+(inv?"":Ratgeber.card(rent)+(rent?"":Frage.card(b)))+
     /* nur bei Wohnungen: für Häuser gibt es keine Schätzung (homeValue), darum keine Taste (28.12.2026) */
     (rent||ag||t==="efh"?"":"<a class='ghp' href='#wohnung/neu/"+b+"'>"+Kaufen.icon("tag")+"<span>"+Kaufen.t("Wohnungspreis prüfen")+"</span></a>")+
     "<details class='card more'><summary>"+T("Alle Zahlen und Quellen")+"</summary>"+
