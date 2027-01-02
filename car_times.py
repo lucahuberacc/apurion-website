@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Drive times (off-peak, OSRM / OpenStreetMap, routing.openstreetmap.de) from every Zurich and Aargau
 municipality (dwelling-weighted point) to Zürich HB, Zürich Flughafen and the regional centres Winterthur, Baden, Aarau, Zug;
-Aargau also to Basel SBB and Luzern. "python3 car_times.py extra" asks only these two and keeps all other values.
+Aargau also to Basel SBB, Luzern and Olten. "python3 car_times.py extra" asks only these three and keeps all other values.
 -> data/car_times.json {bfs: {"Zürich HB": min, "Winterthur": min, ...}}"""
 import json, os, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 UA = {"User-Agent": "apurion-data-bot/1.0 (+https://apurion.com)"}
 DEST = {"Zürich HB": (47.3779, 8.5403), "Winterthur": (47.5003, 8.7237), "Baden": (47.4764, 8.3077), "Zürich Flughafen": (47.4502, 8.5622),
         "Aarau": (47.3913, 8.0513), "Zug": (47.1736, 8.5150)}
-DEST_AG = {"Basel": (47.5474, 7.5896), "Luzern": (47.0502, 8.3102)}
+DEST_AG = {"Basel": (47.5474, 7.5896), "Luzern": (47.0502, 8.3102), "Olten": (47.3519, 7.9077)}
 PATH = os.path.join(HERE, "data", "car_times.json")
 def table(pts, dest, out):
     names = list(dest)

@@ -13,7 +13,8 @@ from city_pt import candidates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = lambda f: json.load(open(os.path.join(HERE, "data", f)))
-CAR = {"win": "Winterthur", "apt": "Zürich Flughafen", "zug": "Zug", "bad": "Baden", "aar": "Aarau", "bas": "Basel", "luz": "Luzern"}
+CAR = {"win": "Winterthur", "apt": "Zürich Flughafen", "zug": "Zug", "bad": "Baden", "aar": "Aarau", "bas": "Basel", "luz": "Luzern",
+       "olt": "Olten"}                                           # only for the nearest city by car, no destination of the search (not in meta.work.dest)
 HOME = {"aar": "4001", "bad": "4021"}
 NEAR = ("hb", "win", "zug", "bad", "aar", "bas", "luz")           # cities for "connections per hour to the nearest city", plus city_pt.py
 HB = (8.5402, 47.3782)
