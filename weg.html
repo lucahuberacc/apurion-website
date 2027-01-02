@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wann geht dein Ort auf?</title>
+<meta name="claude:search" content="Interactive test page by apurion, in German and English. A night map of the canton of Zurich lights up town by town as the years pass, showing when the usual bank rule would let a household buy there. Describe your life in a sentence, move through the years, tap a town to see what would have to change.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#071525">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+/* Nacht über dem Kanton: Geht eine Gemeinde für dich auf, geht dort das Licht an. Eine Farbwelt für hell und dunkel. */
+:root{--night:#071525;--roof:#0e2238;--line:#284460;--ink:#eef4fa;--dim:#a3b7ca;--light:#ffcf70;--sky:#6db7ff;--off:#5d7690;--none:#101d2b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:var(--ink);color-scheme:dark;font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+header,main{max-width:1080px;margin:0 auto;padding:0 16px}
+header{display:flex;align-items:center;justify-content:space-between;min-height:56px;font-weight:700;font-size:1.15rem;letter-spacing:-.02em}
+section{padding-bottom:46px}
+h1{font-size:clamp(2rem,8.4vw,3.6rem);line-height:1.03;letter-spacing:-.04em;margin:6px 0 10px;max-width:13ch}
+h2{font-size:clamp(1.45rem,5.6vw,2.1rem);line-height:1.12;letter-spacing:-.03em;margin:0 0 8px;text-wrap:balance}
+h3{font-size:1.08rem;letter-spacing:-.01em;margin:26px 0 4px}
+p{margin:0 0 12px;max-width:62ch}.dim,small{color:var(--dim)}small{font-size:.84rem}
+button,input,select,textarea{font:inherit;color:inherit}button,select,summary{cursor:pointer}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.go{background:var(--light);color:#2a1a00;border:0;border-radius:999px;min-height:46px;padding:0 22px;font-weight:650}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{background:none;border:0;border-radius:999px;min-height:38px;padding:0 14px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--night);font-weight:600}
+#top{display:grid;grid-template-columns:minmax(0,1fr);gap:0 36px}
+svg{display:block;width:100%;height:auto;max-height:58vh;margin:4px auto 0}svg path{stroke:var(--night);stroke-width:2.5;cursor:pointer;transition:fill .35s}svg path.sel{stroke:var(--sky);stroke-width:9;paint-order:stroke}
+#year{display:flex;align-items:baseline;gap:12px;margin:0}#year b{flex:none;font-size:clamp(2.6rem,12vw,4.2rem);line-height:1;letter-spacing:-.05em;color:var(--light);font-variant-numeric:tabular-nums}
+#now{min-height:3em}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--light)}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.84rem;color:var(--dim)}.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c);border:1px solid var(--line)}
+@media(min-width:860px){#top{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}#map{grid-column:2;grid-row:1/4;max-height:78vh}#head{align-self:end}#ctl{align-self:start}}
+.line{display:flex;gap:2px;margin:14px 0 6px}.line button{flex:1;height:44px;border:0;border-radius:4px;background:var(--roof);padding:0}.line button.on{background:var(--light)}.line button.at{box-shadow:0 0 0 2px var(--night),0 0 0 4px var(--sky)}
+.ends{display:flex;justify-content:space-between;font-size:.84rem;color:var(--dim);margin-bottom:16px}
+.ways{list-style:none;margin:0;padding:0}.ways li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line);margin:0}.ways b{font-size:1.2rem;letter-spacing:-.02em;color:var(--light);white-space:nowrap;font-variant-numeric:tabular-nums}.ways small{grid-column:1/-1}
+.ways i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--roof);overflow:hidden;margin-top:6px}.ways i::before{content:"";display:block;height:100%;width:var(--w);background:var(--light);border-radius:4px}.ways .cut b{color:var(--ink)}.ways .cut i::before{background:var(--off)}
+textarea{width:100%;min-height:156px;background:var(--roof);border:1px solid var(--line);border-radius:18px;padding:14px 16px;line-height:1.5;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 12px;margin:16px 0;align-items:end}
+label{display:block;font-size:.86rem;color:var(--dim)}label input:not([type=checkbox]),label select{display:block;width:100%;margin-top:4px;min-height:46px;background:var(--roof);border:1px solid var(--line);border-radius:12px;padding:0 12px;color:var(--ink);font-size:16px}
+.ev{border-top:1px solid var(--line);padding:6px 0}.ev .on{display:flex;align-items:center;gap:12px;min-height:46px;color:var(--ink);font-size:1rem;font-weight:600}.ev .on input{width:22px;height:22px;margin:0;accent-color:var(--light)}.ev .grid{margin:4px 0 12px 34px}
+#got{display:block;margin-top:10px}
+details{border-top:1px solid var(--line)}summary{min-height:48px;display:flex;align-items:center;font-weight:600}details li{margin-bottom:6px}
+@media(prefers-reduced-motion:reduce){svg path{transition:none}}
+</style>
+</head>
+<body>
+<header><span>apurion</span><span class="seg" id="lang"><button data-l="de">DE</button><button data-l="en">EN</button></span></header>
+<main>
+<section id="top"><div id="head"><h1 data-t="h1"></h1><p class="dim" data-t="lead"></p></div><svg id="map" aria-hidden="true"></svg>
+<div id="ctl"><p id="year"><b id="yr"></b><span id="cnt"></span></p><input type="range" id="sl" min="0" max="15" step="1" data-a="slide"><div class="row"><button class="go" id="play" data-t="play"></button><div class="key"><span style="--c:#ffcf70" data-t="kOn"></span><span style="--c:#685c4a" data-t="kNear"></span><span style="--c:#1d3a58" data-t="kOff"></span><span style="--c:#101d2b" data-t="kNo"></span></div></div><p id="now" class="dim" role="status" style="margin-top:12px"></p></div></section>
+<section id="place"><label><span data-t="town"></span><select id="town"></select></label><h2 id="pH" style="margin-top:20px"></h2><p class="dim" id="pS"></p><div class="line" id="line"></div><div class="ends" id="ends"></div><h3 id="wH"></h3><ul class="ways" id="ways"></ul><div id="stress"></div></section>
+<section><h2 data-t="tellH"></h2><p class="dim" data-t="tellP"></p><form id="form"><textarea id="txt" maxlength="1200" data-a="tellH"></textarea><p style="margin:10px 0 0"><button class="go" data-t="read"></button></p><small id="got" role="status"></small></form><div id="set"></div></section>
+<section><details><summary data-t="how"></summary><div id="method"></div></details><p style="margin-top:14px"><small data-t="legal"></small></p></section>
+</main>
+<script>
+"use strict";
+/* «Wann geht dein Ort auf?» (Luca 2.1.2027, Testseite, nirgends verlinkt). Umgekehrte Suche: nicht «Was kostet der Ort?», sondern «Ab wann sagt die Bank dort ja, und was müsste sich ändern?».
+   Alles wird im Browser exakt nachgerechnet, keine Wahrscheinlichkeiten. Der Satz wird mit festen Regeln gelesen (keine KI); nur wenn der Browser ein fertig geladenes eigenes Sprachmodell hat, ergänzt es fehlende Angaben auf dem Gerät, und das steht dann dort.
+   Regeln: beschreibend, keine Empfehlung. Jede Annahme steht unter «So rechnen wir». Gemeinden ohne Preis bleiben grau. */
+{
+const $=i=>document.getElementById(i),Y=15,Y0=2027,MIN=2/3,LOSS=.75;
+let LG="de",D=null,S=null,T=0,tm=0,MT=100,R=null,LAST=null;
+const tx=(d,e)=>LG==="en"?e:d;
+const TXT={
+h1:["Wann geht dein Ort auf?","When does your town open up?"],
+lead:["Ein Licht heisst: Die Bank sagt dort nach üblicher Regel ja. Fahr durch die Jahre und sieh, was dein Leben mit der Karte macht.","A light means: by the usual rule, the bank says yes there. Move through the years and see what your life does to the map."],
+slide:["Jahr des Kaufs","Year of purchase"],play:["Jahre abspielen","Play the years"],kOn:["offen","open"],kNear:["fast offen","nearly open"],kOff:["zu","closed"],kNo:["kein Preis","no price"],town:["Dein Ort","Your town"],
+tellH:["Erzähl von deinem Leben","Tell us about your life"],
+tellP:["Ein paar Sätze genügen. Auf dem Handy kannst du auch das Mikrofon der Tastatur nehmen. apurion sendet deinen Text nirgendwohin.","A few sentences are enough. On a phone you can also use the keyboard microphone. apurion sends your text nowhere."],
+read:["Karte für mich zeichnen","Draw the map for me"],how:["So rechnen wir","How we calculate"],
+legal:["Testseite. Modellrechnung mit Annahmen, keine Zusage einer Bank und keine Finanz- oder Hypothekarberatung.","Test page. Model calculation with assumptions, not a bank's commitment and not financial or mortgage advice."]};
+const EX=["Wir sind zu zweit, verdienen zusammen 190'000 und haben 210'000 gespart. Wir zahlen 2'600 Miete und sparen 2'500 im Monat. In drei Jahren kommt ein Kind, dann arbeite ich 60 %. Wir suchen eine Wohnung in Winterthur.","We are a couple, earn 190,000 together and have saved 210,000. We pay 2,600 in rent and save 2,500 a month. In three years we have a child, then I work 60%. We are looking for a flat in Winterthur."];
+const num=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,"'"),chf=v=>"CHF "+num(v),pct=(v,d=1)=>v.toFixed(d)+" %",up=(v,s=1000)=>Math.ceil(v/s-1e-9)*s,dn=(v,s=1e4)=>Math.floor(v/s+1e-9)*s;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const DEF=()=>({inc:190000,sav:210000,rent:2600,save:2500,g:2,hh:"m",type:"etw",town:"230",own:null,kid:{on:1,y:3,c:1200},pt:{on:1,y:3,p:20,n:6}});
+
+const INC={s:[[7000,0],[5000,2],[4800,3],[8000,4],[9700,5],[11200,6],[13100,7],[17600,8],[34000,9],[33700,10],[53300,11],[69300,12],[1/0,13]],m:[[14100,0],[6400,2],[8100,3],[9800,4],[11200,5],[14500,6],[32200,7],[32400,8],[48500,9],[57900,10],[62900,11],[72600,12],[1/0,13]]};
+const simple=(x,t)=>{let s=0;for(const[w,p]of t){const a=Math.min(x,w);s+=a*p/100;x-=a;if(x<=0)break}return s};
+function loan(P,a){/* grösste erlaubte Hypothek; was übrig bleibt, ist Reserve */const c=a.inc/3-.01*P,hi=(c+2/3*P/15)/(.05+1/15);return Math.max(0,Math.min(.8*P,hi>2/3*P?hi:c/.05))}
+const bankOk=(P,a)=>P-loan(P,a)<=a.sav&&a.inc/3>=.01*P;
+function bis(f,hi=2e7){let lo=0;if(!f(1e4))return 0;for(let i=0;i<22;i++){const m=(lo+hi)/2;f(m)?lo=m:hi=m}return lo}
+const need=(P,a)=>P-loan(P,a);/* nötiges eigenes Geld */
+/* ---- Ein Jahr im Leben: t = Jahre ab Y0. Lohn, Miete und Ausgaben steigen 1 % pro Jahr (Annahme), Preise um a.g ---- */
+const ptOn=(a,t)=>a.pt.on&&t>=a.pt.y&&t<a.pt.y+a.pt.n,wage=(a,t)=>a.inc*1.01**t,cut=(a,t)=>(ptOn(a,t)?wage(a,t)*a.pt.p/100*LOSS:0)+(a.kid.on&&t>=a.kid.y?a.kid.c*12*1.01**t:0);
+function at(a,t){let s=a.sav;for(let i=0;i<t;i++)s+=a.save*12*1.01**i-cut(a,i);return{...a,inc:wage(a,t)*(ptOn(a,t)?1-a.pt.p/100:1),sav:Math.max(0,s)}}
+const base=(k,a)=>a.own&&k===a.town?a.own:(D.m[k][a.type]||[0])[0],price=(k,a,t)=>base(k,a)*(1+a.g/100)**t;
+const open=(k,a,t,L)=>{const P=price(k,a,t);return P?bankOk(P,L||at(a,t)):null};
+const years=a=>Array.from({length:Y+1},(_,t)=>at(a,t));
+/* ---- Nach dem Kauf: Wie lange reicht die Reserve? sc: rate = Aufschlag beim Ablauf der Festhypothek, loss = Lohnausfall in Jahr 2 und 3, fix = einmalige Kosten in Jahr 2, val = Wertverlust beim Ablauf ---- */
+function hold(k,a,t0,sc={}){const L=at(a,t0),P=price(k,a,t0);let M=loan(P,L),R=L.sav-(P-M),rate=D.fix10.rate;const am=Math.max(0,M-MIN*P)/15,tax=simple(.8*a.inc,INC[a.hh])*(D.m[k].tax-MT)/100,R0=R;
+  for(let j=0;j<Y;j++){const t=t0+j,g=1.01**t;if(j===10){rate+=sc.rate||0;const x=Math.max(0,M-.8*P*(1-(sc.val||0)));R-=x;M-=x}
+    const b=Math.min(am,Math.max(0,M-MIN*P));R+=(a.rent+a.save)*12*g-cut(a,t)-M*rate/100-.01*P*1.01**j-tax*g-b;M-=b;
+    if(j===1||j===2)R-=wage(a,t)*(sc.loss||0)*LOSS;if(j===1)R-=sc.fix||0;
+    if(R<0)return{y:j,R0,R}}
+  return{y:Y,R0,R}}
+
+/* ---- Satz lesen (Deutsch und Englisch) ---- */
+const WN={ein:1,einem:1,eins:1,one:1,a:1,zwei:2,two:2,drei:3,three:3,vier:4,four:4,"fünf":5,five:5,sechs:6,six:6,sieben:7,seven:7,acht:8,eight:8,neun:9,nine:9,zehn:10,ten:10};
+function read(s){const o={},has=(r,x)=>r.test(x);
+  let t=" "+s.toLowerCase().replace(/(\d)['’\u2009\u202f\u00a0 ](?=\d{3}(?!\d))/g,"$1").replace(/(\d)[.,](?=\d{3}(?!\d))/g,"$1").replace(/(\d),(\d)/g,"$1.$2")+" ";
+  t=t.replace(/(\d+(?:\.\d+)?)\s*(mio|million(?:en)?|m(?=\b))\.?/g,(m,n)=>Math.round(n*1e6)).replace(/(\d+(?:\.\d+)?)\s*(k\b|tsd\.?|tausend|thousand)/g,(m,n)=>Math.round(n*1e3));
+  if(has(/\b(wir|uns|zu zweit|verheiratet|partner(in)?|we|us|couple|married|wife|husband)\b/,t))o.hh="m";else if(has(/\b(ich|allein|single|alone|i|i'm)\b/,t))o.hh="s";
+  if(has(/\b(einfamilienhaus|reihenhaus|haus|häuschen|house)\b/,t))o.type="efh";else if(has(/wohnung|\bflat\b|apartment|condo/,t))o.type="etw";
+  let best="";for(const[k,m]of Object.entries(D.m)){const n=m.n.toLowerCase();if(n.length>best.length&&new RegExp("(^|[^a-zäöüéè])"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?![a-zäöüéè])").test(t)){best=n;o.town=k}}
+    let yr=null;
+  for(const c of t.split(/[;!?\n]|[.,](?!\d)|\b(?:und|and|aber|but)\b/)){
+    let m=c.match(/\b(?:in|nach|after)\s+(\d{1,2}|[a-zü]+)\s+(?:jahr|year)/);const y=m?WN[m[1]]||+m[1]:(m=c.match(/\b(20[2-4]\d)\b/))?+m[1]-Y0:has(/nächste[sn]? jahr|next year/,c)?1:null;if(y>=1&&y<=Y)yr=y;
+    const mon=has(/monat|month|mtl/,c),pc=c.match(/(\d{1,3})\s*(?:%|prozent|percent)/),v=(c.match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(x=>x>=100&&!(x>=2020&&x<=2050&&y)),x=v[0];
+    const plan=y||has(/kommt|bekomm|wollen|möchte|plan|erwart|nachwuchs|schwanger|expect|want|hav(e|ing) a|pregnan/,c);
+    if(has(/\b(kind|kinder|baby|nachwuchs|child|children|kids?)\b|schwanger|pregnan/,c)&&plan&&!has(/\b(haben|have|has|habe) (schon|bereits|already|zwei|drei|two|three)/,c))o.kid={on:1,y:y||yr||2};
+    if(has(/teilzeit|part.?time|pensum|reduzier|reduc/,c)||pc&&has(/arbeit|work/,c)){const p=pc?+pc[1]:60,cut=has(/\b(um|by)\s+\d/,c)?p:100-p;if(cut>0&&cut<100)o.pt={on:1,y:y||yr||1,half:cut}}
+    if(!x)continue;
+    if(has(/miete|\brent\b/,c)&&x<20000)o.rent=x;
+    else if(has(/gespart|erspart|vermögen|eigenkapital|eigenmittel|auf der seite|saved|savings|own funds|equity|deposit/,c)&&!(mon&&x<20000))o.sav=x;
+    else if(has(/spar|lege|save|put aside/,c)&&x<30000)o.save=mon||x<8000?x:x/12;
+    else if(has(/verdien|einkomm|lohn|salär|gehalt|earn|income|salary|make/,c))o.inc=mon||x<20000?x*12:x;
+    else if(has(/preis|kostet|kosten|price|costs?|kaufen|buy|für/,c)&&x>=150000)o.own=x}
+  if(o.pt){o.pt.p=Math.round(o.hh==="s"?o.pt.half:o.pt.half/2);delete o.pt.half}
+  return o}
+/* Eigenes Modell des Browsers: nur wenn es schon auf dem Gerät liegt; es ergänzt nur, was die Regeln nicht fanden */
+async function aiFill(text,o){try{if(!("LanguageModel"in self)||await LanguageModel.availability()!=="available")return[];
+  const want={inc:["gross household income per year in CHF",2e4,5e6],sav:["total savings in CHF",0,5e7],rent:["current rent per month in CHF",0,2e4],save:["amount saved per month in CHF",0,1e5]},miss=Object.keys(want).filter(k=>o[k]==null);if(!miss.length)return[];
+  const s=await LanguageModel.create(),p=s.prompt("Extract facts from the text. Use null for anything the text does not state. Fields: "+miss.map(k=>k+" = "+want[k][0]).join("; ")+"\nText: "+text,{responseConstraint:{type:"object",additionalProperties:false,required:miss,properties:Object.fromEntries(miss.map(k=>[k,{type:["number","null"]}]))}});
+  const j=JSON.parse(await Promise.race([p,new Promise((_,n)=>setTimeout(n,8000))]));const n=[];
+  for(const k of miss){const v=j[k];if(typeof v==="number"&&isFinite(v)&&v>=want[k][1]&&v<=want[k][2]){o[k]=v;n.push(k)}}s.destroy&&s.destroy();return n}catch(e){return[]}}
+
+/* ---- Karte ---- */
+function shade(q){const a=[22,48,74],b=[104,92,74],f=Math.max(0,Math.min(1,(q-.55)/.45))**2;return"rgb("+a.map((v,i)=>Math.round(v+(b[i]-v)*f))+")"}
+function compute(){const ys=years(S);R={ys,m:{}};for(const k of Object.keys(D.m))R.m[k]=base(k,S)?ys.map((L,t)=>bankOk(price(k,S,t),L)):null}
+function paintMap(){const L=R.ys[T];let n=0,all=0;for(const p of $("map").children){const k=p.dataset.k,m=R.m[k];if(m){all++;if(m[T])n++}const P=m&&price(k,S,T);p.style.fill=!m?"#101d2b":m[T]?"#ffcf70":shade(L.sav/need(P,L));p.classList.toggle("sel",k===S.town)}
+  const s=$("map").querySelector(".sel");if(s&&s!==$("map").lastChild)$("map").append(s);
+  $("yr").textContent=Y0+T;$("cnt").textContent=n+tx(" von "," of ")+all+tx(" Gemeinden offen"," towns open")+(n&&R.ys.every((_,t)=>t===T||lit(t)<n)?tx(", so viele wie in keinem anderen Jahr",", more than in any other year"):"");$("sl").value=T;$("sl").setAttribute("aria-valuetext",Y0+T+": "+$("cnt").textContent);
+  const ev=[];if(S.kid.on&&T===S.kid.y)ev.push(tx("Das Kind ist da.","The child is here."));if(S.pt.on&&T===S.pt.y)ev.push(tx("Ab jetzt weniger Lohn.","Less pay from now on."));if(S.pt.on&&T===S.pt.y+S.pt.n)ev.push(tx("Der volle Lohn ist zurück.","Full pay is back."));
+  const d=T?n-lit(T-1):0;$("now").textContent=[...ev,tx("Erspartes ","Savings ")+chf(dn(L.sav,1000))+tx(", Einkommen ",", income ")+chf(dn(L.inc,1000))+".",d>0?tx("In "+d+(d===1?" Gemeinde mehr":" Gemeinden mehr")+" als im Vorjahr geht das Licht an.",d+(d===1?" more town lights":" more towns light")+" up than the year before."):d<0?tx("In "+-d+(d===-1?" Gemeinde":" Gemeinden")+" geht das Licht aus.",-d+(d===-1?" town goes":" towns go")+" dark."):""].filter(Boolean).join(" ")}
+const spans=m=>{const o=[];m.forEach((v,t)=>{if(v){const l=o[o.length-1];l&&l[1]===t-1?l[1]=t:o.push([t,t])}});return o.map(([a,b])=>a===b?""+(Y0+a):(Y0+a)+"–"+(Y0+b))};
+/* ---- Was müsste sich ändern? Jede Zeile genügt für sich allein; gerundet auf die sichere Seite ---- */
+function ways(k,a,t){const L=at(a,t),P=price(k,a,t),o=[],add=(l,v,n)=>o.push([l,v,n]);if(!P)return o;
+  if(!bankOk(P,L)){const miss=up(need(P,L)-L.sav),low=L.inc/3<=.01*P;if(!low)add(tx("Mehr eigenes Geld","More own money"),"+ "+chf(miss),tx("Auch ein Geschenk oder ein Erbvorbezug zählt.","A gift or an advance on an inheritance counts too."));
+    if(L.sav>=.2*P){const i=bis(x=>!bankOk(P,{...L,inc:x}));add(tx("Mehr Lohn pro Jahr","More pay per year"),"+ "+chf(up(i-L.inc)),"")}else o.note=tx("Mehr Lohn allein genügt nicht: Mindestens 20 % des Preises, hier "+chf(up(.2*P))+", müssen aus eigenem Geld kommen.","More pay alone is not enough: at least 20% of the price, here "+chf(up(.2*P))+", must be own money.");if(low)o.note=(o.note?o.note+" ":"")+tx("Mehr eigenes Geld allein genügt auch nicht, weil der Lohn den Unterhalt nicht deckt.","More own money alone is not enough either, because the pay does not cover upkeep.");
+    const p=dn(bis(x=>bankOk(x,L)));if(p>0)add(tx("Ein günstigeres Zuhause","A less expensive home"),tx("bis ","up to ")+chf(p),tx("Das Preisniveau liegt bei ","The price level is ")+chf(dn(P))+".");
+    const f=R.m[k].findIndex((v,i)=>v&&i>t);if(f>0)add(tx("Warten","Waiting"),tx("bis ","until ")+(Y0+f),"");
+    if(ptOn(a,t)&&bankOk(P,at({...a,pt:{...a.pt,on:0}},t)))add(tx("Erst nach dem Kauf weniger arbeiten","Work less only after buying"),tx("offen","open"),"")}
+  else{const p=dn(bis(x=>bankOk(x,L))),i=bis(x=>!bankOk(P,{...L,inc:x})),c=Math.floor((1-i/L.inc)*100+1e-9);add(tx("Der Preis darf steigen bis","The price may rise to"),chf(p),tx("Das Preisniveau liegt bei ","The price level is ")+chf(dn(P))+".");if(c>0)add(tx("Ihr könntet weniger arbeiten","You could work less").replace("Ihr könntet",a.hh==="s"?"Du könntest":"Ihr könntet"),"− "+c+" %",tx("So viel Lohn kann wegfallen, und die Bank sagt nach üblicher Regel immer noch ja.","This much pay can go and the bank still says yes by the usual rule."));add(tx("Nach dem Kauf bleibt als Reserve","Left as a reserve after buying"),chf(dn(L.sav-need(P,L),1000)),"")}
+  return o}
+const SC=[["Alles läuft wie geplant","Everything goes to plan",{}],["Der Zins ist beim Ablauf 2 Prozentpunkte höher","The rate is 2 points higher at renewal",{rate:2}],["Zwei Jahre 20 % weniger Lohn und eine Reparatur für 50'000","Two years with 20% less pay and a repair for 50'000",{loss:.2,fix:5e4}],["Das Zuhause verliert 20 % Wert, die Bank will Geld zurück","The home loses 20% of its value and the bank wants money back",{val:.2}],["Alles zusammen","All of it together",{rate:2,loss:.2,fix:5e4,val:.2}]];
+function paintPlace(){const k=S.town,m=R.m[k],n=D.m[k].n,thin=!S.own&&(D.m[k][S.type]||[0,0])[1];$("town").value=k;const L=$("line");
+  if(!m){$("pH").textContent=tx("Für ","For ")+n+tx(" fehlt ein verlässlicher Preis"," there is no reliable price");$("pS").textContent=tx("Gib unten einen Kaufpreis ein, dann rechnen wir damit.","Enter a purchase price below and we will use it.");for(const i of["line","ends","ways","stress","wH"])$(i).innerHTML="";return}
+  const sp=spans(m),f=m.indexOf(true);$("pH").textContent=f<0?n+tx(" bleibt bis "," stays closed until ")+(Y0+Y)+tx(" zu",""):m.every(Boolean)?n+tx(" ist offen"," is open"):m[Y]&&sp.length===1?n+tx(" geht "+(Y0+f)+" auf"," opens in "+(Y0+f)):n+tx(" ist offen: "," is open: ")+sp.join(", ");
+  $("pS").textContent=(S.own?tx("Dein Preis ","Your price "):tx("Geschätztes Preisniveau ","Estimated price level "))+chf(base(k,S))+(thin?tx(" (wenige Verkäufe)"," (few sales)"):"")+tx(" für "," for ")+(S.type==="etw"?tx("eine Wohnung","a flat"):tx("ein Haus","a house"))+".";
+  L.innerHTML=m.map((v,t)=>"<button data-y='"+t+"' class='"+(v?"on":"")+(t===T?" at":"")+"' aria-label='"+(Y0+t)+": "+(v?tx("offen","open"):tx("zu","closed"))+"'"+(t===T?" aria-current='true'":"")+"></button>").join("");$("ends").innerHTML="<span>"+Y0+"</span><span>"+(Y0+Y)+"</span>";
+  const w=ways(k,S,T);$("wH").textContent=m[T]?tx("So viel Spielraum hast du "+(Y0+T),"How much room you have in "+(Y0+T)):w.length>1?tx("Kauf "+(Y0+T)+": Eines davon müsste sich ändern","Buying in "+(Y0+T)+": one of these would have to change"):tx("Kauf "+(Y0+T)+": Das müsste sich ändern","Buying in "+(Y0+T)+": this would have to change");
+  $("ways").innerHTML=w.map(([l,v,s])=>"<li><span>"+l+"</span><b>"+v+"</b>"+(s?"<small>"+s+"</small>":"")+"</li>").join("")+(w.note?"<li><small>"+w.note+"</small></li>":"");
+  $("stress").innerHTML=!m[T]?"":"<h3>"+tx("Und wenn das Leben dazwischenkommt?","And if life gets in the way?")+"</h3><p class='dim'>"+tx("So lange reicht die Reserve nach einem Kauf "+(Y0+T)+", höchstens 15 Jahre gerechnet.","How long the reserve lasts after buying in "+(Y0+T)+", calculated for 15 years at most.")+"</p><ul class='ways'>"+SC.map(([d,e,c])=>{const h=hold(k,S,T,c),ok=h.y===Y;return"<li class='"+(ok?"":"cut")+"'><span>"+tx(d,e)+"</span><b>"+(ok?tx("15 Jahre","15 years"):tx("bis ","until ")+(Y0+T+h.y))+"</b><i style='--w:"+h.y/Y*100+"%'></i></li>"}).join("")+"</ul>"}
+function show(t){T=t;paintMap();paintPlace()}
+function update(){stop();compute();show(T);method();try{localStorage.setItem("apurion.weg",JSON.stringify({S,t:$("txt").value}))}catch(e){}}
+const stop=()=>{clearInterval(tm);clearTimeout(tm);tm=0};
+function play(){stop();T=0;paintMap();paintPlace();tm=setInterval(()=>{if(T>=Y)return stop();T++;paintMap();if(T===Y){stop();tm=setTimeout(()=>{tm=0;show(best())},900)}},650)}
+/* Jahr mit den meisten offenen Gemeinden; bei Gleichstand das früheste */
+const lit=t=>Object.values(R.m).filter(m=>m&&m[t]).length,best=()=>{let b=0;for(let t=1;t<=Y;t++)if(lit(t)>lit(b))b=t;return b};
+
+/* ---- Angaben ---- */
+const FLD=[["inc","Bruttoeinkommen pro Jahr","Gross income per year",0,1e7],["sav","Erspartes mit 3a, ohne Pensionskasse","Savings incl. pillar 3a, without pension fund",0,1e8],["rent","Miete heute pro Monat","Rent today per month",0,1e5],["save","Du sparst heute pro Monat","You save per month today",-1e5,1e6],["g","Preise steigen pro Jahr um %","Prices rise per year by %",-10,10],["own","Kaufpreis (leer: Preisniveau)","Purchase price (empty: price level)",5e4,1e8]];
+const EV=[["kid","Ein Kind kommt","A child arrives",[["y","In wie vielen Jahren","In how many years",1,15],["c","Kosten pro Monat","Cost per month",0,2e4]]],["pt","Weniger arbeiten","Work less",[["y","In wie vielen Jahren","In how many years",0,15],["n","Für wie viele Jahre","For how many years",1,15],["p","Einkommen sinkt um %","Income drops by %",0,100]]]];
+function form(){const a=S,inp=(id,l,v)=>"<label>"+l+"<input id='"+id+"' inputmode='"+(id==="f-g"||id==="f-save"?"text":"numeric")+"' autocomplete='off' value=\""+(v==null?"":id==="f-g"?v:num(v))+"\"></label>",seg=(k,l,o)=>"<label>"+l+"<select id='f-"+k+"'>"+o.map(([v,x])=>"<option value='"+v+"'"+(a[k]===v?" selected":"")+">"+x+"</option>").join("")+"</select></label>";
+  $("set").innerHTML="<div class='grid'>"+FLD.map(f=>inp("f-"+f[0],tx(f[1],f[2]),a[f[0]])).join("")+seg("type",tx("Was suchst du?","What are you looking for?"),[["etw",tx("Wohnung","Flat")],["efh",tx("Haus","House")]])+seg("hh",tx("Haushalt","Household"),[["m",tx("Zu zweit","Couple")],["s",tx("Allein","Single")]])+"</div>"+
+   EV.map(([k,d,e,f])=>"<div class='ev'><label class='on'><input type='checkbox' id='e-"+k+"'"+(a[k].on?" checked":"")+">"+tx(d,e)+"</label>"+(a[k].on?"<div class='grid'>"+f.map(x=>inp("e-"+k+"-"+x[0],tx(x[1],x[2]),a[k][x[0]])).join("")+"</div>":"")+"</div>").join("")}
+$("set").onchange=e=>{const el=e.target,id=el.id.split("-"),val=(lo,hi,old,d)=>{let s=el.value.replace(/[\s'’%]|CHF/gi,"").replace(/^[−–]/,"-");s=d?s.replace(",","."):s.replace(/[.,](?=\d{3}(\D|$))/g,"");if(s===""&&id[1]==="own")return null;const v=+s;return s!==""&&isFinite(v)?Math.max(lo,Math.min(hi,d?Math.round(v*10)/10:Math.round(v))):old};
+  if(id[0]==="f"){const f=FLD.find(f=>f[0]===id[1]);S[id[1]]=f?val(f[3],f[4],S[id[1]],id[1]==="g"):el.value;if(id[1]==="type")S.own=null}
+  else if(id.length===2)S[id[1]].on=el.checked?1:0;else{const f=EV.find(x=>x[0]===id[1])[3].find(x=>x[0]===id[2]);S[id[1]][id[2]]=val(f[3],f[4],S[id[1]][id[2]])}
+  form();update();const n=$(el.id);n&&n.focus({preventScroll:true})};
+function method(){$("method").innerHTML="<ul>"+[
+ ["<b>Bank sagt ja:</b> mindestens 20 % eigenes Geld, und 5 % Zins, 1 % Unterhalt und Amortisation auf zwei Drittel in 15 Jahren ergeben zusammen höchstens ein Drittel des Bruttoeinkommens. Jede Bank entscheidet selbst.","<b>The bank says yes:</b> at least 20% own money, and 5% interest, 1% upkeep and repayment to two thirds in 15 years together take at most one third of gross income. Every bank decides for itself."],
+ ["<b>Die Jahre:</b> Dein Erspartes wächst um das, was du heute sparst, minus Kind und Lohnausfall. Von jedem Franken weniger Lohn fehlen dir 75 Rappen. Lohn, Miete und Ausgaben steigen 1 % pro Jahr, Preise um "+S.g+" %. Das sind Annahmen, keine Vorhersage.","<b>The years:</b> your savings grow by what you save today, minus the child and loss of pay. Each franc less in pay costs you 75 centimes. Pay, rent and spending rise 1% a year, prices "+S.g+"%. These are assumptions, not a prediction."],
+ ["<b>Nach dem Kauf:</b> Miete und Sparbetrag von heute zahlen neu Zins ("+D.fix10.rate.toFixed(2)+" %, 10 Jahre fest, Mittel der Richtsätze der SNB), Unterhalt und Amortisation. Dazu kommt der Steuerunterschied zum Mittel aller Gemeinden. Was übrig bleibt, geht in die Reserve. Ein höherer Wert des Zuhauses zählt nicht als Reserve.","<b>After buying:</b> today's rent and savings now pay interest ("+D.fix10.rate.toFixed(2)+"%, fixed for 10 years, average SNB list rate), upkeep and repayment. The tax difference from the average of all towns is added. What is left goes into the reserve. A rise in the home's value does not count as reserve."],
+ ["<b>Wenn das Leben dazwischenkommt:</b> Lohnausfall und Reparatur kommen im 2. und 3. Jahr, der höhere Zins und der Wertverlust beim Ablauf nach 10 Jahren. Die Bank verlangt dann Geld zurück, bis die Hypothek wieder 80 % des Werts beträgt (Annahme).","<b>If life gets in the way:</b> loss of pay and repair come in years 2 and 3, the higher rate and the loss of value at renewal after 10 years. The bank then asks for money back until the mortgage is 80% of the value again (assumption)."],
+ ["<b>Nicht dabei:</b> Kaufkosten, Steuern auf Wohneigentum, Pensionskasse und Erträge auf dem Ersparten.","<b>Not included:</b> purchase costs, taxes on home ownership, pension fund and returns on savings."],
+ ["<b>Dein Text:</b> wird auf diesem Gerät nach festen Regeln gelesen. Hat dein Browser ein eigenes Sprachmodell, kann es fehlende Angaben ergänzen. Das steht dann beim Text.","<b>Your text:</b> is read on this device by fixed rules. If your browser has its own language model, it can add missing details. This is then stated next to the text."],
+ ["<b>Quellen:</b> Statistisches Amt des Kantons Zürich (Verkaufspreise, Steuerfuss), Schweizerische Nationalbank (Zins). Preisniveau "+D.asOf+": Schätzung von apurion.","<b>Sources:</b> Statistical Office of the Canton of Zurich (sale prices, tax multiplier), Swiss National Bank (rate). Price level "+D.asOf+": estimate by apurion."]].map(x=>"<li>"+tx(...x)+"</li>").join("")+"</ul>"}
+function gotText(){if(!LAST)return"";const{o,ai}=LAST,N={inc:tx("Einkommen","income"),sav:tx("Erspartes","savings"),rent:tx("Miete","rent"),save:tx("Sparen pro Monat","monthly saving")},yes=Object.keys(N).filter(k=>o[k]!=null),no=Object.keys(N).filter(k=>o[k]==null),x=yes.map(k=>N[k]+" "+num(o[k]));
+  if(o.kid)x.push(tx("Kind ","child ")+(Y0+S.kid.y));if(o.pt)x.push(S.pt.p+tx(" % weniger Lohn ab "," % less pay from ")+(Y0+S.pt.y));if(o.type)x.push(o.type==="etw"?tx("Wohnung","flat"):tx("Haus","house"));if(o.own)x.push(tx("Preis ","price ")+num(o.own));if(o.town)x.push(D.m[o.town].n);
+  return(x.length?tx("Verstanden: ","Understood: ")+x.join(", ")+". ":"")+(no.length?tx("Nicht gefunden: ","Not found: ")+no.map(k=>N[k]+" ("+tx("gerechnet mit ","using ")+num(S[k])+")").join(", ")+". ":"")+(ai.length?tx("Vom Sprachmodell deines Browsers ergänzt: ","Added by your browser's language model: ")+ai.map(k=>N[k]).join(", ")+". ":"")+tx("Stimmt etwas nicht? Ändere es hier unten.","Something wrong? Change it below.")}
+function paint(){document.documentElement.lang=LG;document.title=tx(...TXT.h1);document.querySelectorAll("[data-t]").forEach(e=>e.textContent=tx(...TXT[e.dataset.t]));document.querySelectorAll("[data-a]").forEach(e=>e.setAttribute("aria-label",tx(...TXT[e.dataset.a])));document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===LG));
+  if(EX.includes($("txt").value)||!$("txt").value)$("txt").value=tx(...EX);$("got").textContent=gotText();form();update()}
+const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches,town=k=>{S.town=k;S.own=null;form();update()};
+$("lang").onclick=e=>{const l=e.target.dataset.l;if(l&&l!==LG){LG=l;try{localStorage.setItem("apurion.lang",l)}catch(x){}paint()}};
+$("play").onclick=play;$("sl").oninput=e=>{stop();show(+e.target.value)};$("line").onclick=e=>{const y=e.target.dataset.y;if(y!=null){stop();show(+y);$("line").children[+y].focus({preventScroll:true})}};
+$("town").onchange=e=>town(e.target.value);$("map").onclick=e=>{const p=e.target.closest("path");if(p){town(p.dataset.k);$("place").scrollIntoView({block:"start",behavior:calm()?"auto":"smooth"})}};
+$("form").onsubmit=async e=>{e.preventDefault();const s=$("txt").value,o=read(s),ai=await aiFill(s,o),d=DEF();LAST={o,ai};
+  for(const k of["kid","pt"])S[k]=o[k]?{...d[k],...o[k]}:{...d[k],on:0};for(const k of["inc","sav","rent","save","hh","type","town"])if(o[k]!=null)S[k]=o[k];S.own=o.own||null;
+  form();update();show(best());$("got").textContent=gotText();$("map").scrollIntoView({block:"center",behavior:calm()?"auto":"smooth"});if(!calm())play()};
+function start(d){D=d;MT=Object.values(D.m).reduce((s,m)=>s+m.tax,0)/Object.keys(D.m).length;S=DEF();
+  try{LG=(localStorage.getItem("apurion.lang")||navigator.language||"de").startsWith("en")?"en":"de";const o=JSON.parse(localStorage.getItem("apurion.weg"));if(o&&o.S){const q=o.S;for(const[k,,,lo,hi]of FLD)if(Number.isFinite(q[k])&&q[k]>=lo&&q[k]<=hi)S[k]=q[k];if(Object.hasOwn(D.m,q.town))S.town=q.town;if(["etw","efh"].includes(q.type))S.type=q.type;if(["s","m"].includes(q.hh))S.hh=q.hh;
+    for(const[k,,,f]of EV)if(q[k]){S[k].on=q[k].on?1:0;for(const[i,,,lo,hi]of f)if(Number.isFinite(q[k][i])&&q[k][i]>=lo&&q[k][i]<=hi)S[k][i]=q[k][i]}if(typeof o.t==="string")$("txt").value=o.t.slice(0,1200)}}catch(e){}
+  const m=$("map");m.setAttribute("viewBox","0 0 "+D.map[0]+" "+D.map[1]);for(const[k,t]of Object.entries(D.m)){const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",t.s);p.dataset.k=k;m.append(p)}
+  for(const[k,t]of Object.entries(D.m).sort((a,b)=>a[1].n.localeCompare(b[1].n,"de")))$("town").add(new Option(t.n,k));
+  window.Weg={read,at,loan,bankOk,need,price,open,ways,hold,bis,DEF,get S(){return S},get D(){return D},get R(){return R}};paint();show(best());if(!calm())play()}
+fetch("data/weg.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(start).catch(()=>{$("now").textContent="Daten nicht geladen. Bitte neu laden. / Data not loaded. Please reload."});
+}
+</script>
+</body>
+</html>
