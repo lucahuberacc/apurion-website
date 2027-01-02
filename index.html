@@ -607,7 +607,7 @@ function swD(D){if(!D||D===DATA)return;DATA=D;const kt=D===DATG?"ag":"zh";CIX=CI
 function withK(k,f){const D=DATA;swD(k==="ag"?DATG:DATZ);try{return f()}finally{swD(D)}}
 function sw(k){swD(k==="ag"?DATG:DATZ);Kaufen.kant(k)}
 /* Kanton zur Adresse. Karte, Filter und Resultate folgen der Kantonswahl (KI), eine Gemeinde ihrer Nummer, die Favoriten der eigenen Wahl (FK). */
-function kOf(p,id){if(p==="gemeinde")return !DATZ.m[id]&&isAgB(id)?"ag":"zh";if(p==="karte"&&KT.includes(id))return id==="ag"?"ag":"zh";if(/^(karte|filter|liste)$/.test(p))return KI===1?"ag":"zh";
+function kOf(p,id){if(p==="gemeinde"||p==="frage")return !DATZ.m[id]&&isAgB(id)?"ag":"zh";if(p==="karte"&&KT.includes(id))return id==="ag"?"ag":"zh";if(/^(karte|filter|liste)$/.test(p))return KI===1?"ag":"zh";
   if(p==="favoriten"){const g=S.saved.some(isAgB),z=S.saved.some(b=>DATZ.m[b]);return g&&(!z||(FK||(KI===1?"ag":"zh"))==="ag")?"ag":"zh"}return "zh"}
 function agLoad(){return DATG?Promise.resolve(DATG):agLoad.p||(agLoad.p=fetch("data/demo_ag.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{d.shapes=cleanShapes(d.shapes);d.m=bfsKeys(d.m);d.meta.impi=DATZ.meta.impi;/* Mieten auf heute rechnen: derselbe Landesindex */return DATG=d}).catch(()=>{agLoad.p=null;return null}))}
 const DEF={type:"etw",eq:200000,inc:150000,max:40,mode:"pt",dest:"hb",d2:null,rmax:2800,focus:null,path:null,com:false,near:null,km:10};
