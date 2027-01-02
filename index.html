@@ -2770,7 +2770,7 @@ let FCS=null;const fcLoad=()=>FCS||(FCS=fetch("data/forecast.json",{cache:"no-ca
 function worth(d,b,t){const m=DATA.m[b],pr=m&&latest(m,t),x=d&&d.m&&Object.hasOwn(d.m,b)&&d.m[b].c==="zh"&&d.m[b][t],ok=v=>typeof v==="number"&&isFinite(v)&&v>0;if(!pr||!x||!ok(x.now))return null;
   const own=pr.v/x.now-1,v=m.v&&m.v[t],loc=v&&ok(v.a)&&ok(v.e)?v.a/v.e-1:null,sgn=x.thin||Math.abs(own)<.1?0:own<0?-1:1;
   const y=Array.isArray(d.years)&&d.years.length-1,B=Array.isArray(x.band)&&x.band[y],f=y===5&&Array.isArray(B)&&B.length===2&&B.every(ok)&&B[0]<=B[1]?B:null;
-  return{pr,now:x.now,own,loc,locClear:!!(v&&v.s),sgn,f,y:f?d.years[y]:null}}
+  return{pr,x,d,now:x.now,own,loc,locClear:!!(v&&v.s),sgn,f,y:f?d.years[y]:null}}
 const span=([a,z])=>{const M=z>=1e6,f=v=>M?(v/1e6).toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2}):Math.round(v/1e4)*10;return f(a)+"–"+f(z)+(M?" "+T("Mio."):"k")};
 function wert(b,t){if(isRent(S.q))return;fcLoad().then(d=>{const el=$("wert"),w=worth(d,b,t);if(!el||!w||location.hash!=="#gemeinde/"+b||isRent(S.q))return;
   const c=(k,v,l,n)=>Rechn.tile(k,b,"<b>"+v+"</b><small>"+l+"</small>"+(n?EST(1):"")),pc=x=>Math.round(Math.abs(x)*100),say=(x,cl)=>!cl||!pc(x)?T("nicht eindeutig"):T(x<0?"{0} % unter":"{0} % über",pc(x));
