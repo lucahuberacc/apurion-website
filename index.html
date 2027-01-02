@@ -553,6 +553,11 @@ body:has(.gbar) .wrap{padding-bottom:calc(env(safe-area-inset-bottom) + var(--tb
 <script src="/rechnung.js"></script>
 <script src="/verkaufen.js"></script>
 <script src="/ratgeber.js"></script>
+<script>/* Feedback-Modus nur für Luca (feedback.js): ?feedback=1 schaltet ein, ?feedback=0 aus; in der App auf dem Home-Bildschirm sieben Mal kurz nacheinander auf den Seitenfuss tippen */
+(function(){const K="apurion.feedback",load=()=>{const s=document.createElement("script");s.src="/feedback.js";document.body.append(s)},on=v=>{try{v?localStorage.setItem(K,"1"):localStorage.removeItem(K)}catch(e){}};
+ const m=/[?&]feedback=([01])(?:&|$)/.exec(location.search);if(m){on(m[1]==="1");history.replaceState(history.state,"",location.pathname+location.hash)}
+ let is=m&&m[1]==="1";try{is=localStorage.getItem(K)==="1"}catch(e){}if(is)load();
+ let n=0,z=0;document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#foot")||e.target.closest("a,button")){n=0;return}n=e.timeStamp-z<700?n+1:1;z=e.timeStamp;if(n===7){n=0;on(true);load()}})})();</script>
 <script>
 "use strict";
 /* apurion demo: Startseite → wenige Eingaben → Gemeindeliste → Gemeindedetail.
