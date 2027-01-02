@@ -1216,7 +1216,7 @@ function mPaint(){const L=MS.l,chg=L==="veraenderung",yr=L==="preis"||chg,sc=mSc
   sv.querySelectorAll("path").forEach(p=>{const v=mVal(p.dataset.b);if(v!=null)n++;p.style.fill=v!=null&&sc?sc.col(v):HNA()});
   $("msub").textContent=mShort()+" · "+T("{0} von {1} Gemeinden mit Wert",n,Object.keys(DATA.shapes).length);
   $("mleg").innerHTML=sc?"<div class='hsteps'><div class='hsw hgr' style='background:linear-gradient(90deg,"+sc.st.join(",")+")'></div><div class='hlb mlb'><span>"+(sc.min<sc.lo?"≤ ":"")+esc(mFmt(sc.lo))+"</span><span>"+(sc.max>sc.hi?"≥ ":"")+esc(mFmt(sc.hi))+"</span></div></div>"+
-    "<span style='margin-left:4px'><i style='width:12px;background:var(--na)'></i> "+mGrey()+"</span>":"";
+    "<span style='margin-left:4px'><i style='width:12px;background:var(--na)'></i> "+mGrey()+"</span>"+(chg?"":"<span style='flex-basis:100%'>"+T("Farben: Vergleich innerhalb des Kantons.")+"</span>"):"";
   const s=mSrc();$("msrc").textContent=mSub()+". "+(s?T("Quelle:")+" "+T(s)+". ":"")+(!AG()&&MS.l==="miete"&&IXQ()&&rIx(RYR())!==1?T("Neue Miete, geschätzt: bestehende Mieten auf {0} hochgerechnet, plus 20 %.",IXQ())+" ":"")+T("Werte jenseits der Legendenenden erhalten die Endfarbe.");
   mInfo()}
 const agSpan=(m,t)=>m.rg&&m.rg[t]?T("Spanne {0} bis {1}",kchf(m.rg[t][0]),kchf(m.rg[t][1])):"";
@@ -1343,12 +1343,13 @@ function introCanton(){const box=$("imap");if(!box)return;const k=KT[KI],kt=$("i
     /* gleiche Spanne wie die Farbskala: Zürich dieselbe Skala wie hlegend() (unter 700k bis über 2,3 Mio.), übrige Kantone alle Jahre */
     const yrs=ys?Array.from({length:ys[1]-ys[0]+1},(_,i)=>ys[0]+i):[null];
     const lv=KI?Object.keys(sh).flatMap(b=>yrs.map(y=>val(b,y))).filter(v=>v>0).sort((a,b)=>a-b):[],q=t=>lv[Math.min(lv.length-1,Math.floor(t*(lv.length-1)))];
-    const fm=KI?(v=>kfmt(KC.c[k],v).replace(/^CHF /,"")):(v=>v>=1e6?(v/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+" "+T("Mio."):Math.round(v/1000)+"k");
+    const fm=KI>1?(v=>kfmt(KC.c[k],v).replace(/^CHF /,"")):(v=>v>=1e6?(v/1e6).toLocaleString(LOC(),{maximumFractionDigits:1})+" "+T("Mio."):Math.round(v/1000)+"k");
     const na=KI===1?""/* Aargau: für jede Gemeinde eine Schätzung */:"<span class='ina'><i></i>"+T("zu wenige Verkäufe")+"</span>";
-    if(!KI)$("ileg").innerHTML="<div class='ilb' style='background:linear-gradient(0deg,"+HST.map(([v,c])=>c+" "+(100*hpos(v)).toFixed(1)+"%").join(",")+")'></div><div class='ilt ilz'>"+HBRK.map(v=>"<span style='bottom:"+(100*hpos(v)).toFixed(1)+"%'>"+fm(v)+"</span>").join("")+"</div>"+na;
+    /* Aargau wird mit den Zürcher Farben gemalt, also auch dieselbe Skala bis Rot zeigen (Luca 02.01.2027: «warum kein Rot?») */
+    if(KI<2)$("ileg").innerHTML="<div class='ilb' style='background:linear-gradient(0deg,"+HST.map(([v,c])=>c+" "+(100*hpos(v)).toFixed(1)+"%").join(",")+")'></div><div class='ilt ilz'>"+HBRK.map(v=>"<span style='bottom:"+(100*hpos(v)).toFixed(1)+"%'>"+fm(v)+"</span>").join("")+"</div>"+na;
     else if(lv.length>3){const lo=q(.05),hi=q(.95),L=v=>Math.exp(Math.log(lo)+(Math.log(hi)-Math.log(lo))*v),st=[1,.8,.6,.4,.2,0].map((t,i)=>col(L(t))+" "+(i*20)+"%");
       $("ileg").innerHTML="<div class='ilb' style='background:linear-gradient(180deg,"+st.join(",")+")'></div><div class='ilt'><span>"+fm(hi)+"</span><span>"+fm(L(.5))+"</span><span>"+fm(lo)+"</span></div>"+na}else $("ileg").innerHTML="";
-    $("ihi").textContent=KI>1?"":T("Tippe auf eine Gemeinde, um sie zu öffnen.");
+    $("ihi").textContent=KI>1?T("Eigene Farbskala, nicht mit Zürich vergleichbar."):(KI?T("Gleiche Farben wie Zürich, Rot ab rund 1.5 Mio.")+" ":"")+T("Tippe auf eine Gemeinde, um sie zu öffnen.");
     const paint=y=>{ps.forEach(p=>{const v=val(p.dataset.b,y);p.style.fill=v?col(v):""});yl.textContent=ys?y:""};
     if(!ys){requestAnimationFrame(()=>paint(null));return true}
     const play=()=>{cancelAnimationFrame(introWire.t);let y=ys[0];paint(y);const t0=performance.now(),st=Math.max(180,Math.min(400,4000/Math.max(1,ys[1]-ys[0])));
