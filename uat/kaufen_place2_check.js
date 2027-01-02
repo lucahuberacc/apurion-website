@@ -52,6 +52,23 @@ try{
   /* entfernen */
   await p.click('.kdx');await p.waitForTimeout(200);q=await buy(p);ok(q.d2===null&&!(await p.$(F2))&&await p.evaluate(()=>S.q.d2===null&&document.activeElement.matches('.kdp')),'entfernt, auch in der Suche');await p.click('#show');await p.waitForSelector('#lres .kg');ok(!/\+/.test(await p.innerText('.kzf'))&&await p.$$eval('#lres .kgz',e=>e.length>0&&e.every(x=>/^(\d+ Min\. nach Zürich HB|in der Stadt Zürich HB)$/.test(x.querySelector('b').textContent.trim()+' '+x.querySelector('small').textContent.trim()))),'nach dem Entfernen nur noch Zürich HB');await p.click('#chg');await p.waitForSelector('#kst');
   await p.reload();await p.waitForSelector('#kst');ok(!(await p.$('.kdx')),'bleibt entfernt');await plus(p).catch(async()=>{await auf(p);await plus(p)});await p.click('.kdx');ok(!!(await p.$('.kdp')),'leeres Feld schliessbar');ok(!p.errs.length,'Fehler '+p.errs);await c.close()}
+ /* eigene Höchstzeit je Ort (Luca 02.01.2027) */
+ {const c=await ctx(),p=await open(c,'#filter'),t='Zwei Höchstzeiten: ';await auf(p);ok((await p.$$('#kmaxs .ksl')).length===1,t+'ein Ort, ein Regler');await bahn(p,'zug');
+  const out=()=>p.$$eval('#kmaxs output',e=>e.map(x=>parseInt(x.textContent))),tipp=async(id,d,k)=>{for(let i=0;i<k;i++)await p.click(`#${id} [data-st='${d}']`)},gleich=(a,b)=>a.join()===b.join(),
+   soll=(a,z)=>Object.keys(D).filter(b=>{const x=zeit(b,'hb'),y=zeit(b,'zug');return(!a||x!=null&&x<=a)&&(!z||y!=null&&y<=z)}).sort().join(),ist=()=>p.evaluate(()=>[...compute().within].sort().join());
+  ok(gleich(await p.$$eval('#kmaxs .kdt',e=>e.map(x=>x.textContent)),['Zürich HB','Zug'])&&gleich(await out(),[45,45]),t+'zwei Regler mit Namen, Start gleich');
+  await tipp('kmax1','-1',3);ok(gleich(await out(),[30,45]),t+'erster allein '+await out());ok(await ist()===soll(30,45),t+'30/45 nachgerechnet');
+  await tipp('kmax2','1',3);ok(gleich(await out(),[30,60]),t+'zweiter allein '+await out());ok(await ist()===soll(30,60)&&soll(30,60)!==soll(60,60)&&soll(30,60)!==soll(30,30),t+'30/60 nachgerechnet');await eng(p,t);await shot(p,'5-zwei-zeiten');
+  await p.click('[data-dm=car]');await p.click('[data-dm=pt]');await p.waitForTimeout(100);ok(gleich(await out(),[30,60]),t+'bleibt beim Wechsel ÖV/Auto');
+  await p.click('[data-do="set:type:efh"]');await p.click('[data-do="set:type:etw"]');await p.reload();await p.waitForSelector('#kmax2');ok(gleich(await out(),[30,60]),t+'bleibt nach Neuladen');
+  await p.click('#show');await p.waitForSelector('#lres .kg');const kopf=async()=>(await p.innerText('.kzf')).replace(/\u00a0/g,' ');ok((await kopf()).includes('HB 30 Min. + Zug 60 Min.'),t+'Liste '+await kopf());
+  const A=await p.evaluate(()=>{const q=Object.assign({},S.q,{max:10,d2:Object.assign({},S.q.d2,{max:80})});return qAlts(q).map(a=>[a.q.com,a.q.max,a.q.d2&&a.q.d2.max])});ok(A.length>0&&A.every(([c,m,z])=>z==null||z===0&&!c||z>=80&&z<=90&&m>=10),t+'Vorschläge '+JSON.stringify(A));
+  /* nur der zweite Ort begrenzt */
+  ok(await p.evaluate(()=>{S.q.com=false;save();return[...compute().within].sort().join()})===soll(0,60),t+'nur zweiter Ort begrenzt');await p.reload();await p.waitForSelector('#lres .kg');ok((await kopf()).includes('HB 90+ Min. + Zug 60 Min.'),t+'Liste 90+');
+  await to(p,'filter');await p.waitForSelector('#kmax2');ok(gleich(await out(),[90,60]),t+'Filter 90+ '+await out());
+  /* Kanton wechseln und zurück, Vermieten löst beide Grenzen */
+  await p.click("[data-do='kt:1']");await p.waitForTimeout(900);ok(gleich(await out(),[90,60]),t+'Aargau '+await out());await p.click("[data-do='kt:0']");await p.waitForTimeout(300);ok(gleich(await out(),[90,60]),t+'zurück in Zürich');
+  await p.click('[data-do="use:inv"]');await p.waitForTimeout(100);ok(gleich(await out(),[90,90]),t+'Vermieten ohne Grenzen');await p.click('.kdx');await p.waitForTimeout(150);ok((await p.$$('#kmaxs .ksl')).length===1,t+'entfernt: ein Regler');ok(!p.errs.length,t+'Fehler '+p.errs);await c.close()}
  /* Gemeinde als zweiter Ort: jede Seite direkt neu geladen, einmal mit und einmal ohne Zeittabelle */
  for(const aus of [false,true]){const c=await ctx(),p=await open(c,'#filter'),t=aus?'Ausfall ':'Neuladen ';await auf(p);await plus(p);await p.fill(F2+'[data-dq]','Seestrasse 10');await p.click(F2+'.kds [data-ll]');await p.waitForTimeout(400);ok((await buy(p)).d2.dest==='g141'&&/Seestrasse/.test(await p.inputValue(F2+'[data-dq]'))&&/Thalwil/.test(await p.innerText(F2+'.kdn'))&&!(await p.$('.kdz img')),t+'Strasse als zweiter Ort');
   await p.click('#show');await p.waitForSelector('#lres .kg');await p.evaluate(()=>{S.saved=['141','295'];save()});c.no141=aus;
