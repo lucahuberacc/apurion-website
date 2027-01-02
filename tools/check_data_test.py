@@ -13,7 +13,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHECK = os.path.join(HERE, "check_data.py")
-FILES = ["steuer_zh.json", "steuer_ag.json", "demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "project_links.json", "news.json", "fin_news.json", "esg.json"]
+FILES = ["steuer_zh.json", "steuer_ag.json", "demo.json", "demo_ag.json", "cantons.json", "labels.json", "rates.json", "rents_canton.json", "bund.json", "plz.json", "schools.json", "residents.json", "project_links.json", "news.json", "fin_news.json", "esg.json"]
 
 
 def run(base):
@@ -181,6 +181,10 @@ def main():
         ("cantons url javascript:", lambda b: edit(b, "cantons.json", m_url)),
         ("project_links Link ohne https", lambda b: edit(b, "project_links.json", m_links)),
         ("schools Anteil über 100 %", lambda b: edit(b, "schools.json", m_schools)),
+        ("residents Gemeinde fehlt", lambda b: edit(b, "residents.json", lambda d: d["byBfs"].pop("14"))),
+        ("residents Kopfzahl statt Anteil", lambda b: edit(b, "residents.json", lambda d: d["byBfs"]["14"].update(f=943))),
+        ("residents Gruppe unter 20 Personen", lambda b: edit(b, "residents.json", lambda d: d["byBfs"]["4288"].update(f=6.3))),
+        ("residents fremdes Feld", lambda b: edit(b, "residents.json", lambda d: d["byBfs"]["14"].update(nat="IT"))),
         ("labels Name mit Tag", lambda b: edit(b, "labels.json", m_label)),
         ("rates fix10.rate als Text", lambda b: edit(b, "rates.json", m_rate)),
         ("news Gemeinde-Schlüssel mit Tag", lambda b: edit(b, "news.json", m_news)),

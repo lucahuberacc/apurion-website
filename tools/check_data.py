@@ -360,6 +360,37 @@ def check_schools(f, d):
             err(f, f"{p}.m", f"kein Prozentwert: {str(e['m'])[:20]!r}")
 
 
+def check_residents(f, d):
+    """data/residents.json (build_residents.py): genau die Gemeinden der Seite; nur Anteile, nie die Zahl der Personen einer Gruppe;
+    Anteile fehlen, wenn eine Gruppe oder der Rest weniger als 20 Personen zählt."""
+    g = d.get("byBfs") if isinstance(d, dict) else None
+    m = d.get("meta") if isinstance(d, dict) else None
+    if not isinstance(g, dict) or not isinstance(m, dict) or not all(is_int(m.get(k)) and 2000 < m[k] < 2100 for k in ("year", "from", "incYear")):
+        err(f, "$", "byBfs oder Jahre in meta fehlen")
+        return
+    try:
+        ids = set(expected_ids(BASE))
+    except Exception:  # noqa: BLE001
+        ids = set(g)   # demo.json/demo_ag.json fehlen: wird dort gemeldet
+    if set(g) != ids:
+        err(f, "$.byBfs", f"{len(ids - set(g))} Gemeinden fehlen, {len(set(g) - ids)} unbekannt")
+    for b, e in g.items():
+        p = f"$.byBfs[{str(b)[:20]!r}]"
+        if not BFS.match(str(b)) or not isinstance(e, dict) or set(e) - set("pgakfiz") or not is_int(e.get("p")) or not 50 < e["p"] < 1e6:
+            err(f, p, "BFS-Nummer, Felder oder Bevölkerung ungültig")
+            continue
+        small = lambda v: not is_num(v) or not 0 < v < 100 or min(v, 100 - v) * e["p"] / 100 < 19.5
+        a = e.get("a")
+        if a is not None and not (isinstance(a, list) and len(a) == 3 and not any(small(v) for v in a) and abs(sum(a) - 100) < .05):
+            err(f, f"{p}.a", "keine drei Anteile mit Summe 100 oder Gruppe zu klein")
+        if "f" in e and small(e["f"]):
+            err(f, f"{p}.f", "kein Anteil oder Gruppe zu klein")
+        if any(k in e and not (is_num(e[k]) and -60 < e[k] < 150) for k in "gk"):
+            err(f, p, "Veränderung unplausibel")
+        if "i" in e and not (is_int(e["i"]) and 20000 < e["i"] < 300000) or "z" in e and not (is_int(e["z"]) and m["incYear"] < e["z"] < 2100):
+            err(f, p, "Einkommen oder Fusionsjahr unplausibel")
+
+
 def check_project_links(f, d):
     """data/project_links.json: Amtsblatt-ID -> {u: https-Link, d: Prüfdatum}; von Hand gepflegt."""
     p = d.get("p") if isinstance(d, dict) else None
@@ -440,6 +471,7 @@ OWN = {
     "bund.json": check_bund,
     "plz.json": check_plz,
     "schools.json": check_schools,
+    "residents.json": check_residents,
 }
 FOREIGN = {"news.json": check_news, "fin_news.json": None, "esg.json": check_esg}
 
