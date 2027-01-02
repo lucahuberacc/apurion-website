@@ -10,7 +10,7 @@ const X=[
 ["Anlageobjekt kaufen","Buy to let","Acheter pour louer","Comprare per affittare","Comprar para alquilar"],["Preise, Mieten, Steuern","Prices, rents, taxes","Prix, loyers, impôts","Prezzi, affitti, imposte","Precios, alquileres, impuestos"],["Rendite","Returns","Rendement","Rendimento","Rentabilidad"],["Preis","Price","Prix","Prezzo","Precio"],["Steuern","Taxes","Impôts","Imposte","Impuestos"],["Reisezeit","Travel time","Temps de trajet","Tempo di viaggio","Tiempo de viaje"],["Steuerfuss {0} %","Tax multiplier {0}%","Coefficient fiscal {0} %","Moltiplicatore {0} %","Multiplicador fiscal {0} %"],["Reihenfolge: gewichteter Durchschnitt der Lage unter allen Gemeinden im Kanton. Wenig zählt einfach, Mittel doppelt, Sehr dreifach.","Order: weighted average of the position among all municipalities in the canton. Low counts once, medium twice, high three times.","Ordre : moyenne pondérée de la position parmi toutes les communes du canton. Faible compte une fois, moyen deux fois, fort trois fois.","Ordine: media ponderata della posizione tra tutti i comuni del cantone. Poco conta una volta, medio due, molto tre.","Orden: media ponderada de la posición entre todos los municipios del cantón. Poco cuenta una vez, medio dos, mucho tres."],["Übersicht","Overview","Aperçu","Panoramica","Resumen"],
 ["Budget","Budget","Budget","Budget","Presupuesto"],
 ["Objekt","Property","Bien immobilier","Immobile","Inmueble"],
-["Ja","Yes","Oui","Sì","Sí"],["Nein","No","Non","No","No"],["Ändern","Change","Modifier","Modifica","Cambiar"],
+["Ja","Yes","Oui","Sì","Sí"],["Nein","No","Non","No","No"],["Fertig","Done","Terminé","Fatto","Listo"],["Ändern","Change","Modifier","Modifica","Cambiar"],
 ["Eigenkapital","Own funds","Fonds propres","Mezzi propri","Fondos propios"],["Brutto, Haushalt","Gross, household","Brut, ménage","Lordo, famiglia","Brutos, hogar"],["Einkommen pro Jahr","Income per year","Revenu par an","Reddito annuo","Ingresos anuales"],
 ["Hypothek","Mortgage","Hypothèque","Ipoteca","Hipoteca"],["Bis {0}","Up to {0}","Jusqu’à {0}","Fino a {0}","Hasta {0}"],
 ["Objektart","Property type","Type de bien","Tipo di immobile","Tipo de inmueble"],["Wohnung","Flat","Appartement","Appartamento","Piso"],["Haus","House","Maison","Casa","Casa"],["Reisezeit zu","Travel time to","Temps de trajet vers","Tempo di viaggio per","Tiempo de viaje a"],["Ort, PLZ oder Strasse","Place, postcode or street","Lieu, NPA ou rue","Luogo, NPA o via","Lugar, CP o calle"],["ÖV","Transit","TP","TP","Bus/tren"],["Auto","Car","Voiture","Auto","Coche"],
@@ -156,32 +156,32 @@ function step(el,d){const G=GR[el.dataset.g],v=+el.dataset.v,t=el.dataset.g==="m
 let Z=null,loc="";
 /* Kantonswechsel: Der Aargau kennt acht feste Ziele, Zürich fünf; dazu kommen in beiden getippte Orte. Im Aargau gibt es alle aus Zürich, umgekehrt nur die mit "z" im Verzeichnis. Gibt es ein Ziel im anderen Kanton nicht, gilt dort Zürich HB.
    dk merkt sich das Ziel davor (o) und das Ersatzziel (n): Wer nichts ändert, bekommt beim Zurückwechseln sein Ziel wieder. */
-const inZh=b=>+b<300||!!(CIS.zh&&CIS.zh.d[b]||CIS.ag&&(CIS.ag.d[b]||{}).z),KDEST={zh:d=>["hb","win","apt","zug","bad"].includes(d)||isG(d)&&(Z.k==="zh"||inZh(d.slice(1))),ag:d=>!KSAME[d]},KSAME={g4001:"aar",g1061:"luz",g2701:"bas",g4021:"bad",g230:"win",g1711:"zug",g261:"hb"},
+const inZh=b=>+b<300||!!(CIS.zh&&CIS.zh.d[b]||CIS.ag&&(CIS.ag.d[b]||{}).z),KDEST={zh:d=>["hb","win","apt","zug","bad"].includes(d)||isG(d)&&(Z.k==="zh"||inZh(d.slice(1))),ag:d=>!KSAME[d]&&(d!=="hb"||!!Z.dh)/* Vorgabe im Aargau: nächste Stadt; Zürich HB nur, wenn selbst gewählt (dh) */},KSAME={g4001:"aar",g1061:"luz",g2701:"bas",g4021:"bad",g230:"win",g1711:"zug",g261:"hb"},
   /* d2 mit eigener Höchstzeit m, ohne m gilt die des ersten Orts */d2m=(o,m)=>{if(!o)return null;const n=Object.assign({},o);if(m==null)delete n.max;else n.max=m;return n},
   dGet=q=>({dest:q.dest||"hb",dn:q.dn||"",da:q.da||"",d2:d2m(cleanD2(q.d2,q.dest))}),
   cleanDest=o=>{if(!o||typeof o!=="object"||!DRE.test(o.dest))return null;const t=v=>typeof v==="string"?v.slice(0,120):"";return{dest:o.dest,dn:t(o.dn),da:t(o.da),d2:cleanD2(o.d2,o.dest)}},
   cleanDk=o=>{const a=o&&typeof o==="object"&&cleanDest(o.o),b=a&&cleanDest(o.n);return b&&(o.k==="ag"||o.k==="zh")?{k:o.k,o:a,n:b}:null};
 function kant(k){sync();if(Z.k===k&&(S.q?S.q.k||"zh":k)===k&&KDEST[k](Z.dest)&&(!Z.d2||KDEST[k](Z.d2.dest)))return;
   const cur=dGet(Z),mx=Z.d2?Z.d2.max:null,one=o=>KDEST[k](o.dest)?o:k==="ag"&&KSAME[o.dest]?{dest:KSAME[o.dest],dn:"",da:""}:null;let n;
-  if(Z.dk&&Z.dk.k===k&&JSON.stringify(dGet(Z.dk.n))===JSON.stringify(cur)){n=Z.dk.o;Z.dk=null}
-  else{const a=one(cur)||{dest:"hb",dn:"",da:""};n=dGet({dest:a.dest,dn:a.dn,da:a.da,d2:cur.d2&&one(cur.d2)});Z.dk=JSON.stringify(n)===JSON.stringify(cur)?null:{k:Z.k,o:Object.assign({},cur,{d2:d2m(cur.d2,mx)}),n}}
+  if(Z.dk&&Z.dk.k===k&&JSON.stringify(dGet(Z.dk.n))===JSON.stringify(cur)){n=Z.dk.o;if(k==="ag"&&n.dest==="hb"&&!Z.dh)n={...n,dest:"nc"};Z.dk=null}
+  else{const a=one(cur)||{dest:k==="ag"?"nc":"hb",dn:"",da:""};n=dGet({dest:a.dest,dn:a.dn,da:a.da,d2:cur.d2&&one(cur.d2)});Z.dk=JSON.stringify(n)===JSON.stringify(cur)?null:{k:Z.k,o:Object.assign({},cur,{d2:d2m(cur.d2,mx)}),n}}
   n=Object.assign({},n,{d2:n.d2&&d2m(n.d2,mx??n.d2.max)});/* die Höchstzeit des zweiten Orts bleibt */
-  if(Z.am){Z.am=0;if(Z.mode==="car")Z.mode="pt"}Object.assign(Z,n);Z.k=k;cAuto(Z);store();if(S.q){const g=qGoal(S.q);S.q=query();if(qGoal(S.q)!==g||!["price","rentc","time","tax","m2"].includes(S.sort))S.sort=qSort(S.q);save()}}
+  if(Z.am){Z.am=0;if(Z.mode==="car")Z.mode="pt"}Object.assign(Z,n);Z.k=k;cAuto(Z);hold();if(S.q){const g=qGoal(S.q);S.q=query();if(qGoal(S.q)!==g||!["price","rentc","time","tax","m2"].includes(S.sort))S.sort=qSort(S.q);save()}}
 function load(){let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}if(typeof o!=="object"||Array.isArray(o))o={};
   const q=S.q||(lastSearch()||{}).q,d=Object.assign({},FRESH,q?{goal:isRent(q)?"rent":"buy",use:q.path==="inv"?"inv":"own",eq:q.eq,inc:q.inc,type:q.type,rmax:q.rmax,max:q.com?q.max:0,near:q.near,km:q.km}:{}),c=cleanQ(Object.assign({},o,{path:null})),nr=o.near===undefined?d.near:c.near;
-  const de=DRE.test(o.dest||"")?o.dest:"hb",tx=x=>typeof x==="string"?x.slice(0,120):"",m=k=>amount(o[k],d[k]);
-  Z={goal:["buy","rent"].includes(o.goal)?o.goal:d.goal,use:["own","inv"].includes(o.use)?o.use:d.use,dest:de,dn:tx(o.dn),da:tx(o.da),d2:cleanD2(o.d2,de),mode:o.mode==="car"?"car":"pt",am:o.am&&o.k==="ag"?1:0,w:wOf(o.w,"own",o.pri),wi:wOf(o.wi,"inv"),wr:wOf(o.wr,"rent"),lim:Object.assign({},...Object.keys(LIMV).map(g=>limOf(o.lim,g))),
+  const d0=DRE.test(o.dest||"")?o.dest:"hb",de=o.k==="ag"?d0==="hb"&&!o.dh?"nc":d0:d0==="nc"?"hb":d0,tx=x=>typeof x==="string"?x.slice(0,120):"",m=k=>amount(o[k],d[k]);
+  Z={goal:["buy","rent"].includes(o.goal)?o.goal:d.goal,use:["own","inv"].includes(o.use)?o.use:d.use,dest:de,dn:tx(o.dn),da:tx(o.da),d2:cleanD2(o.d2,de),mode:o.mode==="car"?"car":"pt",am:o.am&&o.k==="ag"?1:0,dh:o.dh?1:0,w:wOf(o.w,"own",o.pri),wi:wOf(o.wi,"inv"),wr:wOf(o.wr,"rent"),lim:Object.assign({},...Object.keys(LIMV).map(g=>limOf(o.lim,g))),
     eq:m("eq"),v3:m("v3"),pk:m("pk"),inc:m("inc"),hyp:m("hyp"),rmax:m("rmax"),near:nr&&DATZ.m[nr.b]?nr:null,km:KMS.includes(o.km)?o.km:KMS.includes(+d.km)?+d.km:10,tax:c.tax,gmin:c.gmin,ymin:c.ymin,rymin:c.rymin,gk:c.gk,
     type:o.type==="efh"||o.type==="etw"?o.type:d.type,ph:c.ph,max:o.max===0?0:list(o.max,MIN)||d.max,calc:o.calc?1:0,gm:typeof o.gm==="string"&&Object.hasOwn(DATZ.m,o.gm)?o.gm:"",k:o.k==="ag"?"ag":"zh",dk:cleanDk(o.dk),
     arb:Array.isArray(o.arb)?[...new Set(o.arb.filter(i=>Number.isInteger(i)&&i>=0&&i<8))]:[],when:list(o.when,[0,1,2])||0,eng:o.eng===0||o.eng==null&&LANG==="de"?0:1,geld:0}}
 function store(){try{const o=Object.assign({},Z);delete o.geld;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 /* Gemeinden: dieselbe Suche wie auf der Liste, damit Zahl und Preise übereinstimmen */
 const query=()=>{const g=view(),pri=curP(),n=null;return Object.assign({},DEF,{path:g==="inv"?"inv":"live",focus:g==="inv"?"ret":g==="rent"?"rent":pri.join()==="tax"?"tax":"afford",type:g==="own"?Z.type:"etw",pri,w:Object.assign({},curW()),lim:(l=>{if(!l||!AG())return l;const o=Object.fromEntries(Object.entries(l).filter(([k])=>limG(g).includes(k)));return Object.keys(o).length?o:null})(limOf(Z.lim,g)),
-  eq:Z.eq,v3:Z.v3,pk:Z.pk,inc:Z.inc,hyp:Z.hyp,rmax:Z.rmax,near:Z.near,km:Z.km,dest:Z.dest,dn:Z.dn,da:Z.da,d2:Z.d2,mode:Z.mode,ph:Z.mode==="car"?0:Z.ph,tax:Z.tax,gk:g==="inv"?Z.gk:n,gmin:g==="rent"?n:Z.gmin,ymin:g==="inv"?Z.ymin:n,rymin:g==="inv"?Z.rymin:n},Z.max?{com:true,max:Z.max}:{com:false},AG()?{k:"ag"}:{},AG()&&Z.am?{am:1}:{})};
+  eq:Z.eq,v3:Z.v3,pk:Z.pk,inc:Z.inc,hyp:Z.hyp,rmax:Z.rmax,near:Z.near,km:Z.km,dest:Z.dest,dn:Z.dn,da:Z.da,d2:Z.d2,mode:Z.mode,ph:Z.mode==="car"?0:Z.ph,tax:Z.tax,gk:g==="inv"?Z.gk:n,gmin:g==="rent"?n:Z.gmin,ymin:g==="inv"?Z.ymin:n,rymin:g==="inv"?Z.rymin:n},Z.max?{com:true,max:Z.max}:{com:false},AG()?{k:"ag"}:{},AG()&&Z.am?{am:1}:{},Z.dh?{dh:1}:{})};
 const price=()=>qP(query()),range=()=>{const q=query();if(q.path==="inv"){const[a,b]=qPr(q);if(a<b)return invRange(q)}return B("Bis {0}",chf(qP(q)))};
 /* Eine Quelle für alle Ansichten: Änderungen auf der Liste gelten hier und umgekehrt */
 function pull(){const q=S.q;if(!q)return;Z.goal=isRent(q)?"rent":"buy";const ag=q.k==="ag",g=qView(q);if(Z.goal==="buy")Z.use=q.path==="inv"?"inv":"own";Z.k=ag?"ag":"zh";const m=k=>amount(q[k],Z[k]);
-  Object.assign(Z,{eq:m("eq"),v3:m("v3"),pk:m("pk"),inc:m("inc"),hyp:m("hyp"),rmax:m("rmax"),near:nearOk(q)?q.near:null,km:KMS.includes(+q.km)?+q.km:10,tax:q.tax??null,max:q.com?amount(q.max,45):0,dest:q.dest||"hb",dn:q.dn||"",da:q.da||"",d2:cleanD2(q.d2,q.dest),mode:q.mode==="car"?"car":"pt",am:ag&&q.am?1:0});if(q.mode!=="car")Z.ph=q.ph||0;
+  Object.assign(Z,{eq:m("eq"),v3:m("v3"),pk:m("pk"),inc:m("inc"),hyp:m("hyp"),rmax:m("rmax"),near:nearOk(q)?q.near:null,km:KMS.includes(+q.km)?+q.km:10,tax:q.tax??null,max:q.com?amount(q.max,45):0,dest:q.dest||"hb",dn:q.dn||"",da:q.da||"",d2:cleanD2(q.d2,q.dest),mode:q.mode==="car"?"car":"pt",am:ag&&q.am?1:0,dh:q.dh?1:0});if(q.mode!=="car")Z.ph=q.ph||0;
   if(g==="own")Z.type=q.type==="efh"?"efh":"etw";if(g!=="rent")Z.gmin=q.gmin??null;if(g==="inv")Object.assign(Z,{ymin:q.ymin??null,rymin:q.rymin??null,gk:q.gk||null});
   {const l=Object.assign({},Z.lim);for(const k of LIMV[g])if(!ag||!AGW.includes(k))delete l[k];Z.lim=Object.assign(l,limOf(q.lim,g))}/* Grenzen der anderen Sichten bleiben */
   if(ag){const o=Z[WK[g]],v=wOf(q.w,g,q.pri),vis=PRIS[g].filter(p=>!AGW.includes(p));/* nur ändern, was im Aargau sichtbar ist */if(vis.some(p=>o[p])||!(v.price===2&&vis.every(p=>p==="price"||!v[p]))){const x=Object.assign({},o);for(const p of vis)x[p]=v[p];Z[WK[g]]=x}}
@@ -204,8 +204,8 @@ const dInner=(q,o2)=>dFld(q,0)+(q.d2||o2?dFld(q.d2,1):"<button type='button' cla
 const destBox=(q,id)=>"<div class='kdz'"+(id?" id='"+id+"'":"")+" data-q=\""+esc(JSON.stringify(dOf(q)))+"\">"+dInner(q)+"</div>";
 const dq=el=>JSON.parse(el.dataset.q);
 const dOf=q=>Object.assign({dest:q.dest||"hb",dn:q.dn||"",da:q.da||"",mode:q.mode,d2:d2m(cleanD2(q.d2,q.dest))},q.am?{am:1}:{});
-/* neue Ziele übernehmen; die Höchstzeit des zweiten Orts steht nur in Z */
-const dSet=q=>{const m=Z.d2?Z.d2.max:null;Object.assign(Z,{am:0},q);Z.d2=d2m(Z.d2,m)};
+/* neue Ziele übernehmen; die Höchstzeit des zweiten Orts steht nur in Z. Ein neu gewähltes Zürich HB gilt auch im Aargau (dh) */
+const dSet=q=>{const m=Z.d2?Z.d2.max:null;if(q.dest!==Z.dest)Z.dh=q.dest==="hb"?1:0;Object.assign(Z,{am:0},q);Z.d2=d2m(Z.d2,m)};
 function setD(el,n){const live=document.contains(el),q=dOf(Object.assign(live||!Z?dq(el):dOf(Z),n));if("mode" in n)delete q.am;if(!dPt(q)){if(AG()&&q.mode!=="car")q.am=1;q.mode="car"}else if(q.am){q.mode="pt";delete q.am}
   if(!live){if($("kst")&&Z){dSet(q);store();push();redraw()}return}const had=el.contains(document.activeElement)||setD.key;setD.key=0;
   /* Antwort für das eine Feld, während im anderen getippt wird: Fokus und Text dort behalten */
@@ -258,7 +258,7 @@ function dBlur(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return
     if(far)dFar(f,far.dataset.far);else if(!bx.querySelector("[data-keep]"))bx.innerHTML=""},250)}
 function dFocus(e){const t=e.target;if(!t.matches||!t.matches("[data-dq]"))return;t.value="";dType(t);dShow(t)}
 /* Feld und Vorschläge frei halten: nicht hinter Kopfzeile, fester Taste oder Tastatur (28.12.2026) */
-function dShow(t){if(document.activeElement!==t)return;const f=t.closest(".kdf"),r=f.getBoundingClientRect(),b=$("sbar"),h=$("top"),v=window.visualViewport,top=(h?h.getBoundingClientRect().bottom:0)+8,
+function dShow(t){if(document.activeElement!==t)return;const f=t.closest(".kdf");if(f.closest(".lsheet"))return f.scrollIntoView({block:"nearest"});const r=f.getBoundingClientRect(),b=$("sbar"),h=$("top"),v=window.visualViewport,top=(h?h.getBoundingClientRect().bottom:0)+8,
   low=Math.min(b?b.getBoundingClientRect().top:innerHeight,v?v.offsetTop+v.height:innerHeight)-8,d=r.top<top?r.top-top:Math.min(r.bottom-low,r.top-top);if(r.top<top||r.bottom>low)scrollBy({top:d,behavior:"instant"})}
 /* Bausteine */
 const btn=(x,to,c)=>"<button type='button' class='kb "+(c||"")+"' data-to='"+to+"'>"+x+"</button>";
@@ -317,7 +317,7 @@ const tile=(i,v,l,c)=>"<div"+(c?" class='"+c+"'":"")+"><b>"+ic(i)+"<span>"+v+"</
 /* Käufer: Abstand zum eigenen Höchstpreis statt einer Marke, die nur die Sortierung wiederholt; auf CHF 1000 gerundet */
 const under=(x,q)=>{const d=x.pr?Math.round((qPm(q,x.b)-x.pr.v)/1000)*1000:0;return d<=0?"":x.pr.e?B("Geschätzt {0} unter deinem Limit","<b>"+chf(d)+"</b>")+(mayOver(x.m,q.type,x.pr,qPm(q,x.b))?"<small>"+B("Preis kann auch darüber liegen")+"</small>":""):B("{0} unter deinem Limit","<b>"+B("Rund {0}",chf(d))+"</b>")};
 /* «Zürich HB 29 Min. · Zug 55 Min.», HTML-sicher (dName escapt); Umbruch nur zwischen den Orten */
-const times=(x,M,M2)=>"<span>"+[[x.t,M]].concat(M2?[[x.t2,M2]]:[]).map(([t,m])=>"<span>"+dName(mdest(m))+" "+tlab(x.b,t,m)+"</span>").join(" · ")+"</span>";
+const times=(x,M,M2)=>"<span>"+[[x.t,M]].concat(M2?[[x.t2,M2]]:[]).map(([t,m])=>"<span>"+dName(mdb(x.b,m))+" "+tlab(x.b,t,m)+"</span>").join(" · ")+"</span>";
 /* Prozentzahl mit Rechenweg (Luca 29.12.2026: «verständlich und nachvollziehbar»). f = Eintrag aus Netz.fit samt w, pl und n; hier wird nichts neu bewertet, nur gezeigt.
    Ganze Zahlen, deren Summe genau das gezeigte Total ergibt (grösste Reste zuerst aufgerundet). */
 const whole=(a,sum)=>{const o=a.map(Math.floor);let d=sum-o.reduce((s,v)=>s+v,0);a.map((v,i)=>[v-o[i],i]).sort((p,q)=>q[0]-p[0]).forEach(([,i])=>{if(d-->0)o[i]++});return o};
@@ -330,7 +330,7 @@ function fitBox(x,q,f){const m=x.m,ks=Object.keys(f.v),c=k=>Netz.crit(k),lab=k=>
     "</tbody><tfoot><tr><th scope='row'>"+B("Total")+"</th><td></td><td>100 %</td><td><b>"+tot+" %</b></td></tr></tfoot></table><p>"+B("Punkte × Gewicht = Beitrag, gerundet. 80 Punkte heisst: besser als rund 80 % der Gemeinden im Kanton mit Angaben.")+"</p><button type='button' data-to='filter/gewicht'>"+B("Gewichte ändern")+" ›</button></details>"}
 function card(x,q,top,f){const m=x.m,r=isRent(q),inv=q.path==="inv",sv=S.saved.includes(x.b),g=gShow(m,q.type),M=qm(q),M2=qm2(q),per=HY0+"–"+HY1,mark=r||top==="Daten unvollständig"?top&&B(top):under(x,q);
   /* Alle Zahlen als gleich grosse Kacheln (Luca 31.12.2026: keine ist wichtiger als die andere). Ein Ort je Kachel; am Ziel selbst steht nur der Ort. */
-  const time=(t,k)=>{const n=dName(mdest(k));return tile(q.mode==="car"?"auto":"bahn",tlab(x.b,t,k),atDest(x.b,k)?n:T("nach {0}",n),"kgz")};
+  const time=(t,k)=>{const n=dName(mdb(x.b,k));return tile(q.mode==="car"?"auto":"bahn",tlab(x.b,t,k),atDest(x.b,k)?n:T("nach {0}",n),"kgz")};
   const way=((M2||x.t!=null)&&(!inv||M2||q.com)?[time(x.t,M)].concat(M2?[time(x.t2,M2)]:[]):[]),
     /* Verbindungen in die nächste Stadt (Luca 29.12.2026) */con=q.mode!=="car"&&m.nc?[tile("bahn",m.nc[2],B("Verbindungen pro Stunde nach {0}",esc(dName(m.nc[0]))),"kgc")]:[],
     L=inv?way:[...way,m.tax!=null&&tile("steuer",m.tax+" %",B("Steuerfuss")),!r&&g&&tile("trend",gSay(g,f1_)+" %",B("Wachstum pro Jahr")+" "+(gFrom(g)||"<span class='kgy'>"+per+"</span>")),
@@ -436,7 +436,8 @@ const opened=e=>{const d=e.target;if(d.matches&&d.matches("#kst .kvo"))OP[d.data
 function keys(e){const t=e.target;if(t.matches&&t.matches("[data-dq]")){if(e.key==="Enter"){e.preventDefault();const f=t.closest(".kdf").querySelector(".kds button");if(f){setD.key=1;dPick(f)}}else if(e.key==="Escape")t.blur();else if(e.key==="ArrowDown"){const f=t.closest(".kdf").querySelector(".kds button");if(f){e.preventDefault();f.focus()}}return}
   const so=t.closest&&t.closest(".kds button");if(so&&(e.key==="ArrowDown"||e.key==="ArrowUp")){e.preventDefault();const n=e.key==="ArrowDown"?so.nextElementSibling:so.previousElementSibling;if(n)n.focus();return}if(t.type!=="range"||!t.closest(".ksl"))return;const d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(d){e.preventDefault();step(t.closest(".ksl"),d)}}
 const snap=e=>{const t=e.target;if(!t.matches)return;if(t.matches(".ksl label input")&&!t.value)t.value="0";if(t.type==="range"&&t.closest(".ksl"))t.value=at(t.closest(".ksl").dataset.g,+t.closest(".ksl").dataset.v)};
-const CSS=`.kauf{--gn:#16803c;padding-bottom:12px}.kauf h1{font-size:1.75rem;margin:.3rem 0 .9rem;hyphens:auto;overflow-wrap:break-word}.kauf h2{font-size:1.06rem;margin:0 0 10px;letter-spacing:-.01em}.kauf svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:26px;height:26px}
+const CSS=`.zlb{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 12px;padding:6px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:.95rem;text-align:left;cursor:pointer}.zlb[hidden]{display:none}.g3+.zlb{margin-top:10px}.zlb.zlb svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.zlb span{flex:1;min-width:0;overflow-wrap:anywhere}.zlb em{flex:none;color:var(--accent);font-style:normal;font-weight:600}.zlb:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.zbl .kds{max-height:40vh;overflow-y:auto}.zbl .kb{margin-bottom:0}
+.kauf{--gn:#16803c;padding-bottom:12px}.kauf h1{font-size:1.75rem;margin:.3rem 0 .9rem;hyphens:auto;overflow-wrap:break-word}.kauf h2{font-size:1.06rem;margin:0 0 10px;letter-spacing:-.01em}.kauf svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:26px;height:26px}
 .kauf button,.kauf a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}.kauf :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .kc h2 small{display:block;margin-top:2px;font-size:.88rem;font-weight:400;letter-spacing:0;color:var(--muted)}.kc{background:var(--card);border-radius:18px;padding:16px;margin:0 0 12px}
 .ko{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ko>*{display:grid;place-items:center;height:52px;padding:0 2px;border:2px solid transparent;border-radius:14px;background:var(--bg);color:var(--ink);font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;cursor:pointer;text-decoration:none}@media(max-width:599px){.ko2{grid-template-columns:repeat(2,minmax(0,1fr))}}.ko>a{color:var(--accent)}.ko>[aria-pressed=true]{background:var(--accent2);border-color:var(--accent);color:var(--accent)}
@@ -473,6 +474,15 @@ function draw(){const p=location.hash.replace(/^#\/?/,"").split("/"),a=p[1];sync
 /* gespeicherte Ziele, deren Zeiten noch nicht geladen sind */
 const late=()=>[Z.dest,Z.d2&&Z.d2.dest].some(d=>isG(d)&&!CT[d.slice(1)]);
 const sync=()=>{boot();if(!Z)load();pull()};
+/* Ziel der Reisezeit dort ändern, wo es steht: Liste, Gemeinde und Karte (Luca 02.01.2027: «change it to their own preferences»).
+   Gleiches Feld und gleicher Speicher wie auf der Filterseite; die Seite dahinter rechnet sofort neu. */
+const destBtn=b=>{sync();const q=S.q||dOf(Z),M=qm(q),k=b?mdb(b,M):mdest(M),l=qm2(q)?T("Reisezeit nach {0}",dShort(b?k:q.dest||"hb")+" + "+dShort(b?mdb(b,qm2(q)):q.d2.dest)):k===q.dest&&q.da?T("Reisezeit nach {0}",esc(q.da)):nTo("Reisezeit nach {0}",k);return "<button type='button' class='zlb' data-ziel aria-haspopup='dialog'>"+ic(q.mode==="car"?"auto":"bahn")+"<span>"+l+"</span><em>"+B("Ändern")+"<i aria-hidden='true'> ›</i></em></button>"};
+/* Ohne Suche kein Ziel «Kaufen» erfinden: sonst stünde auf den Seiten ein Budget, das niemand eingegeben hat */
+function hold(){let g;try{g=(JSON.parse(localStorage.getItem(KEY))||{}).goal}catch(e){}store();if(!S.q&&!g)try{const o=JSON.parse(localStorage.getItem(KEY));delete o.goal;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function destSheet(){sync();const at=()=>$("view").querySelector("[data-ziel]"),sh=dlg("zbl",B("Reisezeit zu"),"<div class='kauf'>"+destBox(Z)+"<button type='button' class='kb kp' id='zok'>"+B("Fertig")+"</button></div>",{get isConnected(){return !!at()},focus(o){at().focus(o)}});
+  sh.addEventListener("kd",e=>{dSet(e.detail);hold();push();const y=scrollY;route();scrollTo({top:y,behavior:"instant"})});$("zok").onclick=()=>$("lx2").click();
+  /* Tastatur: Blatt darüber halten */const v=window.visualViewport,fit=()=>{if(!sh.isConnected)return v.removeEventListener("resize",fit);const h=Math.max(0,innerHeight-v.offsetTop-v.height);sh.style.bottom=h>80?h+"px":"";sh.style.maxHeight=h>80?v.height-12+"px":""};if(v)v.addEventListener("resize",fit)}
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-ziel]"))destSheet()});
 function results(){if(!S.q){S.q=query();S.sort=qSort(S.q);save()}go("liste",true)}
 /* Filterseite mit der passenden Wahl öffnen: "" lässt die Kaufsicht, wie sie ist */
 function open(v){sync();toInv(()=>{if(v==="rent")Z.goal="rent";else{Z.goal="buy";if(v)Z.use=v}});store();push();go("filter",true)}
@@ -489,7 +499,8 @@ return{view(){loc="";sync();if(late())return dLoad([Z,AG()&&S.q]).then(()=>{if(/
   /* Neue Suche: Angaben zurück auf Anfang, Mieten oder Kaufen bleibt */
   limTxt,gap:dGap,recount(){if(Z&&$("kst")&&$("sbar"))$("sbar").innerHTML=cta()},
   reset(){sync();const{goal,use}=Z;try{localStorage.removeItem(KEY);localStorage.removeItem("apurion.demo.last")}catch(e){}S.q=null;load();Object.assign(Z,{goal,use});OP.vo=OP.hy=0;dPk[0]++;dPk[1]++;setD.key=0;store()},
-  t:B,
+  t:B,destBtn,dest(){sync();return dOf(Z)},destTxt:dLab,
+  destLoad(){sync();if(late())dLoad([Z]).then(()=>{if(!S.q)route()})},
   /* Zuletzt gewählte Sicht aus dem Gespeicherten (load() prüft die Werte), null wenn nichts bekannt ist */
   last(){try{const o=JSON.parse(localStorage.getItem(KEY));if(!o||!["rent","buy"].includes(o.goal))return null}catch(e){return null}sync();return query()},
   texts:()=>X}})();
