@@ -80,7 +80,8 @@ def main():
             "work": {"date": pt["meta"]["date"], "dates": pt["meta"]["dates"], "window": pt["meta"]["window"],
                      "dest": {k: v for k, v in pt["meta"]["dest"].items() if k != "hb"}},
             "src": {"tax": "Kanton Aargau, Departement Volkswirtschaft und Inneres: Steuerfuss der Einwohnergemeinde, natürliche Personen, ohne Kirchensteuer",
-                    "taxUrl": tax["url"], "transit": demo["src"]["transit"], "car": demo["src"]["car"], "photos": demo["src"]["photos"]},
+                    "taxUrl": tax["url"], "transit": demo["src"]["transit"], "car": "OpenStreetMap-Routing (FOSSGIS), Fahrzeit ohne Verkehr ab dem Zentrum der Gemeinde zu den erfassten Zielorten; nächste Stadt ist die schnellste davon",  # AG: nearest city by car = fastest of the listed destinations, not only Zürich HB (PR 288)
+                    "photos": demo["src"]["photos"]},
             "map": {"w": can["w"], "h": can["h"], "km": round((y1 - y0) * 111.2 / can["h"], 5), "off": pos(HB)},
             "rent": {"src": demo["rent"]["src"], "url": demo["rent"]["url"], "period": rents["period"], "n": len(rents["m"]),
                      "err": round(100 * mo["rent"]["looAg"])},
