@@ -95,6 +95,8 @@ const X=[
 ["Stärkstes Wachstum", "Strongest growth", "Plus forte croissance", "Crescita più forte", "Mayor crecimiento"],
 ["Höchste Mietrendite", "Highest rental yield", "Meilleur rendement locatif", "Rendimento locativo più alto", "Mayor rentabilidad del alquiler"],
 ["Passt am besten", "Best fit", "Correspond le mieux", "Più adatto", "Encaja mejor"],
+["Passt am wenigsten", "Weakest fit", "Correspond le moins", "Meno adatto", "Encaja menos"],
+["Nicht in deinen Resultaten", "Not in your results", "Pas dans tes résultats", "Non nei tuoi risultati", "No está en tus resultados"],
 ["passt zu dir", "match for you", "te correspond", "adatto a te", "encaja contigo"],
 ["Platz {0} von {1}", "No. {0} of {1}", "Rang {0} sur {1}", "Posto {0} di {1}", "Puesto {0} de {1}"],
 ["Thema", "Topic", "Thème", "Tema", "Tema"],

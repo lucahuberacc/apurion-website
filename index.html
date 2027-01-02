@@ -481,8 +481,8 @@ html[data-path=live] [data-p=inv],html[data-path=inv] [data-p=live],html[data-pa
 @media(max-width:899px){.ihero{height:auto;min-height:calc(100svh - 158px)}.imx{flex:none;min-height:0}.imx .imap{flex:none}.imx .imap svg{height:clamp(190px,32svh,320px)}}
 @media (min-width:900px){.imx .imap{padding-right:76px;max-width:596px}.imh{max-width:596px}/* Platz für die Legende, breite Kantone lagen darauf */.ihero{flex-direction:row;gap:48px;text-align:left}.itx{flex:1 1 46%}.imx{flex:1 1 54%;height:100%}.pv0 .itx .pvsub{text-align:left;margin:0 0 20px;font-size:1.15rem}.pv0 .itx .htitle{font-size:3.1rem;margin-bottom:12px}.pv0 .itx .ipath{margin:0;max-width:none}.pv0 .itx .ipath .dob{padding:16px}}
 .swp{text-align:center;margin:14px 0 0}
-.lvt{margin:2px 0 10px}.lvt button{min-height:40px;padding:7px 8px}.lgrid[data-v=list] .lmapd,.lgrid[data-v=map] .lgl{display:none}.lgrid .lmapd{padding:14px 18px}.lgrid .lmap{margin:0}.lgrid .lmap svg{max-height:52vh}
-@media (min-width:900px){.lvt{display:none}.lgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}.lgrid[data-v] .lmapd,.lgrid[data-v] .lgl{display:block}.lgrid .lmapd{position:sticky;top:calc(var(--hh,100px) + 12px);margin:0}}
+.lvt{margin:2px 0 10px}.lvt button{min-height:40px;padding:7px 8px}.lgrid[data-v=list] .lmapd,.lgrid[data-n="0"] .lmapd{display:none}.lgrid .lmapd{padding:10px 18px 14px;margin:0 0 14px}.lgrid .lmap{margin:0}.lgrid .lmap svg{max-height:35vh}#lvt[aria-pressed=true]{background:var(--accent2);box-shadow:0 0 0 1px var(--accent)}.lmap path.sel{stroke:var(--ink);stroke-width:7}.lpn{cursor:pointer}.lpn polygon{fill:var(--ink);stroke:none}.lmap .lpn circle{fill:var(--ink);stroke:var(--card);stroke-width:6}.lpn text{fill:var(--card);font-weight:700;text-anchor:middle}#linf{font-size:.92rem;margin:8px 0 0}#linf a{color:var(--accent);font-weight:600;white-space:nowrap}.lfit{margin:10px 0 0;font-size:.76rem;color:var(--muted)}.lfit>div+div{display:flex;justify-content:space-between;gap:10px;margin-top:4px}.lfit span+span{text-align:right}.lfit b{color:var(--ink);white-space:nowrap}
+@media (min-width:900px){.lvt{display:none}.lgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}.lgrid[data-v][data-n] .lmapd{display:block}.lgrid .lgl{grid-column:1;grid-row:1}.lgrid .lmapd{grid-column:2;grid-row:1;position:sticky;top:calc(var(--hh,100px) + 12px);margin:0}.lgrid .lmap svg{max-height:52vh}}
 .row .why span{white-space:normal}p.nextp{margin:6px 2px 0;padding:0;background:none;font-size:.8rem;color:var(--muted)}.card>p.q:first-child{margin-top:0}.lgl .row:not(.fcard){align-items:flex-start}.lgl .row .rp .rm{font-size:.78rem;font-weight:500}@media (min-width:900px){.offbar{max-width:1040px}}.favbar[hidden]{display:none}
 .ifx{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}.ifx>div{background:var(--field);border-radius:10px;padding:7px 9px}.ifx small,.ifx em{display:block;font-style:normal;font-size:.72rem;line-height:1.25;color:var(--muted)}.ifx b{display:block;font-size:.98rem}.ifx b.na{font-size:.82rem;font-weight:500}
 .dkey summary{font-weight:600;cursor:pointer}.dkey ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}.dkey li{display:grid;grid-template-columns:6.2em 1fr;gap:10px;font-size:.84rem;line-height:1.4}.dkey li span{color:var(--muted)}
@@ -2223,21 +2223,38 @@ function compute(){const q=noGrow(Object.assign({},DEF,S.q)),inv=q.path==="inv",
   ok.sort((a,c)=>key(a)-key(c)||a.m.n.localeCompare(c.m.n,"de"));
   return{P,ok,noPrice,tooFar,tooDear,filtered,within,blank/* erreichbar, aber ohne Preis oder Miete */,noData,away}}
 /* Resultate (Luca 28.12.2026): Zusammenfassung, zwei gleiche Tasten «Filter» und «Karte», Sortierung, dann grosse Fotokarten; gleich für Mieten, Selbst wohnen und Vermieten */
+/* Karte über den Resultaten (Luca 02.01.2027): «Passt am besten» färbt jeden Treffer vom höchsten (grün) bis zum tiefsten Prozentwert (gelb) der Resultate, gleiche Zahl wie auf der Karte darunter.
+   Die Helligkeit ändert sich mit, darum auch bei Farbenblindheit lesbar; kein Rot, weil jeder Treffer zur Suche passt. Die Nadeln 1 bis 3 sind die ersten drei der Liste. */
+let LSEL=null,LMAP=null;
+const fitRamp=()=>document.documentElement.classList.contains("dark")?["#7BF0A5","#2FA866","#8A6A12"]:["#0B6B3A","#62B558","#F7D560"];
+function lPins(ids){const g=$("lpin");if(!g)return;const M=DATA.meta.map,r=M.h/32,P=ids.map(b=>({b,c:mCen(b)})).filter(x=>x.c).map(x=>({b:x.b,c:x.c,x:x.c[0],y:x.c[1]-1.9*r}));/* Kopf über der Gemeinde, Spitze in ihr: die Farbe bleibt sichtbar */
+  /* Nachbarn auseinanderschieben, damit sich die Nadeln nicht verdecken */
+  for(let n=0;n<20;n++)P.forEach((a,i)=>P.slice(i+1).forEach(b=>{let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2.2*r)return;if(!d){dx=d=1;dy=0}const k=(2.2*r-d)/2/d;a.x-=dx*k;a.y-=dy*k;b.x+=dx*k;b.y+=dy*k}));
+  g.innerHTML=P.map((p,i)=>{const x=Math.max(r,Math.min(M.w-r,p.x)).toFixed(1),y=Math.max(r,Math.min(M.h-r,p.y)).toFixed(1);return "<g class='lpn' data-b='"+p.b+"'><polygon points='"+(x-.75*r).toFixed(1)+" "+(+y+.5*r).toFixed(1)+" "+p.c.map(v=>v.toFixed(1)).join(" ")+" "+(+x+.75*r).toFixed(1)+" "+(+y+.5*r).toFixed(1)+"'></polygon><circle cx='"+x+"' cy='"+y+"' r='"+r.toFixed(1)+"'></circle><text x='"+x+"' y='"+y+"' dy='.36em' font-size='"+(1.25*r).toFixed(1)+"'>"+(i+1)+"</text></g>"}).join("")}
+function lInfo(){const el=$("linf"),L=LMAP;if(!el||!L)return;const b=LSEL||L.ids[0],m=DATA.m[b],q=S.q;document.querySelectorAll(".lmap path[data-b]").forEach(p=>p.classList.toggle("sel",p.dataset.b===LSEL));
+  if(!m){el.textContent="";return}const f=L.FM.get(b),pr=latest(m,q.type),v=isRent(q)?rentTxt(m):pr?pNow(pr):"";
+  el.innerHTML="<b>"+esc(m.n)+"</b> "+(!L.ids.includes(b)?Kaufen.t("Nicht in deinen Resultaten"):f&&f.s!=null?Math.round(f.s)+" % "+Kaufen.t("passt zu dir")+" · "+Kaufen.t("Platz {0} von {1}",f.pl,f.n):f?Kaufen.t("Daten unvollständig"):v||T("Keine Daten"))+" · <a href='#gemeinde/"+b+"'>"+T("Details")+"</a>"}
+function lPaint(R,FM,rows){const ids=rows.map(x=>x.b);LMAP={ids,FM};$("lgrid").dataset.n=ids.length;if(LSEL&&!DATA.m[LSEL])LSEL=null;lPins(ids.length>1?ids.slice(0,3):[]);lInfo();
+  if(!FM.size||!$("mleg"))return;
+  const v=ids.map(b=>FM.get(b)).filter(f=>f&&f.s!=null).map(f=>Math.round(f.s)),hi=Math.max(...v),lo=Math.min(...v),C=fitRamp(),K=Kaufen.t;
+  document.querySelectorAll(".lmap path[data-b]").forEach(p=>{const f=FM.get(p.dataset.b);p.style.fill=!f?"var(--na)":f.s==null?"var(--sky)":hi>lo?mRamp(C,(hi-Math.round(f.s))/(hi-lo)):C[0]});
+  const it=(c,l)=>"<span><i style='width:12px;background:"+c+"'></i> "+l+"</span>";
+  $("mleg").innerHTML=(v.length?hi>lo?"<div class='lfit'><div class='hsw hgr' style='background:linear-gradient(90deg,"+C.join(",")+")'></div><div><span>"+K("Passt am besten")+" <b>"+hi+" %</b></span><span>"+K("Passt am wenigsten")+" <b>"+lo+" %</b></span></div></div>":"<div class='hleg'>"+it(C[0],K("passt zu dir")+" "+hi+" %")+"</div>":"")+
+    "<div class='hleg'>"+(v.length<ids.length?it("var(--sky)",K("Daten unvollständig")):"")+it("var(--na)",K("Nicht in deinen Resultaten"))+(AG()?"":it("var(--ink)",T("Zürich HB")).replace("width:12px","width:9px;border-radius:50%"))+"</div>"}
 function vList(){if(KI>1){KI=0;kKeep()}const ag=AG();setTop("filter","Zurück");$("bk").onclick=()=>go("filter");const q=S.q=noGrow(Object.assign({},DEF,S.q)),M=DATA.meta.map;if(q.path==="inv"&&FETW.includes(q.focus))q.type="etw";
-  const map=S.lv==="map",pn=qMax(q).some(Boolean)&&q.mode!=="car"?[q.dest,q.d2&&q.d2.dest].filter(isG).map(cPart).filter(Boolean)[0]||"":"";
+  const map=S.lm!==0/* Karte zuerst, darunter die Liste (Luca 02.01.2027); die Taste blendet sie aus */,pn=qMax(q).some(Boolean)&&q.mode!=="car"?[q.dest,q.d2&&q.d2.dest].filter(isG).map(cPart).filter(Boolean)[0]||"":"";
   $("view").innerHTML="<div class='kauf klh'><h1 id='lcount' class='kn' aria-live='polite'></h1><p class='kzf'>"+Kaufen.chips().replace(/CHF (?=\d)/g,"CHF\u00a0")+"</p>"+(pn?"<p class='hint' id='lpart'>"+esc(pn)+"</p>":"")+(ag&&Kaufen.gap({...q,max:q.com?q.max:0})?"<p class='hint' id='lgap'>"+Kaufen.gap({...q,max:q.com?q.max:0})+"</p>":"")+(Kaufen.limTxt(q)?"<p class='hint' id='lflt'>"+Kaufen.limTxt(q)+"</p>":"")+(ag&&q.path==="inv"?"<p class='hint' id='lmie'>"+T("Preisrahmen rechnet mit geschätzter Miete.")+"</p>":"")+"<p class='nod' id='lnod'></p>"+
-    "<div class='klc'><button type='button' id='chg'>"+Kaufen.icon("regler")+"<span>"+Kaufen.t("Filter")+"</span></button><button type='button' id='lvt' aria-pressed='"+map+"'></button><div id='lbar'></div></div>"+(isRent(q)&&!ag?"<a class='hyln' href='#kosten'>"+Kosten.t("Kosten pro Wohnort vergleichen")+" ›</a>":"")+"</div>"+
-    "<div class='lgrid' id='lgrid' data-v='"+(map?"map":"list")+"'><div class='lgl kauf'><div id='lres'></div></div>"+
-    "<div class='card lmapd' id='lmapd'><div class='lmap'><svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte: passende Gemeinden")+"'>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+
-      "<circle id='hb' r='14'></circle></svg></div>"+
-    "<div id='mleg'></div></div></div>"+
+    "<div class='klc'><button type='button' id='chg'>"+Kaufen.icon("regler")+"<span>"+Kaufen.t("Filter")+"</span></button><button type='button' id='lvt' aria-controls='lmapd' aria-pressed='"+map+"'>"+Kaufen.icon("karte")+"<span>"+T("Karte")+"</span></button><div id='lbar'></div></div>"+(isRent(q)&&!ag?"<a class='hyln' href='#kosten'>"+Kosten.t("Kosten pro Wohnort vergleichen")+" ›</a>":"")+"</div>"+
+    "<div class='lgrid' id='lgrid' data-v='"+(map?"map":"list")+"'><div class='card lmapd' id='lmapd'><div class='lmap'><svg viewBox='0 0 "+M.w+" "+M.h+"' role='img' aria-label='"+T("Karte: passende Gemeinden")+"'>"+Object.entries(DATA.shapes).map(([b,d])=>"<path data-b='"+b+"' d='"+d+"'></path>").join("")+
+      "<circle id='hb' r='14'></circle><g id='lpin'></g></svg></div><p class='hinfo' id='linf' aria-live='polite'></p>"+
+    "<div id='mleg'></div></div><div class='lgl kauf'><div id='lres'></div></div></div>"+
     "<div class='offbar favbar' id='favbar' hidden><span><b id='fvn'></b>"+T("Favoriten")+"</span><button type='button' class='cta' id='tofav'>"+T("Vergleichen")+" ›</button></div>";
   // Zürich HB marker: centre of the city of Zurich outline
   {const c=$("hb"),hb=DATA.meta.map.hb;if(ag)c.remove();/* liegt ausserhalb der Karte */else if(hb){c.setAttribute("cx",hb[0]);c.setAttribute("cy",hb[1])}else{const z=document.querySelector(".lmap path[data-b='261']");if(z){const bb=z.getBBox();c.setAttribute("cx",bb.x+bb.width*.52);c.setAttribute("cy",bb.y+bb.height*.55)}}}
   $("chg").onclick=goEdit;$("tofav").onclick=()=>go("favoriten");
-  const lv=()=>{const on=S.lv==="map";$("lgrid").dataset.v=on?"map":"list";$("lvt").setAttribute("aria-pressed",on);$("lvt").innerHTML=Kaufen.icon(on?"liste":"karte")+"<span>"+T(on?"Liste":"Karte")+"</span>"};lv();
-  $("lvt").onclick=()=>{S.lv=S.lv==="map"?"list":"map";save();lv()};
-  document.querySelector(".lmap svg").onclick=e=>{const p=e.target.closest("path");if(p)go("gemeinde/"+p.dataset.b)};
+  $("lvt").onclick=()=>{const on=S.lm===0;S.lm=on?1:0;save();$("lgrid").dataset.v=on?"map":"list";$("lvt").setAttribute("aria-pressed",on)};
+  /* Antippen nennt zuerst Name und Wert: auf dem Handy sind viele Gemeinden kleiner als eine Fingerkuppe */
+  LSEL=null;document.querySelector(".lmap svg").onclick=e=>{const p=e.target.closest("[data-b]");if(p){LSEL=p.dataset.b;lInfo()}};
   listResults()}
 /* Was hilft, wenn keine Gemeinde passt? (Luca 21.12.2026)
    qCount rechnet eine Variante der Suche durch, ohne die gespeicherte Suche zu ändern. */
@@ -2294,7 +2311,7 @@ function listResults(){const q=S.q,rent=isRent(q),inv=q.path==="inv";if(rent&&!R
   if(S.sort==="m2"&&q.type!=="etw"||S.sort==="mat"&&inv||AG()&&["growth","value","mat","ret"].includes(S.sort))S.sort=qSort(q);
   const R=compute(),okS=new Set(R.ok.map(x=>x.b));
   const M=qm(q),M2=qm2(q),SC=sortCrit(q),TC={t1:"var(--t1i)",t2:"var(--t2i)",t3:"var(--t3i)"};
-  document.querySelectorAll(".lmap path").forEach(p=>{const b=p.dataset.b;p.style.fill=okS.has(b)?TC[focTier(SC,b,q.type)]||"var(--accent)":R.blank.has(b)?"var(--na)":R.within.has(b)?"var(--sky)":LFAR});
+  document.querySelectorAll(".lmap path[data-b]").forEach(p=>{const b=p.dataset.b;p.style.fill=okS.has(b)?TC[focTier(SC,b,q.type)]||"var(--accent)":R.blank.has(b)?"var(--na)":R.within.has(b)?"var(--sky)":LFAR});
   /* Legende nennt nur, was auf der Karte vorkommt */
   const lgi=(on,c,l)=>on?"<span><i style='width:12px;background:"+c+"'></i> "+T(l)+"</span>":"",nAll=Object.keys(DATA.m).length;
   if($("mleg"))$("mleg").innerHTML=(SC?"<p class='tleg' style='margin-top:6px'>"+T("Passende Gemeinden nach «{0}», verglichen mit allen Gemeinden im Kanton:",SC[1])+" <em class='tb t1'>"+T("bestes Drittel")+"</em> <em class='tb t2'>"+T("mittleres")+"</em> <em class='tb t3'>"+T("schwächstes")+"</em></p>":"")+
@@ -2309,6 +2326,7 @@ function listResults(){const q=S.q,rent=isRent(q),inv=q.path==="inv";if(rent&&!R
     FT=q.pri&&S.sort===qSort(q)?Netz.fit(rows.map(x=>x.b),q.type,1):null,lack=new Set(FT?FT.R.filter(r=>r.miss.length).map(r=>r.b):[]),
     /* «Passt am besten»: Prozentzahl, Platz und Rechenweg je Karte; gleiche gerundete Zahl = gleicher Platz, wie in den Favoriten (Luca 29.12.2026) */
     FM=new Map();if(FT&&S.sort==="mix"){const full=FT.R.filter(r=>r.s!=null);let pl=0,last=null;for(const r of FT.R){const s=r.s==null?null:Math.round(r.s);if(s!=null&&s!==last){pl=full.indexOf(r)+1;last=s}FM.set(r.b,Object.assign({w:FT.w,pl,n:full.length},r))}}
+  /* gleiche Reihenfolge und gleiche Zahlen wie die Liste */lPaint(R,FM,rows);
   const top=rows.length>1?topLab(q,S.sort):"";
   $("lnod").textContent=R.noData?T("{0} ohne Daten",R.noData):"";
   $("lres").innerHTML=(R.ok.length?"<ul class='list kgv'>"+rows.map((x,i)=>lack.has(x.b)?Kaufen.card(x,q,"Daten unvollständig",FM.get(x.b)).replace("class='kgm'","class='kgm nd'"):Kaufen.card(x,q,i?"":top,FM.get(x.b))).join("")+"</ul>"
@@ -2834,14 +2852,14 @@ function vDetail(b){const ag=AG(),m=DATA.m[b],q=qZ(),rent=isRent(S.q),rn=rent?re
   const est=!rent&&!!(pr&&pr.e),may=est&&mayOver(m,t,pr,P),K=Kaufen.t;
   const fit=prev()==="kosten"?""/* der Kostenvergleich kennt kein Budget */:rent?(rn==null?"":rn<q.rmax?"✓ "+T("{0} unter deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(q.rmax-rn))):rn===q.rmax?"✓ "+T("Im Budget"):T("{0} über deinem Budget",Kaufen.t("Rund {0}","CHF "+num0(rn-q.rmax)))):P&&pr&&(qFit(S.q,b,pr.v)||pr.v>P)?(qFit(S.q,b,pr.v)?(may?"":"✓ ")+(est?K("Geschätzt {0} unter deinem Budget",kchf(P-pr.v)):T("{0} unter deinem Budget",kchf(P-pr.v)))+(may?". "+K("Preis kann auch darüber liegen")+".":""):est?K("Geschätzt {0} über deinem Budget",kchf(pr.v-P)):T("{0} über deinem Budget",kchf(pr.v-P))):"",
     ok=fit[0]==="✓",line=may&&fit&&qFit(S.q,b,pr.v)?K("Geschätzt im Preisrahmen")+". "+K("Preis kann auch darüber liegen")+".":rent||!ok?fit:"✓ "+(est?K("Geschätzt im Preisrahmen"):T("Im Preisrahmen"));
-  /* Reihenfolge (Luca 28.12.2026): Foto, Name, eine Zeile zur Person, drei Kennzahlen, Preisverlauf, Bauprojekte, Karte, alles Weitere zugeklappt. Ohne Wert fällt der Block weg. */
+  /* Reihenfolge (Luca 28.12.2026): Foto, Name, eine Zeile zur Person, drei Kennzahlen, Karte, Preisverlauf, Bauprojekte, alles Weitere zugeklappt. Ohne Wert fällt der Block weg. */
   $("view").innerHTML="<div class='gd'>"+(m.ph?"<div class='dimg' data-bg=\""+esc(m.ph.src)+"\"><span class='credit'>"+T("Foto:")+" "+(httpsUrl(m.ph.page)?"<a href='"+esc(httpsUrl(m.ph.page))+"' target='_blank' rel='noopener'>"+esc(m.ph.by||"Wikimedia Commons")+"</a>":esc(m.ph.by||"Wikimedia Commons"))+", "+esc(m.ph.lic||"")+"</span></div>":"")+
     "<div class='gnm'><h2>"+esc(m.n)+"</h2><button type='button' class='heart' id='sv'></button></div>"+
     (inv&&/class='sum/.test(sum)?(pr?"<p class='gfit'><b>"+pNow(pr)+"</b> <small>"+Kaufen.t("Typischer Preis, {0}",TL[t])+"</small></p>":"")+sum+"<p class='rm gsum'>"+T("Pro Jahr. Wachstum {0}–{1}, keine Prognose.",HY0,HY1)+"</p>":inv?g3(b,q,t,pr):line?"<p class='gfit"+(ok?" ok":"")+"'>"+line+"</p>":"")+(inv?"":g3(b,q,t,pr))+
-    (inv?"":Kaufen.destBtn(b))+(qm2(q)?"<p class='rm' id='dpair'>"+(q.mode==="car"?"🚗 ":"🚆 ")+tPair(b,tmin(b,m,qm(q)),qm(q),tmin(b,m,qm2(q)),qm2(q))+"</p>":"")+
+    (inv?"":Kaufen.destBtn(b))+(qm2(q)?"<p class='rm' id='dpair'>"+(q.mode==="car"?"🚗 ":"🚆 ")+tPair(b,tmin(b,m,qm(q)),qm(q),tmin(b,m,qm2(q)),qm2(q))+"</p>":"")+/* Lage früh zeigen, nicht erst am Ende (Luca 02.01.2027) */locator(b)+
     (rent?"":(ag?agCard(m,t,pr):"<div class='card'><b>"+T("Medianpreis {0} pro Jahr",TL[t])+"</b>"+priceChart(m[t]||{},pr)+"</div>")+m2Card(m,t)+"<div id='wert' hidden></div><div id='monat' hidden></div>"+Leisten.card(b,t))+
     "<section class='card nws' id='mnews'></section>"+
-    "<div id='alltag' hidden></div><div id='schulen' hidden></div>"+locator(b)+(inv?"":Ratgeber.card(rent))+
+    "<div id='alltag' hidden></div><div id='schulen' hidden></div>"+(inv?"":Ratgeber.card(rent))+
     /* nur bei Wohnungen: für Häuser gibt es keine Schätzung (homeValue), darum keine Taste (28.12.2026) */
     (rent||ag||t==="efh"?"":"<a class='ghp' href='#wohnung/neu/"+b+"'>"+Kaufen.icon("tag")+"<span>"+Kaufen.t("Wohnungspreis prüfen")+"</span></a>")+
     "<details class='card more'><summary>"+T("Alle Zahlen und Quellen")+"</summary>"+
