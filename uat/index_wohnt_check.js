@@ -11,14 +11,14 @@ const W={de:['Wer hier wohnt','83 % mit Schweizer Pass, 17 % ohne.'],en:['Who li
    open=async x=>{await p.goto(URL+'?x='+x+'#gemeinde/'+x);await p.waitForSelector('#wohnt:not([hidden])');return p.evaluate(()=>{const e=document.querySelector('#wohnt');return{txt:e.innerText.replace(/\u00a0/g,' '),all:e.textContent.replace(/\u00a0/g,' '),t:[...e.querySelectorAll('.g3 b')].map(x=>x.textContent.replace(/\u00a0/g,' ')),a:[...e.querySelectorAll('.wal b')].map(x=>parseInt(x.textContent)),w:[...e.querySelectorAll('.wab i')].map(x=>x.offsetWidth),
      cut:document.documentElement.scrollWidth>innerWidth+1||[...e.querySelectorAll('.g3>div,.g3 b,.g3 small,.wal li,.wal span')].some(x=>x.scrollWidth>x.clientWidth+1&&getComputedStyle(x).display!=='inline')}})};
   const check=(e,x,k)=>{const d=D[x];ok(e.t.length===3&&e.t[0].replace(/\D/g,'')===String(d.p)&&e.t[1].replace(/[^\d−]/g,'')===String(Math.round(d.g)).replace('-','−')&&/^CHF /.test(e.t[2])&&e.t[2].replace(/\D/g,'')===String(Math.round(d.i/1000)*1000),t+k+' Kacheln '+e.t);
-   ok(e.a.every((v,i)=>v===Math.round(d.a[i]))&&e.a.length===3&&e.w.every((v,i)=>Math.abs(v/e.w.reduce((a,z)=>a+z)*100-d.a[i])<1.5),t+k+' Alter '+e.a+' '+e.w);ok(!e.cut,t+k+' abgeschnitten');ok(!/undefined|NaN|\{\d\}|null/.test(e.all)&&(l==='de'||!/Bevölkerung|Steuerbares|Jahre|Kinder|Schweizer|Gezählt|Stand vor|üblich|geschätzt/i.test(e.all)),t+k+' Text '+e.all)};
+   ok(e.a.every((v,i)=>v===Math.round(d.a[i]))&&e.a.length===3&&e.w.every((v,i)=>Math.abs(v/e.w.reduce((a,z)=>a+z)*100-d.a[i])<1.5),t+k+' Alter '+e.a+' '+e.w);ok(!e.cut,t+k+' abgeschnitten');ok(!/undefined|NaN|\{\d\}|null/.test(e.all)&&(l==='de'||!/Bevölkerung|Steuerbares|Jahre|Kinder|Schweizer|Gezählt|Sonderfälle|Stand vor|seit der|üblich|geschätzt/i.test(e.all)),t+k+' Text '+e.all)};
   const e=await open('14');check(e,'14','Wettswil');ok(e.txt.includes(W[l][0])&&e.txt.includes(W[l][1]),t+'Pass '+e.txt);
   // Pass: nur dieser eine Satz, kein Vergleichswert daneben
   ok((e.txt.match(/17 %/g)||[]).length===1,t+'Pass mehrfach');
   if(OUT)await p.locator('#wohnt').screenshot({path:`${OUT}/wohnt-${l}-${w}.png`});
   await p.click('#wohnt summary');ok(await p.evaluate(()=>{const a=document.querySelector('#wohnt details a');return a&&a.href.startsWith('https://www.pxweb.bfs.admin.ch/')&&document.documentElement.scrollWidth<=innerWidth+1}),t+'Quelle');
   check(await open('261'),'261','Zürich');
-  const br=await open('4095');check(br,'4095','Brugg');ok(D['4095'].z===2026&&/2026/.test(br.all)&&!/2026/.test(e.all),t+'Hinweis Fusion');
+  const br=await open('4095');check(br,'4095','Brugg');ok(D['4095'].z===2026&&/2026/.test(br.all)&&!/2026/.test(e.all)&&br.all.includes('Villnachern')&&!e.all.includes('Villnachern'),t+'Hinweis Fusion');
   check(await open('4311').catch(()=>open('4001')),await p.evaluate(()=>location.hash.split('/')[1]),'Aargau');
   // Einkommen nur in dieser Karte, nicht nochmals unter «Alle Zahlen und Quellen» (Aargau, Befund Apurion 2.1.2027)
   const dop=await p.evaluate(()=>[T('Medianes steuerbares Einkommen'),T('Steuerbares Einkommen')].map(x=>document.querySelector('#view').textContent.split(x).length-1));ok(dop[0]===0,t+'Einkommen doppelt '+dop);

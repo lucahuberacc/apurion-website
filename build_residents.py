@@ -7,6 +7,7 @@ Only municipalities on the site (data/demo.json, data/demo_ag.json). Per municip
   p  residents, newest year      g  change of p over ten years in percent
   i  median taxable income of the taxpayers (ESTV, direct federal tax, normal cases; interpolated from income classes in build_features_ch.py, so an estimate),
      z = year of a later merger that i does not cover yet
+  x  municipalities that are added here because they merged later than the cube's territorial status
   a  [0–19, 20–64, 65+] in percent      k  change of the number of 0–19 year olds over ten years in percent      f  foreign citizens in percent
 Privacy and meaning (Luca 2.1.2027: only show what is okay to be shown): shares only, no head counts of groups and no single nationalities.
 A share whose group, or the rest of it, has fewer than MIN people is left out, and so is k when either year has fewer than KMIN children (a few families would move it a lot).
@@ -76,7 +77,9 @@ def read(path):
                                 v = line.replace(";", " ").split()
                                 if len(v) != 102:
                                     raise SystemExit(f"row {n}: {len(v)} values")
-                                out[int(y), int(g), z] = [int(x) if x.isdigit() else 0 for x in v]
+                                if not all(x.isdigit() for x in v) or sum(map(int, v[1:])) != int(v[0]):
+                                    raise SystemExit(f"row {n} ({y}, {names[g]}): missing value, or ages do not add up to the total")
+                                out[int(y), int(g), z] = [int(x) for x in v]
         if fh.read().strip(" \r\n;"):
             raise SystemExit("more rows than expected")
     return [int(y) for y in C[0]], {int(c): n for c, n in names.items()}, out, "-".join(reversed(status.groups()))
@@ -112,9 +115,12 @@ def main():
         for b in json.load(open(f"data/{site}.json"))["m"]:
             parts = [int(b)] + [code[n] for _, n in zu.get(b, []) if n in code and D[y1, code[n], ALL][0]]
             if len(parts) > 1:
+                extra = ", ".join(names[c] for c in parts[1:])
                 print("merged after", status, b, [names[c] for c in parts])
             row = lambda y, z: [sum(x) for x in zip(*(D[y, c, z] for c in parts))]
             by[b] = facts(row(y1, ALL), row(y0, ALL), row(y1, "2"))
+            if len(parts) > 1:
+                by[b]["x"] = extra
             if (inc.get(b) or {}).get("incMed"):
                 by[b]["i"] = inc[b]["incMed"]
                 if late := [y for y, _ in zu.get(b, []) if y > INC_YEAR]:

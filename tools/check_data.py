@@ -376,7 +376,7 @@ def check_residents(f, d):
         err(f, "$.byBfs", f"{len(ids - set(g))} Gemeinden fehlen, {len(set(g) - ids)} unbekannt")
     for b, e in g.items():
         p = f"$.byBfs[{str(b)[:20]!r}]"
-        if not BFS.match(str(b)) or not isinstance(e, dict) or set(e) - set("pgakfiz") or not is_int(e.get("p")) or not 50 < e["p"] < 1e6:
+        if not BFS.match(str(b)) or not isinstance(e, dict) or set(e) - set("pgakfizx") or not is_int(e.get("p")) or not 50 < e["p"] < 1e6:
             err(f, p, "BFS-Nummer, Felder oder Bevölkerung ungültig")
             continue
         small = lambda v: not is_num(v) or not 0 < v < 100 or min(v, 100 - v) * e["p"] / 100 < 19.5
@@ -389,6 +389,8 @@ def check_residents(f, d):
             err(f, p, "Veränderung unplausibel")
         if "i" in e and not (is_int(e["i"]) and 20000 < e["i"] < 300000) or "z" in e and not (is_int(e["z"]) and m["incYear"] < e["z"] < 2100):
             err(f, p, "Einkommen oder Fusionsjahr unplausibel")
+        if "x" in e and not (isinstance(e["x"], str) and e["x"].strip()):
+            err(f, f"{p}.x", "Name der dazugezählten Gemeinde fehlt")
 
 
 def check_project_links(f, d):
