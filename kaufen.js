@@ -399,7 +399,9 @@ function vLetter(k){const [h,u]=BR[k],nx=WEG[WEG.findIndex(w=>w[0]===k)+1],nxt=k
   info("Text anpassen, dann im eigenen E-Mail-Programm öffnen, Empfänger einsetzen und senden, am besten an mehrere Stellen.","Angaben bleiben in diesem Browser. Nur gesuchte Orte und Strassen gehen an den Bund (geo.admin.ch).",...(k==="bank"?["Auswahl alphabetisch. Viele Banken haben ein eigenes Formular: Text kopieren und dort einfügen."]:[]),"apurion empfiehlt keine Firmen und erhält keine Provision.")+
   "<nav class='kbn"+(nxt?"":" one")+"'><button type='button' data-to='"+back3()+"'>‹ "+B("Übersicht")+"</button>"+(nxt?"<button type='button' data-to='kaufen/brief/"+nxt[0]+"'>"+B(nxt[1])+" ›</button>":"")+"</nav>",back3(),B("Übersicht"))}
 /* Aktionen */
-const DO={set:(k,v)=>{Z[k]=k==="type"?v:+v},goal:v=>{Z.goal=v==="rent"?"rent":"buy"},use:v=>{Z.use=v==="inv"?"inv":"own"},tog:k=>{Z[k]=Z[k]?0:1},
+/* Wechsel zu «Vermieten»: Höchstzeit der früheren Suche nicht mitnehmen, sonst passt oft keine Gemeinde (Luca 02.01.2027). Danach selbst gewählte Grenzen bleiben. */
+const toInv=f=>{const a=view();f();if(view()==="inv"&&a!=="inv")Z.max=0};
+const DO={set:(k,v)=>{Z[k]=k==="type"?v:+v},goal:v=>toInv(()=>{Z.goal=v==="rent"?"rent":"buy"}),use:v=>toInv(()=>{Z.use=v==="inv"?"inv":"own"}),tog:k=>{Z[k]=Z[k]?0:1},
   arb:i=>{i=+i;Z.arb=Z.arb.includes(i)?Z.arb.filter(x=>x!==i):Z.arb.concat(i)}};
 function click(e){const dp=e.target.closest(".kds button");if(dp)return dPick(dp);const dm=e.target.closest("[data-dm]");if(dm)return setD(dm.closest(".kdz"),{mode:dm.dataset.dm});
   const d2=e.target.closest(".kdz [data-d2]");if(d2)return dTwo(d2);
@@ -410,7 +412,7 @@ function click(e){const dp=e.target.closest(".kds button");if(dp)return dPick(dp
   if(a==="show")return goShow();
   if(a==="kt"){const i=+k;if(!KT[i])return;const go_=()=>{KI=i;kKeep();sw(i===1?"ag":"zh");redraw();if(late())dLoad([Z,AG()&&S.q]).then(()=>{if($("kst"))redraw()})};if(i===1&&!DATG){b.disabled=true;agLoad().then(d=>{if(!$("kst"))return;if(d)go_();else{b.disabled=false;toast(T("Die Daten konnten nicht geladen werden."))}});return}go_();const f=document.querySelector(".kpick [data-do='kt:"+i+"']");if(f)f.focus({preventScroll:true});return}
   if(a==="prices"){if(S.q)push();return go("karte/"+KT[KI])}
-  if(a==="tile"){Z.goal=k==="rent"?"rent":"buy";store();if(S.q)push();return go("filter")}
+  if(a==="tile"){DO.goal(k);store();if(S.q)push();return go("filter")}
   /* Herz auf der Karte: nur diese Taste und die Leiste «Vergleichen» neu zeichnen, die Liste bleibt stehen */
   if(a==="fav"){toggleSave(k);const on=S.saved.includes(k);b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",DATA.m[k].n+": "+B(on?"Nicht mehr merken":"Merken"));return favBar()}
   /* öffnet nur das eigene E-Mail-Programm mit dem sichtbaren Text; gesendet wird von dort */
@@ -467,7 +469,7 @@ const late=()=>[Z.dest,Z.d2&&Z.d2.dest].some(d=>isG(d)&&!CT[d.slice(1)]);
 const sync=()=>{boot();if(!Z)load();pull()};
 function results(){if(!S.q){S.q=query();S.sort=qSort(S.q);save()}go("liste",true)}
 /* Filterseite mit der passenden Wahl öffnen: "" lässt die Kaufsicht, wie sie ist */
-function open(v){sync();if(v==="rent")Z.goal="rent";else{Z.goal="buy";if(v)Z.use=v}store();push();go("filter",true)}
+function open(v){sync();toInv(()=>{if(v==="rent")Z.goal="rent";else{Z.goal="buy";if(v)Z.use=v}});store();push();go("filter",true)}
 return{view(){loc="";sync();if(late())return dLoad([Z,AG()&&S.q]).then(()=>{if(/^#\/?kaufen/.test(location.hash))draw()});draw()},
   open:v=>v?open(v):go("filter",true),card,chips,icon:ic,known(){sync();return !!(S.q||Z.calc)},
   /* Einstieg: zwei gleich grosse Kacheln */
