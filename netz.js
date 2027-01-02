@@ -69,7 +69,11 @@ const info=()=>[T("So entsteht die Prozentzahl: Jede Gemeinde erhält pro Thema 
 const mod=(b,t)=>{const v=DATA.m[b].v&&DATA.m[b].v[t];return v&&v.e>0&&v.a>0?v:null};
 const say=(v,A)=>{const d=Math.round(100*Math.abs(v.a/v.e-1));return !v.s||!d?T(A[1]):T(v.a<v.e?A[0]:A[2],d)};
 const modInfo=t=>T("Modellschätzung: typischer Preis für Steuerfuss und Lage, Daten {0}. Seesicht, Grösse und Qualität kennt das Modell nicht. «Nicht eindeutig» heisst: Der Unterschied kann Zufall sein. Keine Kaufempfehlung.",esc(((DATA.meta.vm||{})[t]||{}).years||""));
-const modRow=(bs,t)=>isRent(S.q)||!bs.some(b=>mod(b,t))?"":"<tr class='nzmr'><th scope='row'>"+T("Preis zur Modellschätzung")+"</th>"+bs.map(b=>{const v=mod(b,t);return "<td class='"+(v&&v.s?v.a<v.e?"t1":"t3":"")+"'>"+(v?say(v,["{0} % unter|Modell","nicht eindeutig|Modell","{0} % über|Modell"]):"–")+"</td>"}).join("")+"</tr>";
+/* Favoriten-Tabelle: derselbe Modellwert wie auf der Gemeindeseite (worth in index.html, data/forecast.json; Luca 02.01.2027). Die Zeile erscheint erst mit den Daten, ohne einen Wert gar nicht. */
+const modRow=()=>isRent(S.q)||AG()?"":"<tr class='nzmr' hidden></tr>";
+const modFill=(bs,t)=>{const r=document.querySelector(".nzmr");if(r)fcLoad().then(d=>{if(!r.isConnected)return;const W=bs.map(b=>worth(d,b,t));if(!W.some(Boolean))return;
+  r.innerHTML="<th scope='row'>"+T("Preis zum Modellwert")+"</th>"+W.map(w=>"<td class='"+(!w||!w.sgn?"":w.sgn<0?"t1":"t3")+"'>"+(!w?"–":w.sgn?T(w.sgn<0?"{0} % unter":"{0} % über",Math.round(Math.abs(w.own)*100)):T("nahe"))+"</td>").join("");
+  r.hidden=false;const i=$("modi");if(i)i.hidden=false})};
 const modLine=(b,t)=>{const v=!isRent(S.q)&&mod(b,t);return v?(boot(),"<details class='sinf nzml'><summary>"+T("Preis")+": <b>"+say(v,["{0} % unter der Modellschätzung","kein klarer Unterschied zur Modellschätzung","{0} % über der Modellschätzung"])+"</b></summary><p>"+modInfo(t)+"</p></details>"):""};
 const CSS=`:root{--nz0:#0066CC;--nz1:#8D6B07;--nz2:#DA6CA3;--nz3:#6B0606;--nz4:#1E1E76}html.dark{--nz0:#2997FF;--nz1:#D09F0B;--nz2:#EAB6FB;--nz3:#D00B9F;--nz4:#5E9626}
 .nzw{padding:16px 14px}.nzw h3{margin:0 0 10px;font-size:1.1rem}.nzsub{margin:-6px 0 10px;font-size:.9rem;color:var(--muted)}.nzr{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:1fr;gap:8px}.nzr li{display:flex}
@@ -85,4 +89,4 @@ const CSS=`:root{--nz0:#0066CC;--nz1:#8D6B07;--nz2:#DA6CA3;--nz3:#6B0606;--nz4:#
 function boot(){if(boot.on)return;boot.on=1;const s=document.createElement("style");s.textContent=CSS;document.head.appendChild(s);document.addEventListener("click",click)}
 /* Achse → Kriterium in S.q.pri */
 const crit=k=>AX[k][2];
-return{view,info,modRow,modLine,modInfo,rank,fit,val,crit}})();
+return{view,info,modRow,modFill,modLine,rank,fit,val,crit}})();
