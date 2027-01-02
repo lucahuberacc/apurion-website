@@ -343,7 +343,10 @@ def main():
             k = "egw" if t == "etw" else "efh"
             L0 = math.exp(f["lvl"] + lam * f["slope"] * (2025 - f["lvlYear"])) * idx[t]["2025"] * now[t][it] / yavg(2025, k, it)
             thin = f["n"] < MIN_OBS
-            o = {"now": round(L0, -3), "thin": thin, "nObs": f["n"], "drift": round(lam * f["slope"], 4), "bt": b in hold[t]["bfs"]}
+            # lv: each year of the level window in today's prices; "now" is their geometric mean (shown in the tile sheet)
+            to_now = idx[t]["2025"] * now[t][it] / yavg(2025, k, it)
+            lv = {str(y): round(math.exp(v) * to_now, -3) for y, v in sorted(rel.items()) if 2025 - LEVEL_WIN < y <= 2025}
+            o = {"now": round(L0, -3), "lv": lv, "thin": thin, "nObs": f["n"], "drift": round(lam * f["slope"], 4), "bt": b in hold[t]["bfs"]}
             for sc in ("base", "low", "high"):
                 p = path(t, it, sc); row = []
                 for i, y in enumerate(YEARS_F):
