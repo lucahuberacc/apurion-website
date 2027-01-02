@@ -37,11 +37,12 @@ async function walk(kind,lang,w,h){const tag=`${kind} ${lang} ${w}: `,b=await pw
     await to('kaufen/brief/bank','#kta');ok((await p.inputValue('#kta')).includes('Guten Tag'),tag+'Bankanfrage');await shot('7-bank');
     await to('kaufen/steuer','.kbars');await shot('8-steuer');
     await p.reload();await p.waitForSelector('.kauf');ok(await p.evaluate(()=>S.saved.length>0),tag+'Favorit bleibt nach Neuladen');
+    /* vor Miete und Anlage: die Zeile gibt es nur beim Kauf zum Selbstwohnen */
+    await to('gemeinde/4021','#frc a');await p.click('#frc a');await p.waitForSelector('#frf');ok(await p.inputValue('#fro')==='Baden',tag+'Frage zum Kauf: Gemeinde im Aargau übernommen');await shot('15-frage');
     await to('','.kin');await p.click('[data-do="tile:rent"]');await p.waitForSelector('#show');await shot('9-mieten');await p.click('#show');await p.waitForSelector('#lres .kg');ok((await p.$$('#lres .kg')).length>0,tag+'Mietliste');
     await to('','.kin');await p.click('[data-do="tile:buy"]');await p.click('[data-do="use:inv"]');await p.click('#show');await p.waitForSelector('#lres .kg');await shot('10-anlage');
     await to('markt','#msec');await wait(2500);ok(/\d[.,]\d+\s?%/.test(await p.innerText('#view')),tag+'Zinsen angezeigt');await shot('11-markt');
     await to('karte','#view svg path');await shot('12-karte');await to('favoriten','#view .cmp,#view .empty');await shot('13-favoriten');await to('wohnung','#view input');
-    await to('gemeinde/4021','#frc a');await p.click('#frc a');await p.waitForSelector('#frf');ok(await p.inputValue('#fro')==='Baden',tag+'Frage zum Kauf: Gemeinde im Aargau übernommen');await shot('15-frage');
     await to('gemeinde/261','#mnews');await wait(2500);const nw=await p.innerText('#mnews');ok(nw.length>30,tag+'Bauprojekte Zürich');ok(!/organänderung|gartengestaltung|klimaanlage/i.test(nw),tag+'nur relevante Bauprojekte');await p.$eval('#mnews',e=>e.scrollIntoView());await shot('14-bauprojekte');
   }catch(e){ok(false,tag+'Abbruch '+e.message.slice(0,250));await p.screenshot({path:`${OUT}/${kind}-${lang}-${w}-abbruch.png`}).catch(()=>{});if(process.env.PRINT)console.log(`IMG ${kind}-abbruch `+(await p.screenshot({type:'jpeg',quality:45,scale:'css'}).catch(()=>Buffer.from(''))).toString('base64'))}
   ok(!err.length,tag+'keine Seitenfehler '+err.slice(0,3).join(' | '));ok(!miss.length,tag+'keine fehlenden Dateien '+miss.slice(0,4));await b.close()}
