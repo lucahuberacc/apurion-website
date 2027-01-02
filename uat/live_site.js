@@ -9,7 +9,10 @@ async function version(){if(!REF)return;const F=fs.readdirSync(REF);let off=F;
   for(let i=0;i<26&&off.length;i++){if(i)await wait(30000);const next=[];for(const f of off){try{const r=await fetch(URL+f+'?live='+Date.now(),{cache:'no-store'});if(!r.ok||(await r.text())!==fs.readFileSync(REF+'/'+f,'utf8'))next.push(f)}catch(e){next.push(f)}}off=next}
   ok(!off.length,'Live-Seite entspricht dem Stand von main'+(off.length?', abweichend: '+off:''));
   try{gh('notice','Fassung '+(await (await fetch(URL+'sw.js?live='+Date.now())).text()).match(/apurion-v\d+/)[0])}catch(e){}}
-async function links(){const s=await (await fetch(URL+'kaufen.js')).text(),L=[...new Set([...s.matchAll(/"(https:\/\/[^"]+)"/g)].map(m=>m[1]))];
+/* Abbrüche der Verbindung kommen vor (ECONNRESET am 02.01.2027): drei Versuche, danach bleibt die Prüfung rot */
+async function text(u){let e;for(let i=0;i<3;i++){if(i)await wait(3000*i);try{const r=await fetch(u,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('Status '+r.status);return await r.text()}catch(x){e=x}}throw e}
+async function links(){let s;try{s=await text(URL+'kaufen.js')}catch(e){return ok(false,'Linkprüfung nicht möglich: kaufen.js nicht ladbar ('+(e.cause&&e.cause.code||e.message)+')')}
+  const L=[...new Set([...s.matchAll(/"(https:\/\/[^"]+)"/g)].map(m=>m[1]))];
   for(const u of L){let st=0;for(let i=0;i<2&&!(st>=200&&st<400);i++){try{const r=await fetch(u,{redirect:'follow',signal:AbortSignal.timeout(20000),headers:{'user-agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36','accept-language':'de-CH,de'}});st=r.status}catch(e){st=0}}
     if(st===404||st===410)ok(false,'Link tot '+u);else if(st>=200&&st<400)ok(true,'Link '+u);else gh('warning','Link nicht prüfbar ('+(st||'keine Antwort')+') '+u)}}
 async function walk(kind,lang,w,h){const tag=`${kind} ${lang} ${w}: `,b=await pw[kind].launch(process.env.CHROME&&kind==='chromium'?{executablePath:process.env.CHROME}:{});
@@ -34,6 +37,8 @@ async function walk(kind,lang,w,h){const tag=`${kind} ${lang} ${w}: `,b=await pw
     await to('kaufen/brief/bank','#kta');ok((await p.inputValue('#kta')).includes('Guten Tag'),tag+'Bankanfrage');await shot('7-bank');
     await to('kaufen/steuer','.kbars');await shot('8-steuer');
     await p.reload();await p.waitForSelector('.kauf');ok(await p.evaluate(()=>S.saved.length>0),tag+'Favorit bleibt nach Neuladen');
+    /* vor Miete und Anlage: die Zeile gibt es nur beim Kauf zum Selbstwohnen */
+    await to('gemeinde/4021','#frc a');await p.click('#frc a');await p.waitForSelector('#frf');ok(await p.inputValue('#fro')==='Baden',tag+'Frage zum Kauf: Gemeinde im Aargau übernommen');await shot('15-frage');
     await to('','.kin');await p.click('[data-do="tile:rent"]');await p.waitForSelector('#show');await shot('9-mieten');await p.click('#show');await p.waitForSelector('#lres .kg');ok((await p.$$('#lres .kg')).length>0,tag+'Mietliste');
     await to('','.kin');await p.click('[data-do="tile:buy"]');await p.click('[data-do="use:inv"]');await p.click('#show');await p.waitForSelector('#lres .kg');await shot('10-anlage');
     await to('markt','#msec');await wait(2500);ok(/\d[.,]\d+\s?%/.test(await p.innerText('#view')),tag+'Zinsen angezeigt');await shot('11-markt');
