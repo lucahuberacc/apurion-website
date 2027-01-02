@@ -20,6 +20,8 @@ const W={de:['Wer hier wohnt','83 % mit Schweizer Pass, 17 % ohne.'],en:['Who li
   check(await open('261'),'261','Zürich');
   const br=await open('4095');check(br,'4095','Brugg');ok(D['4095'].z===2026&&/2026/.test(br.all)&&!/2026/.test(e.all),t+'Hinweis Fusion');
   check(await open('4311').catch(()=>open('4001')),await p.evaluate(()=>location.hash.split('/')[1]),'Aargau');
+  // Einkommen nur in dieser Karte, nicht nochmals unter «Alle Zahlen und Quellen» (Aargau, Befund Apurion 2.1.2027)
+  const dop=await p.evaluate(()=>[T('Medianes steuerbares Einkommen'),T('Steuerbares Einkommen')].map(x=>document.querySelector('#view').textContent.split(x).length-1));ok(dop[0]===0,t+'Einkommen doppelt '+dop);
   const wi=await open('4288');check(wi,'4288','Wiliberg');ok(D['4288'].f==null&&D['4288'].k==null&&!/Pass|passport|passeport|passaporto|pasaporte/.test(wi.txt),t+'kleine Gruppe '+wi.txt);
   // zählt nirgends mit
   ok(await p.evaluate(()=>{const s=x=>JSON.stringify(x),v=s(DATA.m);return Promise.resolve(resLoad()).then(d=>s(DATA.m)===v&&!Object.values(DATA.m).some(m=>'foreign' in m)&&!/RES\b|resLoad|residents/.test(String(compute)+String(listResults)))}),t+'Suche');
