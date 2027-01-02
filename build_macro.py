@@ -90,7 +90,8 @@ def snb_saron(prev):
         h = next(i for i, r in enumerate(rows) if r and r[0] == "Date")
         mon = {r[0]: float(r[2]) for r in rows[h + 1:] if len(r) >= 3 and r[1] == "SARON" and r[2]}
         last = max(mon)
-        return {"yearly": {int(k[:4]): round(v, 3) for k, v in mon.items() if k.endswith("-12")}, "now": round(mon[last], 3), "nowLabel": last}
+        return {"yearly": {int(k[:4]): round(v, 3) for k, v in mon.items() if k.endswith("-12")}, "now": round(mon[last], 3), "nowLabel": last,
+                "monthly": {k: round(v, 3) for k, v in sorted(mon.items()) if k >= "2008-01"}}   # monthly values for #hypothek (past cost of SARON)
     except Exception as e:   # data.snb.ch not reachable (build sandbox): keep the last published values
         print("SARON not fetched:", repr(e)[:80])
         return prev or SARON_SEED
@@ -134,9 +135,11 @@ def main():
     rows = [row("fix10", {y: round(st.mean(v), 2) for y, v in by.items() if len(v) == 12}, rates["fix10"]["rate"], rates["fix10"]["month"],
                 src="SNB, Zinssätze neuer Hypotheken, Festhypothek 10 Jahre (zikrepro)", date_=rates["fix10"]["month"])]
     sar_prev = prev.get("saron")
-    sar = snb_saron({"yearly": {int(y): v for y, v in sar_prev["values"].items()}, "now": sar_prev.get("now"), "nowLabel": sar_prev.get("nowLabel")} if sar_prev else None)
+    sar = snb_saron({"yearly": {int(y): v for y, v in sar_prev["values"].items()}, "now": sar_prev.get("now"), "nowLabel": sar_prev.get("nowLabel"), "monthly": sar_prev.get("monthly")} if sar_prev else None)
     if sar:
         rows.append(row("saron", sar["yearly"], sar.get("now"), sar.get("nowLabel"), src="SNB, SARON (zimoma)", date_=sar.get("nowLabel") or ""))
+        if sar.get("monthly"):
+            rows[-1]["monthly"] = sar["monthly"]
     c = cpi()
     rows.append(row("cpi", c["yearly"], c["now"], c["nowLabel"], src=f"BFS, Landesindex der Konsumentenpreise (Asset {c['asset']})", date_=c["date"]))
     pi = {int(k): v for k, v in rates["priceIdx"]["EW-TP"].items()}; ri = {int(k): v for k, v in rates["rentIdx"].items()}
