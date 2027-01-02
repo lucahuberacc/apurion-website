@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>apurion – Passen meine Möbel?</title>
+<meta name="description" content="Grundriss aus dem Inserat laden, Massstab setzen und die eigenen Möbel darin ausprobieren. Alles bleibt auf deinem Gerät.">
+<meta name="theme-color" content="#F5F5F7">
+<meta name="robots" content="noindex">
+<!-- Der Plan verlässt das Gerät nicht: Der Browser erlaubt dieser Seite nur Verbindungen zu apurion.com selbst. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<script>/* dunkel wie auf der Startseite: Gerät dunkel oder 20–7 Uhr */
+(function(){const m=matchMedia("(prefers-color-scheme: dark)"),set=()=>{const h=new Date().getHours();const d=m.matches||h>=20||h<7;document.documentElement.classList.toggle("dark",d);
+ const t=document.querySelector('meta[name=theme-color]');if(t)t.content=d?"#000000":"#F5F5F7"};set();m.addEventListener&&m.addEventListener("change",set);setInterval(set,300000)})();</script>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#F5F5F7;--card:#FFFFFF;--ink:#1D1D1F;--muted:#6E6E73;--line:#E3E3E8;--accent:#0066CC;--accent2:#E8F1FC;--on:#fff;--bad:#B93A00;--bad2:#FDEEE6;--good:#1B7A3D;color-scheme:light}
+html.dark{--bg:#000000;--card:#1C1C1E;--ink:#F5F5F7;--muted:#A1A1A6;--line:#2C2C2E;--accent:#2997FF;--accent2:#10263D;--on:#00213F;--bad:#FF9160;--bad2:#3A1E10;--good:#5FD38A;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.top{display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.logo{display:flex;align-items:center;text-decoration:none;--lgm:#0066CC;--lgt:#1D1D1F}html.dark .logo{--lgm:#2997FF;--lgt:#F5F5F7}.logo .lg{height:26px;width:auto;display:block}
+.sp{flex:1}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+input,textarea{background:var(--bg);width:100%}
+select{font-size:.9rem;padding:5px 8px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{max-width:1180px;margin:0 auto;padding:4px 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:1.9rem;line-height:1.12;letter-spacing:-.025em;margin:.5rem 0 .4rem}
+h2{font-size:1.08rem;letter-spacing:-.01em;margin:0 0 .5rem}
+.lead{color:var(--muted);font-size:1.02rem;margin:0 0 1rem;max-width:38em}
+.beta{display:inline-block;font-size:.72rem;font-weight:650;color:var(--accent);background:var(--accent2);border-radius:999px;padding:2px 8px;vertical-align:middle;margin-left:6px;letter-spacing:0}
+.card{background:var(--card);border-radius:20px;padding:14px;margin-bottom:14px}
+.btn{font-weight:600;font-size:.94rem;border-radius:999px;padding:9px 16px;min-height:44px;border:1px solid var(--accent);background:none;color:var(--accent)}
+.btn.fill{background:var(--accent);color:var(--on)}
+.btn.del{border-color:transparent;color:var(--bad)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{color:var(--muted);font-size:.86rem;margin:.5rem 0 0}
+.err{color:var(--bad);font-size:.92rem;margin:.6rem 0 0}
+/* Start */
+.drop{display:grid;justify-items:start;gap:14px;padding:22px 18px}
+.drop.over{outline:2px dashed var(--accent);outline-offset:-6px}
+/* Arbeitsfläche */
+#work{display:grid;gap:14px}
+#work>*{min-width:0}
+.plan{padding:0;overflow:hidden;position:relative;margin:0;box-shadow:0 0 0 1px var(--line)}
+@media(min-height:600px){.plan{position:sticky;top:env(safe-area-inset-top);z-index:2}}
+#stage{display:block;width:100%;height:min(46vh,480px);height:min(46svh,480px);touch-action:none;background:#fff;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#stage [data-k]{cursor:move}#stage.room{cursor:crosshair}
+#stage :focus-visible{outline:none}#stage g:focus-visible .body{stroke-width:5}
+#loupe{position:absolute;top:10px;left:10px;width:112px;height:112px;border-radius:50%;background:#fff;border:2px solid #0066CC;pointer-events:none}
+#loupe.r{left:auto;right:10px}
+.tools{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line);align-items:center}
+.tools button{border:0;background:var(--bg);border-radius:10px;min-width:44px;height:44px;padding:0 12px;font-weight:600;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center}
+.tools button:disabled{opacity:.4}
+.tools button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--bg);border-radius:12px;padding:3px;margin-bottom:14px}
+.tabs button{border:0;background:none;border-radius:10px;min-height:44px;font-weight:600;font-size:.92rem;padding:4px;color:var(--muted)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.tabs button:disabled{opacity:.45;cursor:default}
+.side{margin:0}
+.side p{margin:0 0 .7rem}.side .note{margin:.7rem 0 0}
+.len{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.len label{flex:1 0 110px}.len select{min-height:44px;font-size:1rem;background:var(--bg)}
+label{font-size:.84rem;color:var(--muted);display:block}label input,label textarea{display:block;margin-top:3px;font-size:1rem}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:3px 14px 8px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:7px 12px;text-align:left;font-weight:600;font-size:.9rem;min-height:44px}
+.chips small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
+.sum{font-weight:650;font-size:1.05rem;margin:.5rem 0 .2rem!important}
+.sum.bad{color:var(--bad)}.sum.ok{color:var(--good)}
+.list{list-style:none;margin:0;padding:0}
+.list li{border-top:1px solid var(--line)}
+.list button.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;width:100%;border:0;background:none;text-align:left;padding:10px 2px;min-height:44px}
+.list b{font-weight:650;overflow-wrap:anywhere}.list span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.9rem;align-self:center}
+.list small{grid-column:1/3;font-size:.88rem;color:var(--muted)}.list small.bad{color:var(--bad)}.list small.ok{color:var(--good)}
+.list li.sel{background:var(--accent2);border-radius:12px;padding:0 10px 4px;border-color:transparent}.list li.sel+li{border-color:transparent}
+.ed{display:grid;gap:10px;padding:2px 0 10px}
+.ed .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.ed input{background:var(--card)}
+.ed label{overflow:hidden}.ed input[type=range]{margin:0;padding:0;border:0;background:none;accent-color:var(--accent);height:32px}
+.rm{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:4px 0}.rm b{flex:1}
+.end{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+@media(min-width:900px){#work{grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);align-items:start}#stage{height:min(70vh,680px)}}
+@media(max-width:350px){.tools{flex-wrap:wrap}.tools .sp{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <a class="logo" href="/" aria-label="apurion"><svg class="lg" viewBox="0 0 904 196" aria-hidden="true" focusable="false"><g transform="translate(0 51)"><g transform="translate(8.4 2.5) scale(0.95)" fill="var(--lgm)"><path fill-rule="evenodd" d="M22.5386 68.6659L69.0661 16.6646A19.5 19.5 0 1 1 106.9339 16.6646L153.4614 68.6659A19.5 19.5 0 1 1 137.0661 83.3354L92.8441 33.9108A6.5 6.5 0 0 0 83.1559 33.9108L38.9339 83.3354A19.5 19.5 0 1 1 22.5386 68.6659Z"/><circle cx="88" cy="79" r="14.4"/></g><g transform="translate(209 0)" fill="var(--lgt)"><path fill-rule="evenodd" transform="translate(0 0)" d="M104 0V100H83V86C76 96.2 64.3 102.1 49.5 102.1C21.4 102.1 0 79.8 0 50C0 20.2 21.4-2.1 49.5-2.1C64.2-2.1 76.1 3.8 83 14V0ZM22.3 50C22.3 68.6 35.3 82 52.4 82C70.3 82 82.6 68.1 82.6 50C82.6 31.9 70.3 18 52.4 18C35.3 18 22.3 31.4 22.3 50Z"/><path fill-rule="evenodd" transform="translate(123 0)" d="M0 0H21V14C28 3.8 39.8-2.1 54.5-2.1C82.6-2.1 104 20.2 104 50C104 79.8 82.6 102.1 54.5 102.1C40.5 102.1 29.3 96.8 22 87.6V136H0ZM21.4 50C21.4 68.1 33.7 82 51.6 82C68.7 82 81.7 68.6 81.7 50C81.7 31.4 68.7 18 51.6 18C33.7 18 21.4 31.9 21.4 50Z"/><path fill-rule="evenodd" transform="translate(241 0)" d="M0 0H22V55.6C22 72.6 30.4 82 45 82C60.7 82 71.2 70.4 71.2 52.2V0H93.2V100H72.2V86C65.1 96.9 53.9 102.1 40.2 102.1C15 102.1 0 85.6 0 58.5Z"/><path fill-rule="evenodd" transform="translate(353 0)" d="M0 0H21V17.9C27.1 5.7 38.7-1.3 54.1-1.3H59.3V20.8H52.4C33.4 20.8 22 32.3 22 53.7V100H0Z"/><path fill-rule="evenodd" transform="translate(427 0)" d="M0 0H22V100H0Z"/><path fill-rule="evenodd" transform="translate(464 0)" d="M0 50C0 20.5 22.5-2.1 52.8-2.1C83.1-2.1 105.6 20.5 105.6 50C105.6 79.5 83.1 102.1 52.8 102.1C22.5 102.1 0 79.5 0 50ZM22.3 50C22.3 68.2 34.7 82.2 52.8 82.2C70.9 82.2 83.3 68.2 83.3 50C83.3 31.8 70.9 17.8 52.8 17.8C34.7 17.8 22.3 31.8 22.3 50Z"/><path fill-rule="evenodd" transform="translate(585 0)" d="M0 0H21V14C28.1 3.1 39.3-2.1 53-2.1C78.2-2.1 93.2 14.4 93.2 41.5V100H71.2V44.4C71.2 27.4 62.8 18 48.2 18C32.5 18 22 29.6 22 47.8V100H0Z"/><circle cx="438" cy="-29" r="13.7"/></g></g></svg></a>
+ <span class="sp"></span>
+ <select id="lang" aria-label="Sprache">
+  <option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option>
+ </select>
+</header>
+<main>
+ <h1><span data-t="title"></span><span class="beta" data-t="beta"></span></h1>
+ <p class="lead" id="lead" data-t="lead"></p>
+ <section class="card drop" id="start">
+  <div class="row"><button class="btn fill" id="pick" data-t="pick"></button><button class="btn" id="demo" data-t="demo"></button></div>
+  <p class="note" style="margin:0" data-t="local"></p>
+  <input type="file" id="file" accept="image/jpeg,image/png,image/webp,application/pdf" hidden>
+ </section>
+ <p class="err" id="err" role="alert" hidden></p>
+ <div id="work" hidden>
+  <section class="card plan">
+   <svg id="stage" role="group"></svg>
+   <svg id="loupe" aria-hidden="true" hidden></svg>
+   <div class="tools">
+    <button id="zo">−</button><button id="zi">+</button><button id="fit"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M12 2h4v4M16 12v4h-4M6 16H2v-4"/></svg></button><span class="sp"></span>
+    <button id="ruler" data-t="ruler" aria-pressed="false" hidden></button><button id="undo" aria-label="" disabled>↶</button>
+   </div>
+   <div class="tools" id="pages" hidden><button id="pp">‹</button><span id="pn"></span><button id="pq">›</button></div>
+  </section>
+  <section class="card side">
+   <div class="tabs" role="tablist"><button role="tab" id="t-scale" data-m="scale" data-t="tScale"></button><button role="tab" id="t-room" data-m="room" data-t="tRoom"></button><button role="tab" id="t-items" data-m="items" data-t="tItems"></button></div>
+   <div id="p-scale" role="tabpanel" aria-labelledby="t-scale">
+    <p data-t="scaleHow"></p>
+    <form class="len" id="lenf"><label><span data-t="lenL"></span><input id="len" inputmode="decimal" autocomplete="off" placeholder="4.20"></label><select id="unit"><option value="1">m</option><option value="0.01">cm</option></select><button class="btn fill" data-t="apply"></button></form>
+    <p class="note" id="leno" aria-live="polite"></p>
+   </div>
+   <div id="p-room" role="tabpanel" aria-labelledby="t-room" hidden>
+    <p data-t="roomHow"></p>
+    <div class="row"><button class="btn fill" id="rdone" data-t="rdone"></button><button class="btn" id="rback" data-t="rback"></button></div>
+    <div id="rooms" style="margin-top:12px"></div>
+    <p class="note" data-t="areaNote"></p>
+   </div>
+   <div id="p-items" role="tabpanel" aria-labelledby="t-items" hidden>
+    <div class="chips" id="chips"></div>
+    <p class="sum" id="sum" aria-live="polite"></p>
+    <ul class="list" id="list"></ul>
+    <div class="end">
+     <label><span data-t="notesL"></span><textarea id="notes" rows="2" maxlength="600"></textarea></label>
+     <div class="row" style="margin-top:12px"><button class="btn fill" id="pdf" data-t="pdf"></button></div>
+    </div>
+   </div>
+   <p class="err" id="werr" role="alert" hidden></p>
+   <p class="note" data-t="warn"></p>
+   <button class="btn" id="other" data-t="other" style="margin-top:12px"></button>
+  </section>
+ </div>
+</main>
+<script>
+"use strict";
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- Texte ---------- */
+const T={
+de:{ePage:"Diese Seite lässt sich nicht anzeigen.",ePdf:"Das PDF liess sich nicht erstellen. Bitte nochmals versuchen.",title:"Passen meine Möbel?",beta:"Test",lead:"Grundriss aus dem Inserat laden, ein Mass angeben, Möbel hineinschieben.",pick:"Grundriss laden",demo:"Beispiel öffnen",local:"Bild oder PDF. Der Plan bleibt auf deinem Gerät.",
+ fit:"Ganzer Plan",ruler:"Nachmessen",undo:"Rückgängig",zoomIn:"Vergrössern",zoomOut:"Verkleinern",stage:"Grundriss",lang:"Sprache",tScale:"1 Massstab",tRoom:"2 Raum",tItems:"3 Möbel",
+ scaleHow:"Zieh die zwei Punkte an die Enden einer Strecke, deren Länge auf dem Plan steht. Je länger, desto genauer.",lenL:"Länge der Strecke",unit:"Einheit",apply:"Übernehmen",scaleSet:"Massstab gesetzt: Strecke = {0} m. Mit «Nachmessen» eine zweite Länge in der anderen Richtung prüfen.",
+ eLen:"Bitte eine Länge zwischen 0.3 und 100 m eingeben.",eShort:"Die zwei Punkte liegen zu nah beieinander.",
+ roomHow:"Tipp die Ecken des Raums der Reihe nach an, den Wänden innen entlang. Punkte lassen sich nachher verschieben.",rdone:"Raum fertig",rback:"Letzte Ecke löschen",room:"Raum {0}",del:"Löschen",eRoom:"Die Seiten kreuzen sich. Bitte die Ecken der Reihe nach antippen.",areaNote:"Fläche zwischen den markierten Ecken. Das ist nicht die Wohnfläche aus dem Inserat.",corner:"Ecke",pt:"Massstab, Punkt {0}",rpt:"Nachmessen, Punkt {0}",
+ bed:"Bett",dbed:"Doppelbett",sofa:"Sofa",table:"Esstisch",ward:"Schrank",desk:"Schreibtisch",door:"Tür",own:"Eigenes Möbel",ownN:"Möbel",forget:"Gemerkte löschen",
+ name:"Name",w:"Breite, cm",d:"Tiefe, cm",free:"Frei davor, cm",turn:"Drehen",flip:"Spiegeln",copy:"Kopieren",rm:"Entfernen",
+ none:"Oben ein Möbel antippen.",allok:"Alles passt",someok:"Passt nicht: {0} von {1}",oneBad:"Passt nicht",mark:"Markiere den Raum, dann wird die Lage geprüft.",
+ sOk:"Passt",sNo:"Nicht in einem markierten Raum",sOut:"Ragt etwa {0} cm aus dem Raum",sHit:"Überschneidet: {0}",sDoor:"Tür stösst an: {0}",sFree:"Platz davor ist verstellt",sSwing:"Tür frei",
+ notesL:"Fragen für die Besichtigung",pdf:"PDF speichern",warn:"Ungefähre Masse vom Plan. Vor dem Kauf vor Ort nachmessen.",other:"Anderer Grundriss",
+ eFile:"Diese Datei lässt sich nicht öffnen. Möglich sind JPG, PNG, WebP und PDF.",ePw:"Dieses PDF ist mit einem Passwort geschützt.",eBig:"Die Datei ist grösser als 40 MB.",loading:"Plan wird geladen …",page:"Seite {0} von {1}",
+ pTitle:"Möbel im Grundriss",pScale:"Massstab etwa 1:{0} bei Druck in Originalgrösse (A4)",pRef:"Massstab gesetzt mit einer Strecke von {0} m",pRooms:"Räume",pItems:"Möbel",pFree:"frei davor {0} cm",pNotes:"Fragen für die Besichtigung",pFoot:"Entwurf, auf dem Plan gemessen. Kein Bauplan, keine Angabe zur Wohnfläche. Vor Ort nachmessen.",file:"moebel-im-grundriss",
+ xLiv:"Wohnen",xBed:"Schlafen",xKit:"Küche",xBath:"Bad"},
+en:{ePage:"This page can’t be shown.",ePdf:"The PDF couldn’t be created. Please try again.",title:"Will my furniture fit?",beta:"Test",lead:"Load the floor plan from the listing, give one length, move your furniture in.",pick:"Load floor plan",demo:"Open example",local:"Picture or PDF. The plan stays on your device.",
+ fit:"Whole plan",ruler:"Measure",undo:"Undo",zoomIn:"Zoom in",zoomOut:"Zoom out",stage:"Floor plan",lang:"Language",tScale:"1 Scale",tRoom:"2 Room",tItems:"3 Furniture",
+ scaleHow:"Drag the two points to the ends of a line whose length is printed on the plan. The longer, the more accurate.",lenL:"Length of the line",unit:"Unit",apply:"Apply",scaleSet:"Scale set: line = {0} m. Use “Measure” to check a second length in the other direction.",
+ eLen:"Please enter a length between 0.3 and 100 m.",eShort:"The two points are too close together.",
+ roomHow:"Tap the corners of the room in order, along the inside of the walls. You can move the points afterwards.",rdone:"Room done",rback:"Delete last corner",room:"Room {0}",del:"Delete",eRoom:"The sides cross. Please tap the corners in order.",areaNote:"Area between the marked corners. This is not the living area from the listing.",corner:"Corner",pt:"Scale, point {0}",rpt:"Measure, point {0}",
+ bed:"Single bed",dbed:"Double bed",sofa:"Sofa",table:"Dining table",ward:"Wardrobe",desk:"Desk",door:"Door",own:"Own furniture",ownN:"Furniture",forget:"Delete saved",
+ name:"Name",w:"Width, cm",d:"Depth, cm",free:"Free in front, cm",turn:"Turn",flip:"Mirror",copy:"Copy",rm:"Remove",
+ none:"Tap a piece of furniture above.",allok:"Everything fits",someok:"Doesn’t fit: {0} of {1}",oneBad:"Doesn’t fit",mark:"Mark the room to have the position checked.",
+ sOk:"Fits",sNo:"Not in a marked room",sOut:"Sticks out of the room by about {0} cm",sHit:"Overlaps: {0}",sDoor:"Door hits: {0}",sFree:"Space in front is blocked",sSwing:"Door is clear",
+ notesL:"Questions for the viewing",pdf:"Save PDF",warn:"Approximate sizes from the plan. Measure on site before you buy.",other:"Other floor plan",
+ eFile:"This file can’t be opened. JPG, PNG, WebP and PDF work.",ePw:"This PDF is protected with a password.",eBig:"The file is larger than 40 MB.",loading:"Loading plan …",page:"Page {0} of {1}",
+ pTitle:"Furniture on the floor plan",pScale:"Scale about 1:{0} when printed at actual size (A4)",pRef:"Scale set with a line of {0} m",pRooms:"Rooms",pItems:"Furniture",pFree:"{0} cm free in front",pNotes:"Questions for the viewing",pFoot:"Draft, measured on the plan. Not a construction drawing, no statement on living area. Measure on site.",file:"furniture-on-floor-plan",
+ xLiv:"Living",xBed:"Bedroom",xKit:"Kitchen",xBath:"Bath"},
+fr:{ePage:"Cette page ne peut pas être affichée.",ePdf:"Le PDF n’a pas pu être créé. Réessaie.",title:"Mes meubles passent-ils ?",beta:"Test",lead:"Charge le plan de l’annonce, indique une longueur, place tes meubles.",pick:"Charger un plan",demo:"Ouvrir l’exemple",local:"Image ou PDF. Le plan reste sur ton appareil.",
+ fit:"Plan entier",ruler:"Mesurer",undo:"Annuler",zoomIn:"Agrandir",zoomOut:"Réduire",stage:"Plan",lang:"Langue",tScale:"1 Échelle",tRoom:"2 Pièce",tItems:"3 Meubles",
+ scaleHow:"Place les deux points aux extrémités d’une ligne dont la longueur figure sur le plan. Plus elle est longue, plus c’est précis.",lenL:"Longueur de la ligne",unit:"Unité",apply:"Appliquer",scaleSet:"Échelle définie : ligne = {0} m. Vérifie une deuxième longueur dans l’autre sens avec « Mesurer ».",
+ eLen:"Saisis une longueur entre 0.3 et 100 m.",eShort:"Les deux points sont trop proches.",
+ roomHow:"Touche les angles de la pièce dans l’ordre, le long des murs intérieurs. Tu peux ensuite déplacer les points.",rdone:"Pièce terminée",rback:"Effacer le dernier angle",room:"Pièce {0}",del:"Supprimer",eRoom:"Les côtés se croisent. Touche les angles dans l’ordre.",areaNote:"Surface entre les angles marqués. Ce n’est pas la surface habitable de l’annonce.",corner:"Angle",pt:"Échelle, point {0}",rpt:"Mesurer, point {0}",
+ bed:"Lit simple",dbed:"Lit double",sofa:"Canapé",table:"Table à manger",ward:"Armoire",desk:"Bureau",door:"Porte",own:"Autre meuble",ownN:"Meuble",forget:"Effacer la liste",
+ name:"Nom",w:"Largeur, cm",d:"Profondeur, cm",free:"Libre devant, cm",turn:"Tourner",flip:"Inverser",copy:"Copier",rm:"Retirer",
+ none:"Touche un meuble ci-dessus.",allok:"Tout passe",someok:"Ne passe pas : {0} sur {1}",oneBad:"Ne passe pas",mark:"Marque la pièce pour vérifier la position.",
+ sOk:"Passe",sNo:"Hors d’une pièce marquée",sOut:"Dépasse de la pièce d’environ {0} cm",sHit:"Chevauche : {0}",sDoor:"La porte touche : {0}",sFree:"L’espace devant est encombré",sSwing:"Porte dégagée",
+ notesL:"Questions pour la visite",pdf:"Enregistrer le PDF",warn:"Mesures approximatives tirées du plan. Mesure sur place avant d’acheter.",other:"Autre plan",
+ eFile:"Ce fichier ne peut pas être ouvert. Formats possibles : JPG, PNG, WebP et PDF.",ePw:"Ce PDF est protégé par un mot de passe.",eBig:"Le fichier dépasse 40 Mo.",loading:"Chargement du plan …",page:"Page {0} sur {1}",
+ pTitle:"Meubles sur le plan",pScale:"Échelle d’environ 1:{0} à l’impression en taille réelle (A4)",pRef:"Échelle définie avec une ligne de {0} m",pRooms:"Pièces",pItems:"Meubles",pFree:"{0} cm libres devant",pNotes:"Questions pour la visite",pFoot:"Ébauche mesurée sur le plan. Ni plan de construction, ni indication de surface habitable. Mesurer sur place.",file:"meubles-sur-plan",
+ xLiv:"Séjour",xBed:"Chambre",xKit:"Cuisine",xBath:"Bain"},
+it:{ePage:"Impossibile mostrare questa pagina.",ePdf:"Impossibile creare il PDF. Riprova.",title:"I miei mobili ci stanno?",beta:"Test",lead:"Carica la pianta dell’annuncio, indica una lunghezza, sistema i tuoi mobili.",pick:"Carica la pianta",demo:"Apri l’esempio",local:"Immagine o PDF. La pianta resta sul tuo dispositivo.",
+ fit:"Pianta intera",ruler:"Misura",undo:"Annulla",zoomIn:"Ingrandisci",zoomOut:"Riduci",stage:"Pianta",lang:"Lingua",tScale:"1 Scala",tRoom:"2 Locale",tItems:"3 Mobili",
+ scaleHow:"Trascina i due punti alle estremità di una linea la cui lunghezza è scritta sulla pianta. Più è lunga, più è preciso.",lenL:"Lunghezza della linea",unit:"Unità",apply:"Applica",scaleSet:"Scala impostata: linea = {0} m. Con «Misura» controlla una seconda lunghezza nell’altra direzione.",
+ eLen:"Inserisci una lunghezza tra 0.3 e 100 m.",eShort:"I due punti sono troppo vicini.",
+ roomHow:"Tocca gli angoli del locale in ordine, lungo l’interno dei muri. Poi puoi spostare i punti.",rdone:"Locale finito",rback:"Elimina l’ultimo angolo",room:"Locale {0}",del:"Elimina",eRoom:"I lati si incrociano. Tocca gli angoli in ordine.",areaNote:"Superficie tra gli angoli segnati. Non è la superficie abitabile dell’annuncio.",corner:"Angolo",pt:"Scala, punto {0}",rpt:"Misura, punto {0}",
+ bed:"Letto singolo",dbed:"Letto doppio",sofa:"Divano",table:"Tavolo",ward:"Armadio",desk:"Scrivania",door:"Porta",own:"Altro mobile",ownN:"Mobile",forget:"Elimina salvati",
+ name:"Nome",w:"Larghezza, cm",d:"Profondità, cm",free:"Libero davanti, cm",turn:"Ruota",flip:"Specchia",copy:"Copia",rm:"Rimuovi",
+ none:"Tocca un mobile qui sopra.",allok:"Ci sta tutto",someok:"Non ci sta: {0} su {1}",oneBad:"Non ci sta",mark:"Segna il locale per verificare la posizione.",
+ sOk:"Ci sta",sNo:"Fuori da un locale segnato",sOut:"Sporge dal locale di circa {0} cm",sHit:"Si sovrappone: {0}",sDoor:"La porta urta: {0}",sFree:"Lo spazio davanti è occupato",sSwing:"Porta libera",
+ notesL:"Domande per la visita",pdf:"Salva PDF",warn:"Misure approssimative dalla pianta. Misura sul posto prima di comprare.",other:"Altra pianta",
+ eFile:"Impossibile aprire questo file. Formati possibili: JPG, PNG, WebP e PDF.",ePw:"Questo PDF è protetto da password.",eBig:"Il file supera 40 MB.",loading:"Caricamento della pianta …",page:"Pagina {0} di {1}",
+ pTitle:"Mobili sulla pianta",pScale:"Scala circa 1:{0} con stampa a dimensioni reali (A4)",pRef:"Scala impostata con una linea di {0} m",pRooms:"Locali",pItems:"Mobili",pFree:"{0} cm liberi davanti",pNotes:"Domande per la visita",pFoot:"Bozza misurata sulla pianta. Non è un disegno esecutivo né un’indicazione della superficie abitabile. Misurare sul posto.",file:"mobili-sulla-pianta",
+ xLiv:"Soggiorno",xBed:"Camera",xKit:"Cucina",xBath:"Bagno"},
+es:{ePage:"No se puede mostrar esta página.",ePdf:"No se pudo crear el PDF. Inténtalo de nuevo.",title:"¿Caben mis muebles?",beta:"Prueba",lead:"Carga el plano del anuncio, indica una medida, coloca tus muebles.",pick:"Cargar plano",demo:"Abrir ejemplo",local:"Imagen o PDF. El plano se queda en tu dispositivo.",
+ fit:"Plano entero",ruler:"Medir",undo:"Deshacer",zoomIn:"Ampliar",zoomOut:"Reducir",stage:"Plano",lang:"Idioma",tScale:"1 Escala",tRoom:"2 Espacio",tItems:"3 Muebles",
+ scaleHow:"Arrastra los dos puntos a los extremos de una línea cuya longitud figure en el plano. Cuanto más larga, más preciso.",lenL:"Longitud de la línea",unit:"Unidad",apply:"Aplicar",scaleSet:"Escala fijada: línea = {0} m. Con «Medir» comprueba una segunda longitud en la otra dirección.",
+ eLen:"Introduce una longitud entre 0.3 y 100 m.",eShort:"Los dos puntos están demasiado cerca.",
+ roomHow:"Toca las esquinas del espacio en orden, por el interior de las paredes. Después puedes mover los puntos.",rdone:"Espacio listo",rback:"Borrar última esquina",room:"Espacio {0}",del:"Borrar",eRoom:"Los lados se cruzan. Toca las esquinas en orden.",areaNote:"Superficie entre las esquinas marcadas. No es la superficie habitable del anuncio.",corner:"Esquina",pt:"Escala, punto {0}",rpt:"Medir, punto {0}",
+ bed:"Cama individual",dbed:"Cama doble",sofa:"Sofá",table:"Mesa de comedor",ward:"Armario",desk:"Escritorio",door:"Puerta",own:"Otro mueble",ownN:"Mueble",forget:"Borrar guardados",
+ name:"Nombre",w:"Ancho, cm",d:"Fondo, cm",free:"Libre delante, cm",turn:"Girar",flip:"Reflejar",copy:"Copiar",rm:"Quitar",
+ none:"Toca un mueble arriba.",allok:"Cabe todo",someok:"No cabe: {0} de {1}",oneBad:"No cabe",mark:"Marca el espacio para comprobar la posición.",
+ sOk:"Cabe",sNo:"Fuera de un espacio marcado",sOut:"Sobresale unos {0} cm del espacio",sHit:"Se solapa: {0}",sDoor:"La puerta choca con: {0}",sFree:"El espacio delante está ocupado",sSwing:"Puerta libre",
+ notesL:"Preguntas para la visita",pdf:"Guardar PDF",warn:"Medidas aproximadas del plano. Mide en el lugar antes de comprar.",other:"Otro plano",
+ eFile:"No se puede abrir este archivo. Sirven JPG, PNG, WebP y PDF.",ePw:"Este PDF está protegido con contraseña.",eBig:"El archivo supera los 40 MB.",loading:"Cargando el plano …",page:"Página {0} de {1}",
+ pTitle:"Muebles en el plano",pScale:"Escala aproximada 1:{0} al imprimir a tamaño real (A4)",pRef:"Escala fijada con una línea de {0} m",pRooms:"Espacios",pItems:"Muebles",pFree:"{0} cm libres delante",pNotes:"Preguntas para la visita",pFoot:"Borrador medido sobre el plano. No es un plano de obra ni indica la superficie habitable. Medir en el lugar.",file:"muebles-en-plano",
+ xLiv:"Salón",xBed:"Dormitorio",xKit:"Cocina",xBath:"Baño"}};
+let L=(()=>{let l="";try{l=localStorage.getItem("apurion.lang")||""}catch(e){}if(!l)l=(navigator.language||"de").slice(0,2);return T[l]?l:"de"})();
+const t=(k,...a)=>(T[L][k]||T.de[k]).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+
+/* ---------- Geometrie (px = Bildpunkte des Plans, ppc = px pro cm) ---------- */
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const area=p=>{let s=0;p.forEach((a,i)=>{const b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]});return s/2};
+const inside=(q,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>q[1])!==(b[1]>q[1])&&q[0]<(b[0]-a[0])*(q[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const cross=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)*o(a,b,d)<0&&o(c,d,a)*o(c,d,b)<0};
+const simple=p=>p.length>2&&Math.abs(area(p))>1&&!p.some((a,i)=>p.some((c,j)=>j>i+1&&!(i===0&&j===p.length-1)&&cross(a,p[i+1],c,p[(j+1)%p.length])));
+/* Schneidet die Strecke a–b das offene Rechteck |x|<hx, |y|<hy um den Ursprung? (Liang–Barsky) */
+const segBox=(a,b,hx,hy)=>{let lo=0,hi=1;for(const [s,d,h] of [[a[0],b[0]-a[0],hx],[a[1],b[1]-a[1],hy]]){if(Math.abs(d)<1e-9){if(Math.abs(s)>=h)return false}else{let u=(-h-s)/d,v=(h-s)/d;if(u>v)[u,v]=[v,u];lo=Math.max(lo,u);hi=Math.min(hi,v);if(lo>=hi)return false}}return true};
+/* Trennachsen für zwei konvexe Formen: Eindringtiefe in px, 0 = getrennt */
+const depth=(A,B)=>{let m=Infinity;for(const P of [A,B])for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=dist(a,b);if(l<1e-6)continue;const n=[(a[1]-b[1])/l,(b[0]-a[0])/l],f=Q=>{let u=Infinity,v=-Infinity;for(const q of Q){const s=q[0]*n[0]+q[1]*n[1];u=Math.min(u,s);v=Math.max(v,s)}return[u,v]},[c,d]=f(A),[e,g]=f(B),o=Math.min(d,g)-Math.max(c,e);if(o<=0)return 0;m=Math.min(m,o)}return m};
+
+/* ---------- Zustand ---------- */
+const TOL=1.5;   // cm, so viel Berührung zählt nicht als Überschneidung
+let img=null,pdf=null,pageNo=1,mode="scale",view={x:0,y:0,w:1,h:1},sel=null,rulerOn=false,nid=1,srcName="";
+let st=null;const fresh=()=>({ref:null,len:null,ppc:0,rule:null,rooms:[],draft:[],items:[]});
+const hist=[];
+const snap=()=>{hist.push(JSON.stringify(st));if(hist.length>60)hist.shift()};
+const undo=()=>{if(!hist.length)return;st=JSON.parse(hist.pop());if(!st.items.some(i=>i.id===sel))sel=null;if(!st.ppc){mode="scale";rulerOn=false}if(st.len)setLen(st.len);render()};
+const setLen=v=>{$("len").value=v?$("unit").value==="1"?fm(v):String(Math.round(v*1000)/10):""};
+const fm=x=>(Math.round(x*100)/100).toFixed(2);
+const num=s=>{s=String(s).trim().replace(",",".");return /^\d*\.?\d+$|^\d+\.$/.test(s)?+s:NaN};
+
+const loc=(it,p)=>{const a=it.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[it.x+p[0]*c-p[1]*s,it.y+p[0]*s+p[1]*c]};
+const rel=(it,p)=>{const a=-it.r*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p[0]-it.x,y=p[1]-it.y;return[x*c-y*s,x*s+y*c]};
+/* Umriss in px: Möbel = Rechteck, Tür = Viertelkreis (Angel links oben, gespiegelt rechts) */
+const shapeL=it=>{const w=it.w*st.ppc/2,d=it.d*st.ppc/2;if(it.k!=="door")return[[-w,-d],[w,-d],[w,d],[-w,d]];
+ const f=it.f?-1:1,P=[[-w*f,-w]];for(let i=0;i<=12;i++){const a=i/12*Math.PI/2;P.push([f*(-w+2*w*Math.cos(a)),-w+2*w*Math.sin(a)])}return P};
+const shape=it=>shapeL(it).map(p=>loc(it,p));
+const freeL=it=>{const w=it.w*st.ppc/2,d=it.d*st.ppc/2,f=(it.free||0)*st.ppc;return[[-w,d],[w,d],[w,d+f],[-w,d+f]]};
+const roomOf=it=>st.rooms.find(r=>inside([it.x,it.y],r));
+/* Rechteck (Mitte c in lokalen Koordinaten) um s verkleinert ganz im Raum? */
+const rectIn=(it,cy,hx,hy,room)=>{const P=room.map(p=>{const q=rel(it,p);return[q[0],q[1]-cy]});return inside([0,0],P)&&!P.some((a,i)=>segBox(a,P[(i+1)%P.length],hx,hy))};
+const over=(it,room)=>{const hx=it.w*st.ppc/2,hy=it.d*st.ppc/2,tol=TOL*st.ppc;if(rectIn(it,0,hx-tol,hy-tol,room))return 0;let a=0,b=Math.min(hx,hy);for(let i=0;i<24;i++){const m=(a+b)/2;rectIn(it,0,hx-m,hy-m,room)?b=m:a=m}return b/st.ppc};
+function check(it){
+ if(!st.ppc)return{s:"",m:""};
+ const tol=TOL*st.ppc,S=shape(it),hit=o=>depth(S,shape(o))>tol;
+ if(it.k==="door"){const o=st.items.find(o=>o.k!=="door"&&hit(o));return o?{s:"bad",m:t("sDoor",o.n)}:{s:"ok",m:t("sSwing")}}
+ const o=st.items.find(o=>o!==it&&o.k!=="door"&&hit(o));if(o)return{s:"bad",m:t("sHit",o.n)};
+ const d=st.items.find(o=>o.k==="door"&&hit(o));if(d)return{s:"bad",m:t("sDoor",it.n)};
+ if(!st.rooms.length)return{s:"",m:t("mark")};
+ const r=roomOf(it);if(!r)return{s:"bad",m:t("sNo")};
+ const u=over(it,r);if(u)return{s:"bad",m:t("sOut",Math.max(2,Math.round(u)))};
+ if(it.free>0){const F=freeL(it).map(p=>loc(it,p)),f=it.free*st.ppc;
+  if(!rectIn(it,it.d*st.ppc/2+f/2,it.w*st.ppc/2-tol,Math.max(.01,f/2-tol),r)||st.items.some(o=>o!==it&&o.k!=="door"&&depth(F,shape(o))>tol))return{s:"bad",m:t("sFree")}}
+ return{s:"ok",m:t("sOk")}}
+/* An die Wand schieben, wenn das Möbel sie fast berührt oder leicht überragt */
+function dock(it){const r=roomOf(it);if(!r||it.k==="door")return;const g=Math.sign(area(r))||1,lim=Math.max(6*st.ppc,Math.min(14*st.ppc,10*px()));
+ for(let k=0;k<2;k++){let best=null;const S=shape(it);r.forEach((a,i)=>{const b=r[(i+1)%r.length],l=dist(a,b);if(l<1)return;const e=[(b[0]-a[0])/l,(b[1]-a[1])/l],n=[-e[1]*g,e[0]*g];let m=Infinity,u=Infinity,v=-Infinity;
+   for(const p of S){const x=p[0]-a[0],y=p[1]-a[1];m=Math.min(m,x*n[0]+y*n[1]);const q=x*e[0]+y*e[1];u=Math.min(u,q);v=Math.max(v,q)}
+   if(v>2&&u<l-2&&Math.abs(m)<=lim&&Math.abs(m)>.01&&(!best||Math.abs(m)<Math.abs(best.m)))best={m,n}});
+  if(!best)break;it.x-=best.m*best.n[0];it.y-=best.m*best.n[1]}}
+
+/* ---------- Plan laden ---------- */
+const err=(k,w)=>{const e=$(w&&!$("work").hidden?"werr":"err");for(const i of ["err","werr"])$(i).hidden=true;if(k){e.textContent=t(k);e.hidden=false}};
+const MAX=2400;
+let job=0;
+async function toPlan(draw,w,h){const s=Math.min(MAX/Math.max(w,h),4),c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);await draw(x,c.width,c.height,s);
+ const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.92));if(!b)throw new Error("canvas");const u=URL.createObjectURL(b),i=new Image;i.src=u;await i.decode();return{u,i,w:c.width,h:c.height}}
+/* jede PDF-Seite behält Massstab, Räume, Möbel und Fragen, solange die Datei offen ist */
+let pages=new Map;
+function setPlan(p,d=null,n=1,old){if(img)URL.revokeObjectURL(img.u);if(pdf&&pdf!==d)pdf.destroy();img=p;pdf=d;pageNo=n;sel=null;rulerOn=false;hist.length=0;
+ if(old){st=old.st;hist.push(...old.hist);mode=old.mode}else{st=fresh();mode="scale";st.ref=[[p.w*.25,p.h*.5],[p.w*.75,p.h*.5]]}setLen(st.len);$("notes").value=old?old.notes:"";
+ $("start").hidden=$("lead").hidden=true;$("work").hidden=false;$("pages").hidden=!(pdf&&pdf.numPages>1);err();fit();render()}
+async function pdfPage(d,n){const pg=await d.getPage(n),v=pg.getViewport({scale:1});return toPlan((x,w,h,s)=>pg.render({canvasContext:x,viewport:pg.getViewport({scale:s})}).promise,v.width,v.height)}
+async function goPage(n){const me=++job,d=pdf;try{const p=await pdfPage(d,n);if(me!==job)return URL.revokeObjectURL(p.u);pages.set(pageNo,{st,hist:[...hist],mode,notes:$("notes").value});setPlan(p,d,n,pages.get(n))}catch(e){if(me===job)err("ePage",1)}}
+async function openFile(f){if(!f)return;if(f.size>40e6)return err("eBig",1);const me=++job;err("loading",1);
+ try{const head=new TextDecoder("latin1").decode(await f.slice(0,1024).arrayBuffer());
+  if(head.includes("%PDF-")){const lib=await import("./lib/pdfjs/pdf.min.mjs");lib.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",document.baseURI).href;
+   const d=await lib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false,enableXfa:false,stopAtErrors:false}).promise;let p;try{p=await pdfPage(d,1)}catch(e){d.destroy();throw e}if(me!==job){URL.revokeObjectURL(p.u);return d.destroy()}pages.clear();srcName=f.name;setPlan(p,d)}
+  else{const u=URL.createObjectURL(f),i=new Image;i.src=u;try{await i.decode();if(!i.naturalWidth)throw 0;const p=await toPlan((x,w,h)=>x.drawImage(i,0,0,w,h),i.naturalWidth,i.naturalHeight);if(me!==job)return URL.revokeObjectURL(p.u);pages.clear();srcName=f.name;setPlan(p)}finally{URL.revokeObjectURL(u)}}
+ }catch(e){if(me===job)err(e&&e.name==="PasswordException"?"ePw":"eFile",1)}}
+/* Beispiel: gezeichnet, 1 cm = 2 px, Innenmass 800 × 600 cm */
+async function example(){const me=++job;const p=await toPlan((x,w,h,s)=>{x.scale(s,s);const W=(a,b,c,d)=>x.fillRect(a,b,c,d),q=(a,b,c,d)=>{x.fillStyle="#fff";x.fillRect(a,b,c,d);x.fillStyle="#222"};x.translate(100,110);x.fillStyle="#222";
+  W(-20,-20,840,20);W(-20,600,840,20);W(-20,-20,20,640);W(800,-20,20,640);W(450,0,10,600);W(0,390,450,10);W(460,350,340,10);
+  const door=(a,b,c,r,z)=>{x.strokeStyle="#999";x.lineWidth=1.5;x.beginPath();x.moveTo(a,b);x.arc(a,b,c,r,z);x.closePath();x.stroke()};
+  q(450,260,10,80);door(460,260,80,0,Math.PI/2);q(180,390,90,10);door(180,390,90,-Math.PI/2,0);q(450,430,10,80);door(460,430,80,0,Math.PI/2);q(40,600,90,20);door(40,600,90,-Math.PI/2,0);
+  for(const [a,b,c,d] of [[100,-20,250,20],[540,-20,180,20],[-20,450,20,100]]){q(a,b,c,d);x.strokeStyle="#222";x.lineWidth=2;x.strokeRect(a,b,c,d);x.beginPath();c>d?(x.moveTo(a,b+d/2),x.lineTo(a+c,b+d/2)):(x.moveTo(a+c/2,b),x.lineTo(a+c/2,b+d));x.stroke()}
+  x.textAlign="center";x.font="600 24px sans-serif";for(const [k,a,b] of [["xLiv",225,200],["xBed",630,180],["xKit",225,500],["xBath",640,490]])x.fillText(t(k),a,b);
+  x.font="20px sans-serif";x.lineWidth=1.5;const dim=(a,b,c,l)=>{x.beginPath();x.moveTo(a,c);x.lineTo(b,c);for(const e of [a,b]){x.moveTo(e,c-9);x.lineTo(e,c+9);x.moveTo(e-6,c+6);x.lineTo(e+6,c-6)}x.stroke();x.fillText(l,(a+b)/2,c-10)};dim(0,450,-50,"4.50 m");dim(460,800,-50,"3.40 m");dim(0,800,665,"8.00 m")},1000,830);
+ if(me!==job)return URL.revokeObjectURL(p.u);pages.clear();srcName="";setPlan(p);const s=p.w/1000;st.ref=[[100*s,775*s],[900*s,775*s]];setLen(8);render()}
+
+/* ---------- Ansicht ---------- */
+const stage=$("stage"),px=()=>view.w/(stage.clientWidth||1);
+function fit(){const a=stage.clientWidth/Math.max(1,stage.clientHeight),b=img.w/img.h,m=1.06;if(b>a){view.w=img.w*m;view.h=view.w/a}else{view.h=img.h*m;view.w=view.h*a}view.x=(img.w-view.w)/2;view.y=(img.h-view.h)/2}
+function zoom(f,cx,cy){const a=stage.clientHeight/stage.clientWidth,max=Math.max(img.w,img.h/a)*1.3,w=Math.min(max,Math.max(img.w/25,view.w/f)),k=w/view.w;if(cx==null){cx=view.x+view.w/2;cy=view.y+view.h/2}view.x=cx-(cx-view.x)*k;view.y=cy-(cy-view.y)*k;view.w=w;view.h=w*a;clamp()}
+function clamp(){view.x=Math.min(img.w-view.w/2,Math.max(-view.w/2,view.x));view.y=Math.min(img.h-view.h/2,Math.max(-view.h/2,view.y))}
+const at=e=>{const r=stage.getBoundingClientRect(),s=px();return[view.x+(e.clientX-r.left)*s,view.y+(e.clientY-r.top)*s]};
+const C={ref:"#0066CC",rule:"#8A2BB8",room:"#0066CC",ok:"#1B7A3D",bad:"#B93A00","":"#0066CC"};
+const P=p=>p.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
+/* dieselbe Zeichnung für Bildschirm und PDF; z = Bildpunkte des Plans pro Darstellungspunkt */
+function drawItems(z,keys){return st.items.map(it=>{const c=check(it),col=C[c.s],s=shape(it),f=it.free>0&&it.k!=="door"?`<polygon points="${P(freeL(it).map(p=>loc(it,p)))}" fill="${col}" fill-opacity=".07" stroke="${col}" stroke-width="${z}" stroke-dasharray="${4*z} ${4*z}"/>`:"",w=Math.max(it.w,it.d)*st.ppc/z,fs=Math.min(13,Math.max(8,w/(it.n.length*.62+1)))*z;
+ return`<g ${keys?`data-k="i${it.id}" tabindex="0" role="button" aria-label="${esc(it.n)}, ${it.w} × ${it.d} cm. ${esc(c.m)}"`:""}>${f}<polygon class="body" points="${P(s)}" fill="${col}" fill-opacity="${it.k==="door"?.14:.26}" stroke="${col}" stroke-width="${(keys&&it.id===sel?3.5:1.8)*z}" stroke-linejoin="round"/>${w>34?`<text x="${it.x}" y="${it.y+fs*.35}" font-size="${fs}" font-weight="650" text-anchor="middle" fill="#1D1D1F" stroke="#fff" stroke-width="${3*z}" paint-order="stroke" transform="rotate(${turnTxt(it)} ${it.x} ${it.y})">${c.s==="bad"?"! ":""}${esc(it.n)}</text>`:""}</g>`}).join("")}
+const turnTxt=it=>{let a=it.r+(it.d>it.w?90:0);a=((a%180)+180)%180;return a>90?a-180:a};
+function drawRooms(z,on){return st.rooms.map((r,i)=>{const e=on&&mode==="room";return`<polygon points="${P(r)}" fill="${C.room}" fill-opacity="${e?.1:.04}" stroke="${C.room}" stroke-width="${1.6*z}" stroke-opacity=".7"/>`+(e?r.map((p,j)=>handle(p,`c${i}.${j}`,C.room,z,`${t("room",i+1)}, ${t("corner")} ${j+1}`)).join(""):"")}).join("")}
+const handle=(p,k,c,z,l)=>`<g data-k="${k}" tabindex="0" role="button" aria-label="${esc(l)}"><circle cx="${p[0]}" cy="${p[1]}" r="${22*z}" fill="transparent"/><circle class="body" cx="${p[0]}" cy="${p[1]}" r="${8*z}" fill="#fff" fill-opacity=".55" stroke="${c}" stroke-width="${3*z}"/><circle cx="${p[0]}" cy="${p[1]}" r="${1.5*z}" fill="${c}"/></g>`;
+const line=(a,b,c,z,l)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];return`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${2.5*z}"/>${l?`<text x="${m[0]}" y="${m[1]-12*z}" font-size="${16*z}" font-weight="700" text-anchor="middle" fill="${c}" stroke="#fff" stroke-width="${4*z}" paint-order="stroke">${l}</text>`:""}`};
+function overlay(){const z=px();let h=drawRooms(z,1);
+ if(mode==="room"&&st.draft.length){h+=`<polyline points="${P(st.draft)}" fill="none" stroke="${C.room}" stroke-width="${2.5*z}"/>`+st.draft.map((p,j)=>handle(p,`d${j}`,C.room,z,`${t("corner")} ${j+1}`)).join("")}
+ if(st.ppc)h+=mode==="items"?drawItems(z,1):`<g opacity=".5" pointer-events="none">${drawItems(z)}</g>`;
+ if(mode==="scale"){const[a,b]=st.ref;h+=line(a,b,C.ref,z,st.ppc?fm(dist(a,b)/st.ppc/100)+" m":"")+handle(a,"r0",C.ref,z,t("pt",1))+handle(b,"r1",C.ref,z,t("pt",2))}
+ if(rulerOn&&st.rule){const[a,b]=st.rule;h+=line(a,b,C.rule,z,fm(dist(a,b)/st.ppc/100)+" m")+handle(a,"m0",C.rule,z,t("rpt",1))+handle(b,"m1",C.rule,z,t("rpt",2))}
+ return h}
+function renderStage(){if(!img)return;const k=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#stage [data-k]"),key=k&&k.dataset.k;
+ stage.setAttribute("viewBox",`${view.x} ${view.y} ${view.w} ${view.h}`);stage.classList.toggle("room",mode==="room");
+ stage.innerHTML=`<image href="${img.u}" width="${img.w}" height="${img.h}"/>${overlay()}`;if(key){const e=stage.querySelector(`[data-k="${key}"]`);if(e)e.focus({preventScroll:true})}}
+let raf=0;const soon=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;renderStage()})};
+function loupe(p,e){const l=$("loupe");if(!p){l.hidden=true;return}l.hidden=false;const r=stage.getBoundingClientRect();l.classList.toggle("r",e.clientX-r.left<r.width/2&&e.clientY-r.top<150);
+ const w=112*px()/2.5;l.setAttribute("viewBox",`${p[0]-w/2} ${p[1]-w/2} ${w} ${w}`);l.innerHTML=`<image href="${img.u}" width="${img.w}" height="${img.h}"/><path d="M${p[0]-w/2} ${p[1]}H${p[0]+w/2}M${p[0]} ${p[1]-w/2}V${p[1]+w/2}" stroke="#0066CC" stroke-width="${w/110}"/>`}
+
+/* ---------- Zeigen, ziehen, zoomen ---------- */
+const getP=k=>{const n=+k.slice(1);if(k[0]==="r")return[st.ref,n];if(k[0]==="m")return[st.rule,n];if(k[0]==="d")return[st.draft,n];const[i,j]=k.slice(1).split(".");return[st.rooms[+i],+j]};
+const clip=p=>[Math.min(img.w,Math.max(0,p[0])),Math.min(img.h,Math.max(0,p[1]))];
+/* fast waagrechte oder senkrechte Wände gerade ziehen */
+const ortho=(p,...n)=>{const q=[...p];for(const a of n){if(!a)continue;const dx=Math.abs(p[0]-a[0]),dy=Math.abs(p[1]-a[1]);if(dx<dy*.07)q[0]=a[0];else if(dy<dx*.07)q[1]=a[1]}return q};
+const neigh=k=>{const[a,i]=getP(k);return k[0]==="c"?[a[(i+a.length-1)%a.length],a[(i+1)%a.length]]:k[0]==="d"?[a[i-1],a[i+1]]:[a[1-i]]};
+/* verschobene Punkte: alter Massstab gilt nicht mehr, bis neu übernommen wird */
+const unscale=()=>{st.ppc=0;st.len=null;rulerOn=false};
+const put=(k,p)=>{const[a,i]=getP(k);a[i]=ortho(clip(p),...neigh(k));if(k[0]==="r")unscale();return a[i]};
+/* nach dem Verschieben: kreuzen sich die Seiten, gilt wieder die letzte gültige Form */
+const settle=d=>{if(d&&d.moved&&d.k&&d.k[0]==="c"&&!st.rooms.every(simple)){st=JSON.parse(hist.pop());err("eRoom",1)}else if(d&&d.moved&&d.k)err()};
+const ptr=new Map;let drag=null,pinch=null;
+stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button)return;stage.setPointerCapture(e.pointerId);ptr.set(e.pointerId,e);
+ if(ptr.size===2){settle(drag);drag=null;render();loupe();const[a,b]=[...ptr.values()];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2};return}
+ if(ptr.size>2)return;const g=e.target.closest("[data-k]"),k=g&&g.dataset.k,p=at(e);drag={id:e.pointerId,k,x:e.clientX,y:e.clientY,p,v:{...view},moved:false};
+ if(k){if(k[0]==="i"){const it=st.items.find(i=>"i"+i.id===k);drag.o=[p[0]-it.x,p[1]-it.y];if(sel!==it.id){sel=it.id;renderPanel()}}else{const[a,i]=getP(k);drag.o=[p[0]-a[i][0],p[1]-a[i][1]];loupe(a[i],e)}soon()}});
+stage.addEventListener("pointermove",e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,e);
+ if(pinch&&ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)||1,x=(a.clientX+b.clientX)/2,y=(a.clientY+b.clientY)/2,s=px();view.x-=(x-pinch.x)*s;view.y-=(y-pinch.y)*s;const c=at({clientX:x,clientY:y});zoom(d/pinch.d,c[0],c[1]);pinch={d,x,y};soon();return}
+ if(!drag||drag.id!==e.pointerId)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;
+ if(!drag.moved&&drag.k)snap();drag.moved=true;const p=at(e);
+ if(!drag.k){const s=px();view.x=drag.v.x-(e.clientX-drag.x)*s;view.y=drag.v.y-(e.clientY-drag.y)*s;clamp()}
+ else{const q=[p[0]-drag.o[0],p[1]-drag.o[1]];if(drag.k[0]==="i"){const it=st.items.find(i=>"i"+i.id===drag.k);[it.x,it.y]=clip(q);dock(it);listStatus()}else loupe(put(drag.k,q),e)}
+ soon()});
+function up(e){if(!ptr.delete(e.pointerId))return;if(pinch){if(ptr.size<2)pinch=null;loupe();return}const d=drag;drag=null;loupe();if(!d||d.id!==e.pointerId)return;settle(d);
+ if(e.type==="pointerup"&&!d.moved&&!d.k){const p=clip(d.p);if(mode==="room"&&!rulerOn){snap();st.draft.push(ortho(p,st.draft[st.draft.length-1]));err()}else if(mode==="items"&&sel){sel=null}}
+ else if(e.type==="pointerup"&&!d.moved&&d.k==="d0"&&st.draft.length>2)return closeRoom();
+ render()}
+stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+stage.addEventListener("wheel",e=>{e.preventDefault();const p=at(e);zoom(Math.exp(-e.deltaY*.0018),p[0],p[1]);soon()},{passive:false});
+stage.addEventListener("keydown",e=>{const g=e.target.closest("[data-k]");if(!g)return;const k=g.dataset.k,m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key],it=k[0]==="i"&&st.items.find(i=>"i"+i.id===k);
+ if(m){e.preventDefault();snap();const s=(e.shiftKey?10:1)*(it?st.ppc:px());if(it){it.x+=m[0]*s;it.y+=m[1]*s;[it.x,it.y]=clip([it.x,it.y]);sel=it.id}else{const[a,i]=getP(k);a[i]=clip([a[i][0]+m[0]*s,a[i][1]+m[1]*s]);if(k[0]==="r")unscale();settle({moved:1,k})}render()}
+ else if(it&&(e.key==="Enter"||e.key===" ")){e.preventDefault();sel=it.id;render()}
+ else if(it&&e.key.toLowerCase()==="r"&&!e.ctrlKey&&!e.metaKey){snap();turn(it,90);render()}
+ else if(it&&(e.key==="Delete"||e.key==="Backspace")){e.preventDefault();remove(it)}});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==="z"&&st&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();undo()}});
+
+/* ---------- Möbel ---------- */
+const PRE=[["dbed",160,200,0],["bed",90,200,0],["sofa",220,95,40],["table",180,90,0],["ward",200,60,60],["desk",140,70,80],["door",80,80,0],["own",100,50,0]];
+const KEY="apurion.moebel";
+let saved=(()=>{try{const a=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(a)?a.filter(i=>i&&typeof i.n==="string"&&[i.w,i.d].every(x=>x>=1&&x<=1000)&&i.free>=0&&i.free<=300).slice(0,12).map(i=>({n:i.n.slice(0,24),w:+i.w,d:+i.d,free:+i.free})):[]}catch(e){return[]}})();
+const store=()=>{try{saved.length?localStorage.setItem(KEY,JSON.stringify(saved)):localStorage.removeItem(KEY)}catch(e){}};
+/* nur selbst geänderte Möbel merken, damit sie im nächsten Grundriss bereitstehen */
+function keep(it){if(it.k==="door")return;saved=[{n:it.n,w:it.w,d:it.d,free:it.free},...saved.filter(s=>s.n!==it.n)].slice(0,12);store()}
+function add(k,n,w,d,free){snap();const r=st.rooms.find(r=>{const c=mid(r);return c[0]>view.x&&c[0]<view.x+view.w&&c[1]>view.y&&c[1]<view.y+view.h}),c=r?mid(r):clip([view.x+view.w/2,view.y+view.h/2]);
+ const it={id:Date.now()+(nid++),k,n,w,d,free,r:0,f:false,x:c[0],y:c[1]};place(it,r);st.items.push(it);sel=it.id;err();render()}
+/* freien Platz im Raum suchen, möglichst nah an der Mitte; sonst leicht versetzt */
+function place(it,r){const c=[it.x,it.y],free=()=>{const S=shape(it);return!st.items.some(o=>depth(S,shape(o))>0)&&(!r||it.k==="door"||!over(it,r))};if(free())return;
+ if(r){const X=r.map(p=>p[0]),Y=r.map(p=>p[1]),a=Math.min(...X),b=Math.min(...Y),w=Math.max(...X)-a,h=Math.max(...Y)-b,G=[];for(let i=1;i<16;i++)for(let j=1;j<16;j++){const q=[a+w*i/16,b+h*j/16];if(inside(q,r))G.push(q)}G.sort((p,q)=>dist(p,c)-dist(q,c));
+  for(const a of [0,90])for(const q of G){[it.x,it.y]=q;it.r=a;if(free())return}}
+ it.r=0;[it.x,it.y]=c;for(let i=0;i<8&&st.items.some(o=>dist([o.x,o.y],[it.x,it.y])<8*st.ppc);i++){it.x+=12*st.ppc;it.y+=12*st.ppc}}
+const mid=r=>{const c=[0,1].map(i=>r.reduce((s,p)=>s+p[i],0)/r.length);return inside(c,r)?c:[(r[0][0]*2+r[1][0]+r[r.length-1][0])/4,(r[0][1]*2+r[1][1]+r[r.length-1][1])/4]};
+const turn=(it,a)=>{it.r=(it.r+a)%360;dock(it)};
+const remove=it=>{snap();st.items=st.items.filter(i=>i!==it);sel=null;render()};
+function closeRoom(){if(st.draft.length<3)return;if(!simple(st.draft))return err("eRoom",1);const p=st.draft,q=ortho(p[p.length-1],p[0]);snap();const r=[...p.slice(0,-1),q];st.rooms.push(simple(r)?r:p);st.draft=[];err();render()}
+
+/* ---------- Bedienfeld ---------- */
+function listStatus(){let bad=0,n=0;for(const it of st.items){const c=check(it),e=document.querySelector(`#list [data-s="${it.id}"]`);if(it.k!=="door"){n++;if(c.s==="bad")bad++}if(e){e.textContent=c.m;e.className=c.s}}
+ const s=$("sum"),N=st.items.length,open=st.items.some(i=>i.k!=="door")&&!st.rooms.length&&!bad;s.className="sum "+(!N||open||!n?"":bad?"bad":"ok");const x=!N?t("none"):open?t("mark"):!n&&!bad?"":!bad?t("allok"):n===1?t("oneBad"):t("someok",bad,n);if(s.textContent!==x)s.textContent=x}
+function renderPanel(){for(const m of ["scale","room","items"]){const on=m===mode;$("p-"+m).hidden=!on;const b=$("t-"+m);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;b.disabled=m!=="scale"&&!st.ppc}
+ $("undo").disabled=!hist.length;$("ruler").hidden=!st.ppc;$("ruler").setAttribute("aria-pressed",rulerOn);
+ $("leno").textContent=st.ppc?t("scaleSet",fm(st.len)):"";
+ $("rdone").disabled=st.draft.length<3;$("rback").disabled=!st.draft.length;
+ $("rooms").innerHTML=st.rooms.map((r,i)=>`<div class="rm"><b>${esc(t("room",i+1))}</b><span>${m2(r)} m²</span><button class="btn del" data-r="${i}" aria-label="${esc(t("room",i+1)+": "+t("del"))}">${esc(t("del"))}</button></div>`).join("");
+ if(pdf)$("pn").textContent=t("page",pageNo,pdf.numPages),$("pp").disabled=pageNo<=1,$("pq").disabled=pageNo>=pdf.numPages;
+ $("list").innerHTML=st.items.map(it=>`<li class="${it.id===sel?"sel":""}"><button class="it" data-i="${it.id}" aria-expanded="${it.id===sel}"><b>${esc(it.n)}</b><span>${it.k==="door"?it.w:it.w+" × "+it.d} cm</span><small data-s="${it.id}"></small></button>${it.id===sel?editor(it):""}</li>`).join("");listStatus()}
+const m2=r=>!st.ppc?"–":(Math.abs(area(r))/st.ppc/st.ppc/1e4).toFixed(1);
+const fld=(f,l,v)=>`<label>${esc(t(l))}<input data-f="${f}" id="f-${f}" value="${esc(v)}" ${f==="n"?'maxlength="24"':'inputmode="numeric"'} autocomplete="off"></label>`;
+const editor=it=>{const D=it.k==="door";return`<div class="ed">${D?"":fld("n","name",it.n)}<div class="g">${fld("w","w",it.w)}${D?"":fld("d","d",it.d)+fld("free","free",it.free)}</div>
+ <label>${esc(t("turn"))}: <span id="deg">${it.r}°</span><input type="range" data-f="r" min="0" max="355" step="5" value="${it.r}"></label>
+ <div class="row"><button class="btn" data-a="t90">${esc(t("turn"))} 90°</button>${D?`<button class="btn" data-a="flip">${esc(t("flip"))}</button>`:""}<button class="btn" data-a="copy">${esc(t("copy"))}</button><button class="btn del" data-a="rm">${esc(t("rm"))}</button></div></div>`};
+function renderChips(){$("chips").innerHTML=saved.map((s,i)=>`<button data-c="s${i}">${esc(s.n)}<small>${s.w} × ${s.d}</small></button>`).join("")+PRE.map((p,i)=>`<button data-c="p${i}">${esc(t(p[0]))}<small>${p[0]==="door"?p[1]:p[1]+" × "+p[2]} cm</small></button>`).join("")+(saved.length?`<button data-c="x">${esc(t("forget"))}</button>`:"")}
+const render=()=>{renderStage();renderPanel()};
+const cur=()=>st.items.find(i=>i.id===sel);
+
+$("list").addEventListener("click",e=>{const a=e.target.closest("[data-a]"),b=e.target.closest("[data-i]"),it=cur();
+ if(a&&it){if(a.dataset.a==="rm")return remove(it);if(a.dataset.a==="copy")return add(it.k,it.n,it.w,it.d,it.free);snap();a.dataset.a==="flip"?it.f=!it.f:turn(it,90);render();const n=document.querySelector(`#list [data-a=${a.dataset.a}]`);if(n)n.focus()}
+ else if(b){sel=sel===+b.dataset.i?null:+b.dataset.i;render();const n=document.querySelector(`#list [data-i="${b.dataset.i}"]`);if(n)n.focus()}});
+/* Reglerzug = ein Schritt für «Rückgängig» */
+let turning=null;
+$("list").addEventListener("input",e=>{const it=cur();if(!it||e.target.dataset.f!=="r")return;if(turning!==it.id){snap();turning=it.id;$("undo").disabled=false}it.r=+e.target.value;$("deg").textContent=it.r+"°";listStatus();soon()});
+$("list").addEventListener("change",e=>{const it=cur(),f=e.target.dataset.f;if(!it||!f)return;if(f==="r"){turning=null;dock(it);listStatus();soon();return}
+ if(f==="n"){const n=e.target.value.trim().slice(0,24);if(n&&n!==it.n){snap();it.n=n;keep(it)}e.target.value=it.n}
+ else{const v=Math.round(num(e.target.value)),ok=f==="free"?v>=0&&v<=300:v>=1&&v<=1000;if(ok&&v!==it[f]){snap();it[f]=v;if(it.k==="door")it.d=it.w;else keep(it);dock(it)}e.target.value=it[f]}
+ const r=document.querySelector(`#list [data-i="${it.id}"]`);r.querySelector("b").textContent=it.n;r.querySelector("span").textContent=(it.k==="door"?it.w:it.w+" × "+it.d)+" cm";$("undo").disabled=!hist.length;renderChips();listStatus();renderStage()});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const c=b.dataset.c,i=+c.slice(1);if(c==="x"){saved=[];store();renderChips();return}if(c[0]==="s"){const s=saved[i];add("own",s.n,s.w,s.d,s.free)}else{const p=PRE[i];add(p[0],t(p[0]==="own"?"ownN":p[0]),p[1],p[2],p[3])}});
+$("rooms").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(b){snap();st.rooms.splice(+b.dataset.r,1);render()}});
+$("rdone").addEventListener("click",closeRoom);$("rback").addEventListener("click",()=>{snap();st.draft.pop();render()});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("[data-m]");if(b){mode=b.dataset.m;err();render()}});
+document.querySelector(".tabs").addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;const B=[...document.querySelectorAll(".tabs button")].filter(b=>!b.disabled),n=B[(B.indexOf(e.target)+d+B.length)%B.length];n.click();n.focus()});
+$("lenf").addEventListener("submit",e=>{e.preventDefault();const v=num($("len").value)*+$("unit").value;
+ if(!(v>=.3&&v<=100))return err("eLen",1);const d=dist(...st.ref);if(d<Math.max(img.w,img.h)*.02)return err("eShort",1);snap();st.ppc=d/(v*100);st.len=v;setLen(v);err();$("len").blur();render()});
+$("ruler").addEventListener("click",()=>{rulerOn=!rulerOn;if(rulerOn){const c=clip([view.x+view.w/2,view.y+view.h/2]),w=Math.min(view.w,img.w)*.2;st.rule=[clip([c[0]-w,c[1]]),clip([c[0]+w,c[1]])]}render()});
+$("undo").addEventListener("click",undo);$("zi").addEventListener("click",()=>{zoom(1.5);soon()});$("zo").addEventListener("click",()=>{zoom(1/1.5);soon()});$("fit").addEventListener("click",()=>{fit();soon()});
+$("pp").addEventListener("click",()=>goPage(pageNo-1));$("pq").addEventListener("click",()=>goPage(pageNo+1));
+$("pick").addEventListener("click",()=>$("file").click());$("other").addEventListener("click",()=>$("file").click());$("demo").addEventListener("click",()=>example().catch(()=>err("eFile")));
+$("file").addEventListener("change",e=>{const f=e.target.files[0];e.target.value="";openFile(f)});
+for(const ev of ["dragover","dragleave","drop"])document.addEventListener(ev,e=>{if(ev!=="dragleave")e.preventDefault();$("start").classList.toggle("over",ev==="dragover");if(ev==="drop")openFile(e.dataTransfer.files[0])});
+new ResizeObserver(()=>{if(img&&stage.clientWidth){const a=stage.clientHeight/stage.clientWidth;if(Math.abs(view.h/view.w-a)>1e-3){const h=view.w*a;view.y-=(h-view.h)/2;view.h=h;clamp()}soon()}}).observe(stage);
+
+/* ---------- PDF: A4-Seiten als Bild, 200 dpi, Plan in rundem Massstab ---------- */
+const DPM=200/25.4,A4=[Math.round(210*DPM),Math.round(297*DPM)];
+function pdfBytes(pages){const enc=s=>Uint8Array.from(s,c=>c.charCodeAt(0)),out=[],off=[];let n=0;const w=b=>{b=typeof b==="string"?enc(b):b;out.push(b);n+=b.length},obj=(i,...b)=>{off[i]=n;w(`${i} 0 obj\n`);b.forEach(w);w("\nendobj\n")};
+ w("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");obj(1,"<</Type/Catalog/Pages 2 0 R>>");obj(2,`<</Type/Pages/Count ${pages.length}/Kids[${pages.map((_,i)=>3+i*3+" 0 R").join(" ")}]>>`);
+ pages.forEach((j,i)=>{const a=3+i*3,c="q 595.276 0 0 841.89 0 0 cm /I Do Q";obj(a,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595.276 841.89]/Resources<</XObject<</I ${a+1} 0 R>>>>/Contents ${a+2} 0 R>>`);obj(a+1,`<</Type/XObject/Subtype/Image/Width ${A4[0]}/Height ${A4[1]}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`,j,"\nendstream");obj(a+2,`<</Length ${c.length}>>\nstream\n${c}\nendstream`)});
+ const x=n,N=3+pages.length*3;w(`xref\n0 ${N}\n0000000000 65535 f \n`);for(let i=1;i<N;i++)w(String(off[i]).padStart(10,"0")+" 00000 n \n");w(`trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);return new Blob(out,{type:"application/pdf"})}
+async function makePdf(){const M=15*DPM,W=A4[0]-2*M,F='-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',cs=[];let x,y;
+ const page=()=>{const c=document.createElement("canvas");[c.width,c.height]=A4;x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,...A4);cs.push(c);y=M;x.fillStyle="#6E6E73";x.font=`${3*DPM}px ${F}`;wrap(t("pFoot"),W).forEach((l,i,a)=>x.fillText(l,M,A4[1]-10*DPM-(a.length-1-i)*4*DPM))};
+ const wrap=(s,w)=>s.split("\n").flatMap(p=>{const r=[];let l="";for(let k of p.split(" ")){while(x.measureText(k).width>w&&k.length>1){let i=k.length;while(i>1&&x.measureText(k.slice(0,i)).width>w)i--;if(l){r.push(l);l=""}r.push(k.slice(0,i));k=k.slice(i)}if(l&&x.measureText(l+" "+k).width>w){r.push(l);l=k}else l=l?l+" "+k:k}r.push(l);return r});
+ const text=(s,mm=3.7,b=0,col="#1D1D1F",gap=1.5,ind=0)=>{x.font=`${b?650:400} ${mm*DPM}px ${F}`;for(const l of wrap(s,W-ind*DPM)){if(y+mm*1.4*DPM>A4[1]-20*DPM){page();x.font=`${b?650:400} ${mm*DPM}px ${F}`}y+=mm*1.3*DPM;x.fillStyle=col;x.fillText(l,M+ind*DPM,y)}y+=gap*DPM};
+ page();text(t("pTitle"),6.5,1,"#1D1D1F",1);text([new Date().toLocaleDateString(L+"-CH",{day:"numeric",month:"long",year:"numeric"}),srcName].filter(Boolean).join(", "),3.5,0,"#6E6E73",3);
+ /* Plan: kleinster runder Massstab, der auf die Seite passt */
+ const wc=img.w/st.ppc,hc=img.h/st.ppc,S=[10,20,25,50,75,100,125,150,200,250,300,400,500,750,1000,2000,5000,10000].find(s=>wc*10/s<=180&&hc*10/s<=150)||2e4,k=10*DPM/S/st.ppc,pw=img.w*k,ph=img.h*k;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}" viewBox="0 0 ${img.w} ${img.h}" font-family="Helvetica,Arial,sans-serif">${drawRooms(.28*DPM/k,0)}${drawItems(.28*DPM/k,0)}</svg>`,si=new Image;si.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);await si.decode();
+ x.drawImage(img.i,M,y,pw,ph);x.drawImage(si,M,y,pw,ph);x.strokeStyle="#E3E3E8";x.lineWidth=1;x.strokeRect(M,y,pw,ph);y+=ph+6*DPM;
+ const bar=[10,5,2,1,.5].find(m=>m*1000/S<=60)||.5,bw=bar*1000/S*DPM;x.fillStyle="#1D1D1F";x.fillRect(M,y,bw,.8*DPM);for(const e of [0,bw])x.fillRect(M+e-1,y-1.2*DPM,3,2*DPM);x.font=`${3.4*DPM}px ${F}`;x.fillText(bar+" m",M+bw+2*DPM,y+1*DPM);y+=2*DPM;
+ text(t("pScale",S),3.4,0,"#6E6E73",0);text(t("pRef",fm(st.len)),3.4,0,"#6E6E73",3);
+ if(st.rooms.length){text(t("pRooms"),4.4,1);st.rooms.forEach((r,i)=>text(`${t("room",i+1)}: ${m2(r)} m²`));y+=1.5*DPM}
+ if(st.items.length){text(t("pItems"),4.4,1);for(const it of st.items){const c=check(it);text(`${it.n}, ${it.k==="door"?it.w:it.w+" × "+it.d} cm${it.free?", "+t("pFree",it.free):""}`,3.7,0,"#1D1D1F",0);text(c.m,3.4,0,c.s?C[c.s]:"#6E6E73",1.5)}y+=1.5*DPM}
+ const q=$("notes").value.trim();if(q){text(t("pNotes"),4.4,1);text(q)}
+ const J=[];for(const c of cs){const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.88));J.push(new Uint8Array(await b.arrayBuffer()))}return pdfBytes(J)}
+async function saveFile(blob,name){const f=new File([blob],name,{type:blob.type});
+ if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+$("pdf").addEventListener("click",async()=>{const b=$("pdf");b.disabled=true;try{await saveFile(await makePdf(),t("file")+".pdf")}catch(e){err("ePdf",1)}b.disabled=false});
+
+/* ---------- Sprache ---------- */
+function applyLang(){document.documentElement.lang=L;$("lang").value=L;document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));document.title="apurion – "+t("title");
+ for(const[i,k]of[["undo","undo"],["fit","fit"],["zi","zoomIn"],["zo","zoomOut"],["stage","stage"],["lang","lang"],["unit","unit"]])$(i).setAttribute("aria-label",t(k));renderChips();err();if(st)render()}
+$("lang").addEventListener("change",e=>{L=e.target.value;try{localStorage.setItem("apurion.lang",L)}catch(_){}applyLang()});
+applyLang();
+</script>
+</body>
+</html>
